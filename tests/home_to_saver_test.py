@@ -41,7 +41,7 @@ check("the last picture of the home and the first of the screensaver lay the pho
 # ---- the press
 go, now, ready, begin = body(main, "private boolean passToSaver()"), body(main, "private SaverPass.Now passNow()"), body(pas, "boolean ready("), body(pas, "boolean begin(")
 check("the screensaver is started in the press itself, nothing waits for the move", "if (launch(i," in go and go.index("saverPass.begin(") < go.index("launch(i,") and not re.search(r"postDelayed|withEndAction|Thread|\.query\(", go))
-check("nothing is asked of the other app at the press", ".query(" not in now + ready + begin and pas.count(".query(") == 1 and ".query(" in body(pas, "void ask(") and body(pas, "void ask(").index("new Thread(") < body(pas, "void ask(").index(".query("))
+check("nothing is asked of the other app at the press", ".query(" not in now + ready + begin and pas.count(".query(") == 2 and ".query(" in body(pas, "void ask(") and body(pas, "void ask(").index("new Thread(") < body(pas, "void ask(").index(".query("))
 check("Android moves nothing between the two", "makeCustomAnimation(this, 0, 0)" in go)
 check("what refuses it (an older screensaver) puts the home back and starts as always", "catch (RuntimeException e) {\n            return false;" in body(main, "private boolean launch(Intent i, Bundle how)") and "saverPass.end();" in go and "return false;" in go)
 save = body(main, "private void startSaver()")
@@ -78,11 +78,15 @@ early, begun, reads = body(opening, "static void early("), body(opening, "Future
 check("no memory for the shades, or a wait too long: never a photo without them, but the opening of R-757, whole",
       0 < load.find("s.shade = OpenShade.of(") < load.find("s.sharp = sharp;") and "photo.get(PHOTO_MS," in load and "photo.get()" not in load and int((re.search(r"PHOTO_MS = (\d+)", opening) or [0, "9999"])[1]) <= 500
       and 'if (!homePhoto.isEmpty()) return load(c, url, w, h, "");' in load.split("catch (Exception | OutOfMemoryError e)")[-1])
+hurry = body(pas, "private static void hurry(")
+check("the photo is begun with at the press already, on a thread nobody waits for, once, and let go when no window comes",
+      0 < hurry.find("new Thread(") < hurry.find(".query(") and begin.rstrip().endswith("hurry(a, n.key, w, h);\n        return true;") and '"1".equals(uri.getQueryParameter("go"))' in prov
+      and "if (begun != null && name.equals(begunName)) return;" in early and "if (begun == f) begun = null;" in early)
 check("the main thread never waits for the old picture that is being written", "synchronized (BEGUN)" in early and "synchronized (BEGUN)" in begun and "synchronized void early" not in opening and "static synchronized java.util.concurrent" not in opening)
 check("a photo of theirs deleted meanwhile (the others move up): asked before the answer, and again after the photo was read",
       "new Prefs(c).ownRev()" in body(opening, "static String[] forHome("))
 check("…after it was read, not before", 0 < reads.find("sharp(c, home, w)") < reads.find("!Own.still(c, rev)") and "static synchronized boolean still(" in src(APP / "Own.java"))
-check("no thread can be made (a TV out of memory): the start of before, on both sides", "catch (OutOfMemoryError e) { return null; }" in reads and pas.count("catch (OutOfMemoryError e)") == 2 and "end(); return false;" in begin and "if (!saverPass.begin(this, n)) return false;" in go)
+check("no thread can be made (a TV out of memory): the start of before, on both sides", "catch (OutOfMemoryError e) { return null; }" in reads and pas.count("catch (OutOfMemoryError e)") == 3 and "end(); return false;" in begin and "if (!saverPass.begin(this, n)) return false;" in go)
 check("a second OK while the first start is on its way starts nothing over it", save.split("\n")[1].strip().startswith("if (saverPass.running()) return;"), save[:200])
 check("the home says whether it is night there, in the question and in the start", main.count("SaverPass.name(wallShownKey, nightOn)") == 2)
 check("the page goes on with the same photo (R-792)", "shown = home;" in load)

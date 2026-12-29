@@ -369,15 +369,26 @@ final class SaverOpening extends View {
     private static final long PHOTO_MS = 500;
     /** its own lock: this class's is held while a picture is made and written (keep), and early() is called on the main thread */
     private static final Object BEGUN = new Object();
-    private static String begunOf;
+    private static String begunOf, begunName;
     private static java.util.concurrent.FutureTask<Bitmap> begun;
 
-    /** R-1450: the photo of the home is begun with while the window is still being made (HomeSaverActivity), so the first frame waits no longer than it did */
+    /**
+     * R-1450: the photo of the home is begun with at the press (the home's word through ConfigProvider), or at the latest while the window is still being made
+     * (HomeSaverActivity), so the first frame does not wait for it. Begun once; let go after EARLY_MS if no window came for it.
+     */
     static void early(Context c, String name, int w) {
         String of = HomePass.likely(name);
-        java.util.concurrent.FutureTask<Bitmap> f = of.isEmpty() ? null : read(c.getApplicationContext(), of, name, w);
-        synchronized (BEGUN) { begunOf = of; begun = f; }
+        final java.util.concurrent.FutureTask<Bitmap> f;
+        synchronized (BEGUN) {
+            if (begun != null && name.equals(begunName)) return;
+            f = of.isEmpty() ? null : read(c.getApplicationContext(), of, name, w);
+            begunOf = of;
+            begunName = name;
+            begun = f;
+        }
+        if (f != null) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { synchronized (BEGUN) { if (begun == f) begun = null; } }, EARLY_MS);
     }
+    private static final long EARLY_MS = 5_000;
 
     /** the one that was begun, once, when it is this one; nothing of it is kept here */
     private static java.util.concurrent.FutureTask<Bitmap> begun(String home) {

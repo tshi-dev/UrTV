@@ -60,8 +60,7 @@ final class SaverPass {
         said = null;   // the answer before it is not of this question
         Thread t = new Thread(() -> {
             Said s = null;
-            Uri at = Uri.parse("content://sa.urtv.screensaver.config/opening").buildUpon().appendQueryParameter("photo", key).appendQueryParameter("w", "" + w).appendQueryParameter("h", "" + h).build();
-            try (Cursor q = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().query(at, null, null, null, null)) {
+            try (Cursor q = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().query(at(key, w, h).build(), null, null, null, null)) {
                 if (q != null && q.moveToFirst() && q.getColumnIndex("veil") >= 0) {   // an older screensaver answers everything with its settings: no such column
                     s = new Said();
                     s.key = key; s.w = w; s.h = h; s.at = SystemClock.elapsedRealtime();
@@ -74,6 +73,18 @@ final class SaverPass {
             if (mine == asks) said = s;
         }, "saver-pass");
         try { t.start(); } catch (OutOfMemoryError e) { }   // no thread: no answer, so the start of before
+    }
+
+    private static Uri.Builder at(String key, int w, int h) { return Uri.parse("content://sa.urtv.screensaver.config/opening").buildUpon().appendQueryParameter("photo", key).appendQueryParameter("w", "" + w).appendQueryParameter("h", "" + h); }
+
+    /** the press, on a thread beside the start: the screensaver begins with the photo before its window is made. Nobody waits for it; without it the window begins with it itself */
+    private static void hurry(Context c, String key, int w, int h) {
+        final Context app = c.getApplicationContext();
+        Thread t = new Thread(() -> {
+            try (Cursor q = app.getContentResolver().query(at(key, w, h).appendQueryParameter("go", "1").build(), null, null, null, null)) { }
+            catch (RuntimeException e) { }
+        }, "saver-pass-hurry");
+        try { t.start(); } catch (OutOfMemoryError e) { }
     }
 
     /** it can go from here: the screensaver knows this very photo, on this size of screen, and said so not long ago */
@@ -115,6 +126,7 @@ final class SaverPass {
             });
         }, "saver-pass-letters");
         try { t.start(); } catch (OutOfMemoryError e) { end(); return false; }
+        hurry(a, n.key, w, h);
         return true;
     }
 
