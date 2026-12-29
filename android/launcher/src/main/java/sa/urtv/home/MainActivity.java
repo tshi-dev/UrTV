@@ -508,6 +508,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         shown = false;
+        saverPass.end();
         if (backLayer != null) backLayer.left();
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
         away = true;
@@ -535,6 +536,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        saverPass.end();
         resumed = true;
         visits++;
         if (eid != null) { eid.resumed(); school.resumed(); }
@@ -603,6 +605,7 @@ public class MainActivity extends Activity {
         if ("open".equals(getIntent().getStringExtra("bar")) && pillBar != null) { barHeld = true; pillBar.focusInside(true); }   // a picture of the open row (DebugBarShot); nothing else sets it
         updateHomeNudge(!kept);   // R-1168: someone who comes back to their place keeps it; the bar takes the focus only where nothing had it. The bar: an update of ours (4.4), the city, a notice (no bar asks to make UrTV the home any more)
         // Catch installs/removals that happened while another app was in front. G4: asked after the return's first frame (a package manager call), not before it
+        AfterFrame.run(getWindow().getDecorView(), () -> { if (resumed && !isDestroyed()) askPass(); });   // R-1450: what the screensaver would open with
         AfterFrame.run(getWindow().getDecorView(), () -> { if (resumed && !isDestroyed() && getPackageManager().getChangedPackages(packageSeq) != null) buildApps(); });
         if (firstShow) {   // the entrance plays once the favourites are on screen (they come from the loader thread)
             firstShow = false;
@@ -649,7 +652,7 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(whatsNewOpen);
         handler.removeCallbacks(stuckLook);
         handler.removeCallbacks(snapTick);
-        if (guests == null && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), lookId(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
+        if (guests == null && snapOverlay == null && !saverPass.running() && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), lookId(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
         unregisterReceiver(tick);
         if (inputsPopup != null) inputsPopup.dismiss();
         if (control != null) control.dismiss();   // its speed test stops with it
@@ -8074,6 +8077,7 @@ public class MainActivity extends Activity {
         if (bm == null || isDestroyed()) return;
         wallShownKey = key;
         wallShownRev = prefs().getString("homePacksRev", "");   // a pack's photo keeps its number when the pack changes
+        if (resumed) askPass();
         wallKept = bm; wallKeptKey = key;   // 4.4 beta 4: kept for the return after a light trim (WallKeep)
         // Swap roles: the old front becomes the back, the new photo fades in on top.
         final ImageView old = wallFront;
@@ -8424,7 +8428,58 @@ public class MainActivity extends Activity {
         Intent i = new Intent().setComponent(new ComponentName(SAVER_PKG, SAVER_PKG + ".MainActivity"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);   // fresh each time, with today's settings
         if (Guests.on(this)) i.putExtra("guests", true);   // its first page knows, whatever became of the telling
+        if (passToSaver()) return;
         Guests.whenTold(() -> { if (getPackageManager().resolveActivity(i, 0) != null) launch(i); else openPackage(SAVER_PKG); });
+    }
+
+    // ---- R-1450 the home and the screensaver as one screen (SaverPass)
+    private final SaverPass saverPass = new SaverPass();
+
+    /** asked on a thread at every return and for every new photo: nothing is asked at the press */
+    private void askPass() {
+        saverPass.ask(this, animationsOn && Motion.move(this) > 0 && guests == null && !cleanShown && !scenesOn && homeRoot != null ? wallShownKey : null, homeRoot == null ? 0 : homeRoot.getWidth(), homeRoot == null ? 0 : homeRoot.getHeight());
+    }
+
+    /** the home as it stands, when the screensaver can go on from it; null: any doubt */
+    private SaverPass.Now passNow() {
+        if (!resumed || !hasWindowFocus() || lastCfg == null || !lastCfg.real() || !animationsOn || Motion.move(this) == 0 || guests != null || Guests.on(this) || cleanShown || scenesOn || sport != null && !clock.isShown()) return null;
+        if (overHome() != OverHome.HOME || asideGround != null || nightVeil != null || Asleep.on(this) || NowPlaying.adhanLive() || edit != null || appsEdit != null || Parental.state(this).kids || WatchTime.over(this)) return null;
+        if (stage() != null && stage().covers() || wallFront.getAlpha() < 1f || wallFront.getScaleX() != 1f || wallFront.getTranslationX() != 0 || wallFront.getTranslationY() != 0 || !wallFront.isShown()) return null;   // a photo on its way, or laid otherwise (PhotoGlass)
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        if (homeRoot.getWidth() != dm.widthPixels || homeRoot.getHeight() != dm.heightPixels || !(wallFront.getDrawable() instanceof BitmapDrawable) || clockNow == null) return null;
+        SaverPass.Now n = new SaverPass.Now();
+        n.photo = ((BitmapDrawable) wallFront.getDrawable()).getBitmap();
+        n.key = wallShownKey;
+        if (n.photo == null || n.photo.isRecycled() || !saverPass.ready(n.key, dm.widthPixels, dm.heightPixels)) return null;
+        int h = clockNow.get(Calendar.HOUR_OF_DAY), at = String.valueOf(clock.getText()).indexOf(':');
+        if (at < 1) return null;   // hands
+        n.hour = clock.getText().toString().substring(0, at);
+        n.minute = clock.getText().toString().substring(at + 1);
+        n.word = ClockText.suffix(h, lastCfg.clock24());
+        n.minutes = h * 60 + clockNow.get(Calendar.MINUTE);
+        n.url = "#" + lastCfg.fragment;
+        boolean header = stage() == null && !bigClockOn && clock.isShown();
+        n.clock = header ? clock : null;
+        n.small = header ? ampm : null;
+        n.page = scroll;
+        n.root = homeRoot;
+        return n;
+    }
+
+    /** the same start as startSaver's, the home's last moment played over it; false: not from here, nothing was done */
+    private boolean passToSaver() {
+        SaverPass.Now n = passNow();
+        if (n == null) return false;
+        Intent i = new Intent().setComponent(new ComponentName(SAVER_PKG, SAVER_PKG + "." + SaverPass.ACTIVITY)).putExtra(SaverPass.PHOTO, n.key)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        saverPass.begin(this, n);
+        try {
+            startActivity(i, android.app.ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle());   // no movement of Android's own between the two
+            return true;
+        } catch (RuntimeException e) {   // an older screensaver without it
+            saverPass.end();
+            return false;
+        }
     }
 
     static final int GOLD = 0xFFD6AF6B;

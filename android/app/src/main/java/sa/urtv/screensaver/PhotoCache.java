@@ -152,6 +152,9 @@ final class PhotoCache {
         }
     }
 
+    /** R-1450: this photo can be read now without the network */
+    static boolean here(Context c, String url) { return !url.startsWith(HomePass.REPO + "photos/") || new File(new File(c.getFilesDir(), "photos"), url.substring(url.lastIndexOf('/') + 1)).length() > 0; }
+
     private static boolean kept(File f) {
         if (!f.isFile() || f.length() <= 0) return false;
         long now = System.currentTimeMillis();

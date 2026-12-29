@@ -4,11 +4,8 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.RadialGradient;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,6 +40,7 @@ final class SaverOpening extends View {
     /** what a start needs, read on a thread (load) */
     static final class Seen {
         Bitmap soft;
+        Bitmap sharp, shade;   // R-1450: the photo our home was showing, and the page's shades over it; null: the soft copy
         OpenClock clock;
         Typeface face;
         java.util.TimeZone zone = ZoneFix.tvZone();
@@ -92,7 +90,11 @@ final class SaverOpening extends View {
     @Override protected void onDraw(Canvas g) {
         int w = getWidth(), h = getHeight();
         whole.set(0, 0, w, h);
-        if (seen.soft != null) g.drawBitmap(seen.soft, null, whole, photo);
+        if (seen.sharp != null) {
+            float[] at = OpenShade.frame(seen.sharp.getWidth(), seen.sharp.getHeight(), w, h, 1);
+            g.drawBitmap(seen.sharp, null, new RectF(at[0], at[1], at[2], at[3]), photo);
+            g.drawBitmap(seen.shade, null, whole, photo);
+        } else if (seen.soft != null) g.drawBitmap(seen.soft, null, whole, photo);
         else g.drawColor(0xFF040E09);
         day.setTimeInMillis(System.currentTimeMillis());
         int hour = day.get(Calendar.HOUR_OF_DAY), min = day.get(Calendar.MINUTE);
@@ -269,7 +271,9 @@ final class SaverOpening extends View {
     }
 
     /** on a thread: for the page at this address on a screen of w x h. Nothing in it can stop a start: what cannot be read is left out */
-    static Seen load(Context c, String url, int w, int h) {
+    static Seen load(Context c, String url, int w, int h) { return load(c, url, w, h, ""); }
+
+    static Seen load(Context c, String url, int w, int h, String homePhoto) {
         Seen s = new Seen();
         s.url = url;
         shown = "";
@@ -277,10 +281,17 @@ final class SaverOpening extends View {
             String[] n = notes(c);
             s.clock = n[0].equals(OpenClock.look(url, w, h)) ? OpenClock.parse(n[1]) : null;
             if (s.clock == null) s.clock = OpenClock.usual(url, w, h);
+            final String home = homePhoto.isEmpty() || s.clock == null || s.clock.dial ? "" : HomePass.address(homePhoto, url);
+            final float[] shade = HomePass.shade(n[2]);
+            java.util.concurrent.FutureTask<Bitmap> photo = null;
+            if (!home.isEmpty() && shade != null) {   // R-1450: beside the rest, not after it
+                photo = new java.util.concurrent.FutureTask<>(() -> sharp(c, home, w));
+                new Thread(photo, "saver-photo").start();
+            }
             File f = new File(dir(c), PHOTO);
-            if (f.isFile() && !(n[2].startsWith(PhotoCache.OWN) && OpenClock.value(url, "own").isEmpty())) s.soft = BitmapFactory.decodeFile(f.getPath());
+            if (photo == null && f.isFile() && !(n[2].startsWith(PhotoCache.OWN) && OpenClock.value(url, "own").isEmpty())) s.soft = BitmapFactory.decodeFile(f.getPath());
             String of = s.soft == null ? FIRST : photoOf(n[2]);
-            if (s.soft == null) try (InputStream in = c.getAssets().open("opening.png")) { s.soft = BitmapFactory.decodeStream(in); }
+            if (photo == null && s.soft == null) try (InputStream in = c.getAssets().open("opening.png")) { s.soft = BitmapFactory.decodeStream(in); }
             shown = s.soft == null ? "" : of;
             Prefs p = new Prefs(c);
             s.h24 = p.clock24();
@@ -295,6 +306,12 @@ final class SaverOpening extends View {
                 p200.setTextSize(200);
                 Calendar now = new GregorianCalendar(s.zone);
                 for (OpenClock.Letter l : letters(s, s.clock, now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), w, h, t -> p200.measureText(t) / 200)) if (l.size > Stamp.FROM) stamp(s, l);
+            }
+            if (photo != null) {
+                s.sharp = photo.get();
+                if (s.sharp == null) return load(c, url, w, h, "");   // the photo cannot be read: the opening of R-757
+                s.shade = OpenShade.of(shade[0], shade[1] > 0);
+                shown = home;
             }
         } catch (Exception | OutOfMemoryError e) { android.util.Log.w("UrTVSaver", "opening: " + e.getClass().getSimpleName()); if (s.face == null) s.clock = null; }   // no letters: the picture alone
         return s;
@@ -343,20 +360,37 @@ final class SaverOpening extends View {
         int[] px = new int[W * H];
         b.getPixels(px, 0, W, 0, 0, W, H);
         b.setPixels(GlassStyle.blur(px, W, H, SOFT), 0, W, 0, 0, W, H);
-        g.drawColor(Math.round(Math.max(0, Math.min(1, dark)) * 255) << 24);
-        if (veil) {   // .veil, .top-veil and .bottom-veil of the page
-            shade(g, new LinearGradient(0, 0, 0, H, new int[] {0x9E030A07, 0x4D030A07, 0x1F030A07, 0x6B030A07, 0xE0020604}, new float[] {0, 0.22f, 0.46f, 0.74f, 1}, Shader.TileMode.CLAMP), 0);
-            shade(g, new RadialGradient(0.22f * W, 0.34f * H, W, 0x6B030E09, 0x00030E09, Shader.TileMode.CLAMP), 0);
-            shade(g, new RadialGradient(0, 0, 0.5f * W, 0xD1020906, 0x00020906, Shader.TileMode.CLAMP), 0);
-            shade(g, new LinearGradient(0, 0.7f * H, 0, H, new int[] {0x00020704, 0x8C020704, 0xDB020604}, new float[] {0, 0.42f, 1}, Shader.TileMode.CLAMP), 0.7f * H);
-        }
+        OpenShade.over(g, dark, veil);
         return b;
     }
 
-    private static void shade(Canvas g, Shader s, float top) {
-        Paint p = new Paint();
-        p.setShader(s);
-        g.drawRect(0, top, W, H, p);
+    /** R-1450: for the photo our home was showing, half the screen's size is read (a quarter of the work), never from the network; null: not on this TV */
+    private static Bitmap sharp(Context c, String home, int w) {
+        try {
+            String at = home.startsWith("/") ? HomePass.REPO + "assets/backgrounds" + home : home;
+            if (!PhotoCache.here(c, at)) return null;
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            if (!read(c, at, o) || o.outWidth <= 0 || o.outHeight <= 0) return null;
+            o.inJustDecodeBounds = false;
+            for (o.inSampleSize = 1; o.outWidth / (o.inSampleSize * 2) >= w / 2; ) o.inSampleSize *= 2;
+            try (InputStream in = open(c, at)) { return in == null ? null : BitmapFactory.decodeStream(in, null, o); }
+        } catch (Exception | OutOfMemoryError e) { return null; }
+    }
+
+    /**
+     * R-1450 the home asks it before anything is pressed (ConfigProvider .../opening): {the clock's place in the page, how black, the shade}, when the screensaver would open on
+     * this photo of the home with a clock of digits; null otherwise. Reads one small file.
+     */
+    static String[] forHome(Context c, String key, int w, int h) {
+        String url = new Prefs(c).screenUrl(c, false);
+        String[] n = notes(c);
+        String home = HomePass.address(key, url);
+        float[] shade = HomePass.shade(n[2]);
+        if (home.isEmpty() || shade == null || !n[0].equals(OpenClock.look(url, w, h))) return null;
+        OpenClock clock = OpenClock.parse(n[1]);
+        if (clock == null || clock.dial || !PhotoCache.here(c, home.startsWith("/") ? HomePass.REPO + "assets/backgrounds" + home : home)) return null;
+        return new String[] {n[1], String.valueOf(shade[0]), shade[1] > 0 ? "1" : "0"};
     }
 
     /** the same bytes the page got a moment ago (the app's own photos, the kept ones, the person's, a pack's); an address that is none of these: nothing */

@@ -221,7 +221,8 @@ public class ScreenDream extends DreamService {
                 return web;
             }
             @Override public boolean alive() { return attached && gate.current(token); }
-        }, shownUrl, () -> {
+            @Override public void drawn() { }
+        }, shownUrl, "", () -> {
             snapHandler.removeCallbacks(snapTick);
             snapTries = 0;
             snapHandler.postDelayed(snapTick, SaverSnapshot.FIRST_MS);   // the picture for the next start, taken from the window while the page shows

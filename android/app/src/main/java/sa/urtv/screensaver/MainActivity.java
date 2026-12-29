@@ -65,6 +65,12 @@ public class MainActivity extends Activity {
         InternalReceivers.register(this, changed, new IntentFilter(Prefs.CHANGED));
     }
 
+    /** R-1450: the photo our home was showing when it started this («»: another start, the opening of R-757) */
+    String homePhoto() { return ""; }
+    /** the first frame is on the screen */
+    void drawn() { }
+    private boolean passed;
+
     private String shownUrl;
     /** with the adhan bar off the page does not ask the launcher about the adhan: the preview does, every 3 s, on a thread (see ScreenDream) */
     private final Runnable adhanWatch = new Runnable() {
@@ -95,6 +101,8 @@ public class MainActivity extends Activity {
         NowPlayingBridge.clearCard();   // a new page: no card is up yet
         final int token = gate.begin();   // a start that a newer one has replaced creates nothing
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF040E09));   // the page's ground, as the dream's window: not black until the page has painted
+        final String photo = passed ? "" : homePhoto();   // once: a page built again opens as always
+        passed = true;
         SaverStart.begin(new SaverStart.Host() {
             @Override public Context context() { return MainActivity.this; }
             @Override public void setContent(View v) {
@@ -112,7 +120,8 @@ public class MainActivity extends Activity {
                 return web;
             }
             @Override public boolean alive() { return alive && !isFinishing() && gate.current(token); }
-        }, shownUrl, () -> {
+            @Override public void drawn() { MainActivity.this.drawn(); }
+        }, shownUrl, photo, () -> {
             snapHandler.removeCallbacks(snapTick);
             snapTries = 0;
             snapHandler.postDelayed(snapTick, SaverSnapshot.FIRST_MS);
