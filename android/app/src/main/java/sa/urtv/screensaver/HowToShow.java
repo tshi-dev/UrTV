@@ -73,6 +73,19 @@ final class HowToShow {
         for (int i = 0; i < n; i++) { float x = 22 + (i % 2) * 222, y = 132 + (i / 2) * 60; boolean on = i == right, off = right >= 0 && !on; p.r(x, y, 214, 50, 12, on ? GOLD : off ? 0x3016140F : DIM).t(x + 8, y, 198, 46, 27, on ? WORD : off ? 0x80FFFFFF : WHITE, o[i]); }
         return p;
     }
+    /** the person the screen names, on the TV's own saffron block (GameActivity.speaks): their colour, a few words, the name; `label` null: one line that has the name in it */
+    private static Pic named(Pic p, float y, float h, String label, String name) {
+        p.r(22, y, 436, h, 14, GOLD).r(28, y + 6, h - 12, h - 12, 9, SIDES[0]); float x = 28 + h, w = 424 - h;
+        return label == null ? p.t(x, y, w, h - 4, h * .56f, WORD, name) : p.t(x, y + 3, w, h * .34f, h * .27f, WORD, label).t(x, y + h * .36f, w, h * .58f, h * .5f, WORD, name);
+    }
+    /** who was right first, by name and with the time, as the TV says it (GameActivity.fastest) */
+    static String fastest(Words w, String sec) { return w.in("الأسرع: %s، %s ثانية").replaceFirst("%s", w.in("سارة")).replaceFirst("%s", sec); }
+    /** the answer with who was first over the question: the four answers with the right one lit, or (`o` null) the right one alone */
+    static Pic told(String first, String q, String[] o, int right, String answer) {
+        Pic p = named(new Pic(SCREEN), 14, 48, null, first).r(22, 72, 436, 64, 14, CARD).w(34, 72, 412, 58, 30, WORD, q); if (o == null) return p.r(90, 158, 300, 88, 18, GOLD).t(100, 158, 280, 80, 50, WORD, answer);
+        for (int i = 0; i < o.length; i++) { float x = 22 + (i % 2) * 222, y = 146 + (i / 2) * 58; boolean on = i == right; p.r(x, y, 214, 50, 12, on ? GOLD : 0x3016140F).t(x + 8, y, 198, 46, 27, on ? WORD : 0x80FFFFFF, o[i]); }
+        return p;
+    }
     /** a question everyone writes the answer to: a line under it, or the right answer lit */
     static Pic asks(String q, String line, String answer) { Pic p = new Pic(SCREEN).r(22, 22, 436, 116, 16, CARD).w(34, 22, 412, 108, 42, WORD, q); return answer == null ? p.w(34, 156, 412, 90, 32, WHITE, line) : p.r(90, 158, 300, 88, 18, GOLD).t(100, 158, 280, 80, 50, WORD, answer); }
     /** whose turn it is to answer, as large as the question over it: the one place for it in every game with a button or with turns */
@@ -235,16 +248,18 @@ final class HowToShow {
         return p.r(14, 472, 284, 68, 20, GOLD).t(24, 472, 264, 62, 36, WORD, send).f(finger, 156, 514);
     }
     private static Beat[][] khanat(boolean en, Words w) {
-        String letter = khanatLetter(en), q = w.in("كلمة لكل خانة تبدأ بحرف %s").replace("%s", letter), send = w.in("أرسل"), watch = w.in("شوفوا التلفزيون"); String[] box = w(w, BOXES), me = khanatWords(en)[0], a = khanatWords(en)[1], c = khanatWords(en)[2]; int[] g = BLUE; Pic board = letters(letter, box), wait = says(g, watch, null);
+        String letter = khanatLetter(en), q = w.in("كلمة لكل خانة تبدأ بحرف %s").replace("%s", letter), send = w.in("أرسل"), watch = w.in("شوفوا التلفزيون"); String[] box = w(w, BOXES), me = khanatWords(en)[0], a = khanatWords(en)[1], c = khanatWords(en)[2]; int[] g = BLUE; Pic board = letters(letter, box, w.in("اكتبوا في جوالاتكم"), null), wait = says(g, watch, null);
         Pic open = new Pic(SCREEN).r(22, 20, 436, 60, 14, CARD).t(34, 20, 412, 54, 32, WORD, box[0]); String[] who = w(w, "سارة", "فهد", "نورة"), said = {me[0], a[0], c[0]}, plus = {"+10", "+5", "+5"};
         for (int i = 0; i < 3; i++) { float x = 22 + i * 149; open.r(x, 96, 138, 150, 18, i == 0 ? 0xFF7BD88F : GOLD).t(x + 6, 102, 126, 44, 26, WORD, who[i]).t(x + 6, 146, 126, 48, 32, WORD, said[i]).t(x + 6, 194, 126, 44, 28, WORD, plus[i]); }
         return new Beat[][] {{b(1600, new Pic(SCREEN).r(150, 45, 180, 180, 26, GOLD).t(150, 45, 180, 170, 120, WORD, letter), wait), b(1900, board, form(g, q, box, me, 0, send, false))},
-            {b(800, board, form(g, q, box, me, 1, send, false)), b(700, board, form(g, q, box, me, 2, send, false)), b(700, board, form(g, q, box, me, 3, send, false)), b(700, board, form(g, q, box, me, 5, send, false)), b(700, board, form(g, q, box, me, 5, send, true)), b(1300, board, says(g, w.in("وصل جوابك"), null))},
+            {b(800, board, form(g, q, box, me, 1, send, false)), b(700, board, form(g, q, box, me, 2, send, false)), b(700, board, form(g, q, box, me, 3, send, false)), b(700, board, form(g, q, box, me, 5, send, false)), b(700, board, form(g, q, box, me, 5, send, true)), b(1300, letters(letter, box, w.in("أول جواب، وباقي ثواني"), w.in("سارة")), says(g, w.in("وصل جوابك"), null))},
             {b(3000, open, wait), b(2500, rank(who[0], "50", who[1], "45", who[2], "45"), wait)}};
     }
     /** the letter with the names of its boxes beside it */
-    private static Pic letters(String letter, String[] box) {
-        Pic p = new Pic(SCREEN).r(22, 45, 170, 180, 24, GOLD).t(22, 45, 170, 170, 110, WORD, letter); for (int i = 0; i < 5; i++) { float x = 210 + (i % 2) * 126, y = 45 + i / 2 * 62; p.r(x, y, i == 4 ? 248 : 122, 56, 14, CARD).t(x + 4, y, i == 4 ? 240 : 114, 50, 27, WORD, box[i]); } return p;
+    /** the letter and its five boxes; under them the line of the TV, or whose answers were first (`first`: their name) */
+    private static Pic letters(String letter, String[] box, String line, String first) {
+        Pic p = new Pic(SCREEN).r(22, 16, 170, 156, 24, GOLD).t(22, 16, 170, 146, 104, WORD, letter); for (int i = 0; i < 5; i++) { float x = 210 + (i % 2) * 126, y = 16 + i / 2 * 54; p.r(x, y, i == 4 ? 248 : 122, 48, 14, CARD).t(x + 4, y, i == 4 ? 240 : 114, 43, 26, WORD, box[i]); }
+        return first == null ? p.t(22, 192, 436, 56, 34, LAMP, line) : named(p, 184, 74, line, first);
     }
 
     /** the hidden word of «خمّن الكلمة», and the one that is tried first; the letters and the keys are Arabic in both languages, so they run right to left in both */
@@ -423,18 +438,18 @@ final class HowToShow {
     private static Beat[][] ask(String id, Words w) {
         Ask a = question(id, false, w); String q = a.text[0], right = w.in("صح"), plus = "+3"; String[] o = a.opts(); boolean typed = id.equals("maths") || id.equals("closest"); boolean heard = id.equals("reciter"); int[] g = id.equals("quran-verse") || heard ? GREEN : BLUE;
         Beat end = b(3000, rank(w.in("سارة"), "3", w.in("فهد"), "2", w.in("نورة"), id.equals("closest") ? "1" : "0"), says(NIGHT, w.in("الأول"), "3"));
-        if (!typed) { Pic asked = heard ? wave(q) : asks(q, o, -1); return new Beat[][] {{b(3400, asked, pick(g, q, o, -1, -1))}, {b(900, asked, pick(g, q, o, -1, -1)), b(700, asked, pick(g, q, o, -1, 1)), b(1700, asked, pick(g, q, o, 1, -1)), b(1200, asked, pick(g, q, o, 1, -1))}, {b(2800, asks(q, o, a.right), says(GREEN, right, plus)), end}}; }
+        if (!typed) { Pic asked = heard ? wave(q) : asks(q, o, -1); return new Beat[][] {{b(3400, asked, pick(g, q, o, -1, -1))}, {b(900, asked, pick(g, q, o, -1, -1)), b(700, asked, pick(g, q, o, -1, 1)), b(1700, asked, pick(g, q, o, 1, -1)), b(1200, asked, pick(g, q, o, 1, -1))}, {b(2800, told(fastest(w, "2.4"), q, o, a.right, null), says(GREEN, right, plus)), end}}; }
         String me = written(id)[0], send = w.in("أرسل"); boolean en = !w.in("أرسل").equals("أرسل"); Pic asked = asks(q, w.in(id.equals("closest") ? "اكتبوا أقرب رقم في جوالاتكم" : "اكتبوا الجواب في جوالاتكم"), null), empty = keys(en, g, q, "", send, -1); Beat[] type = new Beat[me.length() + 3];
         for (int i = 0; i < me.length(); i++) type[i] = b(700, asked, keys(en, g, q, me.substring(0, i + 1), send, me.charAt(i) - '0'));
         type[me.length()] = b(600, asked, keys(en, g, q, me, send, -1)); type[me.length() + 1] = b(700, asked, keys(en, g, q, me, send, 10)); type[me.length() + 2] = b(1700, asked, says(g, w.in("وصل جوابك"), me));
-        return new Beat[][] {{b(3000, asked, empty)}, type, {b(2800, asks(q, null, a.opts()[a.right]), id.equals("closest") ? says(GREEN, w.in("الأقرب"), plus) : says(GREEN, right, plus)), end}};
+        return new Beat[][] {{b(3000, asked, empty)}, type, {b(2800, id.equals("closest") ? asks(q, null, a.opts()[a.right]) : told(fastest(w, "2.4"), q, null, -1, a.opts()[a.right]), id.equals("closest") ? says(GREEN, w.in("الأقرب"), plus) : says(GREEN, right, plus)), end}};
     }
 
     private static Beat[][] quiz(Words w) {
         String q = w.in("وش عاصمة السعودية؟"); String[] o = w(w, "جدة", "الرياض", "الدمام", "أبها"); Pic asked = asks(q, o, -1);
         return new Beat[][] {{b(3600, asked, four(o, -1, -1))},
             {b(1000, asked, four(o, -1, -1)), b(700, asked, four(o, -1, 1)), b(1700, asked, four(o, 1, -1)), b(1200, asked, four(o, 1, -1))},
-            {b(2800, asks(q, o, 1), says(GREEN, w.in("صح"), "+875")), b(3300, rank(w.in("سارة"), "875", w.in("فهد"), "825", w.in("نورة"), "0"), says(NIGHT, w.in("الأول"), "875"))}};
+            {b(2800, told(fastest(w, "5.0"), q, o, 1, null), says(GREEN, w.in("صح"), "+875")), b(3300, rank(w.in("سارة"), "875", w.in("فهد"), "825", w.in("نورة"), "0"), says(NIGHT, w.in("الأول"), "875"))}};
     }
     private static Beat[][] hive(boolean en, Words w) {
         String all = l(en, "سبعمدكفحرخطلنقهوجشزيغصتضذ", "SBAMDKFHRCTLPQGWJIZYEONUV"), letter = w.in("حرف %s").replace("%s", l(en, "ن", "P")), me = w.in("أنا!"), team = w.in("فريقك"); Pic board = hive(all, 3, false);

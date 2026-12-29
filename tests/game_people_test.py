@@ -156,7 +156,7 @@ check("the banner's place is empty and takes no room and no focus until a view i
 prefs, base, play = src("GamePrefs.java"), src("GameActivity.java"), src("PhonePlay.java")
 check("«الشكل البسيط»: kept per TV, the full look by default", 'getBoolean("simple", false)' in prefs and 'putBoolean("simple", on)' in prefs)
 check("the switch stands beside the title, the remote reaches it with ▲ and leaves it with ▼, and it never has the first focus (that is the game played last)",
-      "TILES = 0" in hub and "private int sel, head;" in hub and "if (dy < 0) { head = SIMPLE; draw(); return true; }" in hub and "if (dy > 0) { head = TILES; draw(); }" in hub and "head = SIMPLE" not in hub.split("protected void onCreate")[1].split("onResume")[0]
+      "TILES = 0" in hub and "private int sel, head = TILES;" in hub and "if (dy < 0) { head = SIMPLE; draw(); return true; }" in hub and "if (dy > 0) { head = TILES; draw(); }" in hub and "head = SIMPLE" not in hub.split("protected void onCreate")[1].split("onResume")[0]
       and "return dark ? new int[] {SIMPLE, MOON, PALETTE}" in hub and 'setContentDescription(word + ": "' in hub)
 check("the choice covers the page, every game (one base reads it at every drawing) and the phones (the room, and the page a phone opens to join), also while they are in",
       "!GamePrefs.simple(this)" in hub and "private void look() { boolean simple = GamePrefs.simple(this); scene.on(!simple); if (phones != null) phones.room.simple(simple); }" in base and "scene.stop(); look();" in base

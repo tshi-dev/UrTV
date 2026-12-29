@@ -33,7 +33,7 @@ public final class SyncLookRun {
                     q.text == l.text && q.sub == l.sub && q.accent == l.accent && q.focus == l.focus && q.onFocus == l.onFocus && c.ownInk && q.light == l.light, key(q));
             String f = GlassStyle.focusStyle();
             check("on: the ring is the focus style's, " + at, "frame".equals(f) ? q.ring == l.accent && q.ringWidth == 4 : "glow".equals(f) ? q.ring == ((l.accent & 0xFFFFFF) | 0x80000000) && q.ringWidth == 6
-                    : q.ring == (l.ring != 0 ? l.ring : 0xFF000000 | l.focus) && q.ringWidth == 3 && (q.ring >>> 24) == 255, key(q));
+                    : q.ring == (0xFF000000 | l.focus) && q.ringWidth == 3 && (q.ring >>> 24) == 255, key(q));
             check("on: in a light look the cards are the white bar (a light fill, dark words), " + at, !light || (c.light == l.light && c.fill == b.fill), key(c));
         }
         // off, nothing chosen: each surface as it was before the switch

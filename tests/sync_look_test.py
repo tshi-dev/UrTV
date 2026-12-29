@@ -49,7 +49,7 @@ check("the apps bar: the band is the material's fill and line, its corner FavBar
       "GlassStyle.Material m = GlassStyle.material(lookNow, light, GlassStyle.BAR);" in apply and "dockBand.setColor(noGlass ? 0 : m.fill);" in apply and "trayRingColor = m.ring; trayRingPx = m.ringWidth;" in apply
       and "r.setStroke(trayRingW(), trayRing());" in apply and "band.setCornerRadius(bar(FavBar.RADIUS));" in main and "TILE_RADIUS = 16" in fav and "FavBar.FILL_" not in main and "FavBar.LINE_" not in main)
 check("the cards: HomeCard sends the material's fill and line, and with the switch on its ink (text, second text, accent); nothing of FavBar's and no strength of its own",
-      "return u + glassQuery(GlassStyle.material(lookNow, lightNow, GlassStyle.CARDS));" in hc and '"&hpanel=" + GlassStyle.rgba(m.fill) + "&hline=" + GlassStyle.rgba(m.line)' in hc
+      "return u + glassQuery(GlassStyle.material(lookNow, lightNow, surface))" in hc and "return withGlass(u, GlassStyle.CARDS); }" in hc and '"&hpanel=" + GlassStyle.rgba(m.fill) + "&hline=" + GlassStyle.rgba(m.line)' in hc
       and 'm.ownInk ? q + "&hink=" + GlassStyle.rgba(m.text) + "&hsub=" + GlassStyle.rgba(m.sub) + "&hacc=" + GlassStyle.rgba(m.accent) : q' in hc and "FavBar." not in hc.split("glassQuery")[1].split("create(")[0]
       and "GlassStyle.barPercent()" not in hc and "homeCard.look(lookNow); homeCard.light(light);" in apply)
 check("a change of the switch or of a surface repaints the home once (the key applyLook compares), like a touch of «اللون والتحكم»",
@@ -91,8 +91,8 @@ check("the update shots: the home in the glass, the graphite and the light look 
       'for spec in "glass dark on" "graphite dark on" "glass light on" "glass dark off"; do' in shots and 'shoot "after-home-sync-$1-$2-$3" sa.urtv.home/.DebugSnapShot sa.urtv.home/.MainActivity live' in shots
       and 'saver --es look "$1" --es lang ar --es appearance "$2" --es looksync "$3"' in shots)
 page = read(ROOT / "src/template.html")
-check("the page: html.hsync maps the cards' colours to the look's ink, html.hlt is a light look's; validated like the fill, all three or none",
-      "html.hsync .week{--sand:var(--hink);--dim:var(--hsub);--gold:var(--hacc);" in page and "if (ok(ink) && ok(sub) && ok(acc)) {" in page and "r.classList.add('hsync');" in page and "html.hlt .week li{color:var(--hink)}" in page)
+check("the page: html.hsync maps the cards' colours to the look's ink, html.hlt is a light look's (its cards are .dk: dark words, turned while a card has the focus, R-1383); validated like the fill, all three or none",
+      "html.hsync .week{--sand:var(--hink);--dim:var(--hsub);--gold:var(--hacc);" in page and "if (ok(ink) && ok(sub) && ok(acc)) {" in page and "r.classList.add('hsync');" in page and "html .week.dk li{color:var(--hink)}" in page and "const DARK_INK = /(^| )(hlt|inkd)( |$)/" in page)
 
 print(f"\n{failed} FAILED" if failed else "\nall sync look checks passed")
 sys.exit(1 if failed else 0)

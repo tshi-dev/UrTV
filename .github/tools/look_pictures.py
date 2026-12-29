@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "android/app/src/main/assets/presets"
-PHOTOS = {"tv": "t3dlLOhdEzs", "tvos": "LAj90eAXOZA", "family": "01u4zLK54tE", "calm": "uqAUg1zvMXQ", "clean": "WpOMM4uE-F8"}
+PHOTOS = {"tv": "t3dlLOhdEzs", "tvos": "LAj90eAXOZA", "family": "e5UUZcgQ5IU", "calm": "uqAUg1zvMXQ", "clean": "WpOMM4uE-F8"}
 SPORT = ROOT / "android/launcher/src/main/assets/scenes/saudi/riyadh.jpg"
 KEYS = ["tv", "couch", "tvos", "sport", "family", "calm", "clean"]
 SIZE, BEHIND, LIMIT, QUIET = (1120, 630), (640, 360), 700 * 1024, 122

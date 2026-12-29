@@ -5,6 +5,7 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hear, heard } from './our_letters.mjs';
 import { existsSync } from 'node:fs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DIST = process.env.URTV_DIST || path.join(ROOT, 'dist');
@@ -49,7 +50,7 @@ const SHOW = (id, name, when, ep) => ({ id, season: 2, number: ep, airdate: when
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const json = (r, j) => r.fulfill({ json: j, headers: { 'Access-Control-Allow-Origin': '*' } });
 const STOCKS = { '2222': { p: 27.45, v: 27.1, c: [27, 27.2, 27.45], at: NOW }, AAPL: { p: 231.4, v: 233, c: [233, 232, 231.4], at: NOW }, '1120': { p: 98.6, v: 98.6, c: [98, 98.6], at: NOW } };
-async function open(file, kinds, { data = true, state = 'before', width = 1548, height = 128, u = 1, extra = '', at = NOW, ink = '&hink=rgba(255,255,255,1)&hsub=rgba(255,255,255,0.8)' } = {}) {
+async function open(file, kinds, { data = true, state = 'before', width = 1548, height = 128, u = 1, extra = '', at = NOW, ink = '&hink=rgba(255,255,255,1)&hsub=rgba(255,255,255,0.8)', form = 'row=1&couch=1' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: Math.round(width * u), height: Math.round(height * u) }, deviceScaleFactor: 1, timezoneId: 'Asia/Riyadh' });
   if (data) await ctx.addInitScript(s => { try { localStorage.setItem('stocks:1120,2222,AAPL', JSON.stringify(s)); } catch (e) {} }, STOCKS);
   await ctx.route(/^https?:/, r => {
@@ -70,12 +71,13 @@ async function open(file, kinds, { data = true, state = 'before', width = 1548, 
   p.on('pageerror', e => errors.push(e.message));
   p.on('console', m => { if (m.type() === 'error' && /UrTV card/.test(m.text())) errors.push(m.text()); });
   await p.clock.setFixedTime(at);
-  await p.goto('file://' + path.join(DIST, file) + `#city=${file === 'tv.html' ? 'الرياض' : 'Riyadh'}&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&widget=1&live=1&row=1&couch=1&u=${u}${ink}&gap=0`
+  await p.goto('file://' + path.join(DIST, file) + `#city=${file === 'tv.html' ? 'الرياض' : 'Riyadh'}&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&widget=1&live=1&${form}&u=${u}${ink}&gap=0`
     + `&home_panel=${kinds}${data ? '&teams=136013&leagues=Saudi-Arabian Pro League&stocks=2222,AAPL,1120&tasks=' + encodeURIComponent(TASKS.join('\n')) : ''}` + extra);
   await p.waitForFunction(() => document.querySelector('html.ready'), null, { timeout: 8000 }).catch(() => {});
   await p.waitForTimeout(data ? 1100 : 600);
   await p.evaluate(() => { renderPanel(false); });
   await p.waitForTimeout(120);
+  if (/couch=1/.test(form)) await hear(p);   // the other looks' letters: our_letters.test.mjs
   const cards = await p.evaluate(() => {
     const out = [];
     for (const w of document.querySelectorAll('.mid .week')) {
@@ -234,17 +236,55 @@ for (const [file, kinds] of [['tv.html', 'nextprayer,nextmatch,hourly'], ['tv-en
 }
 {
   const { p, ctx } = await open('tv.html', 'nextprayer,nextmatch,hourly', {});
-  const r = await p.evaluate(() => { const o = () => CARDS.map(c => c.kind + ':' + c.i + ':' + liveRect(c.kind).split(',')[0]).join(' '); setLiveFocus(true, 'nextmatch'); couchHold('nextmatch'); const ring = getComputedStyle(CARDS[1].el).boxShadow, a = o(); couchSwap('nextmatch', 'hourly'); couchSwap('nextmatch', 'nobody'); const b = o(), held = document.querySelectorAll('.held.lf').length; couchHold(''); return { ring, a, b, held, left: document.querySelectorAll('.held').length }; });
+  const r = await p.evaluate(() => { const o = () => CARDS.map(c => c.kind + ':' + c.i + ':' + liveRect(c.kind).split(',')[0]).join(' '); setLiveFocus(true, 'nextmatch'); couchHold('nextmatch'); const s = getComputedStyle(CARDS[1].el), ring = s.backgroundColor + ' ' + s.boxShadow, a = o(); couchSwap('nextmatch', 'hourly'); couchSwap('nextmatch', 'nobody'); const b = o(), held = document.querySelectorAll('.held.lf').length; couchHold(''); return { ring, a, b, held, left: document.querySelectorAll('.held').length }; });
   const x = s => s.split(' ').map(v => v.split(':')[2]).join();
-  check('every card takes the focus, its ring drawn (inset, 4 px)', /inset/.test(r.ring) && /4px/.test(r.ring), r.ring);
+  check('every card takes the focus: a solid soft white block, no line', r.ring === 'rgb(238, 240, 242) none', r.ring);
   check('a card in the hand changes places with the next one: the places stay, the words and the focus go with their card', r.a.startsWith('nextprayer:0:') && r.b.replace(/:[^ ]*/g, '') === 'nextprayer hourly nextmatch' && / hourly:1:.* nextmatch:2:/.test(r.b) && x(r.a) === x(r.b) && r.held === 1 && r.left === 0, JSON.stringify(r));
   await ctx.close();
 }
 for (const file of ['tv.html', 'tv-en.html']) {   // R-1040: the owner's TV, UP from the apps to the stocks: the row's own rule for the two cards that open a page is as strong as the look's and stands later
   const { p, ctx } = await open(file, 'stocks,tasks,nextmatch', {});
-  const r = await p.evaluate(() => ['stocks', 'tasks', 'nextmatch'].map(k => { setLiveFocus(true, k); const c = CARDS.find(x => x.kind === k), s = getComputedStyle(c.el); return [k, c.el.className, s.boxShadow]; }));
-  check(`${file} the stocks and the tasks show their ring too, the same as every card's`, r.every(x => /inset/.test(x[2]) && /4px/.test(x[2]) && x[2] === r[2][2]), JSON.stringify(r));
+  const r = await p.evaluate(() => ['stocks', 'tasks', 'nextmatch'].map(k => { setLiveFocus(true, k); const c = CARDS.find(x => x.kind === k), s = getComputedStyle(c.el); return [k, c.el.className, s.backgroundColor + ' ' + s.boxShadow]; }));
+  check(`${file} the stocks and the tasks are the same block as every card`, r.every(x => x[2] === 'rgb(238, 240, 242) none'), JSON.stringify(r));
   await ctx.close();
+}
+// R-1383 (the owner's rule: no outlines): in every look of the home the card in focus is one solid block, far brighter (or, on pale glass, far darker) than the cards beside it, with every
+// word on it readable, no ring, no edge, no line, and nothing moves for it. The launcher makes it bigger (HomeCard.block; cards_pick_test.py)
+const GLASS = { dark: '&hpanel=rgba(42,46,53,0.549)&hline=rgba(255,255,255,0.161)&hink=rgba(238,240,242,1)&hsub=rgba(196,201,208,1)&hacc=rgba(238,240,242,1)',
+  light: '&hpanel=rgba(255,255,255,0.62)&hline=rgba(20,22,26,0.12)&hink=rgba(20,22,26,1)&hsub=rgba(58,62,70,1)&hacc=rgba(20,22,26,1)' };
+const LOOKS = [['couch', {}, 0], ['couch pale', { ink: '&hink=rgba(29,32,38,1)&hsub=rgba(29,32,38,0.75)' }, 1], ['couch big', { extra: '&big=1', height: 168 }, 0], ['couch column', { extra: '&col=1', width: 430, height: 428 }, 0],
+  ['classic', { form: 'tap=1&frost=1', ink: GLASS.dark, width: 1122, height: 540 }, 0], ['classic pale', { form: 'tap=1&frost=1', ink: GLASS.light, width: 1122, height: 540 }, 1],
+  ['strip', { form: 'tap=1&frost=1&row=1', ink: GLASS.dark, height: 260 }, 0], ['own ink', { form: 'tap=1&frost=1', ink: '&hpanel=rgba(255,255,255,0.141)&hline=rgba(255,255,255,0.278)', width: 1122, height: 540 }, 0], ['no glass', { form: 'tap=1', ink: '', width: 1122, height: 540 }, 0]];
+const see = k => {
+  const n = s => (s.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number), lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  const places = () => CARDS.filter(c => c.el.offsetParent).map(c => { const b = c.el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round).join(); }).join(' ');
+  const c = CARDS.find(x => x.kind === k), was = places(), said = setLiveFocus(true, k), e = c.el, s = getComputedStyle(e), big = getComputedStyle(e, '::before');
+  const fill = document.documentElement.classList.contains('big') ? big.backgroundColor : s.backgroundColor, L = lum(n(fill)), low = [];
+  for (const x of e.querySelectorAll('*')) {
+    const q = getComputedStyle(x);
+    if (!x.getClientRects().length || ![...x.childNodes].some(t => t.nodeType === 3 && t.textContent.trim()) || x.closest('.micmark,svg,.alb')) continue;
+    let ground = null, o = 1; for (let y = x; y !== e; y = y.parentElement) { const g = n(getComputedStyle(y).backgroundColor); if (!ground && g.length < 4 && getComputedStyle(y).backgroundColor !== 'rgba(0, 0, 0, 0)') ground = g; o *= +getComputedStyle(y).opacity; }
+    const t = n(q.color), G = ground || n(fill), a = (t[3] === undefined ? 1 : t[3]) * o, l = lum(t.slice(0, 3).map((v, i) => v * a + G[i] * (1 - a))), g = lum(G), r = (Math.max(l, g) + .05) / (Math.min(l, g) + .05);
+    if (r < (/past/.test(x.className + x.parentElement.className) || o < 1 ? 3 : 4.5)) low.push([x.className, x.textContent.trim().slice(0, 16), q.color, +r.toFixed(2)]);
+  }
+  const lines = [s, big, getComputedStyle(e, '::after')].filter(q => q.boxShadow !== 'none' || q.outlineStyle !== 'none' && parseFloat(q.outlineWidth) || ['Top', 'Right', 'Bottom', 'Left'].some(z => parseFloat(q['border' + z + 'Width']) && q['border' + z + 'Style'] !== 'none' && !/, 0\)$/.test(q['border' + z + 'Color']))).length;
+  const mine = lum(n(fill)), beside = CARDS.filter(x => x !== c && x.el.offsetParent).map(x => getComputedStyle(x.el).backgroundColor).filter(x => n(x).length < 4), still = places() === was;
+  setLiveFocus(false, k);
+  return { fill, said, low, lines, beside, still, mine, back: getComputedStyle(e).backgroundColor };
+};
+for (const file of ['tv.html', 'tv-en.html']) for (const [look, o, pale] of LOOKS) {
+  const bad = [];
+  for (let i = 0; i < KINDS.length; i += 3) {
+    const set = KINDS.slice(i, i + 3), { p, ctx, errors } = await open(file, set.join(','), { state: i % 2 ? 'live' : 'before', ...o });
+    for (const k of set) {
+      if (!await p.evaluate(k => !!liveRect(k), k)) continue;   // turned out of the strip: no focus there
+      const r = await p.evaluate(see, k), want = pale ? 'rgb(30, 33, 38)' : 'rgb(238, 240, 242)';
+      if (r.fill !== want || r.low.length || r.lines || r.beside.length || !r.still || r.back === want || r.said !== (/big/.test(look) ? '' : pale ? '#1E2126' : '#EEF0F2') || errors.length) bad.push([k, r, errors]);
+      if (SHOTS && i === 0) { await p.evaluate(k => { setLiveFocus(true, k); }, k); await shot(p, `focus-${file.replace('.html', '')}-${look.replace(' ', '-')}-${k}`); }
+    }
+    await ctx.close();
+  }
+  check(`${file} «${look}»: every card in focus is one solid block, its words read, no line round it, nothing moves, the others stay glass`, !bad.length, JSON.stringify(bad).slice(0, 3000));
 }
 // a card's small picture: the day's arc, the next hours, a share's line; the words they stand for are in cardWords for the launcher, and back in the card where a picture does not fit
 for (const file of ['tv.html', 'tv-en.html']) for (const u of [1, 2 / 3]) for (const pale of [false, true]) {
@@ -298,6 +338,7 @@ for (const file of ['tv.html', 'tv-en.html']) {
   check(`${file} without #gallery=1 there are three cards, as always`, q.cards.length === 3, String(q.cards.length));
   await q.ctx.close();
 }
+check('every word of every page opened here is in our letters (R-1368)', !heard.size, [...heard].slice(0, 8).join(' | '));
 await browser.close();
 console.log(failed ? failed + ' failed' : 'all passed');
 process.exit(failed ? 1 : 0);

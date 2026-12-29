@@ -2,7 +2,6 @@ package sa.urtv.home;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -107,7 +106,7 @@ final class WatchNotice {
         t.setTextColor(color);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
         t.setSingleLine(true);
-        t.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        t.setTypeface(OurFace.of(c, bold ? OurFace.MEDIUM : OurFace.REGULAR));   // R-1368
         return t;
     }
 }

@@ -44,6 +44,7 @@ const SPW = {noToday:'فرقك ما تلعب اليوم', next:'القادمة: 
 .sps{font-size:.78em;opacity:.8}
 .spbx{display:grid;gap:.4em;margin-top:.5em}
 .spbox{border:1px solid transparent;border-radius:.55em;background:rgba(255,255,255,.1);padding:.35em .3em;text-align:center;min-width:0}
+.week li .spbox .sps{display:block;white-space:normal;line-height:1.25;max-width:none;overflow:visible;padding:0;margin:0}
 .spbox b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spbox.on{background:#EBC77F;color:#1A1712}.spbox.on .sps{color:#4A3F2A;opacity:1}
 .sprow{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:.6em;padding:.18em .5em}
@@ -80,9 +81,9 @@ html.widget #spkick.out{transform:translateY(-130%)}
 html.row #spkick{top:0;bottom:0;left:0;right:0;border-radius:inherit;display:flex;flex-direction:column;justify-content:center;padding:0 1em}
 html.row #spkick .kt{display:none}html.row #spkick .km{margin:0}html.row #spkick .kb{position:absolute;bottom:0;left:0;right:0;margin:0}
 /* a light look on the home («نظيف»، «رملي»، «شفق»: html.hlt): the boxes, the time bar and a white half of a club's colours keep an edge on white, the live minute a darker red */
-html.hlt .week .spbox{background:rgba(0,0,0,.06)}html.hlt .week .spbox.on{background:#EBC77F}
-html.hlt .week .spbar{background:rgba(0,0,0,.1)}html.hlt .week .splive{color:#B3261E}
-html.hlt .week .spband,html.hlt .week .spsw,html.hlt .week .spfm i{box-shadow:0 0 0 1px rgba(0,0,0,.22)}`;
+html .week.dk .spbox{background:rgba(0,0,0,.06)}html .week.dk .spbox.on{background:#EBC77F}
+html .week.dk .spbar{background:rgba(0,0,0,.1)}html .week.dk .splive{color:#B3261E}
+html .week.dk .spband,html .week.dk .spsw,html .week.dk .spfm i{box-shadow:0 0 0 1px rgba(0,0,0,.22)}`;
   oldStyle(st);
   document.head.appendChild(st);
 })();
@@ -205,7 +206,7 @@ function spNextmatches(now){
   if(!games.length) return {rows: [`<li class="spr spf">${SPW.noNext}</li>`, `<li class="spc">${SPW.noNext}</li>`]};
   const box = ({id, ev}) => { const home = String(ev.idHomeTeam) === id, k = fbKick(ev);
     return `<div class="spbox">${spBand(id)}<b>${esc(teamAr(home ? ev.strHomeTeam : ev.strAwayTeam, id))}</b><span class="sps">× ${esc(home ? spName(ev, 'Away') : spName(ev, 'Home'))}</span>`
-      + `<b>${esc(fbDayWord(fbDayOf(k)))}</b><b>${fbClock(k)}</b><span class="sps">${esc(fbRound(ev))}</span><span class="sps">${home ? SPW.home : SPW.away}</span></div>`; };
+      + `<b>${esc(fbDayWord(fbDayOf(k)))}</b><b>${fbClock(k)}</b><span class="sps">${esc(fbRound(ev)).replace(/ (\S*[\d٠-٩]\S*)$/, '\u00a0$1')}</span><span class="sps">${home ? SPW.home : SPW.away}</span></div>`; };
   const f = games[0];
   return {rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${games.length},1fr)">${games.map(box).join('')}</div></li>`,
     `<li class="spc"><b>${esc(spName(f.ev, 'Home'))} × ${esc(spName(f.ev, 'Away'))}</b><span class="sps">${esc(spWhen(fbKick(f.ev)))}</span></li>`]};
@@ -976,7 +977,7 @@ function spTops(n){
 html.fb-light #fs{--fi:#14161A;--fs:#3A3E46;--sc:rgba(247,246,244,.92);--sg:rgba(244,243,241,.12);--st:rgba(244,243,241,.42);--sm:rgba(20,22,26,.1)}
 /* #glass=1 (the home of 4.4): the launcher draws the cards' ground, soft glass over its own photo, and the shade (SportGlass): here only the words, and the card with the focus. They come together (fsBox) */
 html.fsgl #fs{opacity:0}html.fsgl #fs.on{opacity:1;transition:opacity .2s}html.fsgl.lowram #fs.on{transition:none}
-html.fsgl .fscd:not(.f){background:none}html.fsgl #fs-sh{display:none}
+html.fsgl .fscd:not(.f){background:none;--fi:#fff;--fs:rgba(255,255,255,.9);text-shadow:0 1px calc(var(--u)*10) rgba(20,16,40,.35)}html.fsgl.lowram .fscd{text-shadow:none}html.fsgl #fs-sh{display:none}
 #fs-sh{position:absolute;top:0;right:0;left:0;height:calc(var(--u)*832);background:linear-gradient(var(--st),var(--sg) 45%,var(--sg) 76%,transparent)}
 .fscd{position:absolute;box-sizing:border-box;background:var(--sc);border-radius:calc(var(--u)*36);overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1);font-size:calc(var(--u)*33*var(--b))}
 html.lowram .fscd{transition:none}
@@ -1005,7 +1006,7 @@ html.fb-light .fscd.f{background:#1B1D21;--fi:#F6F4EE;--fs:rgba(246,244,238,.76)
 .fsq{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--u)*46*var(--c));font-weight:500;line-height:1.35}
 .fsq small{font-size:calc(var(--u)*32*var(--b));font-weight:400;color:var(--fs);margin-top:calc(var(--u)*10)}
 #fs .fsq .cr{width:calc(var(--u)*150);height:calc(var(--u)*150);object-fit:contain;margin-bottom:calc(var(--u)*22)}
-#fs-mt .srcl{position:absolute;bottom:calc(var(--u)*14);left:calc(var(--u)*30);font-size:calc(var(--u)*16)}
+#fs-mt .srcl{position:absolute;bottom:calc(var(--u)*14);left:calc(var(--u)*30);font-size:calc(var(--u)*16);opacity:.86}
 html[dir=ltr] #fs-mt .srcl{left:auto;right:calc(var(--u)*30)}
 .fsb{padding:calc(var(--u)*20) calc(var(--u)*18) 0}
 .fsb h3{display:flex;align-items:baseline;justify-content:space-between;margin:0;padding:0 calc(var(--u)*14);height:calc(var(--u)*var(--hd));font-size:calc(var(--u)*32*var(--b));font-weight:500;line-height:1.3;white-space:nowrap}
@@ -1202,6 +1203,7 @@ function fsFit(root){
     [1, .9, .8, .72, .64, .56, .5].some(k => { x.style.fontSize = at * k + 'px'; const tall = x.scrollHeight - .3 * at * k;   // without the room for the dots (R-1205)
       return x.scrollWidth <= x.clientWidth + 1 && tall <= max && (k < .8 || big || tall < at * k * 1.9); });
   });
+  root.querySelectorAll('.fsr,.fsv').forEach(r => { const n = [...r.querySelectorAll('.nm')], k = Math.min(...n.map(x => parseFloat(x.style.fontSize))); n.forEach(x => { const s = parseFloat(x.style.fontSize); x.style.fontSize = Math.min(s, r.className === 'fsv' ? k : Math.max(k, .72 * s)) + 'px'; }); });   // R-1424 two clubs, one size: their names stand on one line (in a small row, beside a very long name, the short one stays large enough to read)
   const m = root.querySelector('#fs-mt'), two = [...m.querySelectorAll('.fst .nm')];   // the two names one height, so the two crests stand level
   two.forEach(x => { x.style.minHeight = x.style.marginBottom = ''; });
   const high = Math.max(0, ...two.map(x => x.offsetHeight));
@@ -1220,6 +1222,7 @@ function fsLarge(m){
     if(big && big.naturalWidth && !big.isConnected){ big.className = i.className; big.alt = ''; i.parentNode.replaceChild(big, i); return; }   // it came before: the same picture stands at once, nothing is asked again
     const b = FS.big[u] = new Image();
     b.dataset.l = 1;
+    b.dataset.c = i.dataset.t;   // R-1421: whose it is, for its light (data-t would have it filled with the small copy)
     b.decoding = 'sync';
     b.onload = () => { if(i.isConnected){ b.className = i.className; b.alt = ''; i.parentNode.replaceChild(b, i); } };
     b.onerror = () => { delete FS.big[u]; setTimeout(() => { delete i.dataset.l; }, 60000); };   // R-1137: it did not come (the TV started with no network): asked for again a minute later

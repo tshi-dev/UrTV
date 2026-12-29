@@ -7,7 +7,7 @@ window.urHow = (function () {
   var P = W.s.p, BEATS = W.s.b, still = /\bsm\b/.test(H.className) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var box, body, step = 0, beat = 0, timer = 0, again = 0, all = false, from;
   // the page of «الأسرع» has the digits of the TV (LATIN), the page of the other games those of its language
-  function num(n) { n = String(n); return AR && window.LATIN !== true ? n.replace(/\d/g, function (d) { return String.fromCharCode(1632 + +d); }) : n; }
+  function num(n) { n = String(n); return AR && window.LATIN !== true ? n.replace(/(\d)\.(?=\d)/g, '$1٫').replace(/\d/g, function (d) { return String.fromCharCode(1632 + +d); }) : n; }
   function el(tag, cls, kids, at) {
     var e = document.createElement(tag); if (cls) e.className = cls; if (at) for (var k in at) e.setAttribute(k, at[k]);
     (kids == null ? [] : [].concat(kids)).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e;

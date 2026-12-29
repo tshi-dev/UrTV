@@ -24,7 +24,7 @@ def body(src, head):
 act, hook, trial, eng = ((D / f"{n}.java").read_text(encoding="utf-8") for n in ("SetupActivity", "SetupHook", "TrialActivity", "SetupEngine"))
 end = body(act, "private final class EndLook implements Runnable {")
 check("R-1001: the end page reads its facts on a thread, never with the page", "SetupHook.endFacts(app);" in end and '"end-facts").start();' in end and end.index("new Thread(") < end.index("SetupHook.endFacts(app);") and act.count("SetupHook.endFacts(") == 1)
-check("R-1001: the page's first sentence and its home row ask more than Android's name for Home", "SetupHook.oursIsDefault(this) || SetupHook.oursWanted(this)" in act and "f.ours(missed)" in end and "oursIsDefault" not in end)
+check("R-1001: the page's first sentence and its home row ask more than Android's name for Home", "named = SetupHook.oursIsDefault(this), wanted = SetupHook.oursWanted(this), ours = named || wanted;" in act and "f.ours(missed)" in end and "oursIsDefault" not in end)
 check("R-1001: looked at again while the page is in front, and at once when it comes back", "left > 0 ? 1000 : 5000" in end and "!resumedNow" in end and "if (endLook != null) endLook.run();" in body(act, "@Override protected void onResume() {")
       and "RESULT_RECHECK = 10;" in act and "endLook = null;" in body(act, "private void clear() {"))
 check("R-1001: the apps' row is one of them (the rescue may have given all back)", "apps.setText(f.off == 0 ?" in end and "stillOff(c)" in body(hook, "static EndFacts endFacts(Context c) {") and "A11yHeal.listed(c)" in body(hook, "static EndFacts endFacts(Context c) {") and "getApplicationInfo(p, 0).enabled) n++;" in body(hook, "private static int stillOff(Context c) {"))
@@ -32,6 +32,8 @@ check("R-1001: «كل شي اشتغل» never stands beside an add-on that stopp
 check("R-1002: one floor for the WebView: the setup's, the computer's and the page's own test say 58", "MIN_WEBVIEW = 58" in eng and re.search(r"^MIN_WEBVIEW = 58$", (ROOT / "optimize/precheck.py").read_text(encoding="utf-8"), re.M)
       and "chrome58.tsv" in (ROOT / "tests/old_webview.test.mjs").read_text(encoding="utf-8"))
 grid = body(trial, "private final class Grid extends View {")
+two = act[act.index("LinearLayout both = row();"):act.index("add(both, dp(8));")]
+check("R-1393: the end page's two buttons are of one width, the gap between them in the middle", "both.addView(ok, share(1, " in two and "both.addView(undo, share(1, dp(12)));" in two and "1.3f :" not in two)
 check("R-1003: the trial's square is a whole white one, bigger, with no line round it", "Style.STROKE" not in trial and "here ? Color.WHITE : gold ? GOLD : REST" in grid and "x - grow, y - grow, x + w + grow, y + w + grow" in grid)
 check("R-1003: on the gold square the gold stays, with dark ink on it", "if (!here || !gold) continue;" in grid and "p.setColor(INK);" in grid)
 check("R-1003: the words say the same square, in both languages", 'S.t("حرّك المربع الأبيض للمربع الذهبي، واضغط اختيار.")' in trial and "Move the white square to the gold square" in (ROOT / "i18n/en/setup.tsv").read_text(encoding="utf-8") and "الإطار الأبيض" not in trial)
@@ -76,6 +78,8 @@ for key, want, words in (
         ("no-addon", "true/false", "no add-on on the TV: nothing said of it"),
         ("webview", "true false false", "R-1002: «waiting for an update» only for the reason that asks for one, not for a TV that did not say its version"),
         ("back", "0", "it came back: the count starts again"),
+        ("loop", "0" * 32, "R-1385: on no TV does the page build itself again while nothing changes (it did every second where Home is meant to be ours, Android names another and the add-on is off)"),
+        ("turned", "1 2 0 2", "... the add-on turned on: the page follows at the second look that says so; one look alone moves nothing"),
         ("ends", "fine/true/0 fine/false/1 bad/false/2 bad/false/2 fine/false/2 fine/false/1", "R-1004: only the ticked apps failed: the setup is done, with a word about them; any other step that failed stays «ما خلصنا»")):
     check(words, g.get(key) == want, g.get(key, run.stderr[-600:]))
 print("\nall end page checks passed" if not failed else f"\n{failed} failed")

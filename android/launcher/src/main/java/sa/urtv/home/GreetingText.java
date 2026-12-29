@@ -32,7 +32,12 @@ final class GreetingText {
     /** PR #45 (AlaaAlmasri): the greeting with the person's name after it, «صباح الخير، علاء»; no name (the default) is the greeting alone. The name is isolated (it may be Latin letters in an Arabic line). */
     static String withName(String greeting, String name) {
         String clean = name == null ? "" : name.trim();
-        return clean.isEmpty() ? greeting : S.t("%s، %s", greeting, "\u2068" + clean + "\u2069");
+        return clean.isEmpty() ? greeting : S.t("%s، %s", greeting, isolate(clean));
+    }
+
+    /** A name in a line may be in the other language's letters (a city or a person): it keeps its own direction and leaves the line's alone. R-1379: English with an Arabic city read «Clear sky in 17 ,الرياض°» */
+    static String isolate(String name) {
+        return name == null || name.isEmpty() ? "" : "\u2068" + name + "\u2069";
     }
 
     /** Open-Meteo's WMO weather code, as a short phrase that goes before «في المدينة». */
@@ -96,7 +101,7 @@ final class GreetingText {
     /** «سماء صافية في الرياض، ٣١°» (no «·» beside a digit: the TV's font draws it as ٠); a code we have no word for gives just «الرياض، ٣١°»; dust (0 when unknown) is told beside the sky: «سماء صافية وغبار في الرياض، ٣٥°». */
     static String weather(int code, double dust, String city, double temp, boolean latin) {
         String sky = skyWord(code, dust);
-        String place = sky.isEmpty() ? city : S.t("%s في %s", sky, city);
+        String place = sky.isEmpty() ? isolate(city) : S.t("%s في %s", sky, isolate(city));
         return place + S.t("، ") + digits(Math.round(temp) + "°", latin);
     }
 

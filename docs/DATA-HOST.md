@@ -26,6 +26,33 @@ The apps and the page read the new place first and the old branch second, with o
   when the maintainer says so, at least three months after the apps that read urtv-data are out.
 - A file moved to urtv-data keeps its form; a breaking change gets a new file name (old apps keep reading the old one).
 
+## The last door: data.urtv.tv (4.4)
+
+GitHub's two addresses are one company's one host. When it does not answer a TV, `https://data.urtv.tv/<folder in urtv-data>` does: the same files,
+a copy a few hours old, served by Cloudflare Pages from urtv-data's branch `mirror` (its `docs/SERVING.md`).
+
+- Asked **only** when every address at GitHub failed: no connection, a timeout, 403, 429, 5xx, or a page instead of JSON (a sign-in page with a
+  200). A 404 at any of them is an answer and the copy is not asked: it can have no file that urtv-data has not.
+- Time in the apps (background threads): the two GitHub addresses share the call's deadline as before; the last door gets what is left of it, at least
+  2 s and a quarter of the deadline. With every host silent a call takes up to a quarter longer than before; the markets page, which waits, has a shorter deadline (as long in all as before).
+- Time in the page: a file with two addresses at GitHub takes no longer than before (24 s when nobody answers): the last door's third of one address's
+  time comes out of the second address's. The card's prices and currencies are asked side by side. The school calendar (one address, nothing waits for it) may take 20 s, not 15.
+- Never backwards: its files may be older than what the TV holds. In the apps `DataHost.stale` decides for every caller that saves (the markets' files, the
+  league catalogue, `ContentFile`), in the page `olderCopy` (`loadFx` for the rates): an older `updated` is not taken. Where that cannot tell (no `updated`, or the
+  same day without an hour) the apps keep a copy that is under a day old. The games' files have no `updated` and are asked for only when the kept one is three days old.
+- Not the quiz: its bank does not say its revision, and `rev.txt` may be newer than the copy. `QuizBank` takes no bank from the last door.
+- When it fails too, the caller hears what GitHub said.
+
+It goes with every reader of `DataHost.get`, `DataHost.cached`, `ContentFile` and the page's `fetchData`: the leagues, archive, catalogue, games,
+markets, stations, notices, devices, seasonal packs, prayer corrections, the games' release, the doctor offer and the school calendar (home and page).
+Not with it: the quiz's bank (above), the scenes and the home's cut-outs (`SceneDownload`, `PhotoGlass`: their own calls, with jsDelivr, another company, as second
+address), the page's cut-outs (pictures the WebView loads by itself; without one the photo is whole), the question packs (`GamePackStore`: urtv-data's
+`main`, not its `data`, so the copy has none), the honours (`data-honours`), photos and the page itself (tshi-dev/UrTV, not urtv-data).
+
+**Android 5, 6 and 7.0** (checked 29 Dec 2026 with the certificates those versions ship): they do not trust raw.githubusercontent.com any more (its
+chain ends at ISRG Root X1, which Android has from 7.1.1), and they do trust urtv.tv (Google Trust Services, cross-signed by GlobalSign
+Root CA; that cross-signature ends on 28 Jan 2028). For those TVs the last door is the only one that opens.
+
 ## Hand-edited content (4.3.3)
 
 Four small files of urtv-data's branch `data`, edited by hand in its `content/` and checked there before they are published. The apps keep

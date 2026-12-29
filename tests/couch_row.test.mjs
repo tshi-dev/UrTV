@@ -63,7 +63,7 @@ for (const file of ['tv.html', 'tv-en.html']) {
     JSON.stringify([cur.asr, inWin.cds, inWin.next]));
 }
 // 4.4 beta 4 (the owner: «كنبة» as couch-tv, the big clock always centred): the strip is 208 px at 1080p and 139 at 720p (CardBox.row); the cards fill it
-// less 6.25vh above and below (182 of 208), the same height, inside the box at 720p too; the focus is a 3% scale and a short shadow, no ring
+// less 6.25vh above and below (182 of 208), the same height, inside the box at 720p too; the focus is a 3% scale on a solid block, no ring
 for (const [w, h] of [[1676, 208], [1117, 139]]) {
   const s = await page('tv.html', w, h, 'panel=prayers&home_panel=prayers,verse&row=1');
   const top = Math.round(h * .0625), bot = h - top;
@@ -73,7 +73,9 @@ for (const [w, h] of [[1676, 208], [1117, 139]]) {
 {
   const css = (await import('node:fs')).readFileSync(path.join(ROOT, 'src/template.html'), 'utf8');
   const rule = css.split('\n').find(l => l.includes('html.row.widget .week.lf,')) || '';
-  check('the strip\'s focus: a 3% scale and a short shadow, no ring', /transform:scale\(1\.03\)/.test(rule) && /box-shadow:0 4px 10px/.test(rule) && !/inset/.test(rule), rule);
+  const block = css.split('\n').find(l => l.includes('html.widget .week.week.week.week.lf{')) || '';
+  check('the strip\'s focus: a 3% scale on a solid block, no ring (owner rule, no outlines: R-1383)', /transform:scale\(1\.03\)/.test(rule) && !/inset|border|outline/.test(rule)
+    && /background:var\(--fblock\)!important/.test(block) && /box-shadow:none!important/.test(block) && /border-color:transparent!important/.test(block), rule + block);
 }
 // 4.4 beta 4 SideCards: #side=1 is one column of 340 x 434 (1080p) or 227 x 289 (720p); A's two and B's three cards one under another, inside it
 for (const [w, h, cards] of [[340, 434, 'nextprayer,hourly'], [340, 434, 'nextprayer,hourly,nextmatch'], [227, 289, 'nextprayer,hourly,nextmatch']]) {

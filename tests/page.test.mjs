@@ -2784,7 +2784,7 @@ for (const [width, height] of [[1920, 1080], [1280, 720], [960, 540]]) {
   const hosts = [...new Set(asked.map(u => new URL(u).host))].sort();
   const forecast = asked.filter(u => /api\.open-meteo\.com\/v1\/forecast/.test(u));
   check('smart card: only the requests of the cards it shows (prayers, matches, the forecast with its hours), one forecast request',
-    hosts.every(h => ['api.aladhan.com', 'www.thesportsdb.com', 'api.open-meteo.com', 'raw.githubusercontent.com', 'api.coingecko.com', 'query1.finance.yahoo.com'].includes(h) || /thesportsdb\.com$/.test(h))
+    hosts.every(h => ['api.aladhan.com', 'www.thesportsdb.com', 'api.open-meteo.com', 'raw.githubusercontent.com', 'data.urtv.tv' /* GitHub is cut here: its files' last door */, 'api.coingecko.com', 'query1.finance.yahoo.com'].includes(h) || /thesportsdb\.com$/.test(h))
     && forecast.length === 1 && /hourly=/.test(forecast[0]) && !asked.some(u => /air-quality|tvmaze|wikidata/.test(u)), asked.join(' '));
   await o.ctx.close();
 }
@@ -3742,9 +3742,10 @@ const liveRead = (p, style) => p.evaluate(() => {
   return { kinds: CARDS.map(c => c.kind), live: CARDS.map(c => c.el.classList.contains('live')), lf: CARDS.map(c => c.el.classList.contains('lf')),
     marks: CARDS.map(c => c.el.querySelectorAll('.micmark').length), cards: CARDS.map(c => box(c.el)),
     mark: CARDS.map(c => { const m = c.el.querySelector('.micmark'); return m ? box(m) : null; }), hd: CARDS.map(hdText),
-    shadow: CARDS.map(c => getComputedStyle(c.el).boxShadow), rect: liveRect(), mid: document.querySelector('.mid').getBoundingClientRect().height,
+    shadow: CARDS.map(c => getComputedStyle(c.el).boxShadow), fill: CARDS.map(c => getComputedStyle(c.el).backgroundColor), rect: liveRect(), mid: document.querySelector('.mid').getBoundingClientRect().height,
     shown: CARDS.map(c => { const m = c.el.querySelector('.micmark'); return m ? getComputedStyle(m).display : 'none'; }) };
 });
+const BLOCK = /^rgb\((238, 240, 242|30, 33, 38)\)$/;   // R-1383: the focus is a whole solid block, soft white (or dark, on pale glass)
 for (const [cards, W] of [['tasks', 1920], ['tasks,prayerrow,hourly', 1920], ['prayerrow,tasks,hourly', 1920], ['prayerrow,hourly,tasks', 1920],
                           ['prayerrow,tasks,hourly', 960], ['prayerrow,hourly,tasks', 1280], ['verse,tasks', 1280]]) {
   for (const style of ['current', 'glass1', 'dark3']) {
@@ -3766,16 +3767,16 @@ for (const [cards, W] of [['tasks', 1920], ['tasks,prayerrow,hourly', 1920], ['p
     const f1 = await liveRead(on.p);
     await on.p.evaluate(() => setLiveFocus(false));
     const f0 = await liveRead(on.p);
-    check(`${tag}: setLiveFocus(true) rings the «المهام» card inside its own box and no other; (false) takes it off`,
-      f1.lf[at] && f1.lf.filter(Boolean).length === 1 && /inset/.test(f1.shadow[at]) && !f0.lf.some(Boolean) && f0.shadow[at] === a.shadow[at]
-      && JSON.stringify(f1.cards) === JSON.stringify(a.cards), JSON.stringify([f1.lf, f1.shadow[at], f0.lf]));
+    check(`${tag}: setLiveFocus(true) makes the «المهام» card one solid block, with no line round it (R-1383), and no other; (false) takes it off`,
+      f1.lf[at] && f1.lf.filter(Boolean).length === 1 && BLOCK.test(f1.fill[at]) && f1.shadow[at] === 'none' && f1.fill.filter(x => BLOCK.test(x)).length === 1 && !f0.lf.some(Boolean) && f0.shadow[at] === a.shadow[at] && f0.fill[at] === a.fill[at]
+      && JSON.stringify(f1.cards) === JSON.stringify(a.cards), JSON.stringify([f1.lf, f1.fill, f1.shadow[at], f0.lf]));
     await off.p.evaluate(() => setLiveFocus(true));
     const nf = await liveRead(off.p);
-    check(`${tag}: without live=1 the ring call does nothing`, !nf.lf.some(Boolean));
+    check(`${tag}: without live=1 the focus call does nothing`, !nf.lf.some(Boolean));
     await on.ctx.close(); await off.ctx.close();
   }
 }
-{   // the stocks card is a button too (OK opens «الأسواق»): the ring and no mark; with no kind, the calls still mean «المهام» (an older launcher)
+{   // the stocks card is a button too (OK opens «الأسواق»): the focus and no mark; with no kind, the calls still mean «المهام» (an older launcher)
   for (const cards of ['stocks', 'tasks,stocks', 'prayerrow,stocks,hourly']) {
     const on = await homeCards(cards, 1920, { extra: LIVE_EXTRA + '&live=1' }), off = await homeCards(cards, 1920, { extra: LIVE_EXTRA });
     const a = await liveRead(on.p), b = await liveRead(off.p);
@@ -3794,8 +3795,8 @@ for (const [cards, W] of [['tasks', 1920], ['tasks,prayerrow,hourly', 1920], ['p
     const f2 = await liveRead(on.p);
     await on.p.evaluate(() => setLiveFocus(false, 'stocks'));
     const f0 = await liveRead(on.p);
-    check(`${tag}: setLiveFocus(true, 'stocks') rings it alone; setLiveFocus(true) rings «المهام» alone; false takes it off`,
-      f1.lf[at] && f1.lf.filter(Boolean).length === 1 && /inset/.test(f1.shadow[at]) && !f2.lf[at] && f2.lf.filter(Boolean).length === (tk < 0 ? 0 : 1)
+    check(`${tag}: setLiveFocus(true, 'stocks') makes it alone the solid block, no line round it; setLiveFocus(true) «المهام» alone; false takes it off`,
+      f1.lf[at] && f1.lf.filter(Boolean).length === 1 && BLOCK.test(f1.fill[at]) && f1.shadow[at] === 'none' && !BLOCK.test(f2.fill[at]) && !f2.lf[at] && f2.lf.filter(Boolean).length === (tk < 0 ? 0 : 1)
       && !f0.lf.some(Boolean), JSON.stringify([f1.lf, f2.lf, f0.lf]));
     const nb = await off.p.evaluate(() => CARDS.some(c => c.el.classList.contains('tap')));
     check(`${tag}: without live=1 it is no button`, !nb);

@@ -4,6 +4,7 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hear, heard } from './our_letters.mjs';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DIST = process.env.URTV_DIST || path.join(ROOT, 'dist');
@@ -46,6 +47,7 @@ async function open(at, hash, { en = false, width = 1920, height = 1080, home = 
   await p.clock.runFor(1000);
   if (/school=1/.test(hash) && part === null && (+at.slice(11, 13) + 3) % 24 > 3) for (let i = 0; i < 150 && !await p.evaluate(() => !!MORNING); i++) await new Promise(r => setTimeout(r, 100));   // its file comes in real time, which a busy PC has little of
   await p.clock.runFor(100);
+  await hear(p);
   return { p, ctx, errors, asked, tick: ms => p.clock.runFor(ms), key: k => p.evaluate(k => reminderKey(k), k), said: () => p.evaluate(() => __c.splice(0).join(',')), asks: () => p.evaluate(() => __q.splice(0)),
     set: o => p.evaluate(o => Object.assign(H, o), o), read: () => p.evaluate(() => {
       const e = document.querySelector('.scm'), q = c => e.querySelector(c), seen = x => getComputedStyle(x).display !== 'none';
@@ -241,5 +243,6 @@ await seen('another build\'s code is never run', '06:18', ON, (r, o) => r === nu
   check('a clock that was put back: asked anew, the page goes', await o.read() === null);
   await o.ctx.close();
 }
+check('every word of every page opened here is in our letters (R-1368)', !heard.size, [...heard].slice(0, 8).join(' | '));
 await browser.close();
 process.exit(failed ? 1 : 0);

@@ -223,8 +223,22 @@ final class Prefs {
         // R-403: forced to the disk at once, and kept (a power cut right after the choice lost the queued apply()); off the UI thread (a key press calls this)
         final String fTz = tz, fCode = code;
         final Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
-        try { new Thread(() -> { try { sp.edit().commit(); CityKeep.save(app, name, lat, lon, fTz, fCode); } catch (RuntimeException ignored) { } }, "city-keep").start(); }
+        try { new Thread(() -> { try { sp.edit().commit(); CityKeep.save(app, name, lat, lon, fTz, fCode); if (builtin == null) CityEnglish.find(englishKeep(), new String[] {name, lat, lon}); } catch (RuntimeException ignored) { } }, "city-keep").start(); }
         catch (RuntimeException ignored) { }
+    }
+
+    /** where CityEnglish keeps its line: a file of its own, so no copy of the settings carries it to another city */
+    private CityEnglish.Keep englishKeep() {
+        final SharedPreferences k = ctx.getSharedPreferences("city_english", Context.MODE_PRIVATE);
+        return new CityEnglish.Keep() {
+            @Override public String get() { return k.getString("line", null); }
+            @Override public void put(String line) { k.edit().putString("line", line).apply(); }
+        };
+    }
+    /** a place of the search list, chosen with the English name it has there */
+    void setCity(String[] row) {
+        CityEnglish.chosen(englishKeep(), row, row[4]);
+        setCity(row[0], row[1], row[2], row[3], row[5]);
     }
 
     /** Also migrates pre-world built-in cities without guessing from a shared time zone. */
@@ -697,6 +711,26 @@ final class Prefs {
     /** 4.4 «ألوان الأيقونات»: every app on the home in one calm form, white on a dark tile (the home's CalmIcon); off by default */
     static final String[] ICON_LOOKS = {"own", "calm"};
     static final String[] ICON_LOOK_NAMES = {"كل تطبيق بألوانه", "لون واحد هادي لكلها"};
+    // R-1420 «زجاج البطاقات»: the cards of every look of the home in one of three levels of glass (LiquidGlass); "" until the person chooses: the matches clear, every other look as it always was.
+    // Not a part of a look (PRESET_FIELDS): another look, or an update, never changes it; the look kept before a change keeps it with it (PREV_KEYS)
+    static final String[] CARD_GLASS = {"dark", "clear", "liquid"};   // GlassStyle.CARD_GLASS
+    static final String[] CARD_GLASS_NAMES = {"داكن", "شفاف", "سائل"};
+    static final String[] CARD_GLASS_LINES = {"زجاج داكن هادي، والصورة وراه خفيفة", "الصورة تبان ورا البطاقات بنعومة", "أصفى زجاج، وحوافه تلمع وتثني الصورة"};
+    /** on a weak TV the glass is one plain colour (Ram.low, CardGlass): said as it is */
+    static final String[] CARD_GLASS_WEAK = {"لون داكن سادة، خفيف على تلفزيونك", "لون سادة أفتح شوي، خفيف على تلفزيونك", "أفتح لون سادة، خفيف على تلفزيونك"};
+    String cardGlass() { String v = sp.getString("cardGlass", ""); return GlassStyle.cardGlass(v) < 0 ? "" : v; }
+    /** {@code v} "" for each look's own again */
+    void setCardGlass(String v) {
+        if (!v.isEmpty() && GlassStyle.cardGlass(v) < 0 || v.equals(cardGlass())) return;
+        synchronized (LOOK_LOCK) {
+            rememberLook();
+            if (v.isEmpty()) sp.edit().remove("cardGlass").apply(); else sp.edit().putString("cardGlass", v).apply();
+            GlassStyle.setTweaks(tweaks());
+        }
+        lookChanged();
+    }
+    String cardGlassLabel() { int i = GlassStyle.cardGlass(cardGlass()); return i < 0 ? "حسب الشكل" : CARD_GLASS_NAMES[i]; }
+
     boolean iconsCalm() { return "calm".equals(sp.getString("iconLook", "own")); }
     void setIconLook(String v) { if (java.util.Arrays.asList(ICON_LOOKS).contains(v)) sp.edit().putString("iconLook", v).apply(); }
 
@@ -1170,6 +1204,7 @@ final class Prefs {
             + (fbHideDone() ? "&fbhide=1" : "") + (kickoff() ? "" : "&ko=0") + (kickoffGoal() ? "&kogoal=1" : "") + (kickoffEnd() ? "&koend=1" : "") + (dateNum() ? "&datenum=1" : "") + (searchPill() ? "&searchpill=1" : "")   // the football home without the games that ended
             + "&cardstyle=" + cardStyle() + "&ng=1"   // R-1111: the cards' ground without green (the page of the network serves 4.3 too, which does not say it)
             + "&formstyle=" + formStyle()   // review F151: ALWAYS sent (the letters are the default, but an older screensaver app that omitted «dots» as its default must not make a newer page read the letters: a page with no value reads «dots»)
+            + ("family".equals(preset()) ? "&islam=1" : "")
             + ("m".equals(cardStep()) ? "" : "&csize=" + cardStep()) + ("style".equals(cardCorner()) ? "" : "&ccorner=" + cardCorner())
             + ("off".equals(sideCards()) ? "" : "&sidecards=" + sideCards())
             + (tasksPill() && partOff(Parts.TASKS) ? "&taskspill=0" : "")   // the tasks part off hides the button too
@@ -1214,10 +1249,12 @@ final class Prefs {
             + packsParam();
     }
 
-    /** The city's name for the page and the home: as saved, or with «اللغة» English the built-in city's English name (Places; a place of one's own keeps its name) */
+    /** The city's name for the page and the home: as saved, or with «اللغة» English its English name where we know one (R-1390: the built-in list, the search list, any Arabic name of the lists; a place of one's own keeps its name) */
     private String pageCity(String[] city) {
         if (!Tr.EN.equals(lang())) return city[0];
         String en = Places.city(city[0], city[1], city[2]);
+        if (en == null) en = CityEnglish.of(englishKeep(), city);   // R-1469: only what is kept, this is the thread that draws
+        if (en == null) en = Places.name(city[0]);
         return en != null ? en : city[0];
     }
 
@@ -1584,13 +1621,15 @@ final class Prefs {
         int b = barPercent(), d = wallDim();
         boolean sync = lookSync();
         boolean clear = clearText();
-        if (a.isEmpty() && b == 100 && d == 0 && "solid".equals(f) && sync && !clear && "off".equals(glowMode())) return "";
+        String glass = cardGlass();
+        if (a.isEmpty() && b == 100 && d == 0 && "solid".equals(f) && sync && !clear && "off".equals(glowMode()) && glass.isEmpty()) return "";
         StringBuilder s = new StringBuilder("accent=" + a + ";bar=" + b + ";dim=" + d + ";focus=" + f);
         if (!sync) {
             s.append(";sync=off");
             for (int i = 0; i < GlassStyle.SURFACES.length; i++) s.append(';').append(GlassStyle.SURFACES[i]).append('=').append(surfacePercent(i)).append(':').append(surfaceFill(i));
         }
         if (clear) s.append(";text=clear");
+        if (!glass.isEmpty()) s.append(";glass=").append(glass);
         if (!"off".equals(glowMode())) s.append(";glow=").append(glowMode());
         return s.toString();
     }
@@ -1767,16 +1806,18 @@ final class Prefs {
     static final boolean CLEAN_HIDES_BUTTONS = true;      // «صورة وساعة» hides the home's round buttons (they stay in the control centre and the menu key)
     /** the ready looks in the order of their page (LooksPage), with their names (the owner, 26 Dec 2026). The keys are what is stored; nothing keeps a look by its place */
     static final String[] PRESETS = {"tv", "couch", "tvos", "sport", "family", "calm", "clean"};
-    static final String[] PRESET_NAMES = {"تلفزيونك", "كنبة", "tvOS", "الملعب", "الصلوات", "ليل هادئ", "صورة وساعة"};
+    static final String[] PRESET_NAMES = {"تلفزيونك", "كنبة", "tvOS", "الملعب", "إسلامي", "ليل هادئ", "صورة وساعة"};
     /** what the look looks like, true of its picture (assets/presets/KEY.jpg); two short lines at most */
     static final String[] PRESET_ABOUT = {
         "شكلك المعتاد: ساعتك وبطاقاتك والتطبيقات تحت",
         "ساعة كبيرة ورا الجبل، وثلاث بطاقات فوق التطبيقات",
         "بطاقة وحدة كبيرة تتبدل، وتطبيقات عريضة",
         "مباراة فريقك كبيرة في الوسط، والمباشر والترتيب جنبها",
-        "أوقات الصلوات كلها قدامك، والجاية منوّرة",
+        "كل الصلوات والجاية منوّرة، وآية اليوم وختمة البيت",
         "شاشة معتّمة والصلاة الجاية بس، للسهر والنوم",
         "صورتك والساعة والتطبيقات بس، بدون أي بطاقة"};
+    /** «إسلامي» (key "family", «الصلوات» until 29 Dec 2026): the day's prayers in one wide band, the ayah and the khatma under it (the page's #islam=1) */
+    static final String ISLAM_CARDS = "prayerrow,verse,khatma";
     /** what a look sets, in this order; its Arabic names for the «مخصّص» line */
     static final String[] PRESET_FIELDS = {"layout", "bg", "clock", "apps", "cards", "greeting", "buttons", "appearance", "nightDim", "saverPanel", "clockSize", "wallDim"};
     static final String[] PRESET_FIELD_NAMES = {"التخطيط", "الخلفية", "الساعة", "شكل التطبيقات", "البطاقات", "التحية والطقس", "الأزرار", "الإضاءة", "تعتيم الليل",
@@ -1787,7 +1828,7 @@ final class Prefs {
         {"couch", "scenes", "glass", "icons", null, null, null, "dark", null, "none", null, null},
         {"tvos", "photos", "plain", "glass", null, null, null, null, null, null, null, null},
         {"football", null, "plain", null, "livenow,nextmatches,minitable", null, null, "dark", null, "matchday", null, null},
-        {"classic", null, "glass", null, "prayerrow", null, null, null, null, "prayers", null, null},
+        {"classic", null, "glass", null, ISLAM_CARDS, null, null, null, null, "prayers", null, null},
         {"classic", null, "plain", null, "nextprayer", "false", null, "dark", "true", "none", "large", "40"},
         {"classic", null, "glass", null, "none", "false", CLEAN_HIDES_BUTTONS ? "hidden" : null, null, null, "none", null, null}};
     /** «صورة وساعة» (the owner): the sources, the tasks, the recitation, the markets, the games, the phone and the search hidden; the control centre (the way
@@ -1877,7 +1918,7 @@ final class Prefs {
             sp.edit().putString("presetBefore", b.append(f).append('=').append(presetField(f)).toString()).apply();
         }
     }
-    private String presetNow() {
+    String presetNow() {
         StringBuilder b = new StringBuilder();
         for (String f : PRESET_FIELDS) b.append(b.length() == 0 ? "" : "\n").append(f).append('=').append(presetField(f));
         return b.toString();
@@ -1930,6 +1971,8 @@ final class Prefs {
         String v = sp.getString("preset", "tv");
         return java.util.Arrays.asList(PRESETS).contains(v) ? v : "tv";
     }
+    /** the settings as they are stored (LookKeep) */
+    SharedPreferences store() { return sp; }
     void setPreset(String key) { setPreset(key, false); }
     /**
      * 4.4 beta 2 (the owner, docs/mockups/full-look 06): a full-design look with the cards fitted into it (noCards false: each card that does not
@@ -1961,7 +2004,7 @@ final class Prefs {
      * R-774: a look is left: what the person changed on it is kept beside it, and comes back when it is chosen again (putMine); a change they took back is not
      * kept. The very look that is on chosen again ({@code next}): the look as it comes, as before. «شكلك المعتاد» keeps its own (presetBefore).
      */
-    private void keepMine(String next) {
+    void keepMine(String next) {
         String at = lookKey(), full = FULL_DESIGN_STYLE.get(preset());
         if ("tv".equals(at)) return;
         keepTheirs();
@@ -1974,7 +2017,9 @@ final class Prefs {
     }
     /** OK on a look: the one that is on keeps all the person changed, and gets its own layout back when that was changed (R-774) */
     void chooseLook(String key, boolean noCards) {
-        if (noCards || !key.equals(lookKey())) { setPreset(key, noCards); return; }
+        // «إسلامي» was «الصلوات» with the prayers alone until 29 Dec 2026: on a TV that has it so, untouched, nothing grows by itself; OK on it does
+        boolean older = "family".equals(key) && "prayerrow".equals(homePanel()) && sp.getString("presetApplied", "").contains("cards=prayerrow\n");
+        if (noCards || older || !key.equals(lookKey())) { setPreset(key, noCards); return; }
         for (String line : sp.getString("presetApplied", "").split("\n")) if (line.startsWith("layout=") && changedFields().contains("layout")) { setLookPart("layout", line.substring(7)); return; }
     }
     /** the cards the person had on that look, which come back with it; null: none kept, or it is the look that is on */
@@ -2093,7 +2138,7 @@ final class Prefs {
     /** the home's own action: the saved look changed, read it now (not at the next minute); sent only to sa.urtv.home, under LOOK_PERMISSION */
     static final String LOOK_CHANGED = "sa.urtv.home.LOOK_CHANGED";
     static final String LOOK_PERMISSION = "sa.urtv.home.LOOK";
-    private static final String[] PREV_KEYS = {"preset", "presetCombo", "presetBefore", "presetApplied"};
+    private static final String[] PREV_KEYS = {"preset", "presetCombo", "presetBefore", "presetApplied", "cardGlass"};
 
     /** the look as it is now, whole: its fields and which look and mix it was (a line each; the stored strings with their new lines escaped) */
     private String lookWhole() {
@@ -2114,6 +2159,7 @@ final class Prefs {
         }
         presetPut(fields.toString());
         e.putBoolean("couchOn", whole.contains("\n#preset=couch\n")).remove("couchBefore").apply();
+        GlassStyle.setTweaks(tweaks());   // the cards' glass came back with it
     }
     private static String unesc(String v) {
         StringBuilder b = new StringBuilder();

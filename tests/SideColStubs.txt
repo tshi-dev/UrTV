@@ -82,8 +82,15 @@ public class TextView extends android.view.View {
     public void setText(CharSequence s) { }
     public void setTextSize(int u, float s) { }
     public void setTextColor(int c) { }
+    public void setTypeface(android.graphics.Typeface f) { }
     public int getCurrentTextColor() { return 0; }
 }
+=== android/graphics/Typeface.java
+package android.graphics;
+public class Typeface { }
+=== sa/urtv/home/OurFace.java
+package sa.urtv.home;
+public class OurFace { public static final String REGULAR = ""; public static android.graphics.Typeface of(android.content.Context c, String n) { return null; } }
 === sa/urtv/home/Compact.java
 package sa.urtv.home;
 public class Compact { public static final int SECONDARY_SP = 14; }

@@ -22,8 +22,11 @@ public class SetupEngineRun {
 
     /** A fake Android TV: the commands the engine sends, with the answers the real ones give. */
     static final String GOOGLE_TV = "com.google.android.apps.tv.launcherx";
-    static final class FakeTv implements SetupEngine.Shell {
+    static class FakeTv implements SetupEngine.Shell {
         final Set<String> installed = new LinkedHashSet<>(), off = new LinkedHashSet<>();
+        /** R-1444: in the system image and removed for the user (pm uninstall --user 0); {@code keepsGone}: the TV will not bring it back */
+        final Set<String> gone = new LinkedHashSet<>();
+        boolean keepsGone;
         final Map<String, String> settings = new HashMap<>(), appops = new HashMap<>();
         String roleHolder = "com.google.android.apps.tv.launcherx";
         String stockPkg = "com.google.android.apps.tv.launcherx";
@@ -49,8 +52,11 @@ public class SetupEngineRun {
         boolean wifiConnected = true, wifiGoesWithWizard, homeNotInFront, wifiSilent;
         int savedNetworks = 1;
         int wizardNets = 1, otherNets = 0;   // 4.3 A3: how many saved networks the wizard owns (when wizardOwnsWifi), and others'
-        boolean rescueArmed, rescueRefuses;  // 4.4 (R7): the rescue app's fallback home (RescueHome), turned on by `pm enable <alias>`; a TV may refuse it
+        boolean rescueArmed, rescueRefuses, rescueOld, rescueStays, homesSilent;  // 4.4 (R7): the rescue app's fallback home (RescueHome), turned on by the rescue itself when adb asks (R-1477); a TV may refuse it. Old: an app from before the receiver; stays: the broadcast to turn it off is not delivered; silent: the TV does not list its homes
         String otherHomes = "";              // 4.3 A3: more lines of query-activities (another maker's home, a FallbackHome)
+        /** R-1461: the TV's own home is named by Android and does not work: "crashes" (never seen), "flashes" (seen for a moment after each press), "unsaid" (the TV says nothing about its screen); "" it works */
+        String stockHow = "";
+        boolean flashed;
         String top;                 // what `am start` put in front (null: what Home shows)
         long dfTotal = 16777216, dfAvail = 12582912;
         final Set<String> stuck = new LinkedHashSet<>();   // a package the TV will not turn on again (factory_test)
@@ -162,7 +168,7 @@ public class SetupEngineRun {
             if (c.equals("cat /proc/sys/kernel/random/boot_id")) return bootId + "\n";
             if (c.equals("reboot")) { reboots++; return ""; }
             if (c.equals("sync")) return "";
-            if (c.startsWith("input keyevent")) { top = null; return ""; }
+            if (c.startsWith("input keyevent")) { top = null; flashed = false; return ""; }
             if (c.startsWith("grep -E 'MemTotal")) return "MemTotal:        2048000 kB\nMemAvailable:     " + memAvailKb + " kB\nSwapTotal:        512000 kB\nSwapFree:         500000 kB\n";
             if (c.startsWith("dumpsys meminfo")) return "Total RAM: 2,048,000K\nFree RAM: 900,000K\n";
             if (c.startsWith("ps -A")) return "312\n";
@@ -187,6 +193,19 @@ public class SetupEngineRun {
                 for (String p : off) b.append("package:").append(p).append('\n');
                 return dashFailsMarker ? b.toString() : b.append("END_OF_LIST\n").toString();
             }
+            if (c.equals("pm list packages -s -u; echo END_OF_LIST")) {
+                StringBuilder b = new StringBuilder("package:android\n");
+                for (String p : gone) b.append("package:").append(p).append('\n');
+                for (String p : installed) if (!p.startsWith("sa.urtv.")) b.append("package:").append(p).append('\n');
+                return b.append("END_OF_LIST\n").toString();
+            }
+            if (c.startsWith("cmd package install-existing --user 0 ")) {
+                String p = c.substring(c.lastIndexOf(' ') + 1);
+                if (keepsGone || !gone.remove(p)) return "Package " + p + " doesn't exist\n";
+                installed.add(p);
+                if (forgetsHome && p.equals(stockPkg)) roleHolder = "android";
+                return "Package " + p + " installed for user: 0\n";
+            }
             if (c.startsWith("pm disable-user --user 0 ")) {
                 String p = c.substring(c.lastIndexOf(' ') + 1);
                 if (nokia && p.equals(stockPkg)) return "java.lang.SecurityException: This command is illegal\n";
@@ -194,8 +213,11 @@ public class SetupEngineRun {
                 if (p.equals("com.google.android.tungsten.setupwraith") && wifiGoesWithWizard) { savedNetworks = 0; wifiConnected = false; }   // Android removes the wizard's networks
                 return "Package " + p + " new state: disabled-user\n";
             }
-            if (c.equals(RescueHome.ARM)) { if (installed.contains(RescueHome.PKG) && !rescueRefuses) rescueArmed = true; return ""; }
-            if (c.startsWith("pm disable " + RescueHome.ALIAS)) { rescueArmed = false; return ""; }
+            if (c.startsWith("am broadcast ") && c.contains(" -n sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver ")) {   // the rescue turns its own alias on and off
+                if (installed.contains(RescueHome.PKG) && !rescueOld && !(rescueStays && c.contains(".HOME_OFF")) && c.contains(" --include-stopped-packages ") && !(rescueRefuses && c.contains(".HOME_ON"))) rescueArmed = c.contains(" -a sa.urtv.rescue.HOME_ON");
+                return "Broadcasting: Intent\nBroadcast completed: result=0\n";
+            }
+            if (c.matches("pm (enable|disable|disable-user|default-state) .*[A-Za-z0-9_]/[A-Za-z0-9_.].*")) return "java.lang.SecurityException: Shell cannot change component state for " + RescueHome.ALIAS + " to 1\n";   // R-1477: Android 7.1 and later, every app that is not a test build
             if (c.startsWith("pm enable ")) { String p = c.substring(c.lastIndexOf(' ') + 1); if (forgetsHome && off.contains(p) && p.equals(stockPkg)) roleHolder = "android"; if (!stuck.contains(p)) off.remove(p); return "Package " + p + " new state: enabled\n"; }
             if (c.startsWith("pm grant ")) return "";
             if (c.startsWith("appops get sa.urtv.home SCHEDULE_EXACT_ALARM")) return "SCHEDULE_EXACT_ALARM: " + exactAlarm + "; time=+1d\n";
@@ -225,7 +247,9 @@ public class SetupEngineRun {
                 return "";
             }
             if (c.startsWith("cmd package resolve-activity")) return home() + "\n";
-            if (c.startsWith("cmd package query-activities")) return "2 activities found:\n  Activity #0:\n    priority=0\n" + (off.contains(stockPkg) ? "" : "    " + stockPkg + "/.home.HomeActivity\n")   // Android leaves out what is off
+            if (c.startsWith("cmd package query-receivers") && c.contains("sa.urtv.rescue.HOME_ON")) return installed.contains(RescueHome.PKG) && !rescueOld ? "1 receivers found:\n  Receiver #0:\n    priority=0\n    sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver\n" : "No receivers found\n";
+            if (homesSilent && c.startsWith("cmd package query-activities")) return "";
+            if (c.startsWith("cmd package query-activities")) return "2 activities found:\n  Activity #0:\n    priority=0\n" + (off.contains(stockPkg) || gone.contains(stockPkg) ? "" : "    " + stockPkg + "/.home.HomeActivity\n")   // Android leaves out what is off
                 + (wizardAnswersHome ? "  Activity #1:\n    com.google.android.tungsten.setupwraith/.RecoveryActivity\n" : "") + otherHomes
                 + (rescueArmed ? "    " + RescueHome.ALIAS + "\n" : "");
             if (c.equals("cmd wifi status")) return wifiSilent ? "" : wifiConnected ? "Wifi is enabled\nWifi is connected to \"net\"\n" : "Wifi is enabled\nWifi is not connected\n";
@@ -258,6 +282,12 @@ public class SetupEngineRun {
                 for (int i = 0; i < wizardNets; i++) w.append("  cname=com.google.android.tungsten.setupwraith\n");
                 for (int i = 0; i < otherNets; i++) w.append("  cname=android.uid.system\n");
                 return w.toString();
+            }
+            if (c.startsWith("dumpsys activity") && !stockHow.isEmpty() && (top != null ? top : home()).startsWith(stockPkg + "/")) {
+                if (stockHow.equals("unsaid")) return "";
+                boolean seen = stockHow.equals("flashes") && !flashed;
+                flashed = true;
+                if (!seen) return "  mResumedActivity: ActivityRecord{abc u0 " + RescueHome.ALIAS + " t6}\n";
             }
             if (c.startsWith("dumpsys activity")) return "  mResumedActivity: ActivityRecord{abc u0 " + (top != null ? top : home()) + " t5}\n";
             if (c.startsWith("input keyevent") || c.startsWith("am force-stop") || c.startsWith("cmd notification")) return "";
@@ -614,10 +644,10 @@ public class SetupEngineRun {
         line("I " + new SetupEngine(ti, mi, s -> { }, new Dead(), ms2 -> { }, "x").journal("role_holder_before") + " " + rj.status + " changes=" + (tj.count("cmd role add") + tj.count("pm disable-user")) + " files=" + mj.names());
         line("S " + SetupEngine.backoffSeconds(0) + " " + SetupEngine.backoffSeconds(1) + " " + SetupEngine.backoffSeconds(3) + " " + SetupEngine.backoffSeconds(5) + " " + SetupEngine.backoffSeconds(50));
         // T: a quick TV is checked at once: putStockBack waits for nothing when Home is already the stock one
-        final int[] sleeps = {0};
+        final StringBuilder sleeps = new StringBuilder();
         FakeTv tt = tv(); tt.roleRejected = true;
-        new SetupEngine(tt, new Mem(), x -> { }, new Dead(), waitMs -> sleeps[0]++, "x").home();
-        line("T sleeps=" + sleeps[0]);
+        new SetupEngine(tt, new Mem(), x -> { }, new Dead(), waitMs -> sleeps.append(' ').append(waitMs), "x").home();
+        line("T sleeps:" + sleeps);
         // J: the lists: the safe list never holds a package of keep.txt or core.txt
         int bad = 0;
         for (String p : SetupEngine.filterSafe(SetupLists.SAFE)) {

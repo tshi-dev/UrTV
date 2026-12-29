@@ -84,7 +84,10 @@
 اختر تطبيقًا لتحريكه، × للحذف، رجوع للإنهاء	Pick an app to move it, × to remove, Back when done
 أرسل تقرير	Send a report
 امسح الرمز بكاميرا الجوال، واكتب المشكلة بكلماتك في الصفحة اللي تفتح. وما يوصلنا شي إلا إذا ضغطت أرسل.	Scan the code with your phone’s camera and describe the problem on the page that opens. Nothing reaches us unless you press Send.
-وش في التقرير:	What’s in the report:
+وش في التقرير؟	What’s in the report?
+رجوع للاختيارات	Back to the choices
+بلاغك يوصل لخدمتنا، وما يحتاج حساب.	Your report reaches our own service. No account needed.
+عندك فكرة أو عطل يقدر غيرك يساعد فيه؟ مكانه GitHub، في صفحة tshi-dev/UrTV.	An idea, or a fault others can help with? Its place is GitHub, at tshi-dev/UrTV.
 رجوع للإعدادات	Back to settings
 المهام	Tasks
 كل التطبيقات	All apps
@@ -139,7 +142,10 @@
 وقف القياس، اضغط اختيار ونبدأ	Canceled, press OK to start
 جاري القياس	Measuring
 %s وغيرها	%s and more
-تعذّر القياس: تأكد من الشبكة	Couldn’t measure: check the network
+موقع القياس ما رد	The test server didn’t answer
+ما فيه إنترنت	No internet
+ساعة التلفزيون غلط	The TV’s clock is wrong
+ميجابت/ث	Mbps
 خلّصت مهمة؟ اضغط عليها اختيار. ولمهمة جديدة اكتبها واضغط إضافة، أو اضغط تكلّم وقلها بصوتك. وتقدر تقول: خلصت … أو احذف …	Done with a task? Press OK on it. For a new one, type it and press Add, or press Speak and say it. In Arabic you can also say done or delete
 اكتب المهمة هنا	Type the task here
 إضافة	Add
@@ -1769,7 +1775,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 # 4.4 «اعرض صورك على التلفزيون»
 صور من الجوال	Photos from the phone
 صور %s	%s’s photos
-اعرض صورك على التلفزيون	Show your photos on the TV
+اعرض صورك على التلفزيون	Show photos on TV
 اعرض صورك	Show photos
 جوال يبي يعرض صوره هنا	A phone wants to show its photos here
 يعرض صوره وبس، وما يشوف ولا يغيّر شي ثاني.	It shows its own photos and nothing else. It sees and changes nothing here.
@@ -1824,3 +1830,14 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 القائمة ممتلئة، شيل وحدة أول	The list is full, take one out first
 المؤذن والصوت	Muezzin and volume
 %s، الساعة %s	%s, at %s
+%1$s، مع %2$s	%1$s, with %2$s
+%1$s، مع %2$s و%3$s	%1$s, with %2$s and %3$s
+%1$s، مع %2$s و%3$s و%4$s	%1$s, with %2$s, %3$s and %4$s
+%s، بدون بطاقات	%s, no cards
+التلفزيون رجع لواجهة المصنع. إعداداتك محفوظة.	The factory home came back. Your settings are safe.
+رجّع تلفزيونك	Back to Your TV
+ما اكتملت خطوة الشاشة الرئيسية. إعداداتك محفوظة.	UrTV is not your home yet. Your settings are safe.
+رجع تلفزيونك، وإعداداتك مثل ما هي	UrTV is back, with your settings as they were
+اضغط زر الرئيسية، ويفتح لك تلفزيونك	Press the Home button and UrTV opens
+اختر تلفزيونك من القائمة	Choose UrTV from the list
+هذا التلفزيون ممكن يرجّع شاشته الأصلية لما يشتغل. إضافات تلفزيونك ترجّعك لتلفزيونك، وما نحذف منه شي.	This TV may bring its own home back when it starts. UrTV Extras returns you to UrTV, and nothing is removed from the TV.

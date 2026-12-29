@@ -27,7 +27,8 @@ final class ScreenSketch {
         int lit = -1;                            // the card the choice is about
         String time = "", sit = SitSize.USUAL;   // «مكان جلوسك»
         boolean calm;                            // «ألوان الأيقونات»: one colour for all
-        String key() { return layout + "|" + bg + "|" + clock + "|" + apps + "|" + light + "|" + android.text.TextUtils.join(",", cards) + "|" + lit + "|" + time + "|" + sit + calm; }
+        int glass = -1;                          // R-1420 «زجاج البطاقات»: its level, -1: the look's own
+        String key() { return layout + "|" + bg + "|" + clock + "|" + apps + "|" + light + "|" + android.text.TextUtils.join(",", cards) + "|" + lit + "|" + time + "|" + sit + calm + glass; }
     }
 
     static final String PHOTO = "backgrounds/LAj90eAXOZA.jpg", SCENE = "scenes/saudi/riyadh.jpg";
@@ -38,6 +39,7 @@ final class ScreenSketch {
         try {
             Bitmap out = Bitmap.createBitmap(w, w * 9 / 16, Bitmap.Config.RGB_565);
             photo = read(c, "scenes".equals(s.bg) ? SCENE : PHOTO, w);
+            weak = Prefs.lowRam(c);
             Canvas v = new Canvas(out);
             v.scale(w / 1920f, w / 1920f);
             if ("auto".equals(s.light)) {   // by the day: one half light, the other dark
@@ -54,6 +56,10 @@ final class ScreenSketch {
 
     /** a picture of ours at about {@code w} px wide, RGB_565; null when it cannot be read */
     static Bitmap read(Context c, String path, int w) {
+        if (path.startsWith("savers/") && !path.startsWith("savers/en/") && S.en()) {   // R-1479: an English page showed the Arabic screensaver
+            Bitmap en = read(c, "savers/en/" + path.substring(7), w);
+            if (en != null) return en;
+        }
         try {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
@@ -95,12 +101,13 @@ final class ScreenSketch {
         if (!glass) { box(v, p, 1455, 320, 1795, 340, 10); box(v, p, 1595, 362, 1795, 380, 9); }
 
         int cards = Math.min(3, s.cards.length), top = couch ? 520 : 440;
+        int[] sheet = s.glass >= 0 && cards > 0 && !weak ? sheet(photo, light, s.glass) : null;
         for (int i = 0; i < cards; i++) {
             int r = 1795 - i * 560;
             boolean on = i == s.lit;
-            p.setColor(on ? lit : panel);
-            box(v, p, r - 530, top, r, top + 230 * Math.min(1.1f, things), 34);
-            int words = on && !light ? 0xFF16140F : ink;
+            if (s.glass >= 0 && !on) glass(v, p, sheet, r - 530, top, r, top + 230 * Math.min(1.1f, things), 34, s.glass);
+            else { p.setColor(on ? lit : panel); box(v, p, r - 530, top, r, top + 230 * Math.min(1.1f, things), 34); }
+            int words = on && !light ? 0xFF16140F : s.glass >= 0 && !on ? 0xFFFFFFFF : ink;
             p.setColor(words);
             p.setTypeface(medium);
             p.setTextAlign(Paint.Align.RIGHT);
@@ -129,6 +136,36 @@ final class ScreenSketch {
             v.drawCircle(icons ? r - w / 2f : r - 58, 877, 32, p);
             if (!icons) { p.setColor(s.calm ? 0xB3F4F4F2 : 0xB316140F); box(v, p, r - w + 36, 866, r - 110, 888, 11); }
         }
+    }
+
+    private static volatile boolean weak;
+
+    /** R-1420: the very glass of the home (LiquidGlass) under the sketch's cards; {@code sheet} null (a weak TV, no photo): its plain block, as the home has it there */
+    private static int[] sheet(Bitmap photo, boolean light, int level) {
+        if (photo == null) return null;
+        Bitmap b = Bitmap.createBitmap(LiquidGlass.W, LiquidGlass.H, Bitmap.Config.ARGB_8888);
+        float k = Math.max(LiquidGlass.W / (float) photo.getWidth(), LiquidGlass.H / (float) photo.getHeight()), w = photo.getWidth() * k, h = photo.getHeight() * k;
+        Canvas c = new Canvas(b);
+        c.drawBitmap(photo, null, new RectF((LiquidGlass.W - w) / 2, (LiquidGlass.H - h) / 2, (LiquidGlass.W + w) / 2, (LiquidGlass.H + h) / 2), new Paint(Paint.FILTER_BITMAP_FLAG));
+        int[] px = new int[LiquidGlass.W * LiquidGlass.H];
+        b.getPixels(px, 0, LiquidGlass.W, 0, 0, LiquidGlass.W, LiquidGlass.H);
+        b.recycle();
+        return LiquidGlass.sheet(px, LiquidGlass.W, LiquidGlass.H, level);
+    }
+
+    private static void glass(Canvas v, Paint p, int[] sheet, float l, float t, float r, float b, float radius, int level) {
+        if (sheet == null) { p.setColor(GlassStyle.CARD_BLOCKS[level]); box(v, p, l, t, r, b, radius); return; }
+        int w = LiquidGlass.size(r - l), h = LiquidGlass.size(b - t);
+        Bitmap c = Bitmap.createBitmap(LiquidGlass.card(sheet, LiquidGlass.W, LiquidGlass.H, l, t, r, b, radius, level, w, h), w, h, Bitmap.Config.ARGB_8888);
+        android.graphics.BitmapShader s = new android.graphics.BitmapShader(c, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        android.graphics.Matrix m = new android.graphics.Matrix();
+        m.setScale((r - l) / w, (b - t) / h);
+        m.postTranslate(l, t);
+        s.setLocalMatrix(m);
+        p.setColor(0xFF000000);
+        p.setShader(s);
+        box(v, p, l, t, r, b, radius);
+        p.setShader(null);
     }
 
     private static void box(Canvas v, Paint p, float l, float t, float r, float b, float radius) { v.drawRoundRect(new RectF(l, t, r, b), radius, radius, p); }

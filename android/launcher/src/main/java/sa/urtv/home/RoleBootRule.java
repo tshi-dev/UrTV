@@ -38,6 +38,20 @@ public final class RoleBootRule {
      */
     public static boolean neverOurs(String holder, String atPass) { return holder != null && !holder.isEmpty() && holder.equals(atPass); }
 
+    /**
+     * R-1445 (a TCL with Android 14): from Android 12 on Google TV's home names itself first for Home and takes it at every start of the TV, also while the HOME role is ours. Giving the role back
+     * alone does not hold there; the add-on's Home watch does. {@code opens}: the package Android names for Home.
+     */
+    public static boolean needsWatch(int sdk, String opens) { return sdk >= 31 && StockHome.KNOWN[0].equals(opens); }
+
+    /**
+     * ... and it took this start of the TV: the role is ours, so Android's word alone says nothing (on such a TV Home may open ours all the same). But a TV whose home is ours opens it at its start
+     * by Home, and in this start no press of Home reached us. @param boot this start's number   @param pressed the start in which one did last ("": this version has not written one yet)
+     */
+    public static boolean tookStart(int sdk, boolean roleOurs, String opens, boolean addon, long boot, String pressed) {
+        return roleOurs && !addon && boot >= 0 && needsWatch(sdk, opens) && !pressed.isEmpty() && !pressed.equals(String.valueOf(boot));
+    }
+
     /** who took Home from ours: nobody real holds it (the chooser, the setup wizard, a settings stand-in), the person, the TV, or it is not known */
     public static final int NOBODY = 0, PERSON = 1, TV = 2, DOUBT = 3;
 
@@ -55,6 +69,15 @@ public final class RoleBootRule {
         if (boot < 0) return DOUBT;
         if (seen(boot - 1, true).equals(last) && upMs <= START_MS) return TV;
         return DOUBT;
+    }
+
+    /** R-1473: Home is given back to ours by one thread at a time, whoever asked: the start of the TV, its late looks, or our home coming up */
+    public static final class Claim {
+        private final java.util.concurrent.atomic.AtomicBoolean held = new java.util.concurrent.atomic.AtomicBoolean();
+        /** true for one of them only, until {@link #free} */
+        public boolean take() { return held.compareAndSet(false, true); }
+        public void free() { held.set(false); }
+        public boolean held() { return held.get(); }
     }
 
     /**

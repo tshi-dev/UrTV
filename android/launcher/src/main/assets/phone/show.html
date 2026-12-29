@@ -38,7 +38,8 @@ canvas{display:block;width:100%;height:100%;object-fit:cover}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
 #grid .t[aria-pressed=false]{opacity:.28}
 #state{color:var(--text);min-height:1.5em}#state.bad{color:var(--bad)}
-a{color:var(--text)}
+a{color:var(--text);text-decoration:none}
+#none{margin:22vh 0 0;margin:22dvh 0 0;text-align:center;font-size:17px}#none a{display:block;min-height:56px;line-height:56px;margin:14px 0 0;background:var(--tile);color:var(--text);font-weight:500;border-radius:16px;text-decoration:none}   /* R-1370: a phone the TV does not know: its one line in the middle and one button */
 </style>
 </head>
 <body>
@@ -72,7 +73,7 @@ a{color:var(--text)}
 <div id="none" class="hidden">
   <p id="t10">صوّر المربع من التلفزيون، أو اكتب الرمز اللي جنبه.</p>
   <input id="code" type="text" dir="ltr" inputmode="numeric" maxlength="9" autocomplete="off" aria-labelledby="t10">
-  <div class="two"><button id="codeGo" class="b" type="button">يلا</button></div>
+  <div class="two"><button id="codeGo" type="button">يلا</button></div>
   <p><a href="/" id="t11">صفحة الجوال</a></p>
 </div>
 <script nonce="__NONCE__">

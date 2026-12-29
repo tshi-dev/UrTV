@@ -33,6 +33,10 @@ public final class RescuePlanRun {
             && RescuePlan.SAVER_KEPT.contains("شاشة التوقف بقيت شاشة UrTV"));
         check("a list the shell would read is never sent", !RescuePlan.plan(inst, set(), null, "a/.B;rm:" + ex).a11yChanged);
         check("packages(): the end marker is required", RescuePlan.packages("package:a\npackage:b\n") == null && RescuePlan.packages("package:a\r\nEND_OF_LIST").equals(set("a")));
+        String held = lx + "/.home.HomeActivity\nON_SCREEN\n", end = "  mResumedActivity: ActivityRecord{1 u0 " + lx + "/.home.HomeActivity t1}\nEND_OF_LOOK";
+        check("R-1384: the TV's own home counts as back only when it is on, holds Home and is on the screen", RescuePlan.opened(lx, set("com.x"), held + end)
+            && !RescuePlan.opened(lx, set(lx), held + end) && !RescuePlan.opened(lx, null, held + end) && !RescuePlan.opened(lx, set(), held + "END_OF_LOOK")
+            && !RescuePlan.opened(lx, set(), "sa.urtv.home/.MainActivity\nON_SCREEN\n" + end) && !RescuePlan.opened(lx, set(), held + end.replace("END_OF_LOOK", "")) && !RescuePlan.opened("", set(), held + end) && !RescuePlan.opened(lx, set(), null));
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         System.exit(bad == 0 ? 0 : 1);
     }

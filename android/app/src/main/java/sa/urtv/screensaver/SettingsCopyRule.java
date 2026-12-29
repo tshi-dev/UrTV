@@ -73,6 +73,12 @@ final class SettingsCopyRule {
         return out.isEmpty() ? null : out;
     }
 
+    /**
+     * R-1474: how many starts of the app went by with no answer. {@code answered}: the copy was taken, or there is none to take: over. A copy that could not be written (a full disk) is no
+     * missing answer: it uses up nothing, the next start asks again, for as long as the disk is full.
+     */
+    static int startsAfter(int before, int most, boolean answered, boolean notWritten) { return notWritten ? Math.min(before, most - 1) : answered ? most : before + 1; }
+
     /** a fresh install takes the copy back: only when nothing of its own was saved yet (at most the keys a first start writes by itself) and only once */
     static boolean shouldRestore(Set<String> ownKeys, boolean triedBefore) {
         if (triedBefore) return false;

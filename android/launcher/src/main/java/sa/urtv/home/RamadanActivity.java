@@ -171,7 +171,7 @@ public class RamadanActivity extends MiniPage {
         boolean now = day.month == IftarPlan.RAMADAN;
         String[] zone = cfg.cityZone(), air = Greeting.now(this, cfg);
         String city = zone == null ? "" : S.tv(zone[0]);
-        s.top(IftarText.date(now ? day.day : SAMPLE_DAY, day.month > IftarPlan.RAMADAN ? day.year + 1 : day.year, Digits.latin()), air == null ? city : city + S.sep() + air[0]);
+        s.top(IftarText.date(now ? day.day : SAMPLE_DAY, day.month > IftarPlan.RAMADAN ? day.year + 1 : day.year, Digits.latin()), air == null ? city : GreetingText.isolate(city) + S.sep() + air[0]);
         s.show(phase, IftarText.label(phase), IftarText.line(phase, day.fajrClock, day.maghribClock, cfg.clock24(), Digits.latin()),
                 IftarText.boxes(phase, phase == IftarPlan.SUHOOR ? day.fajrClock : day.nextFajrClock, day.maghribClock, day.ishaClock, taraweeh, now ? day.day : SAMPLE_DAY, now && IftarPlan.lastEvening(day.tomorrowsMonth), KhatmaCall.next(cfg.fragment), cfg.clock24(), Digits.latin()));
     }

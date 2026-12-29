@@ -52,7 +52,7 @@ final class Greeting {
 
     /** the greeting of the day's part ({@code d} null: by the hour alone), with the person's name */
     private static String words(DayParts d, int hour, ConfigSnapshot snap) {
-        return GreetingText.withName(d == null ? (hour < 4 || hour >= 22 ? S.t("تصبح على خير") : hour < 12 ? S.t("صباح الخير") : S.t("مساء الخير"))
+        return GreetingText.withName(d == null ? (hour < 4 || hour >= 22 ? S.t("تصبح على خير") : hour < 12 ? S.t("صباح الخير") : hour < 15 ? S.t("طاب يومك") : S.t("مساء الخير"))
                 : GreetingText.greeting(GreetingText.part(System.currentTimeMillis(), d.fajr, d.dhuhr, d.asr, d.isha)), snap.greetingName);
     }
 
@@ -82,8 +82,8 @@ final class Greeting {
             weather.setVisibility(android.view.View.GONE);
             return;
         }
-        if (sameCity && sp.contains("code") && System.currentTimeMillis() - at < STALE_MS && d != null) {
-            String line = GreetingText.weather(sp.getInt("code", -1), GreetingText.seenDust(sp.getFloat("dust", 0), sp.getFloat("vis", -1)), s.city, sp.getFloat("temp", 0), s.latin);
+        if (sameCity && sp.contains("code") && Math.abs(System.currentTimeMillis() - at) < STALE_MS && d != null) {
+            String line = GreetingText.weather(sp.getInt("code", -1), GreetingText.seenDust(sp.getFloat("dust", 0), sp.getFloat("vis", -1)), S.tv(s.city), sp.getFloat("temp", 0), s.latin);
             if (!("الغروب".equals(d.sunLabel) && prayersShown.getAsBoolean())) line += "\n" + GreetingText.sun(S.tv(d.sunLabel), d.sunClock, s.latin, s.clock24);   // «الشروق» / «الغروب»: DayParts keeps the Arabic (MainActivity compares it)
             weather.setText(line);
             weather.setVisibility(android.view.View.VISIBLE);
@@ -224,6 +224,7 @@ final class Greeting {
             s.on = snap.greetingOn;
             try {
                 String frag = snap.fragment;
+                s.latin = snap.latin();   // R-1390: one rule with the clock beside it: English that says nothing is 0123
                 if (frag == null) return s;
                 for (String part : frag.split("&")) {
                     int eq = part.indexOf('=');
@@ -234,7 +235,6 @@ final class Greeting {
                         case "lat": if (value.matches("-?\\d+(\\.\\d+)?")) s.lat = value; break;
                         case "lon": if (value.matches("-?\\d+(\\.\\d+)?")) s.lon = value; break;
                         case "tz": if (!value.trim().isEmpty()) s.tz = value.trim(); break;
-                        case "digits": s.latin = "latin".equals(value.toLowerCase(Locale.ROOT)); break;
                         case "clock": s.clock24 = ClockText.isOn(value); break;
                         default: break;
                     }

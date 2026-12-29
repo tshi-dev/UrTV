@@ -86,6 +86,13 @@ public final class HowToTest {
             if (ms > 15000) { whole15 = false; bad.add(id + " " + ms); } readable &= MiniJson.parse(HowToShow.json(show)) instanceof Map;
         }
         check("pictures: every game of HowToShow has three steps and their lines in both languages, 15 seconds at most, everything inside its box, and the phone page can read them (" + shows + ")", steps3 && whole15 && inside && readable, bad);
+        // R-1382: the small TV names people where the TV does: who was right first over the answer (GameActivity.fastest; «الأقرب» has none, AskActivity.rightOrWrong), who sent the five boxes first
+        List<String> nameless = new ArrayList<>(); for (String id : new String[] {"quiz", "emoji", "logic", "maths", "quran-verse", "who-said", "reciter", "closest", "khanat"}) for (int lang = 0; lang < 2; lang++) {
+            HowToShow.Beat[][] show = HowToShow.of(id, lang == 1, x -> x); boolean five = id.equals("khanat"); HowToShow.Beat[] act = show[1]; HowToShow.Pic there = five ? act[act.length - 1].tv : show[2][0].tv, before = five ? act[act.length - 2].tv : act[act.length - 1].tv;
+            String must = five ? "سارة" : "الأسرع: سارة، " + (id.equals("quiz") ? "5.0" : "2.4") + " ثانية"; boolean is = false, early = false; for (Object[] o : there.on) is |= must.equals(o[o.length - 1]); for (Object[] o : before.on) early |= must.equals(o[o.length - 1]);
+            if (is == id.equals("closest") || early) nameless.add(id);
+        }
+        check("R-1382 the phone's small TV names the fastest, and the first of the five boxes, where the TV does, and not before " + nameless, nameless.isEmpty());
         // no game of the registry and no kind of the engine without the «!», the scene and the words (packs is not a game)
         List<String> lacks = new ArrayList<>(), all = new ArrayList<>(); int ways = 0; for (GameRegistry.Game g : GameRegistry.ALL) if (!g.id.equals("packs")) all.add(g.id);
         byte[] bare = "<body></body>".getBytes(); for (String[] k : HowToScript.KINDS) for (String[] w : HowToScript.WINS) all.add(HowToScript.ENGINE + k[0] + ":" + w[0]);

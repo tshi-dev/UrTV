@@ -28,8 +28,8 @@ rows = [x[1:] for x in lines if x[0] == "row"]
 find = {x[1]: x[2:] for x in lines if x[0] == "find"}
 walk = next(x for x in lines if x[0] == "walk")
 
-check("two rooms of six rows, in the order and with the names the owner approved, and «مكان جلوسك» (his yes of 26 Dec) under the home's",
-      [r[2] for r in rows if r[0] == "home"] == ["الشكل", "الخلفية", "الساعة", "البطاقات", "التطبيقات", "الألوان", "مكان جلوسك"]
+check("two rooms of six rows, in the order and with the names the owner approved, and «مكان جلوسك» (his yes of 26 Dec) under the home's, «زجاج البطاقات» (his yes of 29 Dec, R-1420) after the cards",
+      [r[2] for r in rows if r[0] == "home"] == ["الشكل", "الخلفية", "الساعة", "البطاقات", "زجاج البطاقات", "التطبيقات", "الألوان", "مكان جلوسك"]
       and [r[2] for r in rows if r[0] == "saver"] == ["التصميم", "الصور", "الساعة", "الآية والحديث", "حول الساعة", "متى تبدأ"], [r[2] for r in rows])
 theirs = {k: v for k, v in find.items() if v[0] in ("look", "saver", "photos")}
 check("no old row was lost: every row of the look's, the screensaver's and the photos' sections has its place in a room", len(theirs) >= 65 and all(v[1] != "-" for v in theirs.values()),
@@ -48,6 +48,13 @@ sa, page, prefs, hub = read("SettingsActivity.java"), read("ScreenPage.java"), r
 WHATS = read("RoomChoices.java")
 check("every old way to a row of the two sections (a search, an old link, what is new) goes through open() or the start, and both hand it to the page",
       re.search(r"void open\(String category\)[^\n]*\n(?:[^\n]*\n){0,14}?[^\n]*roomsFor\(category\)[^\n]*openRooms\(category,", sa) is not None and "openRooms(room, roomWant)" in sa, "open/onCreate")
+def many(name):   # how many entries a list of RoomChoices has
+    return len(re.search(name + r" = \{([^}]*)\}", WHATS).group(1).split(","))
+
+
+tiles = {r[1]: len([k for k in r[4].split("|") if k]) for r in rows if r[0] == "saver"}
+check("R-1463: every button of «الصور» and «حول الساعة» has its own picture and sign (a sixth button with five pictures closed the settings on every TV)",
+      tiles["photos"] == many("PHOTO_PICS") == many("PHOTO_ICONS") and tiles["around"] == many("AROUND_ICONS"), (tiles, many("PHOTO_PICS"), many("PHOTO_ICONS"), many("AROUND_ICONS")))
 check("the old lists are left in: a TV where the page cannot be made gets the two sections back, on the row it asked for",
       "catch (RuntimeException | OutOfMemoryError e)" in sa and "noRooms = SettingsHub.apart = true;" in sa and "forceWant = want;" in sa and "!noRooms && roomed(category)" in sa)
 check("the page has no action of its own for a row: OK runs what the settings put on that row", "Runnable act = actions.get(key); if (act != null) act.run();" in sa and "if (SettingsHub.isGroup(rare.get(i))) page(rare.get(i), null); else host.run(rare.get(i));" in page and "host.run(c.opens)" in page)
@@ -80,6 +87,9 @@ check("4.5 light and dark once: the page of the colours opened from «شاشتك
 pics = set(re.findall(r'"savers/([a-z]+)\.jpg"', page + WHATS)) | {"clean", "info", "big", "frame", "dayline", "noayah"}
 have = {p.stem: p.stat().st_size for p in (ROOT / "android/app/src/main/assets/savers").glob("*.jpg")}
 check("every picture of the screensaver's room is in the app, each under 120 KB", pics <= set(have) and all(v < 120_000 for v in have.values()), (pics - set(have), have))
+english = {p.stem: p.stat().st_size for p in (ROOT / "android/app/src/main/assets/savers/en").glob("*.jpg")}
+check("R-1479: the same pictures from the English page for an English TV, asked for in the one place that reads them", set(english) == set(have) and all(v < 120_000 for v in english.values())
+      and 'if (path.startsWith("savers/") && !path.startsWith("savers/en/") && S.en()) {' in (APP / "ScreenSketch.java").read_text(encoding="utf-8"), (set(have) ^ set(english), english))
 check("each design has its picture", set(re.findall(r'\{"(\w+)"', prefs[prefs.index("SAVER_DESIGNS ="):prefs.index("SAVER_DESIGNS =") + 900].split("};")[0])) <= set(have))
 check("the pictures are read off the main thread", all("io.execute" in page[page.index(h):page.index(h) + 900] for h in ("private void doorPictures()", "private void small(")))
 # the owner, 27 Dec: the look, the parts, the cards, the bar's kind and size, the colours, the clock and the background: a door, then one press

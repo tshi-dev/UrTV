@@ -36,8 +36,8 @@ public final class LookPanelActivity extends Activity {
     static final String PREVIEW = "sa.urtv.home.LOOK_PREVIEW", PANEL = "sa.urtv.home.LOOK_PANEL";
     /** the focus rests this long on a choice before the home shows it (a passing focus shows nothing) */
     static final long REST_MS = 330;
-    static final String[] PARTS = {"layout", "bg", "clock", "apps"};
-    static final String[] PART_NAMES = {"التخطيط", "الخلفية", "الساعة", "شكل التطبيقات"};
+    static final String[] PARTS = {"layout", "bg", "clock", "apps", "glass"};
+    static final String[] PART_NAMES = {"التخطيط", "الخلفية", "الساعة", "شكل التطبيقات", "زجاج البطاقات"};
 
     private Prefs prefs;
     private CouchStyle cs;
@@ -119,7 +119,7 @@ public final class LookPanelActivity extends Activity {
         list.addView(head("كل جزء وحده"));
         for (int k = 0; k < PARTS.length; k++) {
             final int part = k;
-            row(PART_NAMES[k], valueName(k, prefs.presetField(PARTS[k])), () -> openChoices(part));
+            row(PART_NAMES[k], valueName(k, kept(k)), () -> openChoices(part));
         }
         list.addView(text("اختيار يثبّت، ورجوع يرجّع الشكل المحفوظ", CouchStyle.HINT, CouchStyle.DIM, false));
         View focus = first != null ? first : cards.isEmpty() ? null : cards.get(Math.max(0, java.util.Arrays.asList(Prefs.PRESETS).indexOf(now)));
@@ -181,7 +181,7 @@ public final class LookPanelActivity extends Activity {
         openRow = list.getFocusedChild();
         choices = new LinearLayout(this);
         choices.setOrientation(LinearLayout.HORIZONTAL);
-        String saved = prefs.presetField(PARTS[part]);
+        String saved = kept(part);
         View focus = null;
         for (int i = 0; i < values.length; i++) {
             final String value = values[i];
@@ -195,9 +195,9 @@ public final class LookPanelActivity extends Activity {
             c.setSelected(value.equals(saved));
             c.setOnFocusChangeListener((v, has) -> {
                 CouchStyle.focus(v, has, CouchStyle.SEC_SCALE);
-                if (has) rest(() -> { String[] p = new String[6]; p[part] = value; preview(p); });
+                if (has) rest(() -> { String[] p = new String[7]; p[part == GLASS ? 6 : part] = value; preview(p); });
             });
-            c.setOnClickListener(v -> { ui.removeCallbacksAndMessages(null); prefs.setLookPart(PARTS[part], value); previewing = false; openPart = -1; build(); });
+            c.setOnClickListener(v -> { ui.removeCallbacksAndMessages(null); if (part == GLASS) prefs.setCardGlass(value); else prefs.setLookPart(PARTS[part], value); previewing = false; openPart = -1; build(); });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
             lp.setMargins(cs.px(0.25f), cs.px(0.375f), cs.px(0.25f), 0);
             choices.addView(c, lp);
@@ -237,11 +237,15 @@ public final class LookPanelActivity extends Activity {
         ui.postDelayed(r, REST_MS);
     }
 
-    /** layout, bg, clock, apps, light, cards (null: the saved one) shown on the home, not saved */
+    /** R-1420: the cards' glass is no part of a look: it is kept on its own and stays with every one of them */
+    private static final int GLASS = 4;
+    private String kept(int part) { return part == GLASS ? prefs.cardGlass() : prefs.presetField(PARTS[part]); }
+
+    /** layout, bg, clock, apps, light, cards, and the cards' glass where there is a seventh (null: the saved one) shown on the home, not saved */
     private void preview(String[] p) {
         previewing = true;
         Intent i = new Intent(PREVIEW).setPackage("sa.urtv.home").putExtra("on", true)
-            .putExtra("layout", p[0]).putExtra("bg", p[1]).putExtra("clock", p[2]).putExtra("apps", p[3]).putExtra("light", p[4]).putExtra("cards", p[5]);
+            .putExtra("layout", p[0]).putExtra("bg", p[1]).putExtra("clock", p[2]).putExtra("apps", p[3]).putExtra("light", p[4]).putExtra("cards", p[5]).putExtra("glass", p.length > 6 ? p[6] : null);
         try { sendBroadcast(i, Prefs.LOOK_PERMISSION); } catch (RuntimeException ignored) { }
     }
 
@@ -262,6 +266,7 @@ public final class LookPanelActivity extends Activity {
             case 0: return Prefs.HOME_LAYOUTS;
             case 1: return Prefs.HOME_BGS;
             case 2: return Prefs.HOME_CLOCKS;
+            case GLASS: return Prefs.CARD_GLASS;
             default: return Prefs.HOME_APPS;
         }
     }
@@ -271,12 +276,14 @@ public final class LookPanelActivity extends Activity {
             case 0: return Prefs.HOME_LAYOUT_NAMES;
             case 1: return Prefs.HOME_BG_NAMES;
             case 2: return Prefs.HOME_CLOCK_NAMES;
+            case GLASS: return Prefs.CARD_GLASS_NAMES;
             default: return Prefs.HOME_APPS_NAMES;
         }
     }
 
     private static String valueName(int part, String value) {
         if (part == 3) return Prefs.appsStyleLabel(value);
+        if (part == GLASS && value.isEmpty()) return "حسب الشكل";
         int i = java.util.Arrays.asList(values(part)).indexOf(value);
         return names(part)[Math.max(0, i)];
     }
@@ -288,7 +295,7 @@ public final class LookPanelActivity extends Activity {
         t.setText(Words.of(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(size));
         if (color != 0) t.setTextColor(color);
-        if (bold) t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        t.setTypeface(OurFace.of(this, bold ? "Thmanyah-Medium" : "Thmanyah-Regular"));   // R-1368
         t.setTextDirection(Dir.text());
         return t;
     }

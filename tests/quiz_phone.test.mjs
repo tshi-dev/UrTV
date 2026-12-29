@@ -51,6 +51,8 @@ async function open({ lang = 'ar', theme = 'light', width = 360, height = 740, r
     const u = new URL(r.request().url());
     server.hosts.add(u.host);
     if (u.host !== 'quiz.test') return r.abort();
+    const font = process.env.FONTS && u.pathname.startsWith('/f/') && process.env.FONTS + '/' + u.pathname.slice(3).replace(/[^\w.-]/g, '');   // the real letters, as the TV serves them
+    if (font && existsSync(font)) return r.fulfill({ path: font, contentType: 'font/woff2' });
     const body = r.request().postData() || '';
     const form = Object.fromEntries(new URLSearchParams(body));
     if (u.pathname.startsWith('/api/')) {
@@ -257,7 +259,8 @@ for (const e of ['done', 'closed']) await run('lock ' + e, async () => {
   await at(p, 'question');
   await p.locator('.stamp').nth(0).click();
   await p.waitForTimeout(500);
-  check(`lock: server says ${e}, still shown as locked and not resent`, await p.getAttribute('#app', 'data-s') === 'locked' && server.of('/api/answer').length === 1);
+  // «done»: the TV holds an earlier answer. «closed»: it took none (paused, or too late): never said to be saved (R-1483)
+  check(`lock: server says ${e}, ${e === 'done' ? 'still shown as locked' : 'not shown as saved'} and not resent`, await p.getAttribute('#app', 'data-s') === (e === 'done' ? 'locked' : 'question') && server.of('/api/answer').length === 1);
   await ctx.close();
 });
 await run('a second game', async () => {   // R-1242

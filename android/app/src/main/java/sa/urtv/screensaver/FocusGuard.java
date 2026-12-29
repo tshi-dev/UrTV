@@ -43,19 +43,22 @@ public final class FocusGuard {
     /** a dialog as it is made or shown */
     public static <D extends Dialog> D dialog(D d) {
         if (ON && d != null) window(d.getWindow());
+        StrayNet.dialog(d);   // R-1482
         return d;
     }
 
     /** a popup's own outer frame, its keys looked at first */
     static FrameLayout frame(Context c) {
-        return !ON ? new FrameLayout(c) : new FrameLayout(c) {
+        FrameLayout f = !ON ? new FrameLayout(c) : new FrameLayout(c) {
             @Override public boolean dispatchKeyEvent(KeyEvent e) { key(getRootView(), e); return super.dispatchKeyEvent(e); }
         };
+        StrayNet.view(f);
+        return f;
     }
 
     /** what a PopupWindow is given to show */
     static View box(View v) {
-        if (!ON) return v;
+        if (!ON) { StrayNet.view(v); return v; }
         FrameLayout f = frame(v.getContext());
         f.setBackground(v.getBackground());   // the popup's shadow takes its shape from the view it was given
         v.setBackground(null);

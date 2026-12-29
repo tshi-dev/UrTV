@@ -147,7 +147,7 @@ with tempfile.TemporaryDirectory() as tmp:
 last = trip.split("\n")[-1].split(" ", 2) if trip else ["0", "1", ""]
 check(f"on and off for every ready look ({len(PRESETS)}), photos and scenes, every weather and scenes choice: the person's own values are never written over, the copy has every one of them",
       len(PRESETS) >= 7 and last[0] == str(len(PRESETS) * 8) and last[1] == "0", trip[-900:])
-check("and what the mode's home reads otherwise is only: the layout, the cards' place, the clock, the apps' way, the greeting, the scenes' turns, and its own three", last[2] == "[appsStyle, cardsPlace, greetingOn, homeClock, homeLayout, sceneByTime, sceneByWeather, simple, still, weatherLine]", last[2])
+check("and what the mode's home reads otherwise is only: the layout, the cards' place, the clock, the apps' way, the greeting, the scenes' turns, its own three, and that it is none of the person's kept looks", last[2] == "[appsStyle, cardsPlace, greetingOn, homeClock, homeLayout, lookId, sceneByTime, sceneByWeather, simple, still, weatherLine]", last[2])
 check("the rules: never set = the next prayer's line and the scenes; set to nothing = nothing; unknown names go, the page's order, no repeats; 3, 5 or 7 apps; the computer's unknown word is refused",
       out[:4] == ["scenes", "", "weather,match", "weather,scenes"] and out[4 + 8:14] == ["3 5 7 5 5", "weather,match null "], out)
 check("a TV that chose «بطاقة الصلاة» and its place in 4.3 keeps both: the same file, the same names, the same values; OK goes round, the arrows stop at the ends",

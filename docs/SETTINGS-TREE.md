@@ -162,7 +162,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— رجّع الشكل السابق [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh lookback
 ——— أشكال جاهزة [الرئيسية وشاشة التوقف]
-    الخيارات: تلفزيونك / كنبة / tvOS / الملعب / الصلوات / ليل هادئ / صورة وساعة
+    الخيارات: تلفزيونك / كنبة / tvOS / الملعب / إسلامي / ليل هادئ / صورة وساعة
     مثال للوكيل: optimize/saver.sh preset family  (tv, couch, tvos, sport, family, calm, clean, or a mix: couch-prayers, clean-icons, sport-night, tv-glass)
       القيم المقبولة: tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
 ——— رجّع بطاقاتك [الرئيسية]
@@ -210,6 +210,12 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— البطاقات
 ——— بطاقاتك [الرئيسية]
     مثال للوكيل: optimize/saver.sh home-card nextprayer,nextmatch,hourly  (the same list as the three rows «البطاقة الأولى، الثانية، الثالثة»)
+——— زجاج البطاقات [الرئيسية]
+    الخيارات: داكن / شفاف / سائل
+    قبل الاختيار: المباريات شفاف، وباقي الأشكال مثل ما هي
+    مثال للوكيل: optimize/saver.sh cardglass clear  (`dark`, `clear`, `liquid`; `look` = the default: the matches clear, every other look as it always was)
+      القيم المقبولة: dark|clear|liquid|look
+    صفحة الجوال: card_glass
 ——— شكل البطاقة [الرئيسية وشاشة التوقف]
     الخيارات: الحالية / داكنة / زجاجية / داكنة بإطار / زجاجية بإطار / مربعات / الشكل السابق
     الأصل: الحالية

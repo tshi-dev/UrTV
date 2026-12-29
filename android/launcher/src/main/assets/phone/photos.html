@@ -24,7 +24,7 @@ p{margin:8px 0;color:var(--dim);font-size:14px}
 label.main{display:block;text-align:center;min-height:56px;line-height:56px;background:var(--acc);color:var(--ink);font-weight:700;border-radius:16px;margin:16px 0 8px;cursor:pointer}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #state{font-weight:700;color:var(--text);min-height:1.5em}
-a{color:var(--acc)}
+a{color:var(--acc);text-decoration:none}
 /* 4.4 a photo with its mask (docs/OWN-PHOTO-MASK.md): the clock behind the person's own photo */
 .box{background:var(--card);border-radius:18px;padding:14px 16px;margin-top:18px}
 .box h2{font-size:18px;margin:0 0 4px}
@@ -43,6 +43,7 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
 .ph{background:var(--tile);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .ph img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--tile)}
 .ph button{min-height:40px;border:0;background:transparent;color:#d9534f;font:inherit;font-size:14px;cursor:pointer}
+#none{margin:22vh 0 0;margin:22dvh 0 0;text-align:center;font-size:17px}#none a{display:block;min-height:56px;line-height:56px;margin:24px 0 0;background:var(--acc);color:var(--ink);font-weight:700;border-radius:16px;text-decoration:none}   /* R-1370: a phone the TV does not know: its one line in the middle and one button */
 </style>
 </head>
 <body>
@@ -192,7 +193,7 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
   function preview() {   // the photo, the glass digits, then the scenery over them
     var cv = $('mprev'), w = cv.width, h = cv.height, x = cv.getContext('2d');
     x.clearRect(0, 0, w, h); cover(x, mPhotoImg, w, h);
-    x.font = '700 ' + Math.round(h * 0.34) + 'px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.font = '700 ' + Math.round(h * 0.34) + 'px Thmanyah,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
     x.fillStyle = 'rgba(255,255,255,.55)'; x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 2;
     x.fillText('9:41', w / 2, h * 0.5); x.strokeText('9:41', w / 2, h * 0.5);
     var fg = document.createElement('canvas'); fg.width = w; fg.height = h;
@@ -222,7 +223,7 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
     load(f).then(function (img) {
       mMask = f; mMaskImg = img; thumb('mmi', img); show('mmi', true);
       var ok = checks();
-      if (ok) preview();
+      if (ok) { preview(); if (document.fonts && document.fonts.load) document.fonts.load('700 40px Thmanyah').then(preview, function () {}); }   // the clock in our letters, also when they come a moment later
       show('mprev', ok); show('msend', ok); show('mbare', !ok);
     }, function () { $('mchecks').innerHTML = '<p class="bad"></p>'; $('mchecks').firstChild.textContent = W.x_bad; show('mbare', true); });
   };

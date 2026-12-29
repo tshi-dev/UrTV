@@ -62,8 +62,8 @@ Every text keeps 4.5:1 against what it stands on (GlassStyle.MIN_CONTRAST, `test
 
 ## 4. Focus
 
-The focus is a **solid fill** in `focus` with the words in `onFocus` (the home's own way, `GlassPaint.card`). Where a ring is drawn (a look's
-«شكل التركيز» frame or glow, the phone page's keyboard focus) it is **3 px** (`Theme.FOCUS_RING_PX`; the phone pages' `outline: 3px solid`).
+The focus is a **solid fill** in `focus` with the words in `onFocus` (the home's own way, `GlassPaint.card`). No look draws a line of its own round it (R-1383). Where a ring is drawn (the person's
+own «شكل التركيز» frame or glow, the phone page's keyboard focus) it is **3 px** (`Theme.FOCUS_RING_PX`; the phone pages' `outline: 3px solid`).
 On the matches pages too (R-952): a card, a table's row or a button in focus is the solid block, with no bar at its edge, no underline and no
 outline. No other focus colour (the old blue `#7FB2FF` ring of the rescue
 and add-on screens is gone).

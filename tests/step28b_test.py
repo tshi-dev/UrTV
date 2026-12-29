@@ -89,6 +89,7 @@ check("14: after an action that draws the page again the focus is on the row tha
 check("15: both number pads' key rows are not baseline-aligned (the bigger «٫» pushed the other keys 8 px down and cut their bottoms)", mka.count("line.setBaselineAligned(false);") == 2)
 gt = text(HOME / "GreetingText.java")
 check("16: the greeting is «مساء الخير» until two hours after Isha (not «تصبح على خير» at 19:18), and the plain one says the night from 22:00", "now < isha + NIGHT_AFTER_ISHA_MS" in gt and "2 * 3600_000L" in gt and text(HOME / "Greeting.java").count("hour < 4 || hour >= 22") == 1 and text(HOME / "Greeting.java").count("greeting.setText(words(") == 2)
+check("R-1481: without the prayer times the hours from twelve to three are the day, not the evening", 'hour < 15 ? S.t("طاب يومك") : S.t("مساء الخير")' in text(HOME / "Greeting.java"))
 check("17: the followed teams' games are kept on the TV and a team whose requests were all refused is asked again once, 20 s later (a quick reopen lost «فرقك» when the sports server refused it)",
       "localStorage.getItem('teamData')" in tpl and "saveTeamData();" in tpl and "setTimeout(loadMatches, 20000)" in tpl and "if(!got) failed.push(id);" in tpl)
 

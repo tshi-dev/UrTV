@@ -60,6 +60,8 @@ check("a report too long for the QR code drops its last lines until it fits", "c
 topic = next(l[6:] for l in out if l.startswith("topic ")).split("|")
 check("a report says what it is about and the screen's state (look, light or dark, layout) and the exception class names of the home's own log: three more lines, each one share.py allows",
       topic == ["Extras: about=sound", "Home: look=glass, appearance=dark, layout=football", "Extras: errors=java.lang.IllegalStateException,abTVme,x.Y"], topic)
+check("R-1365: how the speed test went is one line of fixed words, only when it did not go well at once, and share.py keeps it",
+      "speed Extras: speed=answer-403.no-connection | 5 4 4" in out and share.restrict("Extras: speed=answer-403.no-connection\n") != "", [l for l in out if l.startswith("speed")])
 check("…and share.py keeps every one of them", share.restrict("\n".join(topic) + "\n") == "\n".join(topic) + "\n")
 check("the seven topics are on the screen as rows (the home screen, the screensaver, prayer and adhan, matches, sound, phone control, something else); a pick regenerates the lines and the QR code; the errors are class names only",
       [t[0] for t in re.findall(r'\{"(\w+)", S\.n\("([^"]+)"\)\}', src)] == ["home", "saver", "prayer", "matches", "sound", "phone", "other"]

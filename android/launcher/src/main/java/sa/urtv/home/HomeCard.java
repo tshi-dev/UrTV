@@ -27,7 +27,7 @@ import java.util.Collections;
  * come from the screensaver app's ConfigProvider (same signing key).
  *
  * «المهام» among the cards is a button: a transparent focus target (live()) sits over that card inside the same
- * FrameLayout, and the page (#live=1) draws its mic mark and, while the target has the focus, its ring (setLiveFocus).
+ * FrameLayout, and the page (#live=1) draws its mic mark and, while the target has the focus, its solid block (setLiveFocus), over a larger one here ({@link #block}).
  * The WebView itself stays unfocusable; the focus and OK are the Android side's, like a pill's. The target is moved over
  * the card by what the page says about where it is (liveRect), so the page stays the one place that lays the cards out.
  *
@@ -185,8 +185,16 @@ final class HomeCard {
 
     boolean isFootball() { return web != null && footballFocus != null; }
 
-    /** «الملعب»: the home shows another photo, its cards' glass follows (UI thread) */
-    void photo() { if (footballFocus != null) footballFocus.photo(); }
+    /** the home shows another photo or scene: the cards' glass follows (UI thread) */
+    /** R-1421: what stands under the page's crests */
+    void ground(View host, CardGlass glass, float[][] cards) {
+        CardGlass.tell(web, host, glass, cards);
+        stands = glass == null || cards.length == 0 ? null : () -> CardGlass.tell(web, host, glass, cards);
+    }
+    private Runnable stands;
+    /** the page is a new one: it is told again */
+    private void standsAgain() { if (footballFocus != null) footballFocus.ground(); else if (frost != null) frost.tell(); else if (stands != null) stands.run(); }
+    void photo() { if (footballFocus != null) footballFocus.photo(); if (frost != null) frost.photo(); }
 
     /** «الملعب»'s menu over the big game, from the settings; false: its cards are not here yet */
     boolean sportMenu() {
@@ -277,7 +285,7 @@ final class HomeCard {
             s.view.setFocusable(true);
             s.view.setContentDescription(S.tv(CardExamples.name(k)));
             s.view.setOnFocusChangeListener((v, has) -> {
-                if (web != null) web.evaluateJavascript("setLiveFocus(" + has + ",'" + k + "')", null);
+                focused(has, k);
                 if (has) placeSpots();
                 live.focus(v, has);
             });
@@ -298,8 +306,54 @@ final class HomeCard {
         if (web == null || loading || football || hero != null) return;
         String k = null;
         for (View t : targets()) if (t.hasFocus()) k = kindOf(t);
-        web.evaluateJavascript("typeof setLiveFocus==='function'&&setLiveFocus(" + (k != null) + ",'" + (k == null ? "tasks" : k) + "')", null);
+        focused(k != null, k == null ? "tasks" : k);
     }
+
+    /**
+     * R-1383 (the owner's rule: no outlines): the card in focus is one solid block, brighter and bigger, with no line round it. The page fills the card and turns its words; a page cannot draw
+     * past its own edge, so the same colour stands here between the glass and the page, a little larger than the card (more while it is in the hand). The page says the colour; one that says
+     * none (one big card: its glass is the clock's too, the page draws the block inside it) has none here.
+     */
+    private View block;
+    private int blockColor;   // 0: the page has said none yet
+    static final int GROWN = 8, GROWN_HELD = 14;   // of 1080, on each side; the cards stand 22 apart or more
+
+    private void focused(boolean has, String kind) {
+        lay();   // away from the card that lost it at once, not a moment later
+        final WebView of = web;
+        if (of == null) return;
+        of.evaluateJavascript("typeof setLiveFocus==='function'?setLiveFocus(" + has + ",'" + kind + "'):''", said -> {
+            int c = blockColor(said);
+            if (of != web || c == 0) return;
+            blockColor = c;
+            lay();
+        });
+    }
+
+    /** the page's answer, "#RRGGBB" in the quotes of evaluateJavascript; 0: anything else (an older page, no card in focus) */
+    static int blockColor(String said) {
+        if (said == null || !said.matches("\"#[0-9A-Fa-f]{6}\"")) return 0;
+        return 0xFF000000 | Integer.parseInt(said.substring(2, 8), 16);
+    }
+
+    /** the block behind the card in focus, where its target stands; none: away */
+    private void lay() {
+        if (block == null) return;
+        View on = null;
+        for (View t : targets()) if (t.hasFocus()) on = t;
+        if (on == null || blockColor == 0 || on.getTag() != PLACED || !(on.getLayoutParams() instanceof FrameLayout.LayoutParams)) { block.setVisibility(View.GONE); return; }
+        int h = activity.getResources().getDisplayMetrics().heightPixels, g = CouchPlan.px(held != null ? GROWN_HELD : GROWN, h);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams((FrameLayout.LayoutParams) on.getLayoutParams());
+        p.leftMargin -= g; p.topMargin -= g; p.rightMargin -= g; p.bottomMargin -= g;
+        p.width += 2 * g; p.height += 2 * g;
+        android.graphics.drawable.GradientDrawable fill = new android.graphics.drawable.GradientDrawable();
+        fill.setColor(blockColor);
+        fill.setCornerRadius(CouchPlan.px(couch ? CouchPlan.CARD_RADIUS : HomeGrid.RADIUS, h) + g);
+        block.setBackground(fill);
+        block.setLayoutParams(p);
+        block.setVisibility(View.VISIBLE);
+    }
+    private static final Object PLACED = new Object();   // a focus target that stands on its card (until the page has said where it is, it covers the whole box)
 
     private void placeSpots() { if (web != null) for (Spot s : spots) place(s.view, s.at, "liveRect('" + s.kind + "')"); }
 
@@ -309,6 +363,7 @@ final class HomeCard {
         if (k == null || !couch || web == null || loading || targets().size() < 2) return false;
         held = k;
         web.evaluateJavascript("typeof couchHold==='function'&&couchHold('" + k + "')", null);
+        lay();
         return true;
     }
     boolean holding() { return held != null; }
@@ -337,6 +392,7 @@ final class HomeCard {
     java.util.List<String> drop() {
         held = null;
         if (web != null) web.evaluateJavascript("typeof couchHold==='function'&&couchHold('')", null);
+        lay();
         return kinds;
     }
 
@@ -513,12 +569,19 @@ final class HomeCard {
     void hide(boolean on) { hidden = on; if (on) destroy(); }
     private volatile boolean hidden;
 
+    /** no page can stand here: nothing is counted as shown, so «كنبة» draws no glass for it and the home's message has the whole row */
+    private void noCards() {
+        cards = 0;
+        tasks = stocks = false;
+        if (couch) sizer.box(0, false);
+    }
+
     private void applyUrl(String want) {
         if (want == null || hidden) { destroy(); if (couch || hidden) sizer.box(0, false); return; }   // «كنبة»: the row's glass goes with the last card
         if (want.equals(url)) return;
         destroy();
-        if (!guard.mayCreate(android.os.SystemClock.elapsedRealtime())) return;   // its renderer keeps dying: the cards stay off for now
-        if (!create(want)) return;   // 4.3.5: no WebView on this TV: the home without its card, never a crash (WebViews)
+        // its renderer keeps dying (the cards stay off for now), or this TV has no WebView (4.3.5): the home without its cards, never a crash, and never their empty glass (R-1389)
+        if (!guard.mayCreate(android.os.SystemClock.elapsedRealtime()) || !create(want)) { noCards(); return; }
         web.onResume();
         web.resumeTimers();
         ConfigSnapshot k = ConfigSnapshot.known();
@@ -634,6 +697,7 @@ final class HomeCard {
         dropStill();
         parent.removeView(web);
         if (frost != null) { parent.removeView(frost); frost = null; }
+        if (block != null) { parent.removeView(block); block = null; blockColor = 0; }
         web.destroy();
         web = null;
         loading = false;   // let go while it loaded: nothing is on its way (settled: the clean home has no page)
@@ -681,7 +745,7 @@ final class HomeCard {
             football = HomeCardChoice.football(layout, choice) && footballHost != null;   // 4.3.4: «بدون» turns the football home's widgets off too
             footballShown = football;   // «أرسل تقرير» says which layout the home had
             prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);
-            if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; String home = HomeCardChoice.footballUrl(choice); return withGlass(sized(ownSport ? home : HomePage.fresh(activity, home))); }
+            if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; String home = HomeCardChoice.footballUrl(choice); return withGlass(sized(ownSport ? home : HomePage.fresh(activity, home)), GlassStyle.BAR); }
             row = "couch".equals(layout);
             couch = row;
             place = couch ? cfg.cardsPlace : CouchPlan.ROW;   // 4.4 «ترتيب الشاشة»
@@ -719,14 +783,18 @@ final class HomeCard {
     /** «كنبة»'s side cards wear the same material as the strip (the supervisor, run 23: they kept the page's own framed look, its diamonds) */
     String glassed(String u) { return withGlass(u); }
 
-    private String withGlass(String u) {
+    private String withGlass(String u) { return withGlass(u, GlassStyle.CARDS); }
+
+    /** {@code surface}: «الملعب» writes on its own glass and reads none of this (SportGlass): the bar's, so that another level of the cards' glass does not load its page again */
+    private String withGlass(String u, int surface) {
         if (u == null || !u.contains("#") || DebugFlags.on(activity, "nocardglass")) return u;   // (a tester's switch: the cards keep their own look)
-        return material(u) + frostQuery(activity);   // LAYOUT.md: and frosted, sized in 1080p px
+        return material(u, surface) + frostQuery(activity);   // LAYOUT.md: and frosted, sized in 1080p px
     }
 
     /** 4.4 «كنبة» (LAYOUT.md §10): the page writes the words only (html.couch), in the look's ink; the glass under them is the home's own (CouchHome) */
     static String couchQuery(Activity a, boolean light) {
         android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
+        light = GlassStyle.cardsLight(light);   // R-1420: white words on the person's own glass
         return "&couch=1&u=" + String.format(java.util.Locale.US, "%.4f", dm.heightPixels / 1080f / dm.density) + "&hink=" + GlassStyle.rgba(CouchPlan.ink(light)) + "&hsub=" + GlassStyle.rgba(CouchPlan.soft(light));
     }
 
@@ -737,8 +805,8 @@ final class HomeCard {
         return "&hero=1&u=" + String.format(java.util.Locale.US, "%.4f", dm.heightPixels / 1080f / dm.density) + (moves ? "" : "&still=1");
     }
 
-    private String material(String u) {
-        return u + glassQuery(GlassStyle.material(lookNow, lightNow, GlassStyle.CARDS));
+    private String material(String u, int surface) {
+        return u + glassQuery(GlassStyle.material(lookNow, lightNow, surface)) + (surface == GlassStyle.CARDS && GlassStyle.cardGlass() >= 0 ? "&lg=1" : "");
     }
 
     /**
@@ -834,6 +902,7 @@ final class HomeCard {
             public void onPageFinished(WebView v, String u) {
                 loading = false;
                 idle.removeCallbacks(kickPull);
+                v.postDelayed(() -> { if (v == web) standsAgain(); }, 1500);
                 idle.postDelayed(kickPull, 20_000);   // 4.4 the page has read its games by then
                 if (footballFocus != null) {   // the widgets are laid out once the page is: where they start, the look, the targets
                     footballFocus.fit();
@@ -884,6 +953,13 @@ final class HomeCard {
         } else place(sizer.box(cards, row));
         parent.addView(web, params);
         if (!football && u.contains("frost=1")) { frost = CardFrost.behind(web); frost.id = row ? "row" : "cards"; frost.watch(web); }   // LAYOUT.md: the glass behind the cards
+        if (!football && !tvos) {   // R-1383: over the glass, under the page's words
+            block = new View(activity);
+            block.setFocusable(false);
+            block.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            block.setVisibility(View.GONE);
+            parent.addView(block, parent.indexOfChild(web), new FrameLayout.LayoutParams(params));
+        }
         if (football) footballFocus = new FootballFocus(activity, parent, web, params, sportAgain, footballHost);
         sportAgain = null;
         if (tvos && around != null) {
@@ -947,7 +1023,7 @@ final class HomeCard {
         target.setFocusable(true);
         target.setContentDescription(S.t("المهام"));
         target.setOnFocusChangeListener((v, has) -> {
-            if (web != null) web.evaluateJavascript("setLiveFocus(" + has + ")", null);
+            focused(has, "tasks");
             if (has) placeTarget();   // exactly over the card while it is the one in front
             live.focus(v, has);
         });
@@ -963,7 +1039,7 @@ final class HomeCard {
         market.setFocusable(true);
         market.setContentDescription(S.t("الأسواق"));
         market.setOnFocusChangeListener((v, has) -> {
-            if (web != null) web.evaluateJavascript("setLiveFocus(" + has + ",'stocks')", null);
+            focused(has, "stocks");
             if (has) placeMarket();
             live.focus(v, has);
         });
@@ -1006,6 +1082,8 @@ final class HomeCard {
                         targetParams.bottomMargin = CouchPlan.under(params.bottomMargin, params.height, top, targetParams.height);
                     else targetParams.topMargin = params.topMargin + top;
                     target.setLayoutParams(targetParams);
+                    target.setTag(PLACED);
+                    if (target.hasFocus()) lay();
                 } catch (NumberFormatException ignored) { }
             }
         });

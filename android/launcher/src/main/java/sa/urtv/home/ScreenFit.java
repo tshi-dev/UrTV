@@ -16,6 +16,12 @@ public final class ScreenFit {
 
     static final int LEAST_DP = 480, WANT_DP = 540, MOST_DP = 600;
 
+    /** R-1476: the largest letters our pages are drawn for, and the largest a TV offers in its own settings; an adb command or a new Android goes to 2.0, and there the home's words lay on each other */
+    static final float MOST_LETTERS = 1.5f;
+
+    /** the font scale our screens get: the TV's own, up to MOST_LETTERS */
+    static float letters(float tv) { return Math.min(MOST_LETTERS, tv); }
+
     /** the density for a screen of w x h px that says dpi: dpi itself, unless its short side is under LEAST_DP */
     public static int density(int w, int h, int dpi) {
         int s = Math.min(w, h);
@@ -41,8 +47,11 @@ public final class ScreenFit {
 
     private static Context at(Context base, int d) {
         Configuration now = base.getResources().getConfiguration();
-        if (d == now.densityDpi) return base;
+        float letters = letters(now.fontScale);
+        if (d == now.densityDpi && letters == now.fontScale) return base;
         Configuration cfg = new Configuration(now);
+        cfg.fontScale = letters;
+        if (d == now.densityDpi) return base.createConfigurationContext(cfg);
         cfg.densityDpi = d;
         cfg.screenWidthDp = dp(now.screenWidthDp, now.densityDpi, d);
         cfg.screenHeightDp = dp(now.screenHeightDp, now.densityDpi, d);

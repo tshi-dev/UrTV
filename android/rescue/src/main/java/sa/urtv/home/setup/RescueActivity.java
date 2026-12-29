@@ -1,7 +1,6 @@
 package sa.urtv.home.setup;
 
 import android.app.Activity;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -46,7 +45,7 @@ public class RescueActivity extends Activity {
         t.setTextColor(color);
         t.setGravity(Gravity.RIGHT);
         t.setLineSpacing(0, 1.25f);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(sa.urtv.home.OurFace.of(this, bold ? sa.urtv.home.OurFace.MEDIUM : sa.urtv.home.OurFace.REGULAR));   // R-1368
         return t;
     }
 
@@ -75,7 +74,7 @@ public class RescueActivity extends Activity {
         GradientDrawable face = new GradientDrawable();
         face.setColor(T.box);   // the theme family (docs/design/THEME.md): the soft dark, as every app by default; the rescue has no switch of its own
         face.setCornerRadius(dp(sa.urtv.home.Theme.RADIUS_BOX_DP));
-        sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, T.text, T.sub, Typeface.DEFAULT_BOLD, View.LAYOUT_DIRECTION_RTL);
+        sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, T.text, T.sub, sa.urtv.home.OurFace.of(this, sa.urtv.home.OurFace.TITLE), View.LAYOUT_DIRECTION_RTL);
         page.page.setBackgroundColor(T.page);
         page.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sa.urtv.home.Compact.HERO_SP);
         page.title.setText("إنقاذ تلفزيونك");
@@ -157,6 +156,13 @@ public class RescueActivity extends Activity {
                 () -> say("اختر السماح دائماً في رسالة التلفزيون عن تصحيح USB"), bytes -> Base64.encodeToString(bytes, Base64.NO_WRAP));
             Set<String> installed = RescuePlan.packages(adb.run("pm list packages; echo END_OF_LIST").output);
             Set<String> off = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
+            // R-1444: the TV's own home was removed with a computer: Android puts it back out of its system image, before anything else
+            String gone = RescuePlan.missing(installed, RescuePlan.packages(adb.run("pm list packages -s -u; echo END_OF_LIST").output), adb.run(RescueHome.HOMES).output);
+            if (gone != null) {
+                adb.run(RescuePlan.BACK + gone);
+                installed = RescuePlan.packages(adb.run("pm list packages; echo END_OF_LIST").output);
+                off = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
+            }
             if (installed == null || off == null) { say("التلفزيون ما قال قائمة تطبيقاته، فما غيّرنا شيئاً. اضغط الزر مرة ثانية."); return; }
             String fromHome = homeLedger();
             boolean fromCopy = LedgerKeep.useCopy(fromHome, LedgerReceiver.read(this));   // the home is gone, did not answer, or answered an empty ledger (a reinstall wiped its data): the copy it sent earlier
@@ -165,22 +171,28 @@ public class RescueActivity extends Activity {
             RescuePlan.Plan p = RescuePlan.plan(installed, off, ledger, a11y);
             for (String c : p.commands) adb.run(c);
             Set<String> after = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
-            StringBuilder said = new StringBuilder("تم.\n");
+            // R-1384: seen on the screen, or nothing that keeps this TV safe is put away
+            boolean opened = false;
+            for (int i = 0; i < 4 && !opened && !p.home.isEmpty(); i++) {
+                if (i > 0) adb.run("input keyevent KEYCODE_HOME");
+                android.os.SystemClock.sleep(2500);
+                if (!RescuePlan.opened(p.home, after, adb.run(RescuePlan.LOOK).output)) continue;
+                android.os.SystemClock.sleep(4000);   // R-1461: a home that crashes shows itself for a moment: seen again, or it does not count
+                opened = RescuePlan.opened(p.home, after, adb.run(RescuePlan.LOOK).output);
+            }
+            StringBuilder said = new StringBuilder(p.home.isEmpty() || opened ? "تم.\n" : "");
             int back = 0;
             for (String e : p.enabled) if (after == null || !after.contains(e)) back++;
             said.append(p.enabled.isEmpty() ? "ما كان شيء من تطبيقات التلفزيون موقوفاً.\n" : "شغّلنا " + back + " من " + p.enabled.size() + " تطبيقاً كان موقوفاً.\n");
-            said.append(p.home.isEmpty() ? "ما عرفنا الشاشة الأصلية: اختر الشاشة الرئيسية من إعدادات التلفزيون ← التطبيقات.\n" : "زر الرئيسية يفتح الشاشة الأصلية الآن.\n");
+            said.append(p.home.isEmpty() ? "ما عرفنا الشاشة الأصلية: اختر الشاشة الرئيسية من إعدادات التلفزيون ← التطبيقات.\n" : opened ? "زر الرئيسية يفتح الشاشة الأصلية الآن.\n" : RescuePlan.NOT_SEEN + "\n");
             if (p.a11yChanged) said.append("أطفأنا إضافات تلفزيونك.\n");
             if (RescuePlan.keepsOurSaver(lastLine(adb.run("settings get secure screensaver_components").output))) said.append(RescuePlan.SAVER_KEPT).append('\n');   // 4.4 (R-471): kept, said
-            if (!p.home.isEmpty()) {   // 4.4 (R7): the stock home has Home again: the fallback home steps aside (two homes would ask the person which one)
-                try {
-                    getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(this, RescueHome.ALIAS_CLASS),
-                        android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED, android.content.pm.PackageManager.DONT_KILL_APP);
-                } catch (RuntimeException ignored) { }
+            if (opened) {   // 4.4 (R7): the stock home has Home again, and was seen on the screen: the fallback home steps aside (two homes would ask the person which one)
+                RescueHomeReceiver.set(this, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED);
             }
             if (fromCopy) said.append("(استخدمنا النسخة المحفوظة من قائمة ما أوقفه الإعداد، لأن تطبيق تلفزيونك ما ردّ.)\n");
             if (ledger == null) said.append("(ما ردّ تطبيق تلفزيونك، فشغّلنا ما نعرفه من تطبيقات التلفزيون الأساسية. لو بقي تطبيق موقوفاً شغّله من إعدادات التلفزيون ← التطبيقات.)\n");
-            said.append("اضغط زر الرئيسية في الريموت.");
+            if (p.home.isEmpty() || opened) said.append("اضغط زر الرئيسية في الريموت.");
             say(said.toString());
         } catch (IOException e) {
             String m = e.getMessage() == null ? "" : e.getMessage();

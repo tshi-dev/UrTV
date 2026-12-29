@@ -409,12 +409,14 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onStop() {
         if (previewOff != null) previewOff.run();
+        LookKeep.closed(this);
         super.onStop();
     }
 
     @Override
     protected void onStart() {
         super.onStart();
+        LookKeep.opened(this);
         if (previewOn != null) previewOn.run();
     }
 
@@ -999,6 +1001,9 @@ public class SettingsActivity extends Activity {
             pickOne("مكان جلوسك", Prefs.SIT_NAMES, java.util.Arrays.asList(Prefs.SITS).indexOf(prefs.sit()), i -> { prefs.setSit(Prefs.SITS[i]); root.post(() -> sitSeen()); }); } });
         row("ألوان الأيقونات", prefs.iconsCalm() ? "لون واحد، هادي لكل التطبيقات" : "بألوانها، كل تطبيق مثل ما هو", R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("ألوان الأيقونات", Prefs.ICON_LOOK_NAMES, prefs.iconsCalm() ? 1 : 0, i -> prefs.setIconLook(Prefs.ICON_LOOKS[i])); } });
+        // R-1420: the cards' glass, in every look
+        row("زجاج البطاقات", prefs.cardGlassLabel(), R.drawable.ic_eye, new Runnable() { public void run() {
+            pickOne("زجاج البطاقات", Prefs.CARD_GLASS_NAMES, GlassStyle.cardGlass(prefs.cardGlass()), i -> prefs.setCardGlass(Prefs.CARD_GLASS[i])); } });
         // 4.4 beta 2 (the owner): «محاذاة التطبيقات», the apps row in the middle (the default), right or left, in every look; the clock never moves
         row("محاذاة التطبيقات", Prefs.appsAlignLabel(prefs.appsAlign()) + (tvosFixed().isEmpty() ? couchFixed() : ""), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("محاذاة التطبيقات", Prefs.APPS_ALIGN_NAMES, java.util.Arrays.asList(Prefs.APPS_ALIGNS).indexOf(prefs.appsAlign()), i -> { prefs.setAppsAlign(Prefs.APPS_ALIGNS[i]); prefs.lookChanged(); }); } });
@@ -1416,13 +1421,13 @@ public class SettingsActivity extends Activity {
      */
     /** «أشكال جاهزة»: the page of the seven looks (LooksPage, over the whole screen); OK on one sets it, Back changes nothing */
     private void pickPreset() {
-        LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook);
+        LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, this::backLook);
     }
 
     /** the same page with the focus on one look */
     private void pickPreset(String at) {
         if (isFinishing()) return;
-        android.app.Dialog page = LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, at);
+        android.app.Dialog page = LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, this::backLook, at);
         if (page != null) page.setOnCancelListener(d -> finish());   // opened from the page of what is new: one Back is that page again, not the settings under this one (R-1208)
     }
 
@@ -1431,6 +1436,14 @@ public class SettingsActivity extends Activity {
         String pick = prefs.pickKey(key);
         if (pick.equals(key) && Prefs.fullDesign(key) && !prefs.homePanels().isEmpty()) askCards(key);
         else applyPreset(pick);
+    }
+
+    /** OK on an earlier look (LookKeep): it comes back as it was, the one of now takes its place in the list; the same way here as a ready look, so whatever keeps the settings closed keeps this closed too */
+    private void backLook(String was) {
+        String style = prefs.settingsStyle();
+        LookKeep.back(prefs, was, System.currentTimeMillis());
+        simpleNote();
+        afterLook(style);
     }
 
     /** the parts «تخصيص» gathers, each the label of its own row (its action is that row's), and the look's field it is (null: none) */
@@ -2285,6 +2298,7 @@ public class SettingsActivity extends Activity {
             searchIn.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.TYPE_TEXT));
             searchIn.setTypeface(font("Thmanyah-Medium"));
             searchIn.setTextDirection(Dir.text());
+            GlassPaint.cursor(searchIn, look);
             searchIn.addTextChangedListener(new android.text.TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence c, int a, int b, int e) { }
                 @Override public void onTextChanged(CharSequence c, int a, int b, int e) { }
@@ -2292,15 +2306,11 @@ public class SettingsActivity extends Activity {
             });
         }
         if (searchIn.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) searchIn.getParent()).removeView(searchIn);
-        LinearLayout box = new LinearLayout(this);   // couch-tv's typing box: a light ground, a white edge
+        LinearLayout box = new LinearLayout(this);   // couch-tv's typing box; R-1480: the focus is a whole light block with dark words, as on every row, no white edge
         box.setOrientation(LinearLayout.VERTICAL);
-        android.graphics.drawable.GradientDrawable g = cs.round(CouchStyle.TYPE_BG, CouchStyle.ROW_RADIUS);
-        g.setStroke(cs.px(0.1875f), CouchStyle.WHITE);
-        box.setBackground(g);
         box.setPaddingRelative(cs.px(CouchStyle.PAD), cs.px(0.875f), cs.px(CouchStyle.PAD), cs.px(1f));
         TextView label = new TextView(this);
         label.setText(conv("اكتب كلمة، مثل: صوت، لون، مدينة"));
-        label.setTextColor(0xB3FFFFFF);
         label.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.TYPE_LABEL));
         label.setTypeface(font("Thmanyah-Medium"));
         label.setTextDirection(Dir.text());
@@ -2313,6 +2323,14 @@ public class SettingsActivity extends Activity {
         searchFound.setOrientation(LinearLayout.VERTICAL);
         list.addView(searchFound, new LinearLayout.LayoutParams(-1, -2));
         searchList();
+        final Runnable lit = () -> {
+            boolean on = searchIn != null && searchIn.isFocused();
+            box.setBackground(cs.round(on ? CouchStyle.WHITE : CouchStyle.TYPE_BG, CouchStyle.ROW_RADIUS));
+            label.setTextColor(on ? CouchStyle.INK_SUB : CouchStyle.VALUE);
+            if (searchIn != null) searchIn.setTextColor(on ? CouchStyle.INK : CouchStyle.TEXT);
+        };
+        searchIn.setOnFocusChangeListener((v, has) -> lit.run());
+        lit.run();
         if (fresh) searchIn.post(searchIn::requestFocus);
     }
 
@@ -2768,7 +2786,7 @@ public class SettingsActivity extends Activity {
                     new Dlg(this).setTitle("اختر المكان").setItems(rows, (d, i) -> {
                         if (i >= n) { searchOnline(country, q); return; }
                         String[] c = found.get(i).row;
-                        prefs.setCity(c[0], c[1], c[2], c[3], c[5]);
+                        prefs.setCity(c);
                         render();
                     }).show();
                 });
@@ -3175,6 +3193,7 @@ public class SettingsActivity extends Activity {
         try {
             Net.Reply r = DataHost.cached(new java.io.File(cache.getParentFile(), "net"), CatalogueLeagues.URL, 15000, 12000, Bounded.JSON_MAX, 0, false);   // urtv-data, then the old branch (DataHost); IPv4 first, 4 s per address, 12 s in all (Net); G3: with the copy's ETag
             if (r.status != 200) throw new java.io.IOException("status " + r.status);
+            if (DataHost.stale(r, cache)) throw new java.io.IOException("older than the copy");
             body = r.text();
             new JSONObject(body).getJSONArray("leagues");   // a whole answer before it replaces the copy
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(cache)) { out.write(body.getBytes("UTF-8")); }
@@ -5171,6 +5190,7 @@ public class SettingsActivity extends Activity {
         tp.setMarginStart(dp(14));
         card.addView(new RowText(this, name, full == null ? null : val, dp(16), 0), tp);
         final TextView chevron = new TextView(this);
+        chevron.setTypeface(font("Thmanyah-Regular"));
         chevron.setText("›");   // shown mirrored (‹) in the RTL row
         chevron.setTextColor(look.sub);
         chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, ROW_SP);

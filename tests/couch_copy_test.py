@@ -27,6 +27,8 @@ check("«كنبة» (the tester, build 654: the row ended at the last app): ever
 st = main[main.index("    private void addSettingsTile(int corner, float ratio) {"):main.index("    private int sh() {")]
 check("«الإعدادات»: a flat frosted square with the gear, no ring; OK opens our settings; the focus is the size and a soft lift",
       "R.drawable.ic_settings" in st and "openSettingsScreen()" in st and "setStroke" not in st and "scaleTo(v, has ? FavBar.ZOOM_SCALE : 1f);" in st)
+check("their fill is clear, so the shadow of the focus is drawn whole under them: an outline said to be solid leaves a paler square in the middle (seen with the TV's own drawing)",
+      all("corner); o.setAlpha(0.99f); }" in x and "translationZ(has ? dp(2 * GlowLook.LIFT_DP) : 0)" in x for x in (add, st)))
 check("both keep their place at the end: re-added after a reorder, a new favourite goes before them",
       "if (settingsBox != null) dockRow.addView(settingsBox);" in main and main.index("if (settingsBox != null) dockRow.addView(settingsBox);") < main.index("if (allAppsBox != null) dockRow.addView(allAppsBox);")
       and "if (settingsBox != null || allAppsBox != null) relayDock();" in main

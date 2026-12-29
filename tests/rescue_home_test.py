@@ -45,23 +45,37 @@ psb = sw[sw.index("private boolean move("):]
 psb = psb[:psb.index("\n    }\n")]
 rf = eng[eng.index("Result restoreFactory()"):]
 ms = eng[eng.index("Result migrateStockHome()"):eng.index("Result migrateStockNoJournal()")]
-check("every place that turns the stock home back on disarms the alias right after (the put-back, the one-press restore, the migrations)",
-      psb.index('e.run("pm enable " + p);') < psb.index("e.run(RescueHome.DISARM);") and "sh.run(RescueHome.DISARM); }" in rf
-      and "sh.run(RescueHome.DISARM);" in ms and "sh.run(RescueHome.DISARM);" in eng[eng.index("Result migrateStockNoJournal()"):eng.index("// ---- 4.4: the Home key")])
+check("the alias goes from one place only, after the stock home was seen (R-1384); the two migrations, where nobody sees it, leave it on (R-1472)",
+      psb.index('e.run("pm enable " + p);') < psb.index("if (f == Front.THERE) return aside() || pending(back);") and "RescueHome.DISARM" not in rf and "{ e.run(RescueHome.DISARM); return gone(); }" in sw
+      and "RescueHome.DISARM" not in ms and "RescueHome.DISARM" not in eng[eng.index("Result migrateStockNoJournal()"):eng.index("// ---- 4.4: the Home key")])
 rs = text(ROOT / "optimize/restore.sh")
-check("the PC's restore (and reset, through it) disarms the alias right after the stock home is back",
-      rs.index('echo "pm enable ${STOCK_LAUNCHER%%/*}"') < rs.index('echo "pm disable sa.urtv.rescue/sa.urtv.home.setup.RescueHome 2> /dev/null"'))
-check("RescueHome.DISARM is the PC's line to the letter", 'static final String DISARM = "pm disable " + ALIAS + " 2> /dev/null";' in rh)
+check("the PC's restore (and reset, through it) disarms the alias only after the stock home was read back on the screen (R-1384)",
+      rs.index('echo "pm enable ${STOCK_LAUNCHER%%/*}"') < rs.index('jback "${STOCK_LAUNCHER%%/*}"') < rs.index('if [ "$back" = 0 ]; then\n    printf') < rs.index('"am broadcast --user 0 --include-stopped-packages -n sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver -a sa.urtv.rescue.HOME_OFF 2> /dev/null"'))
+recv = re.search(r'<receiver\s+android:name="sa\.urtv\.home\.setup\.RescueHomeReceiver"(.*?)</receiver>', man, re.S)
+rr = text(RESCUE / "java/sa/urtv/home/setup/RescueHomeReceiver.java")
+check("R-1477: the alias is turned on and off by the rescue itself, asked by the TV's shell alone (android.permission.DUMP), also when the rescue was never opened; no «pm» on one part of an app, which Android refuses its shell",
+      recv is not None and 'android:permission="android.permission.DUMP"' in recv.group(1) and "sa.urtv.rescue.HOME_ON" in recv.group(1) and "sa.urtv.rescue.HOME_OFF" in recv.group(1)
+      and "--include-stopped-packages" in rh and 'TELL + ON + " 2> /dev/null"' in rh and '"pm ' not in rh and "RescueHome.ON.equals(a)" in rr and "RescueHome.OFF.equals(a)" in rr and "DONT_KILL_APP" in rr)
+part = re.compile(r"""pm (?:enable|disable|disable-user|default-state)(?: --user \S+)? (?:" \+ )?[\w.${}]+/\.?[A-Za-z]|pm (?:enable|disable|disable-user)(?: --user \d+)? " \+ \w*(?:ALIAS|COMPONENT|ACTIVITY)""")
+bad = [f"{p.name}: {l.strip()[:120]}" for p in [*sorted((ROOT / "android").glob("*/src/main/java/**/*.java")), *sorted((ROOT / "optimize").glob("*.sh")), *sorted((ROOT / "optimize").glob("*.py"))]
+       for l in text(p).splitlines() if part.search(l) and not l.lstrip().startswith(("*", "/*", "//", "#"))]
+check("... nowhere in the apps or the computer's scripts", bad == [], bad)
 
 fb = text(RESCUE / "java/sa/urtv/home/setup/FallbackHomeActivity.java")
 check("the fallback screen: «رجّع واجهة المصنع» (the rescue's adb), «افتح الإعدادات» with the way by hand, the TV's apps; Back goes nowhere",
       "new Intent(this, RescueActivity.class)" in fb and "Settings.ACTION_SETTINGS" in fb and "← تفعيل" in fb and "CATEGORY_LEANBACK_LAUNCHER" in fb
       and "public void onBackPressed() { }" in fb)
 res = fb[fb.index("protected void onResume()"):]
-check("it steps aside by itself when a stock home answers Home again (its own alias off, then Home)",
-      "RescueHome.stockHomeOn(homePackages())" in res and "COMPONENT_ENABLED_STATE_DISABLED" in res and res.index("setComponentEnabledSetting") < res.index("CATEGORY_HOME"))
-check("the rescue's own restore turns the alias off once Home is the stock one's again", "if (!p.home.isEmpty())" in text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java")
-      and "RescueHome.ALIAS_CLASS" in text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java"))
+stop = fb[fb.index("protected void onStop()"):].split("\n    }\n")[0]
+check("R-1462, R-1470: a stock home answers Home again: opened by its name each time this screen comes in front; this screen never turns its alias off, for being covered proves nothing",
+      0 < res.index("aside.front(stock() != null, now())") < res.index("if (what == StepAside.Do.OPEN && openStock(false)) return;")
+      and "setComponentEnabledSetting" not in fb and "COMPONENT_ENABLED_STATE" not in fb and "GONE" not in fb and "postDelayed" not in fb)
+check("... covered counts only with the TV on; what the person opens from here does not count; nothing here brings this screen in front",
+      "aside.covered(p != null && p.isInteractive(), now());" in stop and "aside.other();" in fb[fb.index("private void open(Intent i)"):][:120] and "FallbackHomeActivity.class" not in fb and "moveTaskToFront" not in fb)
+check("... a home that did not stand: the page says so and has a button for it", 'if (shut) side.addView(button("افتح الشاشة الأصلية", v -> openStock(true)));' in fb and "col.addView(text(shut ?" in fb)
+check("R-1461: the rescue's own restore counts a home only when it was seen twice", text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java").count("RescuePlan.opened(p.home, after,") == 2)
+check("the rescue's own restore turns the alias off once Home is the stock one's again", "if (opened) {" in text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java")
+      and "RescueHomeReceiver.set(this, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED);" in text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java"))
 check("R-735: UrTV is there and only does not work: other words, calm ones; «افتح UrTV» opens the home by its tile, never the setup (the only plain LAUNCHER entry); the words follow when UrTV is removed",
       'ours != null ? "هذي تطبيقاتك لين يرجع UrTV" : "تلفزيونك بدون شاشة رئيسية"' in fb and 'if (ours != null) side.addView(button("افتح UrTV", v -> open(ours)));' in fb
       and "getLeanbackLaunchIntentForPackage(HOME)" in fb and fb.index("getLeanbackLaunchIntentForPackage(HOME)") < fb.index("getLaunchIntentForPackage(HOME)")
@@ -88,13 +102,17 @@ if not shutil.which("javac"):
     print("SKIP the rescue home scenarios: no javac"); sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
     pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in text(p)] + [HOME / "phone/UpdateRules.java", HOME / "SuggestedApps.java", HOME / "ExtrasWords.java", HOME / "RoleBootRule.java", HOME / "StockHome.java"]
-    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, pure), str(ROOT / "tests/SetupEngineRun.java"), str(ROOT / "tests/RescueHomeRun.java")], capture_output=True, text=True)
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, pure), str(ROOT / "tests/SetupEngineRun.java"), str(ROOT / "tests/RescueHomeRun.java"), str(RESCUE / "java/sa/urtv/home/setup/StepAside.java"), str(ROOT / "tests/StepAsideRun.java")], capture_output=True, text=True)
     check("the engine, the fake TV and the runner compile", r.returncode == 0, r.stderr[-1500:])
     if r.returncode:
         sys.exit(1)
     out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.setup.RescueHomeRun"], capture_output=True, text=True)
     got = {l.split(" ", 1)[0]: l for l in out.stdout.splitlines()}
+    steps = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.setup.StepAsideRun"], capture_output=True, text=True, encoding="utf-8")
 STOCK = "com.google.android.apps.tv.launcherx"
+check("R-1462: the steps' own checks ran", steps.returncode == 0 and len(steps.stdout.splitlines()) == 14, steps.stderr[-600:])
+for l in steps.stdout.splitlines():
+    check("... " + l[5:], l.startswith("PASS "))
 check("armed(): the alias's line, whatever the spacing; nothing or another home: not armed", got.get("ARMED") == "ARMED true false false", got.get("ARMED"))
 check("stockHomeOn(): ours, the rescue, Settings and the setup wizard are not a stock home", got.get("STOCKON") == "STOCKON false true false false", got.get("STOCKON"))
 check("packages(): the components' packages of the answer", got.get("PKGS") == f"PKGS [{STOCK}, sa.urtv.rescue]", got.get("PKGS"))
@@ -107,5 +125,22 @@ check("R5 the switch never failed here: not offered (Home opens ours without it)
 check("R6 a TV switched from the PC: Google's stock home back on, ours still Home, marked, once", got.get("R6") == "R6 DONE stockOn=true role=sa.urtv.home mark=true again=true", got.get("R6"))
 check("R7 a stock home already answers Home: nothing done, marked «none»", got.get("R7") == "R7 null enables=0 mark=true", got.get("R7"))
 check("R8 the person chose «عطّل واجهة المصنع»: never undone at a start", got.get("R8") == "R8 null enables=0 stockOff=true", got.get("R8"))
+# R-1461 (Codex on cd32da632): Android already named the TV's own home, so nobody looked whether it opens, and the rescue went
+check("C the TV's own home is named and crashes at every press: not called back, the rescue stays, Home is left with it and the presses end", got.get("C-crashes", "").startswith("C-crashes FAILED armed=true presses=4 home=true undo FAILED armed=true"), got.get("C-crashes"))
+check("... it shows itself for a moment and goes: the same", got.get("C-flashes", "").startswith("C-flashes FAILED armed=true presses=4 home=true undo FAILED armed=true"), got.get("C-flashes"))
+check("... the TV says nothing about its screen: Home stays with the TV's own home and the rescue stays, but nothing is called done", got.get("C-unsaid", "").startswith("C-unsaid FAILED armed=true presses=4 home=true undo FAILED armed=true"), got.get("C-unsaid"))
+OPEN = "deadline=true switching=true alarm=true armed=true"
+for how, wanted in (("unsaid", ""), ("crashes", "1")):
+    check(f"R-1471 {how}: the deadline, the journal and the alarm stay; a later try looks and presses nothing, the name alone pays nothing; seen to stand, all of it ends", got.get("U-" + how) ==
+          f"U-{how} FAILED {OPEN} wanted={wanted} | FAILED {OPEN} paid=asks/no pressed=0 | DONE deadline=false switching=false alarm=false armed=false pressed=0 mark=", got.get("U-" + how))
+check("R-1472: the two repairs of an old switch: the TV's own home is on again and the rescue stays on behind ours", got.get("MIG") == "MIG DONE stockOn=true armed=true / DONE stockOn=true armed=true", (got.get("MIG"), out.stderr[-600:]))
+check("R-1486: a rescue app too old to hear the setup: the offer and the step say to update it, nothing is changed and the stock home stays on", got.get("OLD") == "OLD FAILED update=true/true changes=0 stockOn=true", got.get("OLD"))
+for how in ("stays", "silent"):
+    check(f"R-1487 {how}: the TV's home stands and the rescue's screen is not read back as off: not done, all of it stays open, a later try presses nothing and ends it once it is off",
+          got.get("A-" + how, "").startswith(f"A-{how} FAILED deadline=true switching=true alarm=true armed=") and " mark=true | FAILED pressed=0 | DONE deadline=false switching=false alarm=false armed=false pressed=0" in got["A-" + how], got.get("A-" + how))
+check("... the same for a home somebody chose in the middle of it", got.get("A-theirs0") == "A-theirs0 false asked=true home=true armed=true mark=true" and got.get("A-theirs1") == "A-theirs1 true asked=true home=true armed=false mark=false", (got.get("A-theirs0"), got.get("A-theirs1")))
+check("... no rescue app on the TV: nothing to put aside, the give-back is done", got.get("A-none") == "A-none true", got.get("A-none"))
+check("R-1488: Home was asked for ours and refused: the mark of the unseen home stays; it goes when ours is read back", got.get("G") == f"G REFUSED mark={STOCK} OURS mark=", got.get("G"))
+check("... it works: one press, seen twice, and the rescue goes", got.get("C-works", "").startswith("C-works DONE armed=false presses=1 home=true") and "armed=false" in got["C-works"].split(" undo ")[1], got.get("C-works"))
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

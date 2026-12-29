@@ -30,7 +30,7 @@ check("…its log line names the exception's class only (nothing of the TV)", 'e
 create = card.split("private boolean create(String u) {")[1].split("\n    }\n")[0] if "private boolean create(String u) {" in card else ""
 check("HomeCard.create says whether it made the card", "WebView made = WebViews.make(activity);" in create and "if (made == null) return false;" in create
       and create.rstrip().endswith("return true;"))
-check("…and the card's start stops there (no web.onResume on a card that was not made)", "if (!create(want)) return;" in card)
+check("…and the card's start stops there (no web.onResume on a card that was not made)", "|| !create(want)) { noCards(); return; }\n        web.onResume();" in card and card.count("create(want)") == 1)
 check("«loading» (what the startup picture waits for) is set only once a page is loading", create.index("loading = true;") > create.index("if (made == null) return false;"))
 check("the startup picture has its own time cap", "waited >= HomeSnapshot.LIVE_WAIT_MS" in main)
 check("«المباريات» without a WebView: says so and closes, never a crash",

@@ -158,10 +158,21 @@ final class ControlText {
     }
 
     /** Mbps for the person: one decimal below 100, whole above; «٫» is the decimal mark (Digits.of turns it into «.» for latin digits) */
-    static String mbps(double v) {
+    static String mbps(double v) { return S.t("%s ميجابت/ث", number(v)); }
+
+    /** …the number alone: it stands large in the button's disc (R-1365), its unit under the name */
+    static String number(double v) {
         if (Double.isNaN(v) || Double.isInfinite(v) || v < 0) v = 0;
         String n = v < 100 ? String.format(Locale.ROOT, "%.1f", v) : String.format(Locale.ROOT, "%.0f", v);
-        return S.t("%s ميجابت/ث", n.replace('.', '٫'));
+        return n.replace('.', '٫');
+    }
+
+    /** a second OK this soon after the first is the same press to the person: it does not stop the test (R-1365) */
+    static final long SPEED_HOLD_MS = 2000;
+
+    /** what a failed speed test says (SpeedTest.reason): three different things */
+    static String speedFailed(int reason) {
+        return reason == SpeedTest.WRONG_CLOCK ? S.t("ساعة التلفزيون غلط") : reason == SpeedTest.OFFLINE ? S.t("ما فيه إنترنت") : S.t("موقع القياس ما رد");
     }
 
     /** the Wi-Fi's signal as 0..4 bars from its dBm; below -100 is 0, from -55 up is 4 (the system's own five-step scale) */

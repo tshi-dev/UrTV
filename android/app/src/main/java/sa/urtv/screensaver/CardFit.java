@@ -97,6 +97,20 @@ final class CardFit {
 
     static String nearest(String card) { for (String[] n : NEAREST) if (n[0].equals(card)) return n[1]; return null; }
 
+    /** 4.4 «شكلك السابق»: the cards of an earlier look, "a,b,c": one that this version no longer has ({@code known}: Prefs.PANELS) gives its place to the nearest of its kind, else to a card every TV can fill */
+    static String standIn(String cards, String[][] known) {
+        List<String> all = new ArrayList<>(), out = new ArrayList<>();
+        for (String[] k : known) all.add(k[0]);
+        List<String> kept = java.util.Arrays.asList(cards.split(","));
+        for (String c : kept) {
+            if (all.contains(c)) { if (!out.contains(c)) out.add(c); continue; }
+            for (String n : new String[] {nearest(c), "nextprayer", "hourly", "nextmatch"}) if (n != null && all.contains(n) && !kept.contains(n) && !out.contains(n)) { out.add(n); break; }
+        }
+        StringBuilder b = new StringBuilder();
+        for (String c : out) b.append(b.length() == 0 ? "" : ",").append(c);
+        return b.toString();
+    }
+
     /**
      * the cards the home shows with this layout: each unsuited card swapped for its nearest (when that one is not shown already), the others kept
      * (with their note). {@code out} gets one {X, Y} per swap.

@@ -20,7 +20,7 @@ check("the word holds the look, light, size and language, this screen, the favou
 values = cfg.split("String values() {")[1].split("\n    }\n")[0]
 # every field of the screensaver's answer is in the state, or says here why it draws nothing: a new one fails until it is in one of the two
 ELSEWHERE = {"fragment": "in the state by itself", "homePanel": "the cards' address (shownUrl)", "homePanels": "the cards' address", "layoutSaid": "the cards' address (and homeLayout)",
-             "cardFit": "the cards' address", "stale": "how the answer was got", "placeTicket": "when the answer was asked", "keyApps": "what a key opens: nothing is drawn"}
+             "cardFit": "the cards' address", "stale": "how the answer was got", "placeTicket": "when the answer was asked", "keyApps": "what a key opens: nothing is drawn", "lookId": "in the state by itself (lookId())"}
 top = "\n".join(l for l in cfg.split("\n") if re.match(r"    (?! )(?!.*\bstatic\b)", l))
 declared = {n.strip().split(" ")[0].split("=")[0] for m in re.finditer(r"^    (?:private |final |volatile )*(?:String|boolean|int|long)\s+([^;(){}]+);", top, re.M) for n in re.sub(r'"[^"]*"', "", m[1]).split(",")}
 check("the screensaver's answer: each field is in values() or has its reason", len(declared) > 25 and all((f in values) != (f in ELSEWHERE) for f in declared) and set(ELSEWHERE) <= declared,
@@ -30,7 +30,7 @@ fields = ("appearance look tweaks pagesDark matchApp greetingOn adhanBarOn liste
 check("values(): every setting the home is drawn from", all(f in values for f in fields), [f for f in fields if f not in values])
 # every settings file of the launcher is a whole one of HomeDrawn, or says here why the home's picture does not need it: a new file fails until it is in one of the two
 SHOWN = "whether it shows is in the state (HomeSnapshot.shape)"
-REASON = {"greeting": "the weather's last answer (some minutes old, as the clock); the fog is in the scene's word", "home_nudge": SHOWN, "update_notice": SHOWN, "doctor_offer": SHOWN, "sleep": SHOWN,
+REASON = {"home_snapshot": "when the kept picture was let go: nothing is drawn from it", "greeting": "the weather's last answer (some minutes old, as the clock); the fog is in the scene's word", "home_nudge": SHOWN, "update_notice": SHOWN, "doctor_offer": SHOWN, "sleep": SHOWN,
           "config_last": "the screensaver's answer: lastCfg", "place": "the same", "homecard": "the cards' address (shownUrl)", "urtv_lang": "HomeSnapshot.key", "ram": "Ram.tier in the state; the rest are signals",
           "tilawah": "the adhan and the recitation: " + SHOWN, "duas": "a player's page", "audio_lib": "a player's page", "reminders": "said once", "kickoffs": "alarms", "notify_ask": "asked once",
           "home_follows": "«المباريات»'s page", "portfolio": "«الأسهم»'s page", "markets_fx": "«الأسهم»'s page", "suggested": "its page", "control": "«مركز التحكم»'s page",
@@ -68,7 +68,7 @@ check("the side cards: asked and answered, their page painted", "asked == answer
 check("the scene: the word is the scene DRAWN and its mood; settled only with its fade over", 'drawn = sc.pack + "/" + sc.id;' in scene.split("front = back == slots[0]")[1][:120] and 'night ? "night" : "day"' in scene and 'byWeather && fog ? "fog"' in scene
       and "!waiting && slots[front].photoBm != null && slots[front].box.getAlpha() >= 1f" in scene and scene.count("waiting = true;") == 2)
 check("onPause asks before it copies; the idle picture is always made", "&& !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this" in main and main.count("HomeSnapshot.fresh(") == 1)
-check("kept only after the file was written; a wipe forgets it, and one written after a wipe goes", "if (save(app, full, key) && !FRESH.kept(state, at, wipes)) clear(app);" in snap
+check("kept only after the file was written; a wipe forgets it, and one written after a wipe goes", "if (save(app, full, key, look) && !FRESH.kept(state, at, wipes)) clear(app);" in snap
       and "FRESH.forget();" in snap.split("static void clear(Context c) {")[1][:60])
 if not shutil.which("javac"):
     print("SKIP the count: no javac here"); sys.exit(1 if failed else 0)

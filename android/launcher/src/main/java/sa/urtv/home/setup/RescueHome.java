@@ -4,7 +4,7 @@ package sa.urtv.home.setup;
  * 4.4 (R7, a user: «I deleted the app and the screen went black»): a TV whose stock home our setup turned off has no home at all once UrTV is removed (from the
  * TV's Settings, past our own warning). The rescue app («إنقاذ تلفزيونك», sa.urtv.rescue) carries a HOME activity-alias that is OFF in its manifest, so it never
  * competes with any home. It is armed (turned on) in the same adb batch that turns the stock home off, and read back before the stock home goes; it is disarmed
- * the moment the stock home is back (here, and by the rescue app itself when it sees one). With it armed and UrTV gone, the TV opens the rescue's small screen
+ * once the stock home was seen in front, and seen again a moment later, over adb (HomeSwitch here, RescueActivity in the rescue app). With it armed and UrTV gone, the TV opens the rescue's small screen
  * by itself: «رجّع واجهة المصنع», the TV's settings with the way to turn the stock home on by hand, and the TV's apps. No broadcast or running process is needed.
  * Shared with the rescue app (android/rescue/build.gradle copies it). No Android in here (tests/RescueHomeRun.java).
  */
@@ -15,8 +15,11 @@ final class RescueHome {
     /** the alias's class: sa.urtv.home.setup.RescueHome inside the rescue app (android/rescue/src/main/AndroidManifest.xml) */
     static final String ALIAS_CLASS = "sa.urtv.home.setup.RescueHome";
     static final String ALIAS = PKG + "/" + ALIAS_CLASS;
-    static final String ARM = "pm enable " + ALIAS;
-    static final String DISARM = "pm disable " + ALIAS + " 2> /dev/null";
+    /** R-1477: Android refuses its shell «pm enable» of one part of an app, so the rescue turns its own alias on and off: RescueHomeReceiver, which only the shell may call */
+    static final String ON = PKG + ".HOME_ON", OFF = PKG + ".HOME_OFF";
+    private static final String TELL = "am broadcast --user 0 --include-stopped-packages -n " + PKG + "/sa.urtv.home.setup.RescueHomeReceiver -a ";
+    static final String ARM = TELL + ON + " 2> /dev/null";
+    static final String DISARM = TELL + OFF + " 2> /dev/null";
     /** the TV's enabled homes, one component a line (disabled packages and components are left out by Android) */
     static final String HOMES = "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2> /dev/null";
 
@@ -28,6 +31,13 @@ final class RescueHome {
     static final String NEED = "تعطيل واجهة المصنع يحتاج تطبيق إنقاذ تلفزيونك مثبّتاً أولاً، حتى لا تبقى الشاشة سوداء لو حُذف UrTV يوماً. ثبّته من إعداد تلفزيوني ثم ارجع هنا. ما تغيّر شيء.";
     static final String NOT_ARMED = "ما قبل التلفزيون تجهيز إنقاذ تلفزيونك كشاشة احتياطية، فما عطّلنا واجهة المصنع. ما تغيّر شيء.";
     static final String NOT_NEEDED = "زر الرئيسية في هذا التلفزيون يفتح UrTV بدون تعطيل واجهة المصنع، فما نحتاج نعطّلها. تبقى شغّالة احتياطاً.";
+
+    /** R-1486: who on this TV hears ARM. A rescue app from before it knows nothing of it, and Android says nothing when nobody hears */
+    static final String HEARS = "cmd package query-receivers --brief -a " + ON + " 2> /dev/null";
+    static final String OLD = "تطبيق إنقاذ تلفزيونك اللي على التلفزيون نسخته قديمة. حدّث UrTV من إعداداته، والتحديث يشمل تطبيق الإنقاذ، ثم ارجع هنا. ما تغيّر شيء.";
+
+    /** the rescue on this TV is too old for ARM (the HEARS answer). A TV that says nothing at all: false, for ARM is read back anyway */
+    static boolean old(String hearsText) { return hearsText != null && !hearsText.trim().isEmpty() && !hearsText.contains(PKG + "/"); }
 
     /** the rescue's alias answers Home now (the HOMES answer, read back after ARM) */
     static boolean armed(String homesText) {
@@ -48,14 +58,17 @@ final class RescueHome {
     }
 
     /** a stock home answers Home: a package that is not ours (sa.urtv.*: the home and the rescue), not the setup wizard, not a settings app's fallback */
-    static boolean stockHomeOn(Iterable<String> homePackages) {
-        if (homePackages == null) return false;
+    static boolean stockHomeOn(Iterable<String> homePackages) { return stockHome(homePackages) != null; }
+
+    /** the first such package, null for none */
+    static String stockHome(Iterable<String> homePackages) {
+        if (homePackages == null) return null;
         outer:
         for (String p : homePackages) {
             if (p == null || p.isEmpty() || p.startsWith("sa.urtv.")) continue;
             for (String n : NOT_A_STOCK_HOME) if (n.equals(p)) continue outer;
-            return true;
+            return p;
         }
-        return false;
+        return null;
     }
 }

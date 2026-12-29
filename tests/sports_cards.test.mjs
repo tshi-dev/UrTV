@@ -4,6 +4,7 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hear, heard } from './our_letters.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let failed = 0;
@@ -46,7 +47,7 @@ const TODAY = { before: ev('d1', ...T.hilal, ...T.nassr, NOW + 3 * H, { strVenue
 
 const browser = await chromium.launch();
 const json = (r, j) => r.fulfill({ json: j, headers: { 'Access-Control-Allow-Origin': '*' } });
-async function open(hash, { state = 'before', size = [461, 250], sportsJs = null, init = null } = {}) {
+async function open(hash, { state = 'before', size = [461, 250], sportsJs = null, init = null, file = 'tv.html', later = null, h2h = H2H } = {}) {
   const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 2, timezoneId: 'Asia/Riyadh' });
   if (init) await ctx.addInitScript(init);
   const asked = [];
@@ -55,10 +56,12 @@ async function open(hash, { state = 'before', size = [461, 250], sportsJs = null
     asked.push(u);
     const a = /\/data-archive\/(.+)$/.exec(u);
     if (a) return a[1] === 'sports/4668.json' ? json(r, SPORTS) : a[1] === 'sports/4719.json' ? json(r, CUP) : a[1] === 'sports/4480.json' ? json(r, PHASE) : a[1] === 'index.json' ? json(r, INDEX) : a[1] === 'f1/next.json' ? json(r, F1)
-      : a[1] === 'h2h/136013-136022.json' ? json(r, H2H) : a[1] === 'teams/136137.json' ? json(r, KSA) : r.fulfill({ status: 404, body: '' });
+      : a[1] === 'h2h/136013-136022.json' ? json(r, h2h) : a[1] === 'teams/136137.json' ? json(r, KSA) : r.fulfill({ status: 404, body: '' });
     if (/eventsnext\.php\?id=136013/.test(u)) return json(r, { events: [TODAY[state]] });
+    if (/eventsnext\.php\?id=136018/.test(u)) return json(r, { events: later });
     if (/eventsnext\.php/.test(u)) return json(r, { events: null });
     if (/eventslast\.php|lookupevent|lookuptable/.test(u)) return json(r, { results: null, events: null, table: null });
+    if (u.endsWith('/master/dist/sports-en.js')) return r.fulfill({ path: path.join(ROOT, 'dist/sports-en.js'), headers: { 'Access-Control-Allow-Origin': '*' } });
     if (u.endsWith('/master/dist/sports.js')) return sportsJs ? r.fulfill({ body: sportsJs, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' } })
       : r.fulfill({ path: path.join(ROOT, 'dist/sports.js'), headers: { 'Access-Control-Allow-Origin': '*' } });   // the test's browser reads no file: XHR (the TV's WebView does)
     return r.abort();
@@ -67,8 +70,9 @@ async function open(hash, { state = 'before', size = [461, 250], sportsJs = null
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(NOW);
-  await p.goto('file://' + path.join(ROOT, 'dist/tv.html') + '#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&' + hash + '&gap=0');
+  await p.goto('file://' + path.join(ROOT, 'dist', file) + '#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&' + hash + '&gap=0');
   await p.waitForTimeout(1500);
+  await hear(p);
   return { p, ctx, errors, asked };
 }
 const card = p => p.evaluate(() => { const c = CARDS[0]; return { hd: c.hd.textContent, full: [...c.ul.querySelectorAll('li.spf')].map(l => l.textContent).join(' / '),
@@ -275,6 +279,25 @@ check(`polish: ${polished} cards at 1080p, nothing cut, nothing on top of anothe
     await ctx.close();
   }
 }
+// ---- R-1360, R-1361, R-1363: the UrTV look (#frost=1) with two clubs followed, both languages, in a column and beside another card: nothing leaves its box, nothing is cut, air between two games
+{
+  const later = [ev('d2', ...T.ittihad, ...T.shabab, NOW + 52 * H, { intRound: '17' })], h2h = { v: 1, pair: '136013-136022', meetings: [1, 2, 3, 4, 5].map(i => g('m' + i, ...(i % 2 ? T.hilal : T.nassr), ...(i % 2 ? T.nassr : T.hilal), NOW - 900 * i * H, i < 4 ? '1' : '2', '1')) };
+  for (const file of ['tv.html', 'tv-en.html']) for (const [mode, q, size] of [['column', '&side=1', [199, 420]], ['two beside', '', [560, 290]]]) for (const kinds of ['nextmatches,stocks', 'nextmatch,stocks', 'matches,stocks']) {
+    const { p, ctx, errors } = await open(`widget=1&frost=1&u=0.5&home_panel=${kinds}&teams=136013,136018&stocks=2222${q}&hpanel=rgba(28,24,20,0.45)&hline=rgba(255,255,255,0.2)`, { file, size, later, h2h });
+    const r = await p.evaluate(() => { const el = CARDS[0].el, b = el.getBoundingClientRect(), bad = [], put = (e, why) => bad.push(why + ' ' + e.textContent.slice(0, 40));
+      for (const e of el.querySelectorAll('li, li *')) { const c = e.getBoundingClientRect(); if (!c.width) continue; const o = document.createRange(); o.selectNodeContents(e); const w = o.getBoundingClientRect(), box = (e.closest('.spbox') || el).getBoundingClientRect();
+        if (w.left < box.left - 1 || w.right > box.right + 1 || w.bottom > box.bottom + 1) put(e, 'out:'); if (getComputedStyle(e).overflow === 'hidden' && e.scrollWidth > e.clientWidth + 1) put(e, 'cut:'); }
+      const ink = [...el.querySelectorAll('li.mg')].map(li => [...li.querySelectorAll('.nm, .mwhen, .dt')].map(x => x.getBoundingClientRect())).map(a => [Math.min(...a.map(x => x.top)), Math.max(...a.map(x => x.bottom)), new Set(a.map(x => Math.round(x.bottom / 6))).size]);
+      return { bad, inside: b.top >= -1 && b.bottom <= innerHeight + 1, two: el.querySelectorAll('li.two').length, gap: ink.length > 1 ? (ink[1][0] - ink[0][1]) * 2 : null, h2l: (el.querySelector('.h2l') || {}).textContent || '', n: el.querySelectorAll('li').length, sps: [...el.querySelectorAll('li.spf .spbox')].map(b => [...b.querySelectorAll('.sps')].slice(-2).map(e => e.getBoundingClientRect().top)) }; });
+    const tag = `${file} ${mode} ${kinds.split(',')[0]}`;
+    check(`${tag}: no text outside its box, none cut`, r.n > 0 && !r.bad.length && r.inside && !errors.length, JSON.stringify([r, errors]));
+    if (kinds.startsWith('matches') && r.two) check(`${tag}: air between the first game's second line and the next game (12 px or more of the TV)`, r.gap >= 12, JSON.stringify(r));
+    if (kinds.startsWith('nextmatches,')) check(`${tag}: the round and «home or away» stand on a line each, never run together (R-1378)`, r.sps.length > 0 && r.sps.every(([a, b]) => b >= a + 6), JSON.stringify(r.sps));
+    if (kinds.startsWith('nextmatch,')) check(`${tag}: the last meetings are said whole`, /(3 drawn|تعادل ٣).+1$|١$/.test(r.h2l.replace(/[\u200e\u200f\u2066-\u2069]/g, '')), r.h2l);
+    await shot(p, `urtv-${file.slice(0, -5)}-${mode.slice(0, 3)}-${kinds.split(',')[0]}`); await ctx.close();
+  }
+}
+check('every word of every page opened here is in our letters (R-1368)', !heard.size, [...heard].slice(0, 8).join(' | '));
 await browser.close();
 if (failed) { console.log(failed + ' failed'); process.exit(1); }
 console.log('all sports card tests passed');

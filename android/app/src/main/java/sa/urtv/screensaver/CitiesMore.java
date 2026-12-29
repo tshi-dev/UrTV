@@ -55,6 +55,24 @@ final class CitiesMore {
         return out;
     }
 
+    /**
+     * the English name of a saved place of the file (its Arabic name and coordinates as they were saved): "" when it is not one of them, null when the file cannot be read now. It runs through
+     * every line: only on a thread of its own (CityEnglish)
+     */
+    static String english(String name, String lat, String lon) {
+        Opener o = opener;
+        if (name == null || lat == null || lon == null || o == null) return null;
+        String at = "\t" + lat + "\t" + lon + "\t";
+        try (InputStream in = o.open(); BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8), 1 << 16)) {
+            for (String line; (line = r.readLine()) != null; ) {
+                if (line.isEmpty() || "#@=".indexOf(line.charAt(0)) >= 0 || !line.contains(at)) continue;
+                String[] f = line.split("\t", -1);
+                if (f.length >= 9 && f[6].equals(name) && !f[7].isEmpty()) return f[7];
+            }
+            return "";
+        } catch (Exception e) { return null; }
+    }
+
     /** For a test: read again, from the opener now set. */
     static void reset() { synchronized (CitiesMore.class) { all = null; } }
 

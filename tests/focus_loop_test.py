@@ -47,6 +47,7 @@ STUBS = {
              ' public static class VERSION_CODES { public static final int O = 26; } }',
     "SystemClock": "package android.os;\npublic final class SystemClock { public static long uptimeMillis() { return 1; } }",
     "VMRuntime": "package dalvik.system;\npublic final class VMRuntime { public static VMRuntime getRuntime() { return new VMRuntime(); } public Object newUnpaddedArray(Class c, int n) { return java.lang.reflect.Array.newInstance(c, n); } }",
+    "StrayNet": "package sa.urtv.home;\nfinal class StrayNet { static void dialog(android.app.Dialog d) { } static void view(android.view.View v) { } }",   # R-1482 has its own test
     "Binder": "package android.os;\npublic abstract class Binder implements IBinder { public void attachInterface(IInterface o, String d) { } }",
     "MotionEvent": "package android.view;\npublic abstract class MotionEvent extends InputEvent { }",
     "Log": "package android.util;\npublic final class Log { public static boolean isLoggable(String a, int b) { return false; } "

@@ -56,7 +56,7 @@ public class QuizGamesActivity extends Activity {
     static final int TILES = 0, MOON = 1, PALETTE = 2, BANNER = 3, SIMPLE = 4;
     /** the banner's place beside the title, from the end edge (docs/GAMES-LOOK.md): kept only while there is a banner */
     static final int SLOT_W = 800, SLOT_H = 128, SLOT_X = 96, SLOT_Y = 46;
-    private FrameLayout root, page; private float scale; private int sel, head; private Typeface display, medium; private GameLook L; private GameScene scene; private boolean dark, front;
+    private FrameLayout root, page; private float scale; private int sel, head = TILES; private Typeface display, medium; private GameLook L; private GameScene scene; private boolean dark, front;
     private boolean opened = true;   // this page was just opened, and is not a return from a game
     private boolean keyed;   // a key was pressed on this page: from then on nothing takes the place from under the finger
     private View banner; private Runnable bannerOpen; private TakkaStrip ad;
@@ -114,8 +114,7 @@ public class QuizGamesActivity extends Activity {
             if (ad != null) { ad.start(); return; }
             ad = new TakkaStrip(this, display, medium);
             Counts.add(this, "ad.takka.shown", 1);
-            banner(ad, () -> startActivity(new Intent(this, TakkaActivity.class)));
-            if (!keyed) { head = BANNER; draw(); }   // the owner, 27 Dec 2026: the page opens on the banner; ▼ is the games
+            banner(ad, () -> startActivity(new Intent(this, TakkaActivity.class)));   // it comes a moment after the page and never takes the focus (R-1367): ▲ and along the title's line lead to it
             ad.start();
         });
     }
@@ -136,11 +135,7 @@ public class QuizGamesActivity extends Activity {
     /** nothing is drawn behind another screen: an answer that comes then is taken at the return (onResume) */
     private void releaseChanged() {
         if (!front || isFinishing() || root == null || GameReleaseStore.signature().equals(shownSig)) return;
-        String keep = sel >= 0 && sel < row.size() ? row.get(sel).id : null;
         shownSig = GameReleaseStore.signature();
-        java.util.List<GameRegistry.Game> now = shown();
-        if (keep != null) for (int i = 0; i < now.size(); i++) if (now.get(i).id.equals(keep)) { sel = i; break; }
-        if (sel >= now.size()) sel = Math.max(0, now.size() - 1);
         draw();
     }
 
@@ -199,7 +194,9 @@ public class QuizGamesActivity extends Activity {
     private void draw() {
         if (drawn < 0 || !read && !(read = scene.art().ready())) return;
         drawn++; move++; scene.stop(); page.removeAllViews(); near.gone = true; act = was = null; cards.clear();
+        String keep = sel >= 0 && sel < row.size() ? row.get(sel).id : null;   // tiles may have come or gone behind a game or in a new release file: the focus stays on its own
         java.util.List<GameRegistry.Game> gs = row = shown();
+        if (keep != null) for (int i = 0; i < gs.size(); i++) if (gs.get(i).id.equals(keep)) { sel = i; break; }
         sel = Math.max(0, Math.min(gs.size() - 1, sel));
         View stars = scene.weave("sand", 170), band = scene.weave("sadu", 54);   // the full look's ground; the simple one has none
         if (stars != null) page.addView(stars, new FrameLayout.LayoutParams(-1, -1));
@@ -253,7 +250,7 @@ public class QuizGamesActivity extends Activity {
     private void place(float ms) {
         shelf.at(ms); float way = (ar() ? -1 : 1) * scale;
         for (int k = 0; k < cards.size(); k++) {
-            int i = cards.keyAt(k); Card c = cards.valueAt(k); float x = shelf.middle(i), s = shelf.scale(i);
+            int i = cards.keyAt(k); Card c = cards.valueAt(k); float x = shelf.middle(i), s = head == TILES ? shelf.scale(i) : 1;   // with the focus up in the title's line no card looks chosen
             c.box.setTranslationX(Math.round((ar() ? 1920 - x : x) * scale - c.box.getLayoutParams().width / 2f)); c.box.setScaleX(s); c.box.setScaleY(s); c.ring.setAlpha(head == TILES ? shelf.ring(i) : 0);
         }
         over.setAlpha(shelf.shade()); fade(act, shelf.in(), shelf.inSlide() * way); if (was != null) fade(was, shelf.out(), shelf.outSlide() * way);
@@ -321,6 +318,7 @@ public class QuizGamesActivity extends Activity {
         words.addView(line, at(w, 64, 2, 232));
         boolean packs = g.id.equals("packs") || g.id.equals("numbers"), play = g.id.equals(PLAY);
         TextView go = text(g.ready ? (packs ? S.t("افتح") : play ? S.t("يلا") : S.t("ابدأ")) : S.t("قريبًا"), 44, GameLook.WORD, true); go.setGravity(Gravity.CENTER); go.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); go.setSingleLine(true); go.setBackground(round(g.ready ? GameLook.GOLD : GameLook.STONE, 22));
+        if (head != TILES) go.setAlpha(.5f);   // OK is not here now
         words.addView(go, at(220, 84, 0, 314));
         if (!packs && !play) {   // how it is played, in a few words: how many people, and «ريموت», «جوالات» or «ريموت أو جوالات»
             int way = GameRegistry.way(g.id); int[] many = GameRegistry.players(g.id);

@@ -60,7 +60,7 @@ public class CardsActivity extends MiniPage {
         under = head(S.t("بطاقاتك"), S.t("اختر مكاناً، ثم اختر بطاقته"), Math.min(big, 1.15f), big > 1f ? 44 : 62);
         ConfigSnapshot k = ConfigSnapshot.known();
         cfg = (k == null ? ConfigSnapshot.ui(this) : k).own();   // the whole list, whatever the guests' mode hides: this page writes it back
-        root.setClipChildren(false);   // the outline round the chosen place, the growth under the focus
+        root.setClipChildren(false);   // the growth of the chosen place and of the focus
         for (int i = 0; i < places.length; i++) {
             final int at = i;
             places[i] = new Card(null, i);
@@ -375,6 +375,7 @@ public class CardsActivity extends MiniPage {
             if (!on.isEmpty()) said = said.replace(on, "") + S.sep() + S.t("على شاشتك");
             setContentDescription(at < 0 ? said : S.t("المكان %s", Digits.of(String.valueOf(at + 1))) + S.sep() + said);
             setSelected(at >= 0 && at == place);
+            if (at >= 0) pose();
             invalidate();
         }
 
@@ -384,24 +385,29 @@ public class CardsActivity extends MiniPage {
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(has ? look.focus : look.panel);
             g.drawRoundRect(new RectF(0, 0, getWidth(), getHeight()), r, r, paint);
-            int ink = has ? look.onFocus : look.text, soft = has ? look.onFocusSub : look.sub;
+            if (here() && !has) {   // R-1380: the place a card would go to: a brighter block, and bigger (pose); never a line round it
+                paint.setColor(GlassStyle.chosen(look));
+                g.drawRoundRect(new RectF(0, 0, getWidth(), getHeight()), r, r, paint);
+            }
+            int ink = has ? look.onFocus : look.text, soft = has ? look.onFocusSub : here() ? look.text : look.sub;
             float in = 28 * k, s = k * Math.min(1.15f, big);
             if (w == null) return;
             if (kind == null) CardFace.line(g, w.main, in, getWidth() - in, getHeight() / 2f, CardFace.ink(regular, 26, soft, s), true, getWidth() - 2 * in);
             else CardFace.draw(g, in, getWidth() - in, getHeight() / 2f, w, regular, medium, ink, soft, s);
-            if (at >= 0 && at == place && !has) {   // the place a card would go to
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(4 * k);
-                paint.setColor(look.focus);
-                float o = -5 * k;
-                g.drawRoundRect(new RectF(o, o, getWidth() - o, getHeight() - o), r - o, r - o, paint);
-            }
+        }
+
+        private boolean here() { return at >= 0 && at == place; }
+
+        /** the chosen place stays as large as the focus made it, until another is chosen */
+        void pose() {
+            float to = hasFocus() || here() ? GROW : 1f;
+            animate().scaleX(to).scaleY(to).setDuration(120).start();
         }
 
         @Override protected void onFocusChanged(boolean has, int dir, android.graphics.Rect from) {
             super.onFocusChanged(has, dir, from);
-            if (has && at >= 0 && at != place) { place = at; which(); for (Card c : places) { c.setSelected(c.at == place); c.invalidate(); } }
-            animate().scaleX(has ? GROW : 1f).scaleY(has ? GROW : 1f).setDuration(120).start();
+            if (has && at >= 0 && at != place) { place = at; which(); for (Card c : places) { c.setSelected(c.at == place); c.pose(); c.invalidate(); } }
+            pose();
             setElevation(has ? px(16) : 0);
             if (has) { hint(); if (at < 0) requestRectangleOnScreen(new android.graphics.Rect(0, -px(AIR), getWidth(), getHeight() + px(AIR))); }
             invalidate();

@@ -25,7 +25,7 @@ import java.util.List;
  */
 final class TvosHome implements TvosCards.Around {
     /** what MainActivity does for it */
-    interface Host { void photos(boolean wanted); void clockMoved(int side1080); }
+    interface Host { void photos(boolean wanted); void clockMoved(int side1080); /** R-1421: what the page's crests stand on */ void ground(View host, CardGlass glass, float[][] cards); }
 
     final CouchStage stage;
     final CouchGlass glass;
@@ -233,7 +233,7 @@ final class TvosHome implements TvosCards.Around {
             if (weak) return new CouchGlass.Baked(null, TvosPlan.TINT, bright, seen);
             int[] soft = GlassStyle.blur(seen, w, h, 3);
             for (int i = 0; i < soft.length; i++) soft[i] = TvosPlan.rich(soft[i]);
-            return new CouchGlass.Baked(Bitmap.createBitmap(soft, w, h, Bitmap.Config.ARGB_8888), TvosPlan.TINT, bright, soft);
+            return new CouchGlass.Baked(Bitmap.createBitmap(soft, w, h, Bitmap.Config.ARGB_8888), TvosPlan.TINT, bright, soft).of(photo);
         } catch (RuntimeException | OutOfMemoryError e) {
             return new CouchGlass.Baked(null, TvosPlan.TINT);
         }
@@ -300,15 +300,20 @@ final class TvosHome implements TvosCards.Around {
     private final class Plate extends View {
         private final CouchGlass.Pane pane;
         private RectF box;
+        private boolean shown;
         Plate(Context c) {
             super(c);
             pane = glass.pane(this, TvosPlan.CARD, px(TvosPlan.TRAY_RADIUS));
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             setAlpha(0f);
+            glass.made = this::tell;
         }
+        void tell() { host.ground(this, pane.liquid, shown ? new float[][] {{box.left, box.top, box.right, box.bottom}} : new float[0][]); }
         void show(RectF b) {
             boolean on = b != null;
             if (on) { box = b; invalidate(); }
+            shown = on;
+            tell();
             if (Motion.move(a) == 0) setAlpha(on ? 1f : 0f); else animate().alpha(on ? 1f : 0f).setDuration(TvosPlan.FOCUS_MS).setInterpolator(Motion.ease()).start();
         }
         @Override protected void onDraw(Canvas c) { if (box != null) pane.draw(c, box, px(TvosPlan.TRAY_RADIUS)); }

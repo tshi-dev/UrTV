@@ -152,7 +152,7 @@ final class QuizServer {
                 if (n < 0 || System.nanoTime() > deadline) { return; }
                 off += n;
             }
-            if (banned(ip)) {
+            if (banned(ip) && !(rl[0].equals("GET") && rl[1].startsWith("/f/"))) {   // our letters still reach the page that says so: they hold nothing of the game
                 boolean api = rl[1].startsWith("/api/");
                 if (api) reply(c, 429, "application/json; charset=utf-8", "{\"ok\":false,\"e\":\"locked\"}".getBytes(StandardCharsets.UTF_8));
                 else reply(c, 429, "text/html; charset=utf-8", LOCKED_PAGE.getBytes(StandardCharsets.UTF_8));   // a page, not the raw JSON
@@ -225,11 +225,11 @@ final class QuizServer {
         return null;
     }
 
-    /** what a phone locked out after five wrong codes sees (a page, never JSON) */
-    static final String LOCKED_PAGE = "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><meta name=theme-color content=#101A3A><html style=\"background:#101A3A\"><body style=\"font:24px sans-serif;margin:24px;background:#101A3A;color:#fff\"><p dir=rtl>محاولات كثيرة، جرّب بعد دقيقة</p><p dir=ltr>Too many tries, try again in a minute</p>";
+    /** what a phone locked out after five wrong codes sees (a page, never JSON), in the games' own letters and colours (R-1369) */
+    static final String LOCKED_PAGE = "<!doctype html><html lang=ar dir=rtl><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><meta name=theme-color content=#101A3A><title>UrTV</title><style>@font-face{font-family:Th;font-weight:400;font-display:swap;src:url(/f/Thmanyah-Regular.woff2) format('woff2')}@font-face{font-family:Th;font-weight:700;font-display:swap;src:url(/f/ThmanyahDisplay-Bold.woff2) format('woff2')}*{box-sizing:border-box;margin:0;padding:0}html{background:#101A3A;-webkit-text-size-adjust:100%}body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center;background:#101A3A;isolation:isolate;color:#fff;font:400 20px/1.5 Th,system-ui,sans-serif}body:before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;background:linear-gradient(#101A3A,#5A3A66,#101A3A)}h1{font-size:36px;line-height:1.35}h2{font-size:26px;line-height:1.35;margin-top:36px}p{margin-top:8px;color:#D5DAEA}a{display:block;width:100%;max-width:420px;margin-top:40px;padding:14px 14px 18px;border-radius:24px;background:#F2A93B;color:#16140F;font-size:24px;font-weight:700;line-height:1.3;text-decoration:none}</style><body><h1>محاولات كثيرة</h1><p>انتظر دقيقة وجرّب من جديد</p><h2 dir=ltr lang=en>Too many tries</h2><p dir=ltr lang=en>Wait a minute, then try again</p><a href=\"\">جرّب من جديد<br>Try again</a>";
 
     /** what a phone with an old or wrong code sees: the message and nothing else */
-    static final String WRONG_CODE = "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><meta name=theme-color content=#101A3A><html style=\"background:#101A3A\"><body style=\"font:24px sans-serif;margin:24px;background:#101A3A;color:#fff\"><p dir=rtl>الرمز غلط</p><p dir=ltr>Wrong code</p>";
+    static final String WRONG_CODE = "<!doctype html><html lang=ar dir=rtl><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><meta name=theme-color content=#101A3A><title>UrTV</title><style>@font-face{font-family:Th;font-weight:400;font-display:swap;src:url(/f/Thmanyah-Regular.woff2) format('woff2')}@font-face{font-family:Th;font-weight:700;font-display:swap;src:url(/f/ThmanyahDisplay-Bold.woff2) format('woff2')}*{box-sizing:border-box;margin:0;padding:0}html{background:#101A3A;-webkit-text-size-adjust:100%}body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center;background:#101A3A;isolation:isolate;color:#fff;font:400 20px/1.5 Th,system-ui,sans-serif}body:before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;background:linear-gradient(#101A3A,#5A3A66,#101A3A)}h1{font-size:36px;line-height:1.35}h2{font-size:26px;line-height:1.35;margin-top:36px}p{margin-top:8px;color:#D5DAEA}a{display:block;width:100%;max-width:420px;margin-top:40px;padding:14px 14px 18px;border-radius:24px;background:#F2A93B;color:#16140F;font-size:24px;font-weight:700;line-height:1.3;text-decoration:none}</style><body><h1>الرمز غلط</h1><p>صوّر الرمز اللي على التلفزيون من جديد</p><h2 dir=ltr lang=en>Wrong code</h2><p dir=ltr lang=en>Scan the code on the TV again</p>";
 
     private static int num(String s, int d) { try { return Integer.parseInt(s.trim()); } catch (RuntimeException e) { return d; } }
 

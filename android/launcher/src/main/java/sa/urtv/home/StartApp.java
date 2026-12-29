@@ -66,9 +66,17 @@ public final class StartApp {
      * may not see on a TV with little memory: three evenings of a TV that is switched off at the wall, and the page of the dead remote would come. So it is started once more then
      */
     static void opens(Context c) {
-        if (wake == null || !wake.boot) return;
+        if (wake != null && wake.boot) startedAgain(c, HomeState.CUTS_MS + 1_000);
+    }
+
+    /** R-1443: the same for every other way our home is left while it works (the TV's own input, an app): evenings without a key on our screens, and our process ended or frozen before the ten minutes */
+    public static void fineLater(Context c) {
+        if (now() < HomeState.CUTS_MS) startedAgain(c, HomeState.CUTS_MS + 1_000);
+    }
+
+    private static void startedAgain(Context c, long at) {
         try {
-            ((android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).set(android.app.AlarmManager.ELAPSED_REALTIME, HomeState.CUTS_MS + 1_000,
+            ((android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).set(android.app.AlarmManager.ELAPSED_REALTIME, at,
                 android.app.PendingIntent.getBroadcast(c, 0, new Intent(c, Later.class), android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE));
         } catch (RuntimeException ignored) { }
     }
