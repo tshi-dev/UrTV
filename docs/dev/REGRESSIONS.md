@@ -1372,3 +1372,4 @@ Not regressions (they never worked); listed so a release review knows them. A fi
 | R-1526 | «الدوريات» in English: the built-in leagues had Arabic names | The name was shown without the dictionary | 4.4 | `tests/league_groups_test.py` | saver-app | N |
 | R-1527 | «الجديد في ٤.٤» lost its dots with very large letters | The title's row was lower than its words | 4.4 | `tests/whatsnew_test.py` | launcher | N |
 | R-1528 | Stock page with very large letters: the number lay on its name in the six boxes under the chart | The letters grew, the box could not | 4.4 | `tests/market_room_test.py` | launcher | N |
+| R-1529 | The recitation player with very large letters: the line of the keys at the foot was cut in half | The surah's name took all the height | 4.4 | `tests/tilawah_test.py` | launcher | N |
