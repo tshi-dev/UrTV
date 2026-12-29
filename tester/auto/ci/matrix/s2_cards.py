@@ -37,7 +37,8 @@ def run():
     # the tvOS look: its home with the remote, its cards by themselves for a while, its settings
     style = (re.search(r"settingsstyle: (\w+)", saver_get()) or [0, "couch"])[1]
     a = saver("--es preset tvos")   # the whole look: a tvos layout alone is refused
-    on = "homelayout: tvos" in saver_get()
+    got = saver_get()
+    on = "homelayout: couch" in got and "couch" in (re.search(r"preset: (.*)", got) or ["", ""])[1]   # R-1560: tvOS is «رَحب» now, with its own choices
     result("2 tvos: the look is on", "PASS" if on else "FAIL", a[:120])
     open_home(30)
     v = shot("2-layout-tvos")

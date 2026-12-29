@@ -23,10 +23,10 @@ FORWARD, BACKWARD = ("RIGHT", "LEFT") if LANG == "en" else ("LEFT", "RIGHT")   #
 GAMES = "@games"
 TEAM = "136013:Al-Hilal"
 LIMIT = 62 * 60   # the job ends at 85 minutes; each part is let in only while there is time for it
-LOOKS = ("tv", "couch", "tvos", "sport", "family", "calm", "clean")
+LOOKS = ("tv", "couch", "sport", "family", "calm", "clean")
 FOOTBALL = "livenow,nextmatches,minitable"   # the cards «الملعب» brings; 4.3.8 knows none of them and refuses the whole line
-NAMES = {"tv": "تلفزيونك", "couch": "كنبة", "tvos": "tvOS", "sport": "الملعب", "family": "إسلامي", "calm": "ليل هادئ", "clean": "صورة وساعة"}   # Prefs.PRESET_NAMES
-LAYOUT = {"tv": "classic", "couch": "couch", "tvos": "tvos", "sport": "football", "family": "classic", "calm": "classic", "clean": "classic"}
+NAMES = {"tv": "تلفزيونك", "couch": "رَحب", "sport": "الملعب", "family": "إسلامي", "calm": "ليل هادئ", "clean": "صورة وساعة"}   # Prefs.PRESET_NAMES
+LAYOUT = {"tv": "classic", "couch": "couch", "sport": "football", "family": "classic", "calm": "classic", "clean": "classic"}
 
 
 class Blind(Exception):
@@ -824,8 +824,6 @@ def one_look(i, k):
         bad.append("" if got.get("home_panel", "none") != "none" else "it came without its cards")
     if k == "couch":
         glass_clock()
-    if k == "tvos":
-        bad += dots()
     if k == "sport":
         bad.append("" if on_football(nodes("23-look-sport")) else "the football home is not what shows")
     verdict(f"looks: {k}", bad, f"home {pss(HOME)} MB, screensaver {pss(SAVER)} MB")

@@ -38,11 +38,11 @@ def run():
         time.sleep(6)
         shot(f"6-after-{step}")
     before = saver_get()
-    hit = click(dump("6-look"), words("مباريات"), words("كنبة"))   # a ready look: its picture, then (when it asks) its button
+    hit = click(dump("6-look"), words("الملعب"), words("رَحب"))   # a ready look: its picture, then (when it asks) its button
     time.sleep(4)
     n = dump("6-layouts")
     shot("6-layouts")
-    hit2 = "" if saver_get() != before else click(n, words("خلّ بطاقاتي داخل التصميم"), words("اختره"), words("طبّقه"), words("مباريات"), words("كنبة"))
+    hit2 = "" if saver_get() != before else click(n, words("خلّ بطاقاتي داخل التصميم"), words("اختره"), words("طبّقه"), words("الملعب"), words("رَحب"))
     time.sleep(6)
     shot("6-look-changed")
     dump("6-look-changed")
