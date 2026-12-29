@@ -63,10 +63,12 @@ for app, key, types in rows:
 check("every key 4.3.6 wrote is still named in 4.4 (nothing renamed away)", not lost, lost)
 check("4.4 reads each with the type 4.3.6 wrote", not typed, typed)
 # R-1014: the row a full design's first visit wrote is taken away again, only when no card row was there before that visit (homePanelNever), so nothing 4.3.6 wrote can go: every such remove stands behind that question
-OURS_AGAIN = {("app", "homePanel"): 'sp.getBoolean("homePanelNever", false) && homePanels().isEmpty()) sp.edit().remove("homePanel")'}
-for (app, key), guarded in OURS_AGAIN.items():
+OURS_AGAIN = {("app", "homePanel"): ('sp.getBoolean("homePanelNever", false) && homePanels().isEmpty()) sp.edit().remove("homePanel")',
+                                      # an earlier look put back (LookKeep.back): the same question, asked before the first write
+                                      'final boolean never = ownWas ? !sp.contains("homePanel") : sp.getBoolean("homePanelNever", false);', 'if (ownTo && never && p.homePanels().isEmpty()) sp.edit().remove("homePanel")')}
+for (app, key), (guarded, asked, again) in OURS_AGAIN.items():
     n = len(re.findall(r'\.remove\(\s*"' + re.escape(key) + r'"\s*\)', src[app]))
-    if n and n == src[app].count(guarded) and 'if (before == null) sp.edit().putBoolean("homePanelNever", !sp.contains("homePanel")).apply();' in src[app]:
+    if n and n == src[app].count(guarded) + src[app].count(again) and src[app].count(asked) == 1 and 'if (before == null) sp.edit().putBoolean("homePanelNever", !sp.contains("homePanel")).apply();' in src[app]:
         removed = [x for x in removed if not x.startswith(f"{app}:{key} ")]
 check("4.4 adds no remove of a key 4.3.6 wrote (an update must not drop a setting)", not removed, removed)
 un = (ROOT / "android/launcher/src/main/java/sa/urtv/home/UpdateNotice.java").read_text(encoding="utf-8")
