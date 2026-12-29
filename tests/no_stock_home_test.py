@@ -80,7 +80,7 @@ check("the line is in every report: the code page, the setup's report, a problem
 
 en = {l.split("\t", 1)[0] for f in ("home", "setup") for l in read(ROOT / f"i18n/en/{f}.tsv").splitlines() if "\t" in l}
 no_home = re.search(r'NO_HOME = "([^"]+)"', read(SETUP / "SetupEngine.java"))
-words = [no_home.group(1) if no_home else "?", "باقي خطوة وحدة", "شغّل إضافات تلفزيونك", "باقي تشغيل إضافات تلفزيونك", "نرجّع الشاشة الأصلية، وتاخذ دقيقة تقريباً. لو سألك التلفزيون عن تصحيح USB، اضغط السماح."] + re.findall(r'WATCH_LEFT = S.n\("([^"]+)"', act)
+words = [no_home.group(1) if no_home else "?", "باقي خطوة وحدة", "شغّل إضافات تلفزيونك", "باقي تشغيل إضافات تلفزيونك", "نرجّع الشاشة الأصلية، وتاخذ دقيقة تقريباً. لو سألك التلفزيون عن تصحيح USB، اضغط السماح."] + re.findall(r'watchLine\(\) \{ return S\.t\("([^"]+)"', act)
 check("the new words are in English too", len(words) == 6 and all(w in en for w in words), [w for w in words if w not in en])
 
 if not shutil.which("javac"):

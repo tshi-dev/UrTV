@@ -884,7 +884,7 @@ public class SetupActivity extends Activity {
         String title, line;
         if (whole && watchLeft) {   // R-1445: it works today; this TV would take Home back at its next start, so it is not called done
             title = S.t("باقي خطوة وحدة");
-            line = S.tv(WATCH_LEFT);
+            line = watchLine();
         } else if (whole) {
             title = S.t("تلفزيونك جاهز");
             boolean remote = HomeTrust.read(files.get(HomeTrust.DEBT), files.get(HomeTrust.FILE), HomeTrust.of(HomeTrust.State.NONE)).state == HomeTrust.State.PASSED;
@@ -916,7 +916,7 @@ public class SetupActivity extends Activity {
         }
         TextView hold = null;
         if (watchLeft) {
-            if (!whole) add(text(S.tv(WATCH_LEFT), 17, "Medium", GOLD), dp(12));
+            if (!whole) add(text(watchLine(), 17, "Medium", GOLD), dp(12));
             hold = button(S.t("شغّل إضافات تلفزيونك"));
             hold.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
                 SetupGate.guard(SetupActivity.this, () -> startActivity(new android.content.Intent(SetupActivity.this, sa.urtv.home.ExtrasActivity.class).putExtra("sa.urtv.home.EXTRAS_FOR", "home")), () -> { });
@@ -964,7 +964,7 @@ public class SetupActivity extends Activity {
     }
 
     /** R-1445: the next step's one line, with its button */
-    private static final String WATCH_LEFT = S.n("هذا التلفزيون ممكن يرجّع شاشته الأصلية لما يشتغل. شغّل إضافات تلفزيونك، وترجّعك لتلفزيونك وحدها.");
+    private static String watchLine() { return S.t("هذا التلفزيون ممكن يرجّع شاشته الأصلية لما يشتغل. شغّل إضافات تلفزيونك، وترجّعك لتلفزيونك وحدها."); }
 
     private static String leftLine(int n) {
         return n == 1 ? S.t("فيه شي واحد ما تم، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.") : n == 2 ? S.t("فيه خطوتين ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.")
