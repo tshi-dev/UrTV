@@ -437,6 +437,7 @@ python3 tests/settings_hub_test.py
 python3 tests/settings_groups_test.py   # 4.5: the rows of one job on a page of their own; every row of 4.4 is still found and opened
 python3 tests/saver_ayah_test.py   # the verse or hadith in every design of the screensaver
 python3 tests/screen_rooms_test.py   # «شاشتك»: both rooms and every row in them
+python3 tests/what_may_go_wrong_test.py   # 29 Dec: what the two lists of possible faults found
 python3 tests/on_off_test.py   # on/off rows: the owner's choice I (green triangles and word), both apps
 python3 tests/parental_text_test.py   # «الرقابة الأبوية»: the card and its two buttons, the count of locked apps (docs/UX-REVIEW.md)
 python3 tests/fav_bar_test.py   # the favourites bar: the tray, five tiles, the focus inside it, the one 40 px move (docs/PROPOSALS-NOV2.md §1)

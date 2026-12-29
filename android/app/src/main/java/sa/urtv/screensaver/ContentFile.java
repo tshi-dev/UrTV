@@ -85,7 +85,7 @@ final class ContentFile {
 
     private static void fetch(final Context c, final String name, long maxAgeMs, final Fetch how, final Runnable after) {
         final File f = kept(c, name);
-        if ((f.isFile() && System.currentTimeMillis() - f.lastModified() < maxAgeMs) || !fetching.add(name)) { if (after != null) { try { after.run(); } catch (RuntimeException ignored) { } } return; }
+        if ((f.isFile() && Math.abs(System.currentTimeMillis() - f.lastModified()) < maxAgeMs) || !fetching.add(name)) { if (after != null) { try { after.run(); } catch (RuntimeException ignored) { } } return; }
         final Context app = c.getApplicationContext();
         new Thread(() -> {
             try {

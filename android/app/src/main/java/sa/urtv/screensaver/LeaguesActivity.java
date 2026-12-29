@@ -128,7 +128,7 @@ public class LeaguesActivity extends Activity {
 
     /** the catalogue quietly refreshed when the kept copy is old or missing (the picker works from the kept copy meanwhile) */
     private void refreshCatalogue(final java.io.File cache) {
-        if (!catalogue.isEmpty() && System.currentTimeMillis() - cache.lastModified() < CatalogueLeagues.FRESH_MS) return;
+        if (!catalogue.isEmpty() && Math.abs(System.currentTimeMillis() - cache.lastModified()) < CatalogueLeagues.FRESH_MS) return;
         new Thread(() -> {
             final List<String[]> got = SettingsActivity.catalogueRows(SettingsActivity.fetchCatalogue(cache));
             final List<String> folded = foldAll(got);   // off the UI thread too

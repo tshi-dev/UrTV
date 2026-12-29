@@ -82,7 +82,7 @@ final class Greeting {
             weather.setVisibility(android.view.View.GONE);
             return;
         }
-        if (sameCity && sp.contains("code") && System.currentTimeMillis() - at < STALE_MS && d != null) {
+        if (sameCity && sp.contains("code") && Math.abs(System.currentTimeMillis() - at) < STALE_MS && d != null) {
             String line = GreetingText.weather(sp.getInt("code", -1), GreetingText.seenDust(sp.getFloat("dust", 0), sp.getFloat("vis", -1)), S.tv(s.city), sp.getFloat("temp", 0), s.latin);
             if (!("الغروب".equals(d.sunLabel) && prayersShown.getAsBoolean())) line += "\n" + GreetingText.sun(S.tv(d.sunLabel), d.sunClock, s.latin, s.clock24);   // «الشروق» / «الغروب»: DayParts keeps the Arabic (MainActivity compares it)
             weather.setText(line);

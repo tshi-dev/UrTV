@@ -43,7 +43,7 @@ final class GameData {
     static <T> void refresh(Context c, final String name, final GameDataCheck.Parser<T> published, final int maxBytes) {
         final Context app = c.getApplicationContext();
         final File f = kept(app, name);
-        if ((f.isFile() && System.currentTimeMillis() - f.lastModified() < REFRESH_MS) || !fetching.add(name)) return;
+        if ((f.isFile() && Math.abs(System.currentTimeMillis() - f.lastModified()) < REFRESH_MS) || !fetching.add(name)) return;
         new Thread(() -> {
             try {
                 Net.Reply r = DataHost.get(BASE + name + ".json", 15000, 20000, Math.min(maxBytes, GameDataCheck.BYTES_MAX));   // urtv-data, then the old branch (DataHost); no redirect, a size cap, IPv4 first (Net)

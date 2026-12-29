@@ -35,12 +35,12 @@ check("the restore and the keeping run on threads of their own (never the UI thr
       and sc.index("new Thread(") < sc.index('getContentResolver().call(') and home.index("new Thread(") < home.index('getContentResolver().call('))
 check("a fresh install asks once (Prefs: nothing saved yet, or a restore still pending), and takes the copy whole or not at all",
       "if (lost || sp.getAll().size() <= 1 || SettingsCopy.pending(c)) SettingsCopy.restoreSoon(c, sp.getAll().keySet(), lost);" in prefs
-      and "SettingsCopyRule.shouldRestore(ownKeys, seen.getBoolean(TRIED, false))" in sc and "if (vals == null) return;" in sc and "if (!e.commit()) return;" in sc)
+      and "SettingsCopyRule.shouldRestore(ownKeys, seen.getBoolean(TRIED, false))" in sc and "if (vals == null) return;" in sc and "if (!e.commit()) { noAnswer = true; return; }" in sc)
 check("the export says nothing while a fresh install has not asked yet (the home never keeps its defaults over the person's settings)",
       "if (BUSY.get() || c.getSharedPreferences(\"hub_seen\", Context.MODE_PRIVATE).getBoolean(PENDING, false)) return null;" in sc)
 check("F137: a settings file the TV lost (its city gone, the kept one there) asks the home too, and the kept city stays",
       'boolean lost = !sp.contains("cityName") && CityKeep.restore(c, sp);' in prefs and "if (!pending && !lost && !SettingsCopyRule.shouldRestore(" in sc
-      and "boolean keepOwn = lost || pending || tries > 1;" in sc and "if (keepOwn && SettingsCopyRule.staysOwn(v.getKey(), sp.contains(v.getKey()))) continue;" in sc)
+      and "boolean keepOwn = lost || pending || tries > 1;" in sc and "if ((keepOwn || !first.contains(v.getKey())) && SettingsCopyRule.staysOwn(v.getKey(), sp.contains(v.getKey()))) continue;" in sc)
 check("F138: a home that does not answer is asked again, and its good copy is not written over meanwhile",
       "while (b == null && tries < 4)" in sc and "if (b == null) { noAnswer = true; return; }" in sc and "putBoolean(PENDING, starts < MAX_STARTS)" in sc)
 check("the home keeps the copy atomically (a temporary file, synced, renamed) and only a real one that differs",
