@@ -16,6 +16,8 @@ const run = async reply => {
 };
 let r = await run({ ok: true });
 check('an answer the TV took stays, and a second tap sends nothing', r.at === 2 && r.after === 2 && r.sent === 1, r);
+r = await run({ ok: false, e: 'done' });
+check('the TV holds an earlier answer (done): it stays, and a second tap sends nothing', r.after === 2 && r.sent === 1, r);
 for (const [what, reply] of [['closed (the TV is paused)', { ok: false, e: 'closed' }], ['too fast', { ok: false, e: 'rate' }], ['the seat is not known', { ok: false, e: 'token' }], ['an empty reply', null], ['no network', 'net']]) {
   r = await run(reply);
   check(what + ': nothing is said to be saved, and the person can press again', r.at === 2 && r.after === -1 && r.sent === 2, r);

@@ -447,7 +447,7 @@ function answer(i) {
   if (!q || st.ph !== 'question' || q.wait || pickOf(q) >= 0 || remaining() <= 0) return;
   locked[q.x] = i; render(true);
   api('/api/answer', { c: code, t: token, q: q.i, a: i, x: q.x || '' }).then(function (r) {
-    if (r && r.ok) return;
+    if (r && (r.ok || r.e === 'done')) return;
     delete locked[q.x]; render(true);
   }, function () { delete locked[q.x]; render(true); });
 }
