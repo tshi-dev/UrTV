@@ -76,6 +76,14 @@ function findSkin(d, a, N, hands, fix, warn, calm) {
 function toneTable(base, tone) { return [0, 1, 2].map(c => Uint8ClampedArray.from({ length: 256 }, (_, v) => v <= base[c] || tone[c] <= base[c] ? v * tone[c] / base[c] : tone[c] + (v - base[c]) * (255 - tone[c]) / (255 - base[c]))); }
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hexOf = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
 
+/** the same picture for the small place, without what the head's cut would slice (a card held up): `away` is taken out, `cloth` with its line `ink` is the shoulder that was behind it */
+function without(from, { away, cloth, line, ink }, black) {
+  const N = from.width, [c, g] = canvas(N, N), way = (pts, open) => { g.beginPath(); pts.forEach(([x, y], k) => g[k ? 'lineTo' : 'moveTo'](x * N, y * N)); if (!open) g.closePath(); }; g.drawImage(from, 0, 0);
+  way(away); g.globalCompositeOperation = black ? 'source-over' : 'destination-out'; g.fillStyle = '#000'; g.fill(); g.globalCompositeOperation = 'source-over';
+  if (cloth) { way([...line, [line.at(-1)[0], away.at(-1)[1]], away.at(-2)]); g.fillStyle = cloth; g.fill();
+    way([[line[0][0], line[0][1] + .006], away.at(-3), away.at(-2)], true); g.strokeStyle = cloth; g.lineWidth = N * .008; g.stroke(); way(line, true); g.strokeStyle = ink; g.lineWidth = N * .004; g.lineJoin = 'round'; g.stroke(); }   // the seam, then the line
+  return c;
+}
 async function cutPerson({ src, hands, fix, skin, tones, cuts, back, small, stand, calm }) {
   const img = new Image(); img.src = src; await img.decode(); const N = 1024, warn = [], [c, g] = canvas(N, N); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.drawImage(img, 0, 0, N, N);
   if (img.naturalWidth !== img.naturalHeight) warn.push(`not square: ${img.naturalWidth} x ${img.naturalHeight}`);
@@ -90,9 +98,9 @@ async function cutPerson({ src, hands, fix, skin, tones, cuts, back, small, stan
   const halve = (from, size, cut, clear) => { let f = from; return move(f, size, 0, cut, clear); };
   const pic = halve(c, 576, null, true), res = { warn, pic: await b64(pic, .66) }; let m = null;
   if (s) { const [k, x] = canvas(N, N), im2 = x.createImageData(N, N); for (let i = 0; i < N * N; i++) { im2.data[4 * i] = im2.data[4 * i + 1] = im2.data[4 * i + 2] = Math.round(s.w[i] * 255); im2.data[4 * i + 3] = 255; } x.putImageData(im2, 0, 0); m = k; res.base = hexOf(s.base); res.mask = await b64(halve(m, 256), .6); }
-  if (small) { res.small = await b64(halve(c, 240, cuts.s, true), .78); if (m) res.smallMask = await b64(halve(m, 120, cuts.s), .6); }
+  if (small) { const [f, k] = fix.small ? [without(c, fix.small), m && without(m, { away: fix.small.away }, true)] : [c, m]; res.small = await b64(halve(f, 240, cuts.s, true), .78); if (k) res.smallMask = await b64(halve(k, 120, cuts.s), .6); }
   res.other = s ? s.other : []; res.wide = false;   // a hand beside the head: the head's cut would show a slice of it
-  for (const e of [cuts.s[0] + .004, cuts.s[0] + cuts.s[2] - .004]) for (let y = N * .08 | 0; y < N * .48; y++) if (a[y * N + ((e - dx) * N | 0)] > .5) res.wide = true;
+  if (!fix.small) for (const e of [cuts.s[0] + .004, cuts.s[0] + cuts.s[2] - .004]) for (let y = N * .08 | 0; y < N * .48; y++) if (a[y * N + ((e - dx) * N | 0)] > .5) res.wide = true;
   res.sheet = await look(pic, s && halve(m, 576), s, tones, cuts, back, warn);
   return res;
 }

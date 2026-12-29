@@ -104,6 +104,8 @@ big = re.search(r"float mw = (\d+);.*\n\s+scene\.manBehind\(who\[show\].*, 370 -
 check("R-1389: the large winner is no wider than the name's plate, stands over its middle, and its soft end is behind the plate, also while it jumps",
       mw * 1.1 <= pw and px + pw / 2 == 370 and py <= edge <= py + 20 and my + mw * 1.15 * .88 - 20 >= py, (mw, my, edge, pw, px, py))
 m3, s3, s2 = map(float, re.search(r"card \* \.(\d+)f : one, step = m == 3 \? card \* \.(\d+)f : w \* \.(\d+)f", hive).groups())
+_u = {p["id"]: p.get("u", "") for p in json.loads((ROOT / "assets/art/people.json").read_text(encoding="utf-8"))["people"]}
+check("the referees' small round picture has no slice of the red card: it is taken out there, so the head keeps the size of the others", all("n" not in _u[i] for i in ("hakam", "hakama")) and "fix.small ? [without(" in (ROOT / "games/art/people_cut.js").read_text(encoding="utf-8"), _u["hakam"] + _u["hakama"])
 check("R-1389: nor does the soft end of somebody on a block of the end show over it", "base - h - mw * .94f, mw, base - h," in ga)
 check("R-1389: the letters' game keeps its people inside their card, two or three of them", all((m3 / 100 * .55 + s3 / 100) * c <= c / 2 and w * (.55 + s2 / 200) <= c / 2 for c, w in ((300, float(re.search(r"300, h, (\d+)\)", hive).group(1))), (336, float(re.search(r"336, 720, (\d+)\)", hive).group(1))))))
 play_page = play; page = (ROOT / "assets/quiz/game.html").read_text(encoding="utf-8")
