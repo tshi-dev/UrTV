@@ -32,7 +32,14 @@ public final class GameFacesTest {
         check("R-927: ... and without a choice the table is as before", Arrays.equals(t, new int[] {0, GamePeople.bot(0), GamePeople.bot(1), GamePeople.bot(2)}));
         boolean reach = true; Set<Integer> seen = new HashSet<>(); java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<>(); q.add(0); seen.add(0);
         while (!q.isEmpty()) { int at = q.poll(); for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { int to = GamePeople.step(at, d[0], d[1]); reach &= to >= 0 && to < GamePeople.IDS.length; if (seen.add(to)) q.add(to); } }
-        check("R-927: the arrows reach all 40 and never leave the page", reach && seen.size() == GamePeople.IDS.length && GamePeople.step(7, 1, 0) == 7 && GamePeople.step(8, -1, 0) == 8 && GamePeople.step(32, 0, 1) == 32);
+        check("R-927: the arrows reach all 52 and never leave the page", reach && seen.size() == GamePeople.IDS.length && GamePeople.IDS.length == 52 && GamePeople.step(7, 1, 0) == 7 && GamePeople.step(8, -1, 0) == 8 && GamePeople.step(48, 0, 1) == 48);
+        check("R-1383: the last row is short: down from beside it goes to its last one, not past the animals to the skins", GamePeople.step(47, 0, 1) == 51 && GamePeople.step(41, 0, 1) == 49 && GamePeople.step(51, 0, 1) == 51);
+        boolean seenRow = true; int top = 0; for (int i = 0; i < 52; i++) { top = GamePeople.top(i, top, 5); int r = i / GamePeople.COLS; seenRow &= r >= top && r < top + 5 && top >= 0 && top <= 2; }
+        for (int i = 51; i >= 0; i--) { top = GamePeople.top(i, top, 5); int r = i / GamePeople.COLS; seenRow &= r >= top && r < top + 5; if (r > 0) seenRow &= r - 1 >= top; }
+        check("R-1383: the row of the focus is always on the page, with the row before it, and the top is the top again", seenRow && top == 0 && GamePeople.top(0, 9, 5) == 0 && GamePeople.top(51, 0, 5) == 2 && GamePeople.top(16, 0, 5) == 0);
+        String[] men = {"muhandis", "fannan", "chef", "doctor", "captain", "itfai", "sayyad", "mikaniki", "hakam", "mandoob", "muallim", "raid"}, women = {"muhandisa", "fannana", "chefa", "doctora", "captaina", "itfaiya", "sayyada", "mikanikiya", "hakama", "mandooba", "muallima", "raida"}; boolean couple = true;
+        for (int i = 0; i < 12; i++) { int m = GamePeople.index(men[i]), w = GamePeople.index(women[i]); couple &= m >= 0 && w == m + 1 && m / GamePeople.COLS == w / GamePeople.COLS && m % 4 != 3 && GamePeople.gender(men[i]) == 1 && GamePeople.gender(women[i]) == 2; }
+        check("R-1383: the two of a career stand side by side in one row, on the TV and in the phone's four, and a sentence speaks of him and of her", couple);
         System.exit(failed == 0 ? 0 : 1);
     }
 }

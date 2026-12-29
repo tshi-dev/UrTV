@@ -455,6 +455,8 @@ for (const lang of ['ar', 'en']) await run('characters ' + lang, async () => {
   await at(p, 'join');
   const n = JSON.parse(PEOPLE).people.length;
   check(tag + 'all of them, each a big target, and no colour squares', await p.evaluate(n => { const c = [...document.querySelectorAll('.pc')]; return c.length === n && !document.querySelector('.swb') && c.every(b => { const r = b.getBoundingClientRect(); return r.width >= 80 && r.height >= 100; }); }, n));
+  const two = await p.evaluate(() => { const w = [...document.querySelectorAll('.pc.w')], y = b => b.getBoundingClientRect(); return { n: w.length, side: w.every((b, i) => i % 2 || (y(b).top === y(w[i + 1]).top && y(b).width > 130)), cut: [...document.querySelectorAll('.pc span')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent), same: document.querySelectorAll('.pc').length - new Set([...document.querySelectorAll('.pc')].map(b => b.getAttribute('aria-label'))).size, said: w.slice(0, 2).map(b => b.getAttribute('aria-label')).join() }; });
+  check(tag + 'R-1383, R-1384: the two of each career side by side, every name whole, and no two sound the same', two.n === 24 && two.side && !two.cut.length && two.same === 0 && (lang === 'ar' || two.said === 'Engineer, man,Engineer, woman'), JSON.stringify(two));
   let a = await audit(p); check(tag + 'join audit', !a.length, a.join('; '));
   if (OURS) { const x = await foreign(p); check(tag + 'every letter and sign is in our own fonts, none in the phone\'s', !x.length, x.join()); }
   check(tag + 'the join button is under the thumb', await p.evaluate(() => { const r = document.querySelector('#go').getBoundingClientRect(); return r.bottom <= innerHeight && r.top > innerHeight * 0.7; }));

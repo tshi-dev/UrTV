@@ -18,7 +18,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 
 /**
- * «اختر شخصيتك» with the remote (docs/GAMES-LOOK.md): opened beside a name on the names' page. The 40 characters stand in five rows of eight, the one in focus large beside
+ * «اختر شخصيتك» with the remote (docs/GAMES-LOOK.md): opened beside a name on the names' page. The 52 characters stand in rows of eight, five of them on the page and the rest slides in, the careers as couples side by side; the one in focus is large beside
  * them, and under them its own skin and the six tones a phone offers. OK on a character takes it and goes down to the tones, OK on a tone closes the page; Back closes it at any
  * time and what was taken stays. One that another side took is dim. A step of the arrows changes only the two boxes and the large picture; the drawings are made in a thread of
  * their own, so the first opening does not hold the keys on a weak TV. The moves are GamePeople.step (tests/GameFacesTest.java).
@@ -26,10 +26,10 @@ import java.util.concurrent.RejectedExecutionException;
 final class GameFaces {
     interface Took { void took(int look); }
 
-    private static final float X = 90, Y = 214, STEP_X = 152, STEP_Y = 122, TONE_Y = 832, TONE_X = 400, TONE_STEP = 118;
+    private static final float X = 90, Y = 214, STEP_X = 152, STEP_Y = 122, TONE_Y = 832, TONE_X = 400, TONE_STEP = 118; private static final int ROWS = 5;
     private final GameActivity a; private final String name; private final String[] with; private final Took took;
     private int look, at, tone; private boolean tones;
-    private final FrameLayout[] cells = new FrameLayout[GamePeople.IDS.length]; private final View[] ticks = new View[cells.length]; private FrameLayout row; private ImageView large;
+    private final FrameLayout[] cells = new FrameLayout[GamePeople.IDS.length]; private final View[] ticks = new View[cells.length]; private FrameLayout row, grid; private int top; private View above, below; private ImageView large;
     private final ExecutorService painter = Executors.newSingleThreadExecutor(); private volatile int wanted; private boolean open = true;
 
     /** `look`: the character this side has now; `with`: who has each character, null where it is free */
@@ -38,17 +38,22 @@ final class GameFaces {
     void close() { open = false; painter.shutdownNow(); }
 
     void draw() {
-        a.page(S.t("اختر شخصيتك"), name);
+        a.page(S.t("اختر شخصيتك"), name); int rows = (cells.length + GamePeople.COLS - 1) / GamePeople.COLS;
+        FrameLayout frame = new FrameLayout(a); a.root.addView(frame, a.at(GamePeople.COLS * STEP_X, ROWS * STEP_Y, X, Y)); grid = new FrameLayout(a); frame.addView(grid, a.at(GamePeople.COLS * STEP_X, rows * STEP_Y, 0, 0));   // the frame cuts what stands outside it
         for (int i = 0; i < cells.length; i++) {
             FrameLayout f = cells[i] = new FrameLayout(a); ImageView v = new ImageView(a); v.setScaleType(ImageView.ScaleType.FIT_CENTER);
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(a.px(108), a.px(108), Gravity.CENTER); f.addView(v, p); ticks[i] = tick(f, 34, 6); final int who = i; if (with[i] != null) v.setAlpha(.3f);
             paint(v, who, 108, -1); f.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); back(i);
-            a.root.addView(f, a.at(STEP_X, STEP_Y, X + i % GamePeople.COLS * STEP_X, Y + i / GamePeople.COLS * STEP_Y));
+            grid.addView(f, a.at(STEP_X, STEP_Y, i % GamePeople.COLS * STEP_X, i / GamePeople.COLS * STEP_Y));
         }
+        a.root.addView(above = a.centered("▲", 34, GameLook.LAMP, true), a.at(64, 40, X + GamePeople.COLS * STEP_X, Y + 40)); a.root.addView(below = a.centered("▼", 34, GameLook.LAMP, true), a.at(64, 40, X + GamePeople.COLS * STEP_X, Y + ROWS * STEP_Y - 80));   // more rows, as on the ready screen
+        slide();
         large = new ImageView(a); large.setScaleType(ImageView.ScaleType.FIT_CENTER); large.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); a.root.addView(large, a.atEnd(420, 440, 96, 330)); show();
         row = new FrameLayout(a); a.root.addView(row, a.at(GamePeople.COLS * STEP_X, 120, X, TONE_Y)); toneRow();
         a.hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("تم"));
     }
+    /** the rows slide by whole rows, at once: one move of one layer, nothing is drawn again */
+    private void slide() { top = GamePeople.top(at, top, ROWS); grid.setTranslationY(-a.px(top * STEP_Y)); above.setVisibility(top > 0 ? View.VISIBLE : View.INVISIBLE); below.setVisibility((top + ROWS) * GamePeople.COLS < cells.length ? View.VISIBLE : View.INVISIBLE); }
     /** a character's box in its own colour; the one in focus is a whole block of soft white, the one this side has is a whole block of saffron with a check, and both stand a little bigger */
     private void back(int i) {
         boolean focus = i == at && !tones, mine = i == GamePeople.who(look); View man = cells[i].getChildAt(0);
@@ -101,7 +106,7 @@ final class GameFaces {
         }
         int to = GamePeople.step(at, dx, dy), was = at;
         if (to == at) { if (dy > 0 && with[at] == null && a.scene.art().skin(at) != 0) { tones = true; back(at); toneRow(); } return false; }
-        at = to; tone = at == GamePeople.who(look) ? GamePeople.tone(look) : 0; back(was); back(at); toneRow(); show();
+        at = to; tone = at == GamePeople.who(look) ? GamePeople.tone(look) : 0; slide(); back(was); back(at); toneRow(); show();
         return false;
     }
 }

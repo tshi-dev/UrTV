@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes assets/art/people.json (the list of the 40 characters and their pictures, for the TV and the phones) and assets/art/scenes.json (the TV's places) from people.js, people_pics.json,
+// Writes assets/art/people.json (the list of the 52 characters and their pictures, for the TV and the phones) and assets/art/scenes.json (the TV's places) from people.js, people_pics.json,
 // things.js and scenes.js. The pictures themselves come from people_pics.mjs, which runs before it.
 //   node games/art/make_art.mjs          writes both     --check    only says whether they are up to date
 import { createHash } from 'node:crypto';
@@ -19,7 +19,7 @@ export function people() {
   const pics = JSON.parse(readFileSync(new URL('./people_pics.json', import.meta.url), 'utf8')), v = createHash('sha256').update(JSON.stringify(pics)).digest('hex').slice(0, 8);
   return { v, tones: TONES, cuts: CUTS, pat: { sadu: pat.sadu, stars: pat.stars, sand: pat.sand }, people: PEOPLE.map(p => {
     const x = pics[p.id]; if (!x) throw new Error('no picture of ' + p.id + ': games/art/people_pics.mjs');
-    return { id: p.id, n: p.n, en: p.en, b: p.b, m: x.m, ...(x.u ? { u: x.u } : {}), ...(x.s ? { s: x.s } : {}), ...(x.t ? { t: x.t } : {}) };
+    return { id: p.id, n: p.n, en: p.en, b: p.b, ...(p.g ? { g: p.g } : {}), m: x.m, ...(x.u ? { u: x.u } : {}), ...(x.s ? { s: x.s } : {}), ...(x.t ? { t: x.t } : {}) };
   }) };
 }
 export function scenes() {

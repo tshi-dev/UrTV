@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The games' new look (docs/GAMES-LOOK.md): one list of 40 characters for the TV and the phone, their pictures and where the skin is in them, the places written from games/art, how many play each game, the switch
+"""The games' new look (docs/GAMES-LOOK.md): one list of 52 characters for the TV and the phone, their pictures and where the skin is in them, the places written from games/art, how many play each game, the switch
 of the simple look, the one layer that holds everything that is only decoration, and what keeps a weak TV safe. Needs node (the drawings are written by a script)."""
 import json, re, shutil, subprocess, sys
 from pathlib import Path
@@ -19,17 +19,18 @@ people, art, scene = src("GamePeople.java"), src("GameArt.java"), src("GameScene
 data = json.loads((ROOT / "assets/art/people.json").read_text(encoding="utf-8")); places = json.loads((ROOT / "assets/art/scenes.json").read_text(encoding="utf-8"))
 ids = re.findall(r'"([a-z]+)"', people.split("IDS = {")[1].split("}")[0]); drawn = [p["id"] for p in data["people"]]
 source = (ROOT / "games/art/people.js").read_text(encoding="utf-8")
-OLD = ("saad noura majed reem fahd lama jad jaddah haya sultan aboudi lulwa turki shouq khalid joud muhandis fannan chef doctor captain itfai sayyad mikaniki hakam mandoob muallima raida "   # 4.3.x to 4.4 beta 2: never renamed, never moved
+OLD = ("saad noura majed reem fahd lama jad jaddah haya sultan aboudi lulwa turki shouq khalid joud muhandis fannan chef doctor captain itfai sayyad mikaniki hakam mandoob muallima raida "   # 4.3.x to 4.4 beta 2: never renamed, never in another order
        "nasser maryam hamza salma saeed nouf yousef sara saqr jamal qattu computer").split()
+NEW = "muhandisa fannana chefa doctora captaina itfaiya sayyada mikanikiya hakama mandooba muallim raid".split()   # each beside the other of its career (GameFacesTest)
 NO_SKIN = OLD[-4:]
-check("the 40 characters are the same ids in the same order in the app's list and in the list both the TV and the phone read; the old ones are where they were, the eight new ones before the falcon",
-      ids == OLD and ids == drawn and len(set(ids)) == 40, (ids, drawn))
+check("the 52 characters are the same ids in the same order in the app's list and in the list both the TV and the phone read; every old id is there in its old order, so a phone's own one still counts, and the 12 new ones",
+      [i for i in ids if i not in NEW] == OLD and set(ids) == set(OLD + NEW) and ids == drawn and len(ids) == 52, (ids, drawn))
 check("the list is the one games/art writes from its one source (make_art.mjs --check), and every id is in that source",
       all(re.search(r"id:\s*'%s'" % i, source) for i in ids) and shutil.which("node") and subprocess.run(["node", str(ROOT / "games/art/make_art.mjs"), "--check"], capture_output=True, text=True).returncode == 0,
       [i for i in ids if not re.search(r"id:\s*'%s'" % i, source)])
-check("every character has an Arabic and an English name of its own and its colour",
+check("every character has an Arabic name of its own and its colour, and an English one: only the two of a career share it, and there the list says man or woman for the screen reader (R-1384)",
       all(re.search("[ء-ي]", p["n"]) and re.fullmatch(r"[A-Za-z ]+", p["en"]) and re.fullmatch(r"#[0-9A-Fa-f]{6}", p["b"]) for p in data["people"])
-      and len({p["n"] for p in data["people"]}) == 40 and len({p["en"] for p in data["people"]}) == 40)
+      and len({p["n"] for p in data["people"]}) == 52 and len({(p["en"], p.get("g")) for p in data["people"]}) == 52 and [p["g"] for p in data["people"] if "g" in p] == ["man", "woman"] * 12)
 # ---- the pictures
 FACES = ROOT / "assets/art/people"
 def webp(f):   # width, height, has it a soft edge (alpha): from the file's own head
@@ -52,7 +53,7 @@ check("every character has its calm face, no face twice and none the games do no
       all(p["m"][0] == "n" and len(set(p["m"])) == len(p["m"]) and set(p["m"]) <= set("nhtsw") and set(p.get("u", "")) <= set(p["m"]) for p in data["people"]))
 check("the faces of a character are different pictures", all(len({have[f"{p['id']}{'' if m == 'n' else '-' + m}.webp"].read_bytes() for m in p["m"]}) == len(p["m"]) for p in data["people"]))
 kb = {n: f.stat().st_size for n, f in have.items()}; faces = sum(len(p["m"]) for p in data["people"])
-full = sum(kb.values()) / faces * 200   # what forty people with five faces come to, at the size of the ones that are here
+full = sum(kb.values()) / faces * 260   # what fifty-two people with five faces come to, at the size of the ones that are here
 check(f"the pictures are {sum(kb.values()) / 2**20:.1f} MB for {faces} faces: under 6 MB, and no picture over 80 KB, no small one over 24 KB (a phone on mobile data)",
       sum(kb.values()) < 6 << 20 and max(kb.values()) < 80 << 10 and max(v for n, v in kb.items() if n.startswith("small/")) < 24 << 10, max(kb.items(), key=lambda x: x[1]))
 java = re.search(r"TONES = (\d+)", people); COLOUR = r"#[0-9A-F]{6}"
@@ -61,7 +62,7 @@ check("the skin tones: six for the TV and the phone, every person has the colour
       and all(re.fullmatch(COLOUR, p["s"]) and all(m in p["m"] and re.fullmatch(COLOUR, c) for m, c in p.get("t", {}).items()) for p in data["people"] if "s" in p))
 pics = json.loads((ROOT / "games/art/people_pics.json").read_text(encoding="utf-8")); stand = [i for i in ids if pics.get(i, {}).get("standin")]
 if "--ready" in sys.argv: check("ready to go out: no stand-in among the pictures", not stand, " ".join(stand))
-elif stand: print(f"NOTE {len(stand)} of 40 are stand-ins, not to go out (python3 tests/game_people_test.py --ready): " + " ".join(stand))
+elif stand: print(f"NOTE {len(stand)} of 52 are stand-ins, not to go out (python3 tests/game_people_test.py --ready): " + " ".join(stand))
 check("the TV draws the tone a phone chose everywhere it draws that player (look, not person)", all("phones.room.person(" not in src(f + ".java") for f in ("GameActivity", "DominoActivity", "OddOneActivity")))
 raw = (ROOT / "assets/art/people.json").read_text(encoding="utf-8")
 check(f"the list can stand inside the phone page and is light ({len(raw) // 1024} KB): no «<» in it, no address, nothing outside the names, colours and patterns", "<" not in raw and "http" not in raw and "url(" not in raw and len(raw) < 12_000)

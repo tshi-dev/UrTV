@@ -120,35 +120,74 @@
  },
  "muhandis": {
   "m": "n",
-  "s": "#E1A67C",
+  "s": "#E5A57A",
   "from": {
-   "n": "16960593aa47"
+   "n": "4a5953aa2a5e"
+  }
+ },
+ "muhandisa": {
+  "m": "n",
+  "s": "#E6AB82",
+  "from": {
+   "n": "aec6ba9903bd"
   }
  },
  "fannan": {
   "m": "n",
+  "s": "#E5A57A",
+  "from": {
+   "n": "f6130b5543f2"
+  }
+ },
+ "fannana": {
+  "m": "n",
   "s": "#E9B48A",
+  "standin": 1,
   "from": {
    "n": "caebf2404bf5"
   }
  },
  "chef": {
   "m": "n",
+  "s": "#EAA67A",
+  "from": {
+   "n": "1dc8d2b71f7f"
+  }
+ },
+ "chefa": {
+  "m": "n",
   "s": "#E4AD83",
+  "standin": 1,
   "from": {
    "n": "97726fe806a1"
   }
  },
  "doctor": {
   "m": "n",
+  "s": "#E6A57B",
+  "from": {
+   "n": "c93b3fc10554"
+  }
+ },
+ "doctora": {
+  "m": "n",
   "s": "#EBBA93",
+  "standin": 1,
   "from": {
    "n": "a85a0eb6eaea"
   }
  },
  "captain": {
   "m": "n",
+  "s": "#E9A57A",
+  "from": {
+   "n": "c5a4abe24854"
+  }
+ },
+ "captaina": {
+  "m": "n",
   "s": "#DCA47D",
+  "standin": 1,
   "from": {
    "n": "a39f182bf579"
   }
@@ -160,6 +199,14 @@
    "n": "21dc3b7a1d05"
   }
  },
+ "itfaiya": {
+  "m": "n",
+  "s": "#B17352",
+  "standin": 1,
+  "from": {
+   "n": "21dc3b7a1d05"
+  }
+ },
  "sayyad": {
   "m": "n",
   "s": "#D59A74",
@@ -167,16 +214,41 @@
    "n": "706d6bd43fc9"
   }
  },
+ "sayyada": {
+  "m": "n",
+  "s": "#D59A74",
+  "standin": 1,
+  "from": {
+   "n": "706d6bd43fc9"
+  }
+ },
  "mikaniki": {
   "m": "n",
+  "s": "#E5A57B",
+  "from": {
+   "n": "2d891b421db0"
+  }
+ },
+ "mikanikiya": {
+  "m": "n",
   "s": "#CB8D66",
+  "standin": 1,
   "from": {
    "n": "a40c1643490c"
   }
  },
  "hakam": {
   "m": "n",
+  "s": "#EAA97D",
+  "from": {
+   "n": "f8b63ff53e4a"
+  },
+  "u": "n"
+ },
+ "hakama": {
+  "m": "n",
   "s": "#DEA37A",
+  "standin": 1,
   "from": {
    "n": "1ed066093fe6"
   },
@@ -184,9 +256,24 @@
  },
  "mandoob": {
   "m": "n",
+  "s": "#E6A57A",
+  "from": {
+   "n": "ff374175d3c4"
+  }
+ },
+ "mandooba": {
+  "m": "n",
   "s": "#BE815C",
+  "standin": 1,
   "from": {
    "n": "2c8f2f10cfb6"
+  }
+ },
+ "muallim": {
+  "m": "n",
+  "s": "#E9A67B",
+  "from": {
+   "n": "a96802af5a2c"
   }
  },
  "muallima": {
@@ -194,6 +281,13 @@
   "s": "#E9B38C",
   "from": {
    "n": "b950fa141e17"
+  }
+ },
+ "raid": {
+  "m": "n",
+  "s": "#E9A57B",
+  "from": {
+   "n": "3d14a37da187"
   }
  },
  "raida": {
