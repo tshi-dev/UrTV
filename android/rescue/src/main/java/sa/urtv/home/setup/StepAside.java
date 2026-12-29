@@ -30,6 +30,17 @@ final class StepAside {
         } catch (NumberFormatException e) { tries = 0; shorts = 0; open = false; left = 0; }
     }
 
+    private static StepAside one;
+
+    /**
+     * R-1500: the one record of this app. Android may keep two of our screens at once (one it opened as the home, one opened by name), and each with a record of its own wrote an older count
+     * over the newer one when it went: the TV's home was then opened at every return to our screen, and a home that works again was still taken for shut.
+     */
+    static synchronized StepAside of(String kept, int boot, long now) {
+        if (one == null || one.boot != boot) one = new StepAside(kept, boot, now);
+        return one;
+    }
+
     String text(long now) { return boot + " " + tries + " " + shorts + " " + (open ? 1 : 0) + " " + left + " " + now; }
 
     /** our screen came in front. {@code on}: a home of the TV's own is turned on. OPEN: open it now ({@link #opened} first) */

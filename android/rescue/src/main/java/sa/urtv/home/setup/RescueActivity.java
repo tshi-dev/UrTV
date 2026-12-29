@@ -149,6 +149,13 @@ public class RescueActivity extends Activity {
         new Thread(this::rescue, "rescue").start();
     }
 
+    /** nobody presses anything, and it runs in another process again and again */
+    private static boolean ends(AdbClient adb, String pkg) throws IOException {
+        java.util.List<String> pids = new java.util.ArrayList<>();
+        for (int i = 0; i < RescueHome.LOOKS && !RescueHome.ends(pids); i++) { android.os.SystemClock.sleep(RescueHome.LOOK_MS); pids.add(adb.run(RescueHome.pid(pkg)).output); }
+        return RescueHome.ends(pids);
+    }
+
     private void rescue() {
         AdbClient adb = null;
         try {
@@ -181,11 +188,16 @@ public class RescueActivity extends Activity {
                 android.os.SystemClock.sleep(4000);   // R-1461: a home that crashes shows itself for a moment: seen again, or it does not count
                 opened = RescuePlan.opened(p.home, after, adb.run(RescuePlan.LOOK).output);
                 loops = opened && !pid.equals(adb.run(RescueHome.pid(p.home)).output.trim());   // R-1495: in front at both looks, and it ended in between
+                if (opened && pid.isEmpty()) loops |= ends(adb, p.home);
                 if (loops) opened = false;
             }
-            if (loops) {   // Android starts it again without end, and no other screen comes up: Home goes to this app's own screen
+            if (!opened && !p.home.isEmpty()) loops |= ends(adb, p.home);   // R-1499: it may be missed on the screen each time
+            if (loops) {   // Android starts it again without end, and no other screen comes up: Home goes to this app's own screen, and that home is ended
                 RescueHomeReceiver.set(this, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED);
-                for (String c : RescuePlan.HOLD) adb.run(c);
+                for (int i = 0; i < 3 && loops; i++) {
+                    for (String c : RescueHome.hold(p.home)) adb.run(c);
+                    loops = ends(adb, p.home);
+                }
             }
             StringBuilder said = new StringBuilder(p.home.isEmpty() || opened ? "تم.\n" : "");
             int back = 0;
