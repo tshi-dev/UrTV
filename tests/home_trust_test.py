@@ -90,11 +90,13 @@ gates = {
 }
 check("every path that takes or keeps Home asks the state", all(gates.values()), [k for k, v in gates.items() if not v])
 # who holds Home changes in one place. The other two names: PairCommandShapes is the list the paired route is checked against, and RescuePlan is «إنقاذ تلفزيونك», another app on another
-# key, where the person pressed the button; it gives Home to the TV's own home, and to its own screen only where that one ends without end (R-1495)
-# (4 since R-1495: Home to the rescue's screen, off a home that crashes without end; behind the same check)
+# key, where the person pressed the button; it gives Home to the TV's own home
+# (4 since R-1495: Home to the rescue's screen, off a home that crashes without end; behind the same check. RescueHome only holds the words of that since R-1499: one list for UrTV and the
+# rescue app; HomeSwitch and RescueActivity run them, nobody else)
 MOVES = re.compile(r"(?:add|remove)-role-holder|clear-role-holders|set-home-activity|disable-user --user 0 \" \+ (?:stock|LAUNCHERX|TVLAUNCHER)")
 movers = sorted({p.name for d in ("launcher", "extras", "app", "rescue") for p in (ROOT / f"android/{d}/src/main").rglob("*.java") if MOVES.search(code(read(p)))})
-check("a command that changes who holds Home is written in one place of the app (HomeSwitch)", movers == ["HomeSwitch.java", "PairCommandShapes.java", "RescuePlan.java"], movers)
+check("a command that changes who holds Home is written in one place of the app (HomeSwitch)", movers == ["HomeSwitch.java", "PairCommandShapes.java", "RescueHome.java", "RescuePlan.java"]
+      and sorted(p.name for d in ("launcher", "extras", "app", "rescue") for p in (ROOT / f"android/{d}/src/main").rglob("*.java") if "RescueHome.hold(" in code(read(p))) == ["HomeSwitch.java", "RescueActivity.java"], movers)
 sw = code(read(SETUP / "HomeSwitch.java"))
 check("... and its words are used nowhere else", [p.name for p in HOME.rglob("*.java") if re.search(r"\bUS_(?:ROLE|HOME)\b", code(read(p)))] == ["HomeSwitch.java"])
 runs = [m.start() for m in re.finditer(r"e\.run\((?:c\)|\"pm disable-user)", sw)]

@@ -99,21 +99,27 @@ public final class RescueHomeRun {
         return "deadline=" + !m.get("home-deadline.txt").trim().isEmpty() + " switching=" + m.get("home-switch.json").contains("\"switching\"") + " alarm=" + (d.disarmed == 0) + " armed=" + t.rescueArmed;
     }
 
-    /** R-1495: the TV's own home ends and is started again without end, in front at every look: never done, Home goes to the rescue's screen where that is on; tries of our own leave it, a press asks again */
+    /**
+     * R-1495, R-1499: the TV's own home ends and is started again without end: never done; Home goes to the rescue's screen (turned on where it was off) and that home is ended, not turned off;
+     * tries of our own leave it, a press asks again. absent: no rescue app on this TV, nothing to give Home to
+     */
     private static void loops() throws Exception {
         String on = "{\n  \"state\": \"switching\",\n  \"stock\": \"" + STOCK + "/.home.HomeActivity\",\n  \"role_holder_before\": \"\",\n  \"wizard_before\": \"\",\n  \"step\": \"armed\"\n}\n";
-        for (String who : new String[] {"press", "itself", "unarmed"}) {
-            SetupEngineRun.FakeTv t = SetupEngineRun.factoryTv(); t.roleHolder = STOCK; t.stockHow = "loops"; t.rescueArmed = !who.equals("unarmed");
+        for (String how : new String[] {"loops", "blinks"}) for (String who : new String[] {"press", "itself", "unarmed", "absent"}) {
+            SetupEngineRun.FakeTv t = SetupEngineRun.factoryTv(); t.roleHolder = STOCK; t.stockHow = how; t.rescueArmed = who.equals("press") || who.equals("itself");
+            if (who.equals("absent")) t.installed.remove(RescueHome.PKG);
             SetupEngineRun.Mem m = new SetupEngineRun.Mem(); SetupEngineRun.Dead d = new SetupEngineRun.Dead(); m.put("home-switch.json", on); m.put("home-deadline.txt", "99\n");
             SetupEngine e = SetupEngineRun.engine(t, m, d, new ArrayList<>());
             SetupEngine.Result r = who.equals("itself") ? e.recoverIfCutOff() : e.restoreFactory();
-            String one = r.status + " " + open(m, d, t) + " home=" + t.roleHolder;
+            String one = r.status + " " + open(m, d, t) + " home=" + t.roleHolder + " ended=" + t.stopped + " on=" + !t.off.contains(STOCK);
             int did = t.count("am start") + t.count("input keyevent");
             SetupEngine.Result again = e.recoverIfCutOff();
             String two = again.status + " did=" + (t.count("am start") + t.count("input keyevent") - did);
-            t.stockHow = "";
-            System.out.println("L-" + who + " " + one + " | " + two + " | " + e.restoreFactory().status + " " + open(m, d, t) + " home=" + t.roleHolder);
+            t.stockHow = ""; t.stopped = false;
+            System.out.println("L-" + how + "-" + who + " " + one + " | " + two + " | " + e.restoreFactory().status + " " + open(m, d, t) + " home=" + t.roleHolder);
         }
+        java.util.List<String> p = java.util.Arrays.asList("", "812 \n", "812\n", "", "");
+        System.out.println("L-ends " + RescueHome.ends(p) + RescueHome.ends(new ArrayList<>()) + RescueHome.ends(java.util.Arrays.asList("", "812", "", "", "813")));
     }
 
     /** R-1489: a home known by its package alone is opened by its component, where the TV names it */
@@ -121,7 +127,7 @@ public final class RescueHomeRun {
         for (String other : new String[] {"    com.other.home/.Main\n", ""}) {
             SetupEngineRun.FakeTv t = SetupEngineRun.factoryTv(); t.installed.add("com.other.home"); t.otherHomes = other;
             boolean opened = SetupEngineRun.engine(t, new SetupEngineRun.Mem(), new SetupEngineRun.Dead(), new ArrayList<>()).opens("com.other.home", STOCK + "/.home.HomeActivity");
-            System.out.println("N" + (other.isEmpty() ? "-unnamed " : "-named ") + opened + " name=" + t.count("am start -a android.intent.action.MAIN -c android.intent.category.HOME -n 'com.other.home/.Main'") + " package=" + t.count("am start -a android.intent.action.MAIN -c android.intent.category.HOME -p "));
+            System.out.println("N" + (other.isEmpty() ? "-unnamed " : "-named ") + opened + " name=" + t.count("am start -a android.intent.action.MAIN -n 'com.other.home/.Main'") + " package=" + t.count("am start -a android.intent.action.MAIN -c android.intent.category.HOME -p "));
         }
     }
 

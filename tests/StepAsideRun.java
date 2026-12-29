@@ -46,6 +46,17 @@ public final class StepAsideRun {
         StepAside o = new StepAside("7 2 0 0 0 5", 7, 10);
         o.opened(true); o.other(); o.covered(true, 100);
         ok("the person opened an app or the settings from here: what covers us is not the TV's home", o.front(true, 9_000_000) == STAY);
+        // R-1500: Android 8 kept two of our screens (one opened as the home, one by name). Each reads what is kept when it is made, and writes when it goes; the older one goes last
+        String[] kept = {""}; long u = 1000; int opened = 0;
+        StepAside home = StepAside.of(kept[0], 9, u);
+        for (int i = 0; i < 16; i++, u += 3000) {
+            StepAside named = StepAside.of(kept[0], 9, u);
+            if (named.front(true, u) == OPEN) { opened++; named.opened(false); kept[0] = named.text(u); }
+            home.covered(true, u + 200); kept[0] = home.text(u + 200);
+        }
+        ok("R-1500: two of our screens at once: the home that crashes at once is still opened twice, never more", opened == StepAside.TRIES);
+        StepAside.of(kept[0], 9, u).front(false, u); u += 100;
+        ok("... and one that was turned off and on again is tried anew from the other screen", StepAside.of(kept[0], 9, u).front(true, u) == OPEN);
         boolean whole = true;
         for (String k : new String[] {"", "x", "7 9", "7 a 1 0 5 6", "7 1 1 5", "7 2 0 0 5", "7 1 0 1 5 99999999999999999999", null}) whole &= new StepAside(k, 7, 1000).front(true, 1000) == OPEN;
         ok("a broken record, or one of an older build, is the beginning", whole);
