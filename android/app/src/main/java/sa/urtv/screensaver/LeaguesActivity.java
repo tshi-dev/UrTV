@@ -236,7 +236,7 @@ public class LeaguesActivity extends Activity {
         for (int i = 0; i < 4; i++) sections.add(new ArrayList<View>());
         for (final String[] l : Prefs.LEAGUES) {
             if (!LeagueGroups.matches(query, l[1], l[0])) continue;
-            sections.get(LeagueGroups.ofBuiltIn(l[0])).add(row("lg:" + l[0], chosen(l[0]), l[1], "", v -> toggleLeague(l[0], "lg:" + l[0])));
+            sections.get(LeagueGroups.ofBuiltIn(l[0])).add(row("lg:" + l[0], chosen(l[0]), S.tv(l[1]), "", v -> toggleLeague(l[0], "lg:" + l[0])));
         }
         int found = 0;
         boolean more = false;

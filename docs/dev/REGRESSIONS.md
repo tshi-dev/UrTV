@@ -1369,3 +1369,4 @@ Not regressions (they never worked); listed so a release review knows them. A fi
 | R-1523 | The screensaver's opening in English: «10:00 PM» stood cut at the screen's left side until the page came | The opening clock was centred on the place of a narrower time, without the page's own margin | 4.4 | `tests/saver_opening_test.py` | saver-app | N |
 | R-1524 | Two tiles side by side were of different heights when one had a longer text (suggested apps, photo packs) | Each tile was as high as its own words | 4.4 | `tests/suggested_apps_test.py` | launcher | N |
 | R-1525 | Photo packs: the name of a pack that is not chosen stood 40 px inside the words under it | The hidden mark kept its place | 4.4 | `tests/photo_packs_test.py` | saver-app | N |
+| R-1526 | «الدوريات» in English: the built-in leagues had Arabic names | The name was shown without the dictionary | 4.4 | `tests/league_groups_test.py` | saver-app | N |
