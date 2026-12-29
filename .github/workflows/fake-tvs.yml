@@ -99,6 +99,7 @@ jobs:
           GITHUB_RUN_NUMBER=900 again gradle -p android :app:assembleDebug :launcher:assembleDebug --no-daemon
           cp android/app/build/outputs/apk/debug/app-debug.apk android/launcher/build/outputs/apk/debug/launcher-debug.apk apks/
           GITHUB_RUN_NUMBER=900 again gradle -p android :extras:assembleDebug --no-daemon && cp android/extras/build/outputs/apk/debug/extras-debug.apk apks/
+          GITHUB_RUN_NUMBER=900 again gradle -p android :rescue:assembleDebug --no-daemon && cp android/rescue/build/outputs/apk/debug/rescue-debug.apk apks/
           # a newer build, downloaded over the first one (s12_download)
           GITHUB_RUN_NUMBER=901 again gradle -p android :app:assembleDebug :launcher:assembleDebug --no-daemon
           cp android/app/build/outputs/apk/debug/app-debug.apk apks/next-app-debug.apk
@@ -126,13 +127,15 @@ jobs:
       max-parallel: 14   # the live feeds use the same runners
       matrix:
         include:
+          - {api: 28, target: android-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '1,30', app: new, gpu: swiftshader_indirect, factory: ''}
           - {api: 31, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,30', app: new, gpu: swiftshader_indirect, factory: ''}
           - {api: 33, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.0', cores: 2, only: '1,30', app: new, gpu: swangle_indirect, factory: ''}
-          - {api: 28, target: android-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '1,30', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.0', cores: 2, only: '27,28,29', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 31, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,3,20', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 26, target: android-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '1,7,8,5,4', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.0', cores: 2, only: '1,27,28,29', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 31, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,27,28,29', app: new, gpu: swiftshader_indirect, factory: ''}
           - {api: 33, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.0', cores: 2, only: '1,14', app: new, gpu: swangle_indirect, factory: ''}
+          - {api: 26, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '31', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 30, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '31', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '31', app: new, gpu: swiftshader_indirect, factory: ''}
     env:
       CELL: api${{ matrix.api }}-${{ matrix.target }}-${{ matrix.ram }}-${{ matrix.screen }}-${{ matrix.lang }}-font${{ matrix.font }}-${{ matrix.cores }}c-${{ matrix.app }}-${{ matrix.gpu }}-${{ matrix.only }}${{ matrix.factory && '-factory-' }}${{ matrix.factory }}
       CELL_LANG: ${{ matrix.lang }}

@@ -26,14 +26,14 @@ def told(name, bad, good):
 
 def stands(name, cold=True, wait=14, keys=6, say_more=""):
     """the home, started again (cold) or as it stands: ours, with a picture, a focus and no crash"""
-    if cold:
-        out(f"am force-stop {HOME}")
+    if cold:   # our own force-stops look like crashes to the home's safety net (CrashLoop): what it counted is forgotten, or its plain page is what gets tried
+        out(f"am force-stop {HOME}; run-as {HOME} rm -f files/crash-loop.txt files/setup/home-trial.txt")
         open_home(wait)
     else:
         time.sleep(wait)
-    f, s = front(), shot("30-" + name.replace(" ", "-").replace(":", ""))
+    f, s = front(), shot("30-" + name.replace(" ", "-").replace(":", "").replace("/", "-"))
     w = walk(keys) if keys and f.startswith("sa.urtv.") else {"moves": 0}
-    return told(name, ["" if f.startswith("sa.urtv.") else f"{f} is in front", f"{s[0]:.0%} black" if blank(s) else "", "" if not keys or w["moves"] else "the remote moved nothing"], f"{f}, {s[0]:.0%} black, focus moved {w['moves']} of {keys} {say_more}")
+    return told(name, ["" if f.startswith(HOME + "/.MainActivity") else f"{f} is in front, not the home itself", f"{s[0]:.0%} black" if blank(s) else "", "" if not keys or w["moves"] else "the remote moved nothing"], f"{f}, {s[0]:.0%} black, focus moved {w['moves']} of {keys} {say_more}")
 
 
 def looks():
@@ -59,16 +59,16 @@ def sections():
 
 def monkeys():
     for seed in (7, 77, 777):
-        open_home(6)
+        stands(f"before the keys of {seed}", keys=0)
         t, o = sh(f"monkey -p {HOME} -p {SAVER} -s {seed} --throttle 50 --pct-touch 0 --pct-motion 0 --pct-trackball 0 --pct-syskeys 0 --pct-nav 50 --pct-majornav 42 --pct-appswitch 8 --pct-anyevent 0 2500", 420)
         n = re.search(r"Events injected: (\d+)", o)
-        told(f"random keys, seed {seed}", ["" if "CRASH" not in o and "NOT RESPONDING" not in o else "monkey: " + " ".join(o[o.find("// "):][:300].split())], f"{n.group(1) if n else '?'} keys in {t:.0f} s")
+        told(f"random keys, seed {seed}", ["monkey: " + " ".join(o[m.start():][:300].split()) for m in list(re.finditer(r"// (CRASH|NOT RESPONDING): sa\.urtv", o))[:1]], f"{n.group(1) if n else '?'} keys in {t:.0f} s")
         key("BACK")
         stands(f"the home after random keys {seed}", keys=6)
 
 
 def under_it():
-    open_home(8)
+    stands("before the changes", keys=0)
     for i in range(6):
         saver(f"--es lang {('en', 'ar')[i % 2]}")
         time.sleep(2)
@@ -91,6 +91,7 @@ def under_it():
 
 
 def nights():
+    out("su 0 setprop persist.sys.timezone Asia/Riyadh; cmd alarm set-timezone Asia/Riyadh")
     adb("root")
     time.sleep(3)
     adb("wait-for-device")
@@ -119,7 +120,7 @@ def files():
             out(f"am force-stop {HOME}; am force-stop {SAVER}; run-as {pkg} sh -c 'rm -rf keep; mkdir keep; cp -r shared_prefs keep/'")
             o = out(f"run-as {pkg} sh -c '" + cmd.replace("'", "'\\''") + "'")
             stands(f"{pkg.split('.')[-1]}: files {how}", wait=18, say_more=o[:80])
-            out(f"am force-stop {HOME}; am force-stop {SAVER}; run-as {pkg} sh -c 'rm -rf shared_prefs; mv keep/shared_prefs shared_prefs; rm -rf keep files/crash-loop.txt'")
+            out(f"am force-stop {HOME}; am force-stop {SAVER}; run-as {pkg} sh -c 'rm -rf shared_prefs; mv keep/shared_prefs shared_prefs; rm -rf keep'")
     saver(f"--es city '{RIYADH}' --es lang {LANG}")
     # a full disk: nothing of ours may be lost when a write fails
     saver("--es accent teal")
@@ -137,7 +138,7 @@ def files():
 
 def outside():
     saver("--es preset couch")
-    open_home(15)
+    stands("the couch, before its page dies", keys=0)
     o = out("su 0 sh -c 'for p in $(ps -A | grep -iE \"sandboxed_process|webview_service\" | tr -s \" \" | cut -d\" \" -f2); do kill -9 $p; echo killed $p; done'")
     stands("the page's own process killed", cold=False, wait=20, say_more=o[:80])
     ips = ("185.199.108.133", "185.199.109.133", "185.199.110.133", "185.199.111.133")

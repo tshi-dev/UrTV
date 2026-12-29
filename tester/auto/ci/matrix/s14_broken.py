@@ -183,13 +183,13 @@ def savers():
     os.remove(f"{OUT}/bad.html")
 
     def dead_page():
-        out(f"chmod 644 /data/local/tmp/bad.html; run-as {SAVER} sh -c 'mkdir -p files/web; cp /data/local/tmp/bad.html files/web/tv.html'; am force-stop {SAVER}")
+        out(f"chmod 644 /data/local/tmp/bad.html; run-as {SAVER} sh -c 'mkdir -p files/web; cp /data/local/tmp/bad.html files/web/tv.html; cp /data/local/tmp/bad.html files/web/tv-en.html'; am force-stop {SAVER}")
 
     if "29991231235959" not in bad or "throw 1;" not in bad:
         result("14 screensaver, a broken page", "BROKEN", "the page could not be broken")
     else:
         resting("screensaver, a broken page", 95, "never came up", "the plain clock in 16 seconds, then our own page", 22, dead_page)
-    out(f"run-as {SAVER} rm -f files/web/tv.html; am force-stop {SAVER}")
+    out(f"run-as {SAVER} rm -f files/web/tv.html files/web/tv-en.html; am force-stop {SAVER}")
     # it dies at every start, before its picture was there (a page that never lives, or a quick TV is done in two seconds and the start is a good one): the third one is the plain clock
 
     def dies():

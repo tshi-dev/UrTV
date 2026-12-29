@@ -222,6 +222,10 @@ def stays(tag):
             asked += 1
             go_home()
             ok, f = ours_in_front()
+        if not ok and "WhatsNewActivity" in f:   # our own page of what is new: once, after an update; Back shows the home
+            key("BACK")
+            time.sleep(3)
+            ok, f = ours_in_front()
         if not ok:
             bad.append(f"press {n + 1}: {f}")
     look = shot(f"12-{tag.replace(' ', '-').replace(':', '')}")
