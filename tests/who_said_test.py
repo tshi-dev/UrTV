@@ -54,4 +54,6 @@ with tempfile.TemporaryDirectory() as tmp:
         print(r.stdout.strip()); failed += len(re.findall(r"^FAIL", r.stdout, re.M))
         m = re.search(r"\((\d+) items\)", r.stdout); check("the sources and the bank hold the same number", m and int(m.group(1)) == len(ids))
         check("the rules ran to the end", "ALL OK" in r.stdout or failed, r.stderr[-1500:])
+lob = (APP / "ChoiceActivity.java").read_text(encoding="utf-8"); wide = re.search(r"float w = scene\.on\(\) \? (\d+) : \d+", lob); edge = re.search(r"\(scene\.on\(\) \? (\d+) : \d+\) - w - s \* \(w \+ 20\)", lob)
+check("R-1530: the two teams' plates in the lobby stand inside the tent, beside the coffee pot and its cup (from 1047 on), not over them", wide and edge and int(edge[1]) < 1047 and int(edge[1]) - 2 * int(wide[1]) - 20 >= 70, (wide and wide[1], edge and edge[1]))
 print("ok" if failed == 0 else "failed"); sys.exit(1 if failed else 0)
