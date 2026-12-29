@@ -30,6 +30,12 @@ public final class UpdateOrder {
         return order(older);
     }
 
+    /** R-1553: some of our apps have this build and these have not: what is left of an update. Every one older: a new release, nothing is «left». */
+    public static List<String> left(Map<String, Long> installed, long target) {
+        List<String> older = pending(installed, target);
+        return older.size() < installed.size() ? older : new ArrayList<>();
+    }
+
     /** 4.3.9: our apps are not all of one build (an update stopped in the middle): the update screen says so */
     public static boolean buildsDiffer(String base, long home, long saver, long rescue, long extras) {
         return home >= 0 && ((saver >= 0 && saver != home) || (eligible(base, RESCUE, rescue) && rescue != home) || (eligible(base, EXTRAS, extras) && extras != home));

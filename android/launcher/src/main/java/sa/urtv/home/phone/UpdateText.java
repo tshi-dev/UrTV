@@ -33,6 +33,7 @@ public final class UpdateText {
     /** The sentences with the version in them (and the failed step's): the Arabic templates, one %s each (Tr.format, as «اللغة» writes them). */
     public static final String INSTALLED = "الإصدار المثبّت %s", UP_TO_DATE = "تلفزيونك محدّث: %s", AVAILABLE = "فيه تحديث جديد", OFFERED = "فيه نسخة أحدث من اللي عندك", ASKS = "أندرويد بيسألك عن كل تطبيق. وافق كل مرة وانتظر لين ترجع الشاشة.",
             BEHIND = "باقي ما تحدّث: %s", BEHIND_WHY = "تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي.",
+            STEP_OF = "%s من %s: %s", AGREE = "إذا سألك أندرويد، وافق وانتظر.", GO_ON = "كمّل",
             DONE = "تم التحديث ✓ %s", FAILED_STEP = "الخطوة: %s";
 
     /**
@@ -54,6 +55,9 @@ public final class UpdateText {
      *  installed, 4.4 is available»). apps: what is behind when the home itself is not (UpdateOrder.name), null when the home is. */
     public static String found(String apps, Say say) { return apps == null ? say.t(AVAILABLE) : say.t(BEHIND, apps); }
     public static String foundWhy(String apps, Say say) { return say.t(apps == null ? OFFERED : BEHIND_WHY); }
+
+    /** R-1551: «١ من ٢: شاشة التوقف»: which app is next and how many there are, before Android asks about it (at, of: the digits as the person reads them) */
+    public static String stepOf(String at, String of, String app, Say say) { return say.t(STEP_OF, isolate(at), isolate(of), app); }
 
     public static String done(String version) { return done(version, ARABIC); }
     public static String done(String version, Say say) { return say.t(DONE, isolate(version)); }

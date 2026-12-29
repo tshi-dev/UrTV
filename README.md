@@ -137,7 +137,7 @@ Turn on debugging as above, then paste this into your AI agent (Codex, Claude Co
 It asks for your city and clubs, the TV asks you to allow it once and to try the remote, and it does the rest.
 
 ### After installing
-- **A new version?** Settings → About and updates → **Update Your TV**. Your settings stay. Android asks about each app: agree every time and wait. Only one updated? Downloader, then **9378345**.
+- **A new version?** Settings → About and updates → **Update Your TV**. Your settings stay. Android asks about each app: agree every time and wait. Only one updated? Press **Continue** on the home, it brings the rest; if that fails, Downloader, then **9378345**.
 - **Put it back as it was?** **Undo** in **Your TV setup**, or `optimize/reset.sh`.
 - **A system update stopped UrTV?** Run the setup again: **Start** in **Your TV setup**, or `optimize/run.sh again`.
 - **The Settings or YouTube key does nothing inside apps, you want to type in them from your phone, or you want the sleep timer to turn the screen off?** Install **UrTV Extras** once: Settings → Apps and buttons.
