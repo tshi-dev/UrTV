@@ -142,7 +142,7 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "عاصمة ليبيا هي أنتانانريفو.",
+"ar": "عاصمة ليبيا هي أنتاناناريفو.",
 "en": "The capital of Libya is Antananarivo."
 },
 "answer": false,
@@ -159,7 +159,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة مدغشقر هي أنتانانريفو.",
+"ar": "عاصمة مدغشقر هي أنتاناناريفو.",
 "en": "The capital of Madagascar is Antananarivo."
 },
 "answer": true,
@@ -346,7 +346,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة ساو تومي وبرينسيب هي ساو تومي.",
+"ar": "عاصمة ساو تومي وبرينسيبي هي ساو تومي.",
 "en": "The capital of São Tomé and Príncipe is São Tomé."
 },
 "answer": true,
@@ -839,7 +839,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة مقدونيا الشمالية هي انجمينا.",
+"ar": "عاصمة مقدونيا الشمالية هي إنجمينا.",
 "en": "The capital of North Macedonia is N'Djamena."
 },
 "answer": false,
@@ -1315,7 +1315,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة لتوانيا هي فريتاون.",
+"ar": "عاصمة ليتوانيا هي فريتاون.",
 "en": "The capital of Lithuania is Freetown."
 },
 "answer": false,
@@ -1570,7 +1570,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة تشاد هي انجمينا.",
+"ar": "عاصمة تشاد هي إنجمينا.",
 "en": "The capital of Chad is N'Djamena."
 },
 "answer": true,
@@ -1740,7 +1740,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة ميكرونيسيا هي فادوتس.",
+"ar": "عاصمة ولايات ميكرونيسيا المتحدة هي فادوتس.",
 "en": "The capital of Federated States of Micronesia is Vaduz."
 },
 "answer": false,
@@ -2012,7 +2012,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة غرنادة هي سانت جورجز.",
+"ar": "عاصمة غرينادا هي سانت جورجز.",
 "en": "The capital of Grenada is St. George's."
 },
 "answer": true,
@@ -2114,7 +2114,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة الدومينيكان هي باريس.",
+"ar": "عاصمة جمهورية الدومينيكان هي باريس.",
 "en": "The capital of Dominican Republic is Paris."
 },
 "answer": false,
@@ -2284,7 +2284,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة قرغيزستان هي غيتيغا.",
+"ar": "عاصمة قيرغيزستان هي غيتيغا.",
 "en": "The capital of Kyrgyzstan is Gitega."
 },
 "answer": false,
@@ -2709,7 +2709,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة إفريقيا الوسطى هي بنغي.",
+"ar": "عاصمة جمهورية أفريقيا الوسطى هي بنغي.",
 "en": "The capital of Central African Republic is Bangui."
 },
 "answer": true,
@@ -2811,7 +2811,7 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "عاصمة المكسيك هي مكسيكو.",
+"ar": "عاصمة المكسيك هي مدينة مكسيكو.",
 "en": "The capital of Mexico is Mexico City."
 },
 "answer": true,
@@ -2947,7 +2947,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "عاصمة إرتريا هي أسمرة.",
+"ar": "عاصمة إريتريا هي أسمرة.",
 "en": "The capital of Eritrea is Asmara."
 },
 "answer": true,
