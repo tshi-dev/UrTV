@@ -68,6 +68,8 @@ final class OpenClock {
         try { return new OpenClock(said); } catch (RuntimeException e) { return null; }
     }
 
+    /** the page's own margin (.wrap in src/template.html), of its width */
+    private static final float EDGE = 0.0375f;
     private static final int WORD = 0, DIGIT = 1, COLON = 2;
     private static int kind(String t) { return ":".equals(t) ? COLON : Character.isDigit(t.charAt(0)) ? DIGIT : WORD; }
 
@@ -86,7 +88,8 @@ final class OpenClock {
             left[i] = run;
             run += width(now.get(i), h, wide) + (i + 1 < left.length ? gap(kind(now.get(i)), kind(now.get(i + 1)), w, h, wide) : tail * w);
         }
-        float from = right ? at * w - run : at * w - run / 2;
+        float from = right ? at * w - run : at * w - run / 2, edge = EDGE * w;
+        if (!right) from = Math.max(edge, Math.min(from, w - edge - run));   // R-1523: a wide time («10:00 AM») stood cut at the screen's side until the page came; the page keeps it inside its own margin
         List<Letter> out = new ArrayList<>();
         for (int i = 0; i < left.length; i++) {
             int k = kind(now.get(i));
