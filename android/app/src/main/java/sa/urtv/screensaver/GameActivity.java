@@ -1377,7 +1377,7 @@ public abstract class GameActivity extends Activity {
         return plate(name, size, turn, 10000);
     }
     protected final TextView plate(String name, float size, boolean turn, float w) {
-        TextView v = nameIn(name, size, w - 28, GameLook.WORD); v.setBackground(raised(turn ? GameLook.GOLD : GameLook.CARD, 20, 6)); v.setPadding(px(8), 0, px(8), px(6 + size * .18f)); return v;
+        TextView v = nameIn(name, size, w - 28, GameLook.WORD); v.setBackground(raised(turn ? GameLook.GOLD : GameLook.CARD, 20, 6)); v.setPadding(px(8), -px(size * .18f), px(8), px(6)); return v;   // raised from above: a padding below cuts the dots of a last «ي»
     }
     /**
      * Whose turn it is, the same in every game (the owner, 28 Dec 2026): one solid saffron block with a few words, the name as large as it goes, and the person's picture on their own colour (in the
