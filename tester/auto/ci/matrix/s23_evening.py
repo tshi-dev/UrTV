@@ -25,6 +25,7 @@ TEAM = "136013:Al-Hilal"
 LIMIT = 62 * 60   # the job ends at 85 minutes; each part is let in only while there is time for it
 LOOKS = ("tv", "couch", "tvos", "sport", "family", "calm", "clean")
 FOOTBALL = "livenow,nextmatches,minitable"   # the cards «الملعب» brings; 4.3.8 knows none of them and refuses the whole line
+NAMES = {"tv": "تلفزيونك", "couch": "كنبة", "tvos": "tvOS", "sport": "الملعب", "family": "إسلامي", "calm": "ليل هادئ", "clean": "صورة وساعة"}   # Prefs.PRESET_NAMES
 LAYOUT = {"tv": "classic", "couch": "couch", "tvos": "tvos", "sport": "football", "family": "classic", "calm": "classic", "clean": "classic"}
 
 
@@ -192,6 +193,10 @@ def comes(secs):
 def welcome(answer):
     """«ابدأ بـ» after an update: it comes once over the home and is answered as a person does: OK on «خلّه مثل ما هو», or the Home key. Then it stays away (R-1126),
     and when it was only left, a home that starts anew does not ask either (R-1142)"""
+    if question() != "front":   # it waits for the visit after the page of what is new (R-1490): the person goes somewhere and comes back
+        out("am start -W -a android.settings.SETTINGS")
+        time.sleep(3)
+        go_home()
     q, by = comes(60)
     if q != "front":
         shot("23-welcome-none")
@@ -736,32 +741,15 @@ def wallet(three, shown, held, to_word):
 
 def looks_page():
     """the settings, their row «أشكال جاهزة», OK: the seven rows, or nothing. OK only when that row has the focus: pressed blindly it chose a look (Android 9, in English)"""
-    word, title, dark = words("أشكال جاهزة"), words("وش شكل شاشتك؟"), None
+    title = words("وش شكل شاشتك؟")   # 4.4 «شاشتك»: the row became a room; the page itself is opened as the page of what is new opens it
     for _ in range(3):
-        try:
-            out(f"am force-stop {SAVER}")
-            out(f"am start -W --activity-clear-task -n {SAVER}/.SettingsActivity --es screen look --es hubAt look --es want 'أشكال جاهزة'", 60)
-            time.sleep(6)
-            nodes()   # it stands
-            s13_pages.into()   # a style with its sections at the side
-            for n in range(14):
-                ns = nodes()
-                at = lit(ns)
-                b = at["box"] if at else [0, 0, 0, 0]
-                if at and any(x["text"] == word and b[0] <= x["box"][0] and b[1] <= x["box"][1] and x["box"][3] <= b[3] for x in ns):
-                    press("CENTER", wait=3)
-                    ns = nodes("23-looks")
-                    if any(n["text"] == title for n in ns):
-                        return ns
-                    break
-                press("DOWN" if n else "UP")
-            else:
-                shot("23-looks-not-found")   # 14 rows and not it: what stood there instead
-                nodes("23-looks-not-found")
-        except Blind as e:
-            dark = e
-    if dark:
-        raise dark
+        out(f"am force-stop {SAVER}")
+        out(f"am start -W --activity-clear-task -n {SAVER}/.SettingsActivity --es looksAt ''", 60)
+        time.sleep(6)
+        ns = nodes("23-looks")
+        if any(n["text"] == title for n in ns):
+            return ns
+        shot("23-looks-not-found")
     return []
 
 
@@ -812,15 +800,17 @@ def one_look(i, k):
     if not i:
         shot("23-looks")
     bad = ["" if at and current in at["desc"] else f"it opened on «{says(at)[:40]}», not on the look that is on", "outside: " + " / ".join(x[:30] for x in outside(rows)) if outside(rows) else ""]
-    if len(rows) != 7 or at not in rows:
-        verdict(f"looks: {k}", bad + [f"{len(rows)} rows, the focus on «{says(at)[:40]}»"])
-        return
-    to, move = look_name(rows[LOOKS.index(k)]), LOOKS.index(k) - rows.index(at)   # from the row that has the focus, not from what was picked last
-    press(*(["DOWN"] * move if move > 0 else ["UP"] * -move), wait=0.8)
+    to, seen = words(NAMES[k]), [look_name(at)]
+    while look_name(lit(nodes())) != to and len(seen) < 24:   # the look of now, the earlier ones, then the seven: down to it as a person does
+        press("DOWN", wait=0.8)
+        name = look_name(lit(nodes()))
+        if name == seen[-1]:
+            break
+        seen.append(name)
     if i in (0, 3):
         shot(f"23-looks-on-{k}")
     if look_name(lit(nodes())) != to:
-        verdict(f"looks: {k}", bad + [f"{abs(move)} arrows from «{look_name(at)}» stand on «{look_name(lit(nodes()))}», not on «{to}»"])
+        verdict(f"looks: {k}", bad + [f"the list ends without «{to}»: {' / '.join(seen)}"])
         return
     press("CENTER", wait=2)
     if any(words("خلّ بطاقاتي داخل التصميم") == n["text"] for n in nodes()):   # a full design asks about the cards: the first answer keeps them

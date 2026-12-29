@@ -42,7 +42,7 @@ def run():
     time.sleep(4)
     n = dump("6-layouts")
     shot("6-layouts")
-    hit2 = "" if saver_get() != before else click(n, words("اختره"), words("طبّقه"), words("مباريات"), words("كنبة"))
+    hit2 = "" if saver_get() != before else click(n, words("خلّ بطاقاتي داخل التصميم"), words("اختره"), words("طبّقه"), words("مباريات"), words("كنبة"))
     time.sleep(6)
     shot("6-look-changed")
     dump("6-look-changed")
@@ -57,9 +57,12 @@ def run():
         time.sleep(3)
     f = front()
     if not f.startswith(HOME + "/"):
-        key("BACK")
-        time.sleep(3)
-        f += f"; a real Back key then gives {front()}"
+        for _ in range(6):   # the settings are several pages deep: each Back one page
+            key("BACK")
+            time.sleep(2)
+            if front().startswith(HOME + "/"):
+                break
+        f += f"; real Back keys then give {front()}"
         # the same mouse Back in the TV's own settings: if they stay open too, it is this Android's way with an injected mouse Back, not ours
         out("am start -W -a android.settings.SETTINGS")
         time.sleep(4)
@@ -78,6 +81,9 @@ def run():
     arabic, unopened = [], []
     for i, s in enumerate(SECTIONS):
         w = words(s)
+        if i:   # «شاشتك» is a page of its own: the list of sections again
+            out(f"am start -W --activity-clear-task -n {SAVER}/.SettingsActivity")
+            time.sleep(4)
         if not click(dump(f"6-section{i}-list"), w):
             unopened.append(w)
             continue

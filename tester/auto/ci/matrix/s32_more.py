@@ -6,7 +6,7 @@ from tvlib import *
 from s30_worst import crashes, stands, told, rooted
 from s26_new import own
 
-ROOT_KEYS = {3, 6, 26, 223, 224, 276}   # home, end call, power, sleep, wake up, soft sleep: tried by themselves
+ROOT_KEYS = {3, 6, 26, 177, 223, 224, 276}   # home, end call, power, TV power, sleep, wake up, soft sleep: tried by themselves
 
 
 def all_keys():
@@ -17,6 +17,8 @@ def all_keys():
         told(f"32 every key of a remote, {a} to {a + 39}", [], f"no crash; {front()} in front")
         go_home()
         time.sleep(2)
+    out("input keyevent KEYCODE_WAKEUP")   # a key among them may have put the TV to sleep: a person switches it on again
+    go_home()
     stands("32 the home after every key", cold=False, wait=8)
     out("; ".join(["input keyevent --longpress KEYCODE_DPAD_CENTER", "input keyevent --longpress KEYCODE_DPAD_DOWN", "input keyevent --longpress KEYCODE_BACK", "input keyevent --longpress KEYCODE_MENU"] * 4), 120)
     go_home()
