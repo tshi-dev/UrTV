@@ -153,4 +153,7 @@ with tempfile.TemporaryDirectory() as tmp:
           keys.get("PREFS") == "portfolio" and keys.get("HOLDINGS") == "holdings" and keys.get("HIDE") == "hide_amounts" and keys.get("LOCK") == "lock_with_pin"
           and "getBoolean(HIDE, false)" in portfolio and "getBoolean(LOCK, false)" in portfolio and "Holdings.parse(prefs(c).getString(HOLDINGS, " in portfolio
           and 'getSharedPreferences("markets_fx", MODE_PRIVATE)' in act and 'converter(fxPrefs().getString("from", "USD"), fxPrefs().getString("to", "SAR"))' in act)
+room_ = (H / "MarketRoom.java").read_text(encoding="utf-8")
+check("R-1528: the six boxes under the chart: where a box cannot grow with the letters both of its lines give way, so the number never lies on its name",
+      "float s = h / (44 * ink.sp(13) / 13);" in room_ and "ink.fit(small, 13 * s, now.get(i)[0]" in room_ and "ink.fit(value, 16 * s, now.get(i)[1]" in room_)
 sys.exit(1 if failed else 0)
