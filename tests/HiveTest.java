@@ -183,7 +183,7 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
                     List<String> now10 = new ArrayList<>(pg.asked()); for (String x : last) if (!now10.contains(x)) now10.add(x); last = now10.size() > 100 ? new ArrayList<>(now10.subList(0, 100)) : now10;   // GamePrefs.remember
                 }
             }
-            check("ten games in a row: the same answer never twice running for a letter (" + again + " of " + asked10 + "), and ث is on fewer than half of the boards while it has two answers only; with more (12 and up since 30 Dec 2026) none of them comes more than one time in six: " + tha, again * 200 < asked10 && (tha.size() <= 2 ? tha.values().stream().mapToInt(x -> x).sum() < 200 : java.util.Collections.max(tha.values()) * 6 <= tha.values().stream().mapToInt(x -> x).sum()));
+            check("ten games in a row: the same answer never twice running for a letter (" + again + " of " + asked10 + "), and ث is on fewer than half of the boards while it has two answers only; with more (12 and up since 30 Dec 2026) none of them comes more than one time in five («ثدييات» answers several questions): " + tha, again * 200 < asked10 && (tha.size() <= 2 ? tha.values().stream().mapToInt(x -> x).sum() < 200 : java.util.Collections.max(tha.values()) * 5 <= tha.values().stream().mapToInt(x -> x).sum()));
             check("the letter: the أل of «ألمانيا» is its own, the «ال» of «البحر» is not; a slip of the index is put right when it is read", HiveBank.starts('ا', "ألمانيا") && !HiveBank.starts('م', "ألمانيا") && HiveBank.starts('ب', "البحر")
                 && fb.of('م').stream().noneMatch(it -> it.a[0].equals("ألمانيا")) && fb.of('ا').stream().anyMatch(it -> it.a[0].equals("ألمانيا")));
         }
