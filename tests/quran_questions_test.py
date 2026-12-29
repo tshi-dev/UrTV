@@ -22,7 +22,7 @@ for f in ("quiz/bank.json", "quiz/starter.json", "games/letter-hive.json"):
     d = json.loads((ROOT / "assets" / f).read_text(encoding="utf-8")); items = d.get("items") or list(d["q"].values()) if isinstance(d, dict) else d
     seen, wrong = 0, []
     for x in items:
-        after, number = re.search("بعد سورة ([^؟]+)؟", x["q"][0]), re.search("ما اسم السورة رقم ([٠-٩0-9]+)", x["q"][0])
+        after, number = re.search("بعد سورة ([^؟]+?)(?: في المصحف)?؟", x["q"][0]), re.search("ما اسم السورة رقم ([٠-٩0-9]+)", x["q"][0])
         if not x["i"].startswith("qu-") or not (after or number): continue
         seen += 1
         at = names.index(plain(after.group(1))) + 1 if after else int(number.group(1).translate(digits)) - 1

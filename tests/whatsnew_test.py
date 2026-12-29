@@ -70,7 +70,7 @@ else:
 
 # ---- the numbers on it are the code's
 saver, tiles = read(APP / "Prefs.java"), read(HOME / "WhatsNewTiles.java")
-looks = re.findall(r'"(\w+)"', re.search(r"String\[\] PRESETS = \{(.*?)\};", saver).group(1))
+looks = re.findall(r'"(\w+)"', re.search(r"String\[\] PRESETS = \{(.*?)\};", saver).group(1).replace("OneLook.KEY", '"couch"'))
 WORDS = {5: "خمسة", 6: "ستة", 7: "سبعة", 8: "ثمانية", 9: "تسعة"}
 check("R-1147: as many ready looks as the settings have (Prefs.PRESETS), and «الملعب» is one of them", f'"{WORDS[len(looks)]} أشكال جاهزة"' in tiles and "sport" in looks, looks)
 IN_43 = {"quiz", "khanat", "missing-word", "odd-one", "charades", "letter-hive", "word5", "domino"}   # GameRegistry of 4.3.737; «packs» is a page, not a game
@@ -141,6 +141,8 @@ check("the row «الجديد في التحديث» in «حول والتحديث
       and '{"الجديد في التحديث", UPDATE}' in hub and '"التحديثات", "تحديث تلفزيوني", "التحديث التلقائي للصفحة", "تحديث صفحة شاشة التوقف", "الجديد في التحديث",' in hub and '{"وش الجديد", "الجديد في التحديث"}' in hub
       and "| حول ← الجديد في التحديث |" in read(ROOT / "docs/SETTINGS.md"))
 
+page = read(ROOT / "android/launcher/src/main/java/sa/urtv/home/WhatsNewPage.java")
+check("R-1572: the title's row is as high as its words with letters of 1.5: 14 more above and under it, in the same middle", "put(root, top, 1920 - 2 * SIDE, TOP - 54 + 28, SIDE, 40 - 14);" in page)
 print("FAILED: %d" % failed if failed else "all passed")
 check("R-697: the page's title is in the person's language", "WhatsNewRule.title(S.tv(WhatsNewRule.NEW_IN), p.version, Digits.latin())" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/WhatsNewActivity.java").read_text(encoding="utf-8"))
 sys.exit(1 if failed else 0)

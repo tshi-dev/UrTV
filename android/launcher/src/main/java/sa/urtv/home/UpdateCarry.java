@@ -17,6 +17,8 @@ import android.widget.Toast;
 
 import java.util.List;
 
+import sa.urtv.home.phone.PhoneUpdater;
+
 /**
  * What our own update («تحديث تلفزيوني») must not change, carried over it. A persisted operation (tester builds 174 to 179, the owner's TCL, Android 14: the
  * TV unmuted itself at 4, 11 and 30 s after the replace, our accessibility entry vanished, and the last app (YouTube) opened by itself):
@@ -56,7 +58,7 @@ public final class UpdateCarry {
             boolean ours = A11yList.has(list, A11yHeal.TYPE) || A11yList.has(list, A11yHeal.SLEEP);
             synchronized (UpdateCarry.class) {
                 c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().putLong("gen", gen).putLong("at", gen).putInt("code", BuildConfig.VERSION_CODE)
-                    .putInt("expected", expected).putBoolean("ui", true).putBoolean("muted", muted).putInt("vol", vol).putString("a11y", list == null ? "" : list).putBoolean("hadOurs", ours).commit();
+                    .putInt("expected", expected).putBoolean("ui", Build.VERSION.SDK_INT < 31 || homeShown || PhoneUpdater.inFront()).putBoolean("muted", muted).putInt("vol", vol).putString("a11y", list == null ? "" : list).putBoolean("hadOurs", ours).commit();
             }
             log("before", gen, "recorded", "muted=" + muted + " ours=" + ours);
         } catch (RuntimeException e) {

@@ -63,6 +63,12 @@ final class CardsPlan {
         return out;
     }
 
+    /** R-1493 the page of ours that a short OK on this card opens: "tasks", "stocks", "khatma" or "matches"; "": it has none (the page of the games shows no races) */
+    static String page(String kind) {
+        if ("tasks".equals(kind) || "stocks".equals(kind) || "khatma".equals(kind)) return kind;
+        return Arrays.asList(KINDS[1]).contains(kind) && !"formula".equals(kind) ? "matches" : "";
+    }
+
     static List<String> list(String panels) {
         List<String> l = new ArrayList<>();
         if (panels != null) for (String s : panels.split(",")) if (!s.trim().isEmpty() && !"none".equals(s.trim()) && !l.contains(s.trim())) l.add(s.trim());

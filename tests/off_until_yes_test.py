@@ -47,6 +47,7 @@ public class Yes {
            "void setKickoffEnd(", "boolean kickoffOver()", "void setKickoffOver(", "private SharedPreferences.Editor withKickoff(", "String kickoffColumn()", "boolean homeRows()", "static boolean rowsByLook(",
            "String rowsPart()", "void setHomeRows(") + """
   }
+  static class RoomPlan { static final String KEY = "couch", OLD = "tvos"; }
   static class Home { String fragment, homeLayout = "classic"; Home(String f, String l) { fragment = f; homeLayout = l; }
 """ + take(snap, "boolean rowsOn()", "static boolean rowsByLook(") + """
   }
@@ -67,13 +68,13 @@ public class Yes {
     s.setKickoff(false); p("tester_no", s.kickoff());
     p("home_none", home(null)[0]); p("home_off", home("0|whistle|0")[0]); p("home_on", home("1|whistle|0")[0] + " " + home("1|whistle|0")[1] + " " + home("1|none|1")[1] + " " + home("1|none|1")[2]);
     StringBuilder b = new StringBuilder(), part = new StringBuilder(); boolean agree = true;
-    for (String l : new String[] {"classic", "football", "couch", "tvos"}) for (int c = -1; c < 2; c++) {
+    for (String l : new String[] {"classic", "football", "couch"}) for (int c = -1; c < 2; c++) {
       Saver r = new Saver(); r.layout = l; if (c >= 0) r.setHomeRows(c == 1);
       agree &= new Home("city=x" + r.rowsPart() + "&z=1", l).rowsOn() == r.homeRows() && new Home("city=x" + r.rowsPart(), l).rowsOn() == r.homeRows();
       if (c < 0) { b.append(r.homeRows() ? 1 : 0); part.append(r.rowsPart()); } else agree &= r.homeRows() == (c == 1);
     }
     p("rows", b); p("rows_part", "[" + part + "]"); p("agree", agree);
-    p("rows_silent_home", new Home(null, "classic").rowsOn() + " " + new Home("city=x", "classic").rowsOn() + " " + new Home(null, "couch").rowsOn());
+    p("rows_silent_home", new Home(null, "classic").rowsOn() + " " + new Home("city=x", "classic").rowsOn() + " " + new Home(null, "couch").rowsOn() + " " + new Home("city=x", "tvos").rowsOn());
     Adhan f = new Adhan(); p("friday", f.fridayDhuhr()); f.setFridayDhuhr(true); p("friday_yes", f.fridayDhuhr());
   }
 }
@@ -87,9 +88,9 @@ public class Yes {
     check("R-932: a yes to a goal, the final whistle or over another app is a yes to the alert (also one given in a test build); «بدون صوت» alone turns nothing on, a no stays a no",
           v["goal"] == "true true" and v["goal_off"] == "true" and v["tester"] == "true" and v["tester_no"] == "false" and v["silent_alone"] == "false", v)
     check("R-932: the home plays nothing when the screensaver app does not say yes (missing, older, off)", v["home_none"] == "false" and v["home_off"] == "false" and v["home_on"] == "true true false true", v)
-    check("R-933: ▼ past the favourites is as in 4.3 in our first look and the football home; the rows are on in «كنبة» and «tvOS»", v["rows"] == "0011", v["rows"])
+    check("R-933: ▼ past the favourites is as in 4.3 in our first look and the football home; the rows are on in «رَحب»", v["rows"] == "001", v["rows"])
     check("R-933: the home reads what the screensaver app means in every look, chosen or not; the page's address says nothing until a choice", v["agree"] == "true" and v["rows_part"] == "[]", v)
-    check("R-933: a home with no answer, or an older screensaver app, shows no rows in the first look", v["rows_silent_home"] == "false false true", v["rows_silent_home"])
+    check("R-933: a home with no answer, or an older screensaver app, shows no rows in the first look; one that still says «tvos» (R-1561) has them on", v["rows_silent_home"] == "false false true true", v["rows_silent_home"])
     check("R-934: a silent Dhuhr stays silent on Fridays until a yes", v["friday"] == "false" and v["friday_yes"] == "true", v)
 
 body = settings[settings.index('row("الفرق المتابعة ('):]

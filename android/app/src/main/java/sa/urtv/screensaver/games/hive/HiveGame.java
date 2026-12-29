@@ -247,6 +247,9 @@ public final class HiveGame {
         saying = false; timeUp = false; deadline = clock.getAsLong() + Math.max(REST_MS, rest); return true;
     }
 
+    /** the time is up by no more than this, and somebody has pressed: it is not over until the room says who was first (with phones from outside that takes up to 400 ms) */
+    public static final long GRACE_MS = 500;
+    public boolean grace() { return settings.seconds > 0 && !saying && !timeUp && (phase == Phase.ASK || phase == Phase.STEAL) && clock.getAsLong() < deadline + GRACE_MS; }
     /** call it a few times a second: the time running out */
     public void tick() {
         if (settings.seconds <= 0 || (phase != Phase.ASK && phase != Phase.STEAL) || timeUp || clock.getAsLong() < deadline) return;

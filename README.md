@@ -83,7 +83,7 @@
 
 ## وش فيه
 - **الشاشة الرئيسية:** تطبيقاتك المفضلة، والوقت والتاريخ الهجري، والطقس، وبطاقات تختارها بالصورة: الصلاة، المباريات، الأسهم، الآية، المهام وغيرها.
-- **ثلاث أشكال:** تلفزيونك، أو كنبة بساعتها الكبيرة، أو tvOS ببطاقة وحدة كبيرة. جرّب وارجع، وترتيبك يبقى.
+- **ثلاث أشكال:** تلفزيونك، أو رَحب بساعته الكبيرة وشريطه الزجاجي، أو الملعب لمحبي الكورة. جرّب وارجع، وترتيبك يبقى.
 - **الوضع البسيط:** ضغطة وحدة وتصير شاشتك ساعة وتاريخ وتطبيقاتك، وبس. حلو للوالدين. وضغطة ترجّع كل شي.
 - **شاشة التوقف:** الساعة والهجري، والصلاة الجاية، ومبارياتك، والطقس، والأسواق، فوق صور من السعودية أو صورك أنت.
 - **تلاوة وأذان:** ٤٣ قارئ، وإذاعات القرآن، والأذان بتوقيت مدينتك: ٢١ أذان، وتقدر تختار لكل صلاة أذانها وصوتها.
@@ -137,7 +137,7 @@ Turn on debugging as above, then paste this into your AI agent (Codex, Claude Co
 It asks for your city and clubs, the TV asks you to allow it once and to try the remote, and it does the rest.
 
 ### After installing
-- **A new version?** Settings → About and updates → **Update Your TV**. Your settings stay. Android asks about each app: agree every time and wait. Only one updated? Downloader, then **9378345**.
+- **A new version?** Settings → About and updates → **Update Your TV**. Your settings stay. Android asks about each app: agree every time and wait. Only one updated? Press **Continue** on the home, it brings the rest; if that fails, Downloader, then **9378345**.
 - **Put it back as it was?** **Undo** in **Your TV setup**, or `optimize/reset.sh`.
 - **A system update stopped UrTV?** Run the setup again: **Start** in **Your TV setup**, or `optimize/run.sh again`.
 - **The Settings or YouTube key does nothing inside apps, you want to type in them from your phone, or you want the sleep timer to turn the screen off?** Install **UrTV Extras** once: Settings → Apps and buttons.
@@ -153,7 +153,7 @@ It asks for your city and clubs, the TV asks you to allow it once and to try the
 | **The home with the day's matches** | **A match, and when it starts next to the prayers** | **The screensaver** |
 
 - **Home screen:** your favorite apps, the time with the Hijri date, the weather, and cards you pick by picture: prayers, matches, stocks, a verse, tasks and more.
-- **Three looks:** UrTV's own, Couch with its big clock, or tvOS with one large card at a time. Try one and come back; your arrangement stays.
+- **Three looks:** UrTV's own, Rahb with its big clock and glass bar, or the football home. Try one and come back; your arrangement stays.
 - **Simple mode:** one press and the screen is a clock, the date and your apps, nothing more. Good for parents. One press brings everything back.
 - **Screensaver:** the clock and the Hijri date, the next prayer, your teams' matches, the weather and the markets, over photos of Saudi Arabia or your own.
 - **Quran and adhan:** 43 reciters, Quran radio, and the adhan at your city's times: 21 recordings, and each prayer can have its own adhan and volume. More: [docs/TILAWAH.md](docs/TILAWAH.md).

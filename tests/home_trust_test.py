@@ -90,11 +90,13 @@ gates = {
 }
 check("every path that takes or keeps Home asks the state", all(gates.values()), [k for k, v in gates.items() if not v])
 # who holds Home changes in one place. The other two names: PairCommandShapes is the list the paired route is checked against, and RescuePlan is «إنقاذ تلفزيونك», another app on another
-# key, where the person pressed the button; it gives Home to the TV's own home, and to its own screen only where that one ends without end (R-1495)
-# (4 since R-1495: Home to the rescue's screen, off a home that crashes without end; behind the same check)
+# key, where the person pressed the button; it gives Home to the TV's own home
+# (4 since R-1495: Home to the rescue's screen, off a home that crashes without end; behind the same check. RescueHome only holds the words of that since R-1499: one list for UrTV and the
+# rescue app; HomeSwitch and RescueActivity run them, nobody else)
 MOVES = re.compile(r"(?:add|remove)-role-holder|clear-role-holders|set-home-activity|disable-user --user 0 \" \+ (?:stock|LAUNCHERX|TVLAUNCHER)")
 movers = sorted({p.name for d in ("launcher", "extras", "app", "rescue") for p in (ROOT / f"android/{d}/src/main").rglob("*.java") if MOVES.search(code(read(p)))})
-check("a command that changes who holds Home is written in one place of the app (HomeSwitch)", movers == ["HomeSwitch.java", "PairCommandShapes.java", "RescuePlan.java"], movers)
+check("a command that changes who holds Home is written in one place of the app (HomeSwitch)", movers == ["HomeSwitch.java", "PairCommandShapes.java", "RescueHome.java", "RescuePlan.java"]
+      and sorted(p.name for d in ("launcher", "extras", "app", "rescue") for p in (ROOT / f"android/{d}/src/main").rglob("*.java") if "RescueHome.hold(" in code(read(p))) == ["HomeSwitch.java", "RescueActivity.java"], movers)
 sw = code(read(SETUP / "HomeSwitch.java"))
 check("... and its words are used nowhere else", [p.name for p in HOME.rglob("*.java") if re.search(r"\bUS_(?:ROLE|HOME)\b", code(read(p)))] == ["HomeSwitch.java"])
 runs = [m.start() for m in re.finditer(r"e\.run\((?:c\)|\"pm disable-user)", sw)]
@@ -103,7 +105,7 @@ check("... each one behind the check inside the lock: who holds Home, then the s
 clear = re.sub(r"\s+", " ", body(sw, "private boolean clear("))
 check("... clear() is that check: the mark, the look, and after the look only the clock is read (a look that took too long is done again)",
       "long from = store.clock(); mark(); if (now(s, SetupEngine.SELF) != Now.AS_SEEN) return false; if (e.landsMs <= LANDS_MS || store.clock() - from <= LOOK_MS) return true;" in clear, clear)
-check("... and none without the lock", sw.count('store.lock("home"') == 4 and all(x in sw for x in ("if (l == null) return Give.STOPPED;", "if (l == null) return null;", "if (l == null || !move(", "if (l == null || String.valueOf(store.get(GIVING))")))
+check("... and none without the lock", sw.count('store.lock("home"') == 5 and all(x in sw for x in ("if (l == null || !unseen(store).isEmpty() ", "if (l == null) return Give.STOPPED;", "if (l == null) return null;", "if (l == null || !move(", "if (l == null || String.valueOf(store.get(GIVING))")))
 pays = sorted(p.name for p in HOME.rglob("*.java") if re.search(r"\bbook(?:\(\w*\))?\.paid\(", code(read(p))))
 check("the debt is paid in one place, after a check that asks Android itself", pays == ["HomeSwitch.java"] and "HomeState.paid(app); HomeState.clear(app);" in read(SETUP / "SetupHost.java") and "f.trust().owed() && HomeState.pay(c)" in prov, pays)
 trial = eng[eng.index("if (trial) { journalStep(\"trial\");"):][:120]

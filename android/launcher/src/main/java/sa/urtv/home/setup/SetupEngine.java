@@ -1297,10 +1297,11 @@ final class SetupEngine {
     /** a home that is on is opened (by its component when that is known) and seen in front; opened again when a page of ours is there instead (R-1033), never while it is only slow to start */
     boolean opens(String pkg, String component) throws IOException {
         boolean start = true;
-        // R-1489: by its component wherever the TV names it. Opened by its package alone, Android takes it for the home, and one that ends is started again without end
+        // R-1489, R-1498: by its component wherever the TV names it, and without the HOME category: from Android 11 on a start with that category is taken for the home whoever asks, by name
+        // too, and one that dies at its start is then started again without end
         if (!component.startsWith(pkg + "/")) component = RescueHome.component(text(RescueHome.HOMES), pkg);
         for (int i = 0; i < 4; i++) {
-            if (start) sh.run("am start -a android.intent.action.MAIN -c android.intent.category.HOME " + (component.startsWith(pkg + "/") ? "-n " + q(component) : "-p " + pkg));
+            if (start) sh.run("am start -a android.intent.action.MAIN " + (component.startsWith(pkg + "/") ? "-n " + q(component) : "-c android.intent.category.HOME -p " + pkg));
             sleeper.sleep(2500);
             String top = onScreen();
             if (top.contains(" " + pkg + "/")) return true;
@@ -1508,6 +1509,7 @@ final class SetupEngine {
         if (HomeFails.count(store.get(HomeFails.FILE)) < 1) return new FactoryOffer(RescueHome.NOT_NEEDED, "", new ArrayList<String>());
         if (!pk.contains(RescueHome.PKG)) return new FactoryOffer(RescueHome.NEED, "", new ArrayList<String>());
         if (RescueHome.old(text(RescueHome.HEARS))) return new FactoryOffer(RescueHome.OLD, "", new ArrayList<String>());   // R-1486: the update screen brings all our apps to one build
+        if (!trust().mayTake()) return new FactoryOffer(NEEDS_TRIAL, "", new ArrayList<String>());   // R-1528: ours may not hold Home here yet, so nothing could be turned off
         String stock = ownHome(pk, resolveHome());   // R-620
         if (keepsOwnHome() || !testedFirmware()) return new FactoryOffer(HomeKeep.NO_FACTORY, "", new ArrayList<String>());
         if (stock == null || stock.isEmpty()) return new FactoryOffer("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فما نعطّل شيئاً.", "", new ArrayList<String>());
@@ -1539,23 +1541,58 @@ final class SetupEngine {
         if (handlers == null) return failed(InputGuard.HANDLERS_SAID);
         if (handlers.contains(stockPkg)) return failed("واجهة المصنع في هذا التلفزيون هي اللي تفتح إعداداته أو قنواته، فما عطّلناها. ما تغيّر شيء.");
         // 4.4 (R7): the rescue's fallback home is armed and read back BEFORE the stock home goes; not armed: put back, nothing else changed
+        String answers = text(RescueHome.HOMES);
+        boolean net = RescueHome.armed(answers), held = SELF.equals(roleNow());   // R-1528: how it was
+        List<String> listed = ledgerNames(store.get("disabled-by-us.txt"));
         sh.run(RescueHome.ARM);
-        if (!RescueHome.armed(text(RescueHome.HOMES))) { sh.run(RescueHome.DISARM); return failed(RescueHome.NOT_ARMED); }
+        if (!RescueHome.armed(text(RescueHome.HOMES))) { if (!net) sh.run(RescueHome.DISARM); return failed(RescueHome.NOT_ARMED); }   // R-1580: on before this step: it stays
         boolean stockWasOn = o.packages.contains(stockPkg);   // the offer lists it only when it was on: what this step turns off is in the ledger, whoever runs the command
         if (stockWasOn) remember(ledgerNames(store.get("disabled-by-us.txt")), java.util.Collections.singletonList(stockPkg));   // written BEFORE any command
         Result h = home();
-        if (h.status == Status.FAILED) return h;
+        if (watchFor != null) h = keyStays(held);
+        String mark = store.get(FACTORY);
+        if (h.status == Status.FAILED) return nothingOff(h, stockPkg, listed, net, mark);
         Set<String> off = packages("pm list packages -d");
-        if (off != null && !off.contains(stockPkg)) {
+        if (off == null) return failed("لم يقل التلفزيون أي التطبيقات عنده وأيها موقوف أصلاً، فما أوقفنا شيئاً (ما نقدر نرجعها بدقة). جرّب مرة ثانية.");   // R-1580: no answer is not a yes. The list and the rescue's screen stay
+        // R-1580: before the stock home goes: the list step takes minutes, and a power cut there left no «رجّع واجهة المصنع» and no count of failed starts (review F2: also when that step failed)
+        store.put(FACTORY, "on " + stamp + "\n");
+        if (!off.contains(stockPkg)) {
             String holds = resolveHome();
             if (holds.startsWith(SELF + "/")) homes.stockOff(seen(holds), stockPkg);   // never while the TV has no other home in front
             off = packages("pm list packages -d");
-            if (off == null || !off.contains(stockPkg)) return failed("ما قبل التلفزيون إيقاف الشاشة الأصلية. ما تغيّر شيء مهم؛ زر رجّع واجهة المصنع يرجّع كل ما أوقفناه.");
+            if (off == null || !off.contains(stockPkg)) return nothingOff(failed("ما قبل التلفزيون إيقاف الشاشة الأصلية. ما تغيّر شيء مهم؛ زر رجّع واجهة المصنع يرجّع كل ما أوقفناه."), stockPkg, listed, net, mark);
         }
         Result d = debloat();
-        store.put(FACTORY, "on " + stamp + "\n");   // the stock home is off now: «رجّع واجهة المصنع» is offered even when the list step failed (review F2)
         if (d.status == Status.FAILED) return d;
         return done("عطّلنا واجهة المصنع (تعطيل لا حذف). زر رجّع واجهة المصنع يرجّعها بضغطة وحدة.");
+    }
+
+    /**
+     * R-1528: the switch inside the factory step asks for the add-on's Home watch, which only the setup can set up (SetupRunner): here nobody waits for it. Ours held Home before the step:
+     * it stays so; else the TV's own home gets Home back. Said in plain words, with the way on.
+     */
+    private Result keyStays(boolean held) throws IOException {
+        String[] w = watchFor;
+        watchFor = null;
+        if (!held) return abort(w[0], w[1], w[2], KEY_STAYS, false, " " + ADDON_FIRST);
+        confirmOurs();
+        return failed(KEY_STAYS + " " + ADDON_FIRST);
+    }
+
+    static final String KEY_STAYS = "زر الرئيسية ما زال يفتح الشاشة الأصلية، فما عطّلناها.", ADDON_FIRST = "شغّل إضافات تلفزيونك من إعداد تلفزيوني أول، وبعدها ارجع هنا.";
+
+    /** R-1528: the factory step ends and the TV's own home was never turned off: its name leaves our list, the step's mark ({@code mark}: before it) goes back, and the rescue's screen goes where this step turned it on and nothing needs it */
+    private Result nothingOff(Result said, String stockPkg, List<String> listed, boolean net, String mark) throws IOException {
+        Set<String> off = packages("pm list packages -d");
+        if (off == null || off.contains(stockPkg)) return said;   // it is off, or the TV does not say: all of it stays
+        if (!listed.contains(stockPkg)) {
+            StringBuilder b = new StringBuilder();
+            for (String p : ledgerNames(store.get("disabled-by-us.txt"))) if (!p.equals(stockPkg)) b.append(p).append('\n');
+            store.put("disabled-by-us.txt", b.toString());
+        }
+        store.put(FACTORY, mark == null ? "" : mark);
+        if (!net) homes.unarm();
+        return said;
     }
 
     /**

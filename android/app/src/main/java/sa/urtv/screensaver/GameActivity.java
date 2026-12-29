@@ -231,7 +231,7 @@ public abstract class GameActivity extends Activity {
     /** the beats for the way of playing that is chosen now; null: this game has words only */
     protected HowToScript howtoScript() {
         HowToShow.Beat[][] show = withPhones() ? HowToShow.of(howtoKey(), en, S::tv) : null; if (show != null) return HowToScript.phones(howtoKey(), show, scene.moves && scene.on());
-        int[][] beats = withPhones() ? null : howtoRemote(); return beats == null ? null : new HowToScript(id(), HowToScript.REMOTE, beats, scene.moves && scene.on());
+        int[][] beats = withPhones() ? null : howtoRemote(); return beats == null ? null : new HowToScript(howtoKey(), HowToScript.REMOTE, beats, scene.moves && scene.on());
     }
     /** the beats with one remote, in milliseconds; null: this game has none */
     protected int[][] howtoRemote() { return null; }
@@ -322,7 +322,7 @@ public abstract class GameActivity extends Activity {
     /** the ground of the kit's own pages (the setup, the pause, the names): the game's colours from the games list, its stars and the sadu band; one flat colour in the simple look. With the title and a small line at the end side (may be null). */
     protected final void page(String big, String small) {
         gameGround();
-        root.addView(text(big, fitSize(big, 92, 1080, 130, 1), GameLook.WHITE, true), at(1100, 170, 96, 84));   // R-1243: room for the dots under a ي
+        atEdge(text(big, fitSize(big, 92, 1080, 130, 1), GameLook.WHITE, true), 1100, 170, 96, 84);   // R-1243: room for the dots under a ي
         if (small != null) { TextView s = text(small, fitLine(small, 42, 520), GameLook.LAMP, true); s.setGravity(Gravity.END); s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); s.setSingleLine(true); root.addView(s, atEnd(540, 64, 96 + titleInset, 112)); }
     }
     /** whose colours and people the screens have */
@@ -534,8 +534,10 @@ public abstract class GameActivity extends Activity {
     protected final View box(int fill, int stroke, float strokePx, boolean dashed) { View v = new View(this); v.setBackground(shape(fill, stroke, strokePx, dashed)); return v; }
     /** the same as a container */
     protected final FrameLayout stamp(int fill, int stroke, float strokePx, boolean dashed) { FrameLayout f = new FrameLayout(this); f.setBackground(shape(fill, stroke, strokePx, dashed)); return f; }
+    /** words at the edge of their place: the same place, and 24 px more on both sides for the arm of a first «ك» and the tail of a last «ر» (R-1520) */
+    protected final void atEdge(TextView v, float w, float h, float x, float y) { v.setPadding(px(24), 0, px(24), 0); root.addView(v, at(w + 48, h, x - 24, y)); }
     /** words: `display` is the heavy face (titles, answers, numbers), else the text face */
-    protected final TextView text(CharSequence s, float size, int color, boolean display) { return worded(new TextView(this), s, size, color, display); }
+    protected final TextView text(CharSequence s, float size, int color, boolean display) { return worded(new WordsText(this), s, size, color, display); }
     private TextView worded(TextView v, CharSequence s, float size, int color, boolean display) {
         v.setText(s); v.setTextColor(color); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * scale);
         v.setTypeface(font(display ? "ThmanyahDisplay-Bold" : "Thmanyah-Medium"));
@@ -585,7 +587,7 @@ public abstract class GameActivity extends Activity {
     /** a screen's title in a 200 px block: the big words, and a small saffron line at the end side (may be null) */
     protected final void title(String big, String small) {
         band(200);
-        root.addView(text(big, 96, L.onDeep, true), at(1100, 130, 96, 40));   // 14 px higher than before: the tails and the dots under ب ج ع clear the band's edge (a taller or padded line box CLIPPED the dots: shot of 24b2b06c)
+        atEdge(text(big, 96, L.onDeep, true), 1100, 130, 96, 40);   // 14 px higher than before: the tails and the dots under ب ج ع clear the band's edge (a taller or padded line box CLIPPED the dots: shot of 24b2b06c)
         if (small != null) { TextView s = text(small, 40, L.saff, false); s.setGravity(Gravity.END); s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); root.addView(oneLine(s, 690), atEnd(700, 56, 96 + titleInset, 84)); }
     }
     /** the bottom line: pairs of (key, what it does), so every screen says its next key in words */
@@ -876,7 +878,7 @@ public abstract class GameActivity extends Activity {
         if (c.names) root.addView(pill(clip(who, fitLine(who, 46, 380), 400), homePlays() ? fitLine(who, 46, 380) : fitLine(S.t("الأسماء"), 46, 380), c.onButton() && c.btn == 1 && !c.help, false), at(480, 122, 776, 846));   // «ابدأ» ends at 749: a gap that stays clear with the ring on either
         else if (asks && c.picked("phones") == 1) {   // the button's place says who writes the names then
             String own = S.t("كل واحد يكتب اسمه في جواله");
-            TextView t = text(own, fitSize(own, 38, 460, 110, 2), GameLook.soft(GameLook.WHITE, 0xB3), false); t.setGravity(Gravity.CENTER_VERTICAL); root.addView(t, at(480, 122, 790, 846));
+            TextView t = text(own, fitSize(own, 38, 460, 110, 2), GameLook.soft(GameLook.WHITE, 0xB3), false); t.setGravity(Gravity.CENTER_VERTICAL); atEdge(t, 480, 122, 790, 846);
         }
         if (c.see) { String see = S.t("شوفوا كيف تنلعب"); boolean third = c.names || asks && c.picked("phones") == 1; root.addView(pill(see, fitLine(see, 46, 480), c.onButton() && c.btn == 2 && !c.help, false), at(554, 122, third ? 1270 : 776, 846)); }   // once a game: until it was seen or a round was started
         if (c.help) hints(S.t("اختيار"), S.t("طريقة اللعب"), "▼", S.t("الإعدادات"), S.t("رجوع"), S.t("الألعاب"));
@@ -895,9 +897,9 @@ public abstract class GameActivity extends Activity {
     private float chipRow(GameChips c, int r, float y, float hgt, float gap, float avail) {
         GameChips.Row row = c.rows.get(r);
         float cx = labelW + 122;
-        TextView label = text(row.label, fitLine(row.label, 44, labelW), row.hidden ? GameLook.soft(GameLook.WHITE, 0xB3) : GameLook.WHITE, true); label.setSingleLine(true); label.setGravity(Gravity.CENTER_VERTICAL); root.addView(label, at(labelW + 10, hgt, 96, y));
+        TextView label = text(row.label, fitLine(row.label, 44, labelW), row.hidden ? GameLook.soft(GameLook.WHITE, 0xB3) : GameLook.WHITE, true); label.setSingleLine(true); label.setGravity(Gravity.CENTER_VERTICAL); atEdge(label, labelW + 10, hgt, 96, y);
         if (row.hidden) {   // its place stays, with what is true now; the focus passes over it
-            TextView why = text(row.why, fitLine(row.why, 40, avail - 20), GameLook.soft(GameLook.WHITE, 0xB3), false); why.setSingleLine(true); why.setGravity(Gravity.CENTER_VERTICAL); root.addView(why, at(avail, hgt, cx, y));
+            TextView why = text(row.why, fitLine(row.why, 40, avail - 20), GameLook.soft(GameLook.WHITE, 0xB3), false); why.setSingleLine(true); why.setGravity(Gravity.CENTER_VERTICAL); atEdge(why, avail, hgt, cx, y);
             return y + hgt + gap;
         }
         android.graphics.Paint paint = new android.graphics.Paint(); paint.setTypeface(display());
@@ -1501,13 +1503,15 @@ public abstract class GameActivity extends Activity {
     protected final FrameLayout cell(int fill, boolean focus, float radius) { FrameLayout f = new FrameLayout(this); f.setBackground(focus ? ringed(fill, radius) : new android.graphics.drawable.InsetDrawable(round(fill, radius), px(6))); return f; }
     /** the states of `choice` besides the four of a stamp: marked, waiting for the second OK */
     static final int MARKED = 4;
+    /** saffron as the right one, but with its own number or letter: two tiles that belong together */
+    static final int PAIRED = 5;
     /** an answer: a dark tile with its letter; the focus has the white ring, a marked one is saffron too; the right one saffron with a check, the wrong one pale with a cross */
     protected final FrameLayout choice(String tab, String words, int state, float w, float hgt) { return choice(tab, words, state, w, hgt, 0); }
     /** `keep`: room at the end side for who chose it */
     protected final FrameLayout choice(String tab, String words, int state, float w, float hgt, float keep) { return choice(tab, words, state, w, hgt, keep, 62); }
     /** `most`: the largest the words may be; a tile up to 130 high is one line */
     protected final FrameLayout choice(String tab, String words, int state, float w, float hgt, float keep, float most) {
-        boolean gold = state == STAMP_RIGHT || state == MARKED, ring = state == STAMP_FOCUS || state == MARKED, off = state == STAMP_WRONG, paper = gold || state == STAMP_FOCUS;
+        boolean gold = state == STAMP_RIGHT || state == MARKED || state == PAIRED, ring = state == STAMP_FOCUS || state == MARKED, off = state == STAMP_WRONG, paper = gold || state == STAMP_FOCUS;
         int fill = gold ? GameLook.GOLD : state == STAMP_FOCUS ? GameLook.STONE : GameLook.soft(GameLook.WORD, off ? 0x33 : 0x80), ink = paper ? GameLook.WORD : GameLook.WHITE; boolean slim = w < 560; float tabW = Math.min(slim ? 76 : 96, hgt - 60), in = slim ? 26 : 32;
         FrameLayout f = new FrameLayout(this); f.setLayoutDirection(Dir.layout()); f.setBackground(ring ? ringed(fill, 26) : new android.graphics.drawable.InsetDrawable(round(fill, 26), px(11)));
         FrameLayout t = new FrameLayout(this); t.setBackground(round(paper ? GameLook.WORD : GameLook.soft(GameLook.WHITE, 0x26), 20)); boolean sign = state == STAMP_RIGHT || state == MARKED;

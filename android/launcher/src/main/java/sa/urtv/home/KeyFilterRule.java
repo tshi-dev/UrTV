@@ -58,6 +58,12 @@ final class KeyFilterRule {
      */
     static boolean pointer(boolean points, boolean virtual, boolean okKey, boolean builtIn, boolean strict) { return points && !virtual && (strict || !okKey && !builtIn); }
 
+    /**
+     * This input device is a part of the TV. Android says so from 10 on ({@code external}). Android 9 does not, and there TCL's own pointer is known by its name alone (R-1525): any
+     * other device, or another maker's TV, counts as connected.
+     */
+    static boolean builtIn(int tv, int sdk, boolean external, String name) { return sdk >= 29 ? !external : tv == RemoteButtons.TCL && "gIrTouch_Mouse".equals(name); }
+
     /** made by Xiaomi, whatever the model (RemoteButtons.xiaomi knows only the ones whose remote was read) */
     static boolean xiaomi(int tv, String manufacturer, String brand) {
         return RemoteButtons.xiaomi(tv) || "Xiaomi".equalsIgnoreCase(manufacturer) || "Xiaomi".equalsIgnoreCase(brand) || "Redmi".equalsIgnoreCase(brand);

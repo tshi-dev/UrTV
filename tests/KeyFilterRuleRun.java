@@ -61,6 +61,13 @@ public final class KeyFilterRuleRun {
         ok("a remote that also points (it has OK) does not count, but on the strict TVs it does", !KeyFilterRule.pointer(true, false, true, false, false) && KeyFilterRule.pointer(true, false, true, false, true));
         ok("a virtual device never counts", !KeyFilterRule.pointer(true, true, false, false, false) && !KeyFilterRule.pointer(true, true, false, false, true));
         ok("R-1491 a pointer built into the TV (TCL's gIrTouch_Mouse) does not count, but on the strict TVs it does", !KeyFilterRule.pointer(true, false, false, true, false) && KeyFilterRule.pointer(true, false, false, true, true));
+        int tcl = RemoteButtons.tv("TCL", "TCL", "Smart TV", "x", 28), sony = RemoteButtons.tv("Sony", "Sony", "BRAVIA 4K", "x", 28);
+        ok("R-1525 a TCL with Android 9: its own gIrTouch_Mouse is a part of the TV, and the filter may be on", KeyFilterRule.builtIn(tcl, 28, true, "gIrTouch_Mouse")
+            && KeyFilterRule.now(true, KeyFilterRule.pointer(true, false, false, KeyFilterRule.builtIn(tcl, 28, true, "gIrTouch_Mouse"), false), false));
+        boolean real = true;
+        for (String n : new String[] {"Logitech USB Receiver", "Xbox Wireless Controller", "USB OPTICAL MOUSE", "", null}) real &= KeyFilterRule.pointer(true, false, false, KeyFilterRule.builtIn(tcl, 28, true, n), false);
+        ok("... a real mouse or gamepad there still counts, and so does that name on another maker's TV", real && !KeyFilterRule.builtIn(sony, 28, true, "gIrTouch_Mouse"));
+        ok("... from Android 10 on Android's own word decides, whatever the name", KeyFilterRule.builtIn(tcl, 29, false, "x") && !KeyFilterRule.builtIn(tcl, 34, true, "gIrTouch_Mouse"));
         ok("strict: a Xiaomi and the FFalcon T966D5, by any of its names", KeyFilterRule.pointerStrict(RemoteButtons.NONE, "Xiaomi", "Redmi", "x") && KeyFilterRule.pointerStrict(RemoteButtons.NONE, "TCL", "FFALCON", "x", "T966D5_CN")
             && !KeyFilterRule.pointerStrict(RemoteButtons.TCL, "TCL", "TCL", "Smart TV Pro", null));
         ok("an unknown use is never allowed", !KeyFilterRule.may(99, RemoteButtons.TCL, "TCL", "TCL", "x", 34));

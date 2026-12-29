@@ -335,6 +335,10 @@ check("the wallpaper is decoded at the screen's width", "inSampleSize" in home a
 check("the fade's end clears the view it was above", "old.setImageDrawable(null)" in home and "wallBack.setImageDrawable(null)" not in home)
 check("a failed index or photo is retried in an hour", "RETRY_MS = 60 * 60 * 1000L" in home and "failedRecently(" in home and home.count("photoFailed.put(") >= 2)
 
+player_page = (ROOT / "android/launcher/src/main/java/sa/urtv/home/tilawah/PlayerActivity.java").read_text(encoding="utf-8")
+check("R-1574: the player with very large letters or a long name: the name gives way until the keys' line at the foot is whole", "if (size <= 24 || column.getMeasuredHeight() <= h) break;" in player_page
+      and "        whole();\n    }" in player_page and "v.post(this::whole);" in player_page)
+
 if failures:
     print(f"\n{len(failures)} tilawah check(s) failed.")
     sys.exit(1)

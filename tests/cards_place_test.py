@@ -54,7 +54,7 @@ main, pick, card, manifest = r(HOME / "MainActivity.java"), r(HOME / "LayoutsAct
 theirs = re.findall(r'"(\w+)"', re.search(r"CARDS_PLACES = \{([^}]*)\}", prefs)[1])
 check("the settings app and the home know the same four, in one order", theirs == get("places")[0][0].split(",") and len(re.findall(r'"[^"]+"', re.search(r"CARD_PLACE_NAMES = \{([^}]*)\}|CARDS_PLACE_NAMES = \{([^}]*)\}", prefs)[0])) == 4, theirs)
 check("an unknown place is refused by name, before anything is written", rec.index('return "error: cards_place is one of') < rec.index("p.setCardsPlace("))
-check("choosing a place on another look turns to «كنبة» first; one press does it", 'setPreset("couch")' in rec[rec.index("if (cardsPlace != null) {"):rec.index("p.setCardsPlace(")])
+check("choosing a place on another look turns to «رَحب» first; one press does it", 0 < rec.index("if ((cardsPlace != null || !room.isEmpty()) && !\"couch\".equals(p.homeLayout())) p.setPreset(\"couch\");") < rec.index("p.setCardsPlace("))
 check("the home hears of it (column) and may write it (phone_set)", '"cards_place"' in prov[prov.index("new MatrixCursor("):] and '"cards_place"' in prov[prov.index('"stocks", "markets", "lite"'):][:200])
 check("the pictures are the home's own page, behind the settings app's key, and the settings row opens it", "LayoutsActivity" in manifest and "sa.urtv.home.OPEN_CLEAN" in manifest[manifest.index("LayoutsActivity"):][:500] and "ترتيب الشاشة" in sett)
 check("a picture chosen writes the place alone: the cards stay the person's", pick.count("write(app, ") == 1 and 'write(app, "cards_place", c.place)' in pick)

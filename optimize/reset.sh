@@ -48,6 +48,9 @@ if [ "$stock" = no ]; then
   exit 1
 fi
 
+# R-1583: restore.sh knew no home of this TV's own; it was read from the TV here and is on the screen: that trouble is over, any other one still counts
+case "$(grep '^!!' <<< "$restore_out" || true)" in *$'\n'*) ;; "!! restore: could not tell which app is this TV's own home"*) restore_rc=0 ;; esac
+
 optimize/keep.sh || true   # a TV optimized before may have voice, mirroring or updates off
 echo "2/4 The TV's own screensaver…"
 tv "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SAVER_KEEP --es mode off" > /dev/null 2>&1 || true   # R-475: the keeper lets the TV's own be

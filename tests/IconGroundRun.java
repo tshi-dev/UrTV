@@ -11,6 +11,8 @@ public final class IconGroundRun {
     static void ground(String n, int[] p) { System.out.println(n + "\t" + Integer.toHexString(TileArt.ground(p, N, N))); }
     static void emblem(String n, int[] p) { float[] e = TileArt.emblem(p, W, H); System.out.println(n + "\t" + (e == null ? "as it is" : Math.round(e[0] * 100) + "," + Math.round(e[1] * 100) + "," + Math.round(e[2] * 100))); }
 
+    static void within(String n, int w, int h) { int[] s = TileArt.within(w, h, 480); System.out.println(n + "\t" + s[0] + "," + s[1]); }
+
     public static void main(String[] args) {
         int[] tv = flat(N * N, 0);   // a red TV with a white letter, and a bar under it
         box(tv, N, 0, 10, 100, 78, RED); box(tv, N, 42, 25, 58, 62, WHITE); box(tv, N, 14, 84, 86, 90, RED);
@@ -41,5 +43,6 @@ public final class IconGroundRun {
         emblem("one colour alone", flat(W * H, GREY));
         int[] clear = small.clone(); clear[0] = 0;
         emblem("a transparent corner", clear);
+        within("860 x 483 in 480", 860, 483); within("483 x 860 in 480", 483, 860); within("300 x 200 in 480", 300, 200); within("no size of its own", -1, -1); within("a line", 4000, 1);
     }
 }

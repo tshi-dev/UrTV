@@ -12,6 +12,8 @@ public final class UpdateText {
     public static final String OPEN_PERMISSION = "فتح شاشة السماح";
     public static final String WORKING = "جاري التحقق…";
     public static final String DOWNLOADING = "ننزّل التحديث ونتأكد منه…";
+    /** R-1670: the line broke during the download, which goes on by itself */
+    public static final String WEAK = "الإنترنت ضعيف، ونكمّل من حيث وقفنا";
     public static final String CONFIRM = "أكّد التثبيت على شاشة أندرويد بالريموت.";
     public static final String SHOW_CONFIRM = "اعرض شاشة التثبيت";
     public static final String NOT_DONE = "ما تم التحديث";
@@ -33,6 +35,7 @@ public final class UpdateText {
     /** The sentences with the version in them (and the failed step's): the Arabic templates, one %s each (Tr.format, as «اللغة» writes them). */
     public static final String INSTALLED = "الإصدار المثبّت %s", UP_TO_DATE = "تلفزيونك محدّث: %s", AVAILABLE = "فيه تحديث جديد", OFFERED = "فيه نسخة أحدث من اللي عندك", ASKS = "أندرويد بيسألك عن كل تطبيق. وافق كل مرة وانتظر لين ترجع الشاشة.",
             BEHIND = "باقي ما تحدّث: %s", BEHIND_WHY = "تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي.",
+            STEP_OF = "%s من %s: %s", AGREE = "إذا سألك أندرويد، وافق وانتظر.", GO_ON = "كمّل",
             DONE = "تم التحديث ✓ %s", FAILED_STEP = "الخطوة: %s";
 
     /**
@@ -53,7 +56,11 @@ public final class UpdateText {
     /** R-947: version.txt has only the build, so the new version's name is not known before it is here: it is never called by this one's name («4.4 is
      *  installed, 4.4 is available»). apps: what is behind when the home itself is not (UpdateOrder.name), null when the home is. */
     public static String found(String apps, Say say) { return apps == null ? say.t(AVAILABLE) : say.t(BEHIND, apps); }
-    public static String foundWhy(String apps, Say say) { return say.t(apps == null ? OFFERED : BEHIND_WHY); }
+    /** home: the home itself is among them (R-1589), so this TV is not on the newest version */
+    public static String foundWhy(String apps, boolean home, Say say) { return say.t(apps == null || home ? OFFERED : BEHIND_WHY); }
+
+    /** R-1551: «١ من ٢: شاشة التوقف»: which app is next and how many there are, before Android asks about it (at, of: the digits as the person reads them) */
+    public static String stepOf(String at, String of, String app, Say say) { return say.t(STEP_OF, isolate(at), isolate(of), app); }
 
     public static String done(String version) { return done(version, ARABIC); }
     public static String done(String version, Say say) { return say.t(DONE, isolate(version)); }
@@ -66,6 +73,7 @@ public final class UpdateText {
         if (why == null) return null;
         switch (why) {
             case "download": return file == null || file.isEmpty() ? say.t(DOWNLOAD) : say.t(DOWNLOAD_FILE, file);
+            case "mixed": return say.t(DOWNLOAD);   // the release is only half there
             case "network": return say.t(NETWORK);
             case "space": case "storage": return say.t(STORAGE);
             case "other_key": case "unsigned": return say.t(SIGNATURE);
@@ -92,7 +100,7 @@ public final class UpdateText {
         if (why == null) return null;
         switch (why) {
             case "network": return say.t(TRY_NET);
-            case "download": return say.t(TRY_LATER);
+            case "download": case "mixed": return say.t(TRY_LATER);
             case "space": case "storage": return say.t(TRY_ROOM);
             case "unreadable": case "exception": case "nothing": case "record": return say.t(TRY_PLUG);
             default: return null;

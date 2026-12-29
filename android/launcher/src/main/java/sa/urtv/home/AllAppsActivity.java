@@ -35,7 +35,7 @@ import java.util.concurrent.Executors;
  * 4.5 «زجاجي»: «كل التطبيقات» as a frosted-glass window over the home (docs/mockups/glass/glass-all-apps.png): its count, a search field (a
  * rectangle with small corners) beside its title and every app in seven columns, the focused one in a light frame. The list is the home's (Dock.catalogue,
  * kids mode's allowed apps only, the names the owner gave); every icon is read and drawn off the main thread. OK on an app gives it back to
- * the home, which opens it through its own tile (the family lock asks there, as for any app). Back closes the window.
+ * the home, which opens it through its own tile (the family lock asks there, as for any app). OK held on it is its menu (R-1510). Back closes the window.
  */
 public final class AllAppsActivity extends Activity {
     static final String PKG = "pkg", LOOK = "look", LIGHT = "light";
@@ -145,6 +145,7 @@ public final class AllAppsActivity extends Activity {
             setResult(RESULT_OK, new Intent().putExtra(PKG, shown.get(pos).pkg));
             finish();
         });
+        grid.setOnItemLongClickListener((p, v, pos, id) -> menu(v, pos));   // R-1510: held, an app shows its menu, here as on the home
         panel.addView(grid, new LinearLayout.LayoutParams(-1, 0));
         fit(Integer.MAX_VALUE);
         setContentView(root);
@@ -153,6 +154,34 @@ public final class AllAppsActivity extends Activity {
         search.setFocusable(true);
         search.setFocusableInTouchMode(false);
         load();
+    }
+
+    private android.widget.PopupWindow options;
+
+    private boolean menu(View cell, int pos) {
+        if (cell == null || pos < 0 || pos >= shown.size()) return false;
+        MainActivity.menuInWindow(this, cell, shown.get(pos).pkg);
+        return true;
+    }
+
+    /** the app's menu (MainActivity.showAppMenuNow) over its place here */
+    void options(View cell, AppOptions.Spec o) {
+        if (!alive) return;
+        if (options != null) options.dismiss();
+        options = AppOptions.show(this, cell, 1f, look, medium, o);
+    }
+
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        if (e.getKeyCode() == android.view.KeyEvent.KEYCODE_MENU && grid.hasFocus() && grid.getSelectedView() != null) {   // the Menu key on an app, as on the home: at its release
+            if (e.getAction() == android.view.KeyEvent.ACTION_UP) menu(grid.getSelectedView(), grid.getSelectedItemPosition());
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    @Override protected void onPause() {
+        if (options != null) { options.dismiss(); options = null; }
+        super.onPause();
     }
 
     /** the apps of the list with their names, by name */
@@ -332,7 +361,7 @@ public final class AllAppsActivity extends Activity {
     }
 
     private TextView label(float sp, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTypeface(medium);
         t.setTextColor(color);

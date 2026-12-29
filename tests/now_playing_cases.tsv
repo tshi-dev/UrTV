@@ -16,3 +16,8 @@ note		0			nothing to say
 subnote	0	عبدالرحمن السديس	0:جاري التحميل…	جاري التحميل…، عبدالرحمن السديس	loading: the note first, then who recites
 subnote	1		5:ما وصلنا للبث، تأكد من الإنترنت	ما وصلنا للبث، تأكد من الإنترنت، بث مباشر، نوم ٥ د	a station that failed, with the sleep timer
 subnote	0	مشاري العفاسي	0:	مشاري العفاسي	no note: the plain line
+timer	0	23		نوم ٢٣ د	R-1515 the minutes on the one line
+timer	0	0			R-1515 no timer, no words
+line	0	سورة البقرة		سورة البقرة	R-1515 nothing wrong: the title
+line	0	سورة البقرة	جاري التحميل…	جاري التحميل…	R-1515 loading: the note in the title's place
+line	1	إذاعة القرآن الكريم - مصر	ما وصلنا للبث، تأكد من الإنترنت	ما وصلنا للبث، تأكد من الإنترنت	R-1515 a failure: the note in the title's place

@@ -30,16 +30,32 @@ final class StepAside {
         } catch (NumberFormatException e) { tries = 0; shorts = 0; open = false; left = 0; }
     }
 
+    private static StepAside one;
+
+    /**
+     * R-1500: the one record of this app. Android may keep two of our screens at once (one it opened as the home, one opened by name), and each with a record of its own wrote an older count
+     * over the newer one when it went: the TV's home was then opened at every return to our screen, and a home that works again was still taken for shut.
+     */
+    static synchronized StepAside of(String kept, int boot, long now) {
+        if (one == null || one.boot != boot) one = new StepAside(kept, boot, now);
+        return one;
+    }
+
     String text(long now) { return boot + " " + tries + " " + shorts + " " + (open ? 1 : 0) + " " + left + " " + now; }
 
-    /** our screen came in front. {@code on}: a home of the TV's own is turned on. OPEN: open it now ({@link #opened} first) */
-    Do front(boolean on, long now) {
+    Do front(boolean on, long now) { return front(on, now, false); }
+
+    /**
+     * our screen came in front. {@code on}: a home of the TV's own is turned on. OPEN: open it now ({@link #opened} first). {@code press}: Android sent our screen a new Home, as a press of
+     * the key does (R-1529): that says nothing against the home that stood, however short; the few more times are counted all the same, for a home that ends may bring a new Home too
+     */
+    Do front(boolean on, long now, boolean press) {
         long stood = open && left > 0 ? now - left : 0;
         open = false;
         left = 0;
         if (!on) { tries = 0; shorts = 0; return Do.STAY; }
         if (stood >= LONG_MS) { tries = 0; shorts = 0; }
-        else if (stood >= STAYS_MS && ++shorts <= SHORT) tries = 0;
+        else if ((stood >= STAYS_MS || press && stood > 0) && ++shorts <= SHORT) tries = 0;
         return tries < TRIES ? Do.OPEN : Do.STAY;
     }
 

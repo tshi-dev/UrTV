@@ -34,7 +34,7 @@ public class Context { public static final int MODE_PRIVATE = 0; public static f
   public Context getApplicationContext() { return this; } public ContentResolver getContentResolver() { return new ContentResolver(); }
   public SharedPreferences getSharedPreferences(String n, int m) { return new SharedPreferences() {
     public String getString(String k, String d) { String v = disk.get(k); return v == null ? d : v; }
-    public Editor edit() { return new Editor() { public Editor putString(String k, String v) { disk.put(k, v); return this; } public void apply() { } }; } }; } }""",
+    public Editor edit() { return new Editor() { public Editor putString(String k, String v) { if (v == null) disk.remove(k); else disk.put(k, v); return this; } public void apply() { } }; } }; } }""",
     "sa/urtv/home/HomePage": "package sa.urtv.home; class HomePage { static boolean providerIsOurs(android.content.Context c) { return true; } }",
     "sa/urtv/home/PartsHome": "package sa.urtv.home; class PartsHome { static boolean offIn(String f, String part) { return false; } }",
     "sa/urtv/home/ZoneFix": "package sa.urtv.home; class ZoneFix { static void report(String s) { } static int offset(String z, long t) { return 0; } static java.util.TimeZone zone(String z) { return java.util.TimeZone.getTimeZone(z); } }",
@@ -63,7 +63,7 @@ public class Run {
   }
 }""",
 }
-REAL = ["ConfigSnapshot", "GlassStyle", "Look", "LastGood", "FragmentKeep", "CouchPlan", "FavBar", "HomeCardChoice", "ClockZone", "Tr", "GuestsRule", "tilawah/PlaceTicket"]
+REAL = ["ConfigSnapshot", "GlassStyle", "Look", "LastGood", "FragmentKeep", "CouchPlan", "RoomPlan", "FavBar", "HomeCardChoice", "ClockZone", "Tr", "GuestsRule", "tilawah/PlaceTicket"]
 if not shutil.which("javac"):
     print("SKIP the kept answer on a JVM: no javac here")
 else:

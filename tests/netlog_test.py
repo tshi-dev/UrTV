@@ -30,7 +30,7 @@ for d in (APP, HOME):
     for p in d.rglob("*.java"):
         s = text(p)
         for m in re.finditer(r"(\w+) = \([\w.]*HttpURLConnection\) new [\w.]*URL\([^\n]*\.openConnection\(\);[^\n]*\n([^\n]*)", s):
-            if "NetLog.count(String.valueOf(" + m.group(1) + ".getURL()))" not in m.group(2) and p.name not in ("MirrorInstall.java", "SpeedTest.java", "FamilyDnsAndroid.java", "SetupApks.java", "SetupHost.java", "PhoneUpdater.java", "StreamUrl.java"):
+            if "NetLog.count(String.valueOf(" + m.group(1) + ".getURL()))" not in m.group(2) and p.name not in ("MirrorInstall.java", "SpeedTest.java", "FamilyDnsAndroid.java", "SetupApks.java", "SetupHost.java", "PhoneUpdater.java", "ApkFetch.java", "StreamUrl.java"):
                 missing.append(p.name)
 check("the apps' own HttpURLConnection fetches are counted (the speed test, the setup's and updater's downloads and the radio stream excepted)", not missing, missing)
 check("the loggers are set where each app starts (the screensaver's Prefs, the home's Application)",

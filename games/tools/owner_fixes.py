@@ -4,6 +4,7 @@ applied to the built data so a rebuild cannot undo them. build_all.py calls it l
 Every changed fact carries its source here."""
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # so python3 -I finds question_fixes
+import clear_options
 from question_fixes import congo, fix_quiz_item, fix_truefalse_item
 
 # 4. No Palestine and no Israel in any game or quiz (the owner); games/check.py BANNED holds every spelling.
@@ -149,6 +150,8 @@ def refile(hive, answers):
                 if i in v:
                     v.remove(i)
             ix.setdefault(right, []).append(i)
+        for L in [L for L in ix if L not in ("ABCDEFGHIJKLMNOPQRSTUVWXYZ" if english else hive["letters"])]:   # the app refuses the whole file for one letter it does not know
+            del ix[L]
         hive[cover] = {L: len(v) for L, v in ix.items()}
     hive["short_letters"] = [L for L in hive["letters"] if len(hive["index"][L]) < 12]
 
@@ -168,10 +171,10 @@ def save(p, d, indent=0):
 
 def apply(g):
     p = os.path.join(g, "data", "quiz.json")
-    quiz = fix_quiz(load(p))
+    quiz = clear_options.fix(fix_quiz(load(p)))
     save(p, quiz, 0)
     p = os.path.join(g, "data", "truefalse.json")
-    save(p, [fix_truefalse_item(item) for item in load(p) if item["id"] not in REMOVE_TRUEFALSE])
+    save(p, [clear_options.spell(fix_truefalse_item(item)) for item in load(p) if item["id"] not in REMOVE_TRUEFALSE])
     ids = {x["id"] for x in quiz}
     p = os.path.join(g, "letter-hive", "index.json")
     hive = load(p)
@@ -229,7 +232,7 @@ def apply(g):
         m = re.match("(الرمز الكيميائي لعنصر )(.+?)( هو ___)$", x["text"]["ar"])
         if m:
             x["text"]["ar"] = m.group(1) + elem(m.group(2)) + m.group(3)
-    mw = [x for x in mw if x["id"][3:] not in REMOVE_QUIZ]
+    mw = [clear_options.spell(x) for x in mw if x["id"][3:] not in REMOVE_QUIZ]
     save(p, mw, 1)
 
 

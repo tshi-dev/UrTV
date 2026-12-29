@@ -68,7 +68,7 @@ public class MessageActivity extends Activity {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);   // not KEEP_SCREEN_ON: 20 s over what plays never holds the TV awake
         FrameLayout root = new FrameLayout(this);
-        text = new TextView(this);
+        text = new WordsText(this);
         GlassStyle.Look look = GlassSource.look(this);   // R-951: the box and the words of the look, over what plays
         text.setTextColor(look.text);
         text.setTypeface(Wide.font(this, "Thmanyah-Medium"));

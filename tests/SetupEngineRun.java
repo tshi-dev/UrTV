@@ -54,10 +54,11 @@ public class SetupEngineRun {
         int wizardNets = 1, otherNets = 0;   // 4.3 A3: how many saved networks the wizard owns (when wizardOwnsWifi), and others'
         boolean rescueArmed, rescueRefuses, rescueOld, rescueStays, homesSilent;  // 4.4 (R7): the rescue app's fallback home (RescueHome), turned on by the rescue itself when adb asks (R-1477); a TV may refuse it. Old: an app from before the receiver; stays: the broadcast to turn it off is not delivered; silent: the TV does not list its homes
         String otherHomes = "";              // 4.3 A3: more lines of query-activities (another maker's home, a FallbackHome)
-        /** R-1461: the TV's own home is named by Android and does not work: "crashes" (never seen), "flashes" (seen for a moment after each press), "unsaid" (the TV says nothing about its screen), "loops" (in front at every look, and another process each time: R-1495); "" it works */
+        /** R-1461: the TV's own home is named by Android and does not work: "crashes" (never seen), "flashes" (seen for a moment after each press), "unsaid" (the TV says nothing about its screen), "loops" (in front at every look, and another process each time: R-1495), "blinks" (R-1499: the same, and each look misses it: another screen, mostly no process); "" it works. The last two end only by «am force-stop» while Home is not theirs */
         String stockHow = "";
         boolean flashed;
         int pids;
+        boolean stopped;
         String top;                 // what `am start` put in front (null: what Home shows)
         long dfTotal = 16777216, dfAvail = 12582912;
         final Set<String> stuck = new LinkedHashSet<>();   // a package the TV will not turn on again (factory_test)
@@ -266,7 +267,7 @@ public class SetupEngineRun {
             }
             if (c.equals("echo W_END")) return "W_END\n";
             if (c.equals("echo L_END")) return wifiSilent ? "" : "L_END\n";
-            if (c.startsWith("am start -a android.intent.action.MAIN -c android.intent.category.HOME -n '")) {   // 4.4: the TV's own home opened by its name (stockSeen)
+            if (c.startsWith("am start -a android.intent.action.MAIN -n '")) {   // 4.4: the TV's own home opened by its name (stockSeen)
                 String comp = c.substring(c.indexOf('\'') + 1, c.lastIndexOf('\''));
                 if (!stockNeverShows && installed.contains(comp.substring(0, comp.indexOf('/'))) && !off.contains(comp.substring(0, comp.indexOf('/')))) top = comp;
                 return "Starting: Intent { act=android.intent.action.MAIN }\n";
@@ -287,8 +288,12 @@ public class SetupEngineRun {
                 for (int i = 0; i < otherNets; i++) w.append("  cname=android.uid.system\n");
                 return w.toString();
             }
+            if (c.equals("am force-stop " + stockPkg)) { stopped = !roleHolder.equals(stockPkg); return ""; }
+            if (c.startsWith("pidof ") && c.endsWith(" " + stockPkg) && stopped) return "\n";
+            if (c.startsWith("pidof ") && c.endsWith(" " + stockPkg) && stockHow.equals("blinks")) return ++pids % 3 == 0 ? pids + "\n" : "\n";
+            if (c.startsWith("pidof ") && c.endsWith(" " + stockPkg) && (stockHow.equals("once") || stockHow.equals("away"))) return ++pids <= (stockHow.equals("once") ? 1 : 4) ? "812\n" : "813\n";   // R-1578: Android ended it once and it lives since: in front, or behind the app a person watches
             if (c.startsWith("pidof ")) return stockHow.equals("loops") && c.endsWith(" " + stockPkg) ? ++pids + "\n" : "812\n";
-            if (c.startsWith("dumpsys activity") && !stockHow.isEmpty() && !stockHow.equals("loops") && (top != null ? top : home()).startsWith(stockPkg + "/")) {
+            if (c.startsWith("dumpsys activity") && !stockHow.isEmpty() && !stockHow.equals("loops") && !stockHow.equals("once") && (top != null ? top : home()).startsWith(stockPkg + "/")) {
                 if (stockHow.equals("unsaid")) return "";
                 boolean seen = stockHow.equals("flashes") && !flashed;
                 flashed = true;

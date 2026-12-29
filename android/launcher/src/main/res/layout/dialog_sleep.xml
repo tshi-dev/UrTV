@@ -9,7 +9,7 @@
     android:paddingEnd="32dp"
     android:paddingBottom="26dp">
 
-    <TextView
+    <sa.urtv.home.WordsText
         android:id="@+id/sleep_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -17,7 +17,7 @@
         android:textColor="@color/sand"
         android:textSize="27sp" />
 
-    <TextView
+    <sa.urtv.home.WordsText
         android:id="@+id/sleep_subtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

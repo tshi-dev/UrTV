@@ -1,0 +1,195 @@
+package sa.urtv.home.tilawah;
+
+import java.io.File;
+import java.util.*;
+
+/**
+ * For tests/music_service_run_test.py: the methods of MusicService that decide what plays, cut out of the real file as they stand (the CUT line below), over a pretend player, handler and
+ * preferences. Every case is a line «name TAB ok|bad TAB what was seen». No sound, no Android.
+ */
+@SuppressWarnings("unused")
+public class MusicServiceRun {
+    // ---- what the methods lean on
+    static class Prefs {
+        static final int SOURCE_NONE = 0, SOURCE_SURAH = 1, SOURCE_RADIO = 2, SOURCE_ADHAN = 3, OWN = 0, OWN_FAJR = 100, FILE = 1000;
+        String later = "", surahPlaces = "", reciter = "";
+        boolean shortAdhan;
+        String later() { return later; }
+        void setLater(String t) { later = LaterList.text(LaterList.parse(t)); }
+        String surahPlaces() { return ""; }
+        void save(int source, String reciter, int surah, int station, int position) { this.reciter = reciter; }
+        int source() { return SOURCE_SURAH; } String reciter() { return reciter; } int surah() { return 1; } int position() { return 0; } int station() { return 0; }
+        void setPlayingAt(long at) { } int voice() { return 1; } int fajrVoice() { return 10; }
+        int volumeFor(int prayer) { return 30; } boolean adhanTakbir() { return false; } boolean adhanShort() { return shortAdhan; }
+    }
+    static class AudioStore { static final Set<Integer> THERE = new HashSet<>();
+        static File fileOf(Object c, int id) { return new File("a" + id) { @Override public long length() { return THERE.contains(id) ? 9 : 0; } @Override public String getAbsolutePath() { return "own" + id; } }; }
+        static String nameOf(Object c, int id) { return "n" + id; } }
+    static class AdhanPhone { static boolean playable(Object c, String i) { int f = LaterList.file(i); return LaterList.valid(i) && (f < 0 || AudioStore.THERE.contains(f)); } }
+    static class SurahPlaces { static int get(String all, String r, int n) { return 0; } }
+    static class Catalog {
+        static class Reciter { final String id, server; final int[] missing = {}; Reciter(String id) { this.id = id; server = id + "/"; } }
+        static class Station { String key = "", url = "", alt; List<String> mirrors = new ArrayList<>(); }
+        final List<Reciter> reciters = List.of(new Reciter("A"), new Reciter("B"), new Reciter("C")); final List<Station> stations = new ArrayList<>();
+        int reciterIndex(String id) { for (int i = 0; i < reciters.size(); i++) if (reciters.get(i).id.equals(id)) return i; return -1; } }
+    static class StationStatus { static int step(int s, int d, boolean[] h) { return s; } }
+    static class OwnAdhan { static boolean isOwn(int v) { return false; } static boolean existsOf(Object c, int v) { return true; } }
+    static class Adhan { static String name(Object c, int v) { return "v" + v; } }
+    static class Ui { static String str(Object c, int id) { return "s" + id; } }
+    static class R { static class string { static final int no_connection = 1; } }
+    static class Log { static void i(String a, String b) { } static void w(String a, String b) { } }
+    static class SystemClock { static long now = 1_000_000; static long elapsedRealtime() { return now; } }
+    static class Handler {
+        final Map<Runnable, Long> due = new LinkedHashMap<>();
+        boolean postDelayed(Runnable r, long ms) { due.put(r, SystemClock.now + ms); return true; }
+        boolean post(Runnable r) { return postDelayed(r, 0); }
+        void removeCallbacks(Runnable r) { due.remove(r); }
+        void run(long ms) {   // the clock goes on by ms, and what was due meanwhile runs
+            long end = SystemClock.now + ms;
+            for (;;) {
+                Runnable r = null; long at = end;
+                for (Map.Entry<Runnable, Long> e : due.entrySet()) if (e.getValue() <= at) { r = e.getKey(); at = e.getValue(); }
+                if (r == null) break;
+                due.remove(r); SystemClock.now = Math.max(SystemClock.now, at); r.run();
+            }
+            SystemClock.now = end;
+        }
+    }
+    static class Player { void pause() { } void setVolume(float a, float b) { } }
+    static class Stall { void reset() { } }
+    static class RadioWeek { static final int RECONNECT = 1; }
+
+    static final String TAG = "", RECONNECTING = "again";
+    final Prefs prefs = new Prefs();
+    final Catalog cat = new Catalog();
+    final Handler handler = new Handler();
+    final PlayIntent wish = new PlayIntent();
+    final SurahRecover surahRecover = new SurahRecover();
+    final Stall stall = new Stall();
+    final IftarCannon cannon = new IftarCannon(new IftarCannon.Clock() {
+        @Override public boolean in(Runnable r, long ms) { return handler.postDelayed(r, ms); }
+        @Override public void cancel(Runnable r) { handler.removeCallbacks(r); }
+    });
+    int source, reciter = -1, surah = 1, station = -1, position, duration, retries, pendingSeek, ownTrack, pausedOwn, adhanPrayer = -1, adhanVoice = 1, duaVolume = 30, volumePercent, reconnects;
+    int pausedSource, pausedReciter = -1, pausedSurah = 1, pausedStation = -1, pausedPosition;
+    boolean playing, buffering, prepared, resumeOnFocus, waitingFocus, fromLater, pausedLater, resumeAfterAdhan, staysQuiet, adhanLive, adhanPreview, adhanFromCache, adhanStreamed, adhanStood,
+            cannonFirst, softFirst, soft, duaFade, pendingFade, reconnecting, foregroundStarted = true, cannonWorks;
+    long shortStart, adhanCutMs, adhanFadeMs, lastNetReconnect;
+    String error, ownTitle = "", adhanName, duaNow, pendingDua, currentUrl, radioAddress;
+    String laterItem, pausedLaterItem;
+    final Set<String> laterTried = new HashSet<>();
+    Player player;
+    final List<String> played = new ArrayList<>();
+    final Runnable fadeIn = () -> { }, pausedStop = () -> { };
+    final Runnable previewStop = () -> { if (source == Prefs.SOURCE_ADHAN) finishAdhan(); };
+    final Runnable shortTick = new Runnable() { @Override public void run() {   // the service's own, without the fade
+        if (source != Prefs.SOURCE_ADHAN || adhanCutMs <= 0) return;
+        if (SystemClock.elapsedRealtime() - shortStart >= adhanCutMs) { finishAdhan(); return; }
+        handler.postDelayed(this, 250);
+    } };
+    void updateSession() { } void updateNotification() { } void endFocusWatch() { } void acquireWifi() { } void startTick() { } void foreground() { } void abandonFocus() { } void week(int k) { }
+    void adhanVolumeUp() { } void adhanVolumeBack() { } void playbackPaused() { } boolean tvMuted() { return false; } void playRadio(int i) { } void resumeLastInternal() { } void startRadio(String a, int n) { }
+    boolean[] hiddenStations() { return null; }
+    boolean fireCannon(Runnable adhan) { if (!cannonWorks) return false; wish.newPlayer(); buffering = true; return cannon.fire(new IftarCannon.Sound() { public void start() { } public void stop() { } }, adhan, 4000); }
+    void startAdhan(int voice, int previewSeconds) { startUrl("adhan" + voice); if (previewSeconds > 0) handler.postDelayed(previewStop, previewSeconds * 1000L); }
+    void startUrl(String url) { player = new Player(); wish.newPlayer(); currentUrl = url; error = null; buffering = true; playing = prepared = false; position = 0; played.add(url); }
+    void stopPlayback() { wish.stop(); cannon.drop(); handler.removeCallbacks(previewStop); handler.removeCallbacks(shortTick); adhanCutMs = 0; player = null; playing = buffering = prepared = false; error = null;
+        source = Prefs.SOURCE_NONE; ownTrack = 0; fromLater = false; laterItem = null; adhanLive = false; duaNow = null; }
+
+    // CUT
+
+    // ---- what the player tells the service
+    void sounds() {
+        buffering = false; prepared = true;
+        if (source != Prefs.SOURCE_ADHAN) retries = 0;
+        playing = true; playbackStarted();
+        if (source == Prefs.SOURCE_ADHAN && adhanCutMs > 0) { shortStart = SystemClock.elapsedRealtime(); handler.removeCallbacks(shortTick); handler.postDelayed(shortTick, adhanCutMs - adhanFadeMs); }
+    }
+    void fails() { playing = buffering = prepared = false; if (position > 0) pendingSeek = position; error = "no network"; }
+    void ends() { playing = false; if (source == Prefs.SOURCE_SURAH) next(); else if (source == Prefs.SOURCE_ADHAN) finishAdhan(); }
+    String last() { return played.isEmpty() ? "" : played.get(played.size() - 1); }
+
+    static void out(String name, boolean ok, Object... seen) { System.out.println(name + "\t" + (ok ? "ok" : "bad") + "\t" + Arrays.toString(seen)); }
+    static final String A2 = "r:A:2", B3 = "r:B:3", C4 = "r:C:4";
+    static MusicServiceRun with(String later) { MusicServiceRun m = new MusicServiceRun(); m.prefs.later = later; return m; }
+    /** the person's press on an item, or on the whole list */
+    void press(String item) { laterTried.clear(); playItem(item); }
+
+    public static void main(String[] a) {
+        MusicServiceRun m;
+        // ---- R-1620: the real adhan and a preview
+        m = with(""); m.prefs.shortAdhan = true; m.playAdhan(1, "x", 0, 2); m.sounds(); m.handler.run(20_000);
+        m.playAdhan(5, "y", 12, -1); m.handler.run(13_000);
+        out("a preview while the real adhan sounds: the adhan goes on, and nothing else is played", m.source == 3 && m.playing && m.adhanLive && m.last().equals("adhan1") && m.played.size() == 1, m.played, m.adhanLive);
+        m.handler.run(30_000);
+        out("and the short adhan still ends after its minute", m.source == 0 && !m.adhanLive, m.source, m.handler.due.size());
+        m = with(""); m.prefs.shortAdhan = true; m.playAdhan(1, "x", 0, 2); m.sounds(); m.playAdhan(1, "x", 0, 2); m.handler.run(61_000);
+        out("a second alarm over the adhan is ignored, and the short one still ends", m.played.size() == 1 && m.source == 0, m.played, m.source);
+        m = with(""); m.playAdhan(1, "x", 0, 2); m.playAdhan(5, "y", 12, -1); m.sounds(); m.handler.run(20_000);
+        out("a preview while the real adhan is still loading: the adhan comes", m.last().equals("adhan1") && m.adhanLive && m.source == 3, m.played);
+        m = with(""); m.cannonWorks = true; m.cannonFirst = true; m.playAdhan(1, "x", 0, 4); m.playAdhan(5, "y", 12, -1); m.handler.run(4_100);
+        out("a preview while the cannon sounds: the adhan comes after it, once", m.played.equals(List.of("adhan1")) && m.adhanLive, m.played);
+        m = with(""); m.playAdhan(5, "y", 12, -1); m.sounds(); m.handler.run(5_000); m.playAdhan(1, "x", 0, 2); m.sounds(); m.handler.run(20_000);
+        out("the real adhan takes the place of a preview, and the preview's end does not cut it", m.last().equals("adhan1") && m.adhanLive && m.playing, m.played, m.source);
+        m = with(""); m.playAdhan(5, "y", 12, -1); m.sounds(); m.handler.run(10_000); m.playAdhan(5, "y", 12, -1); m.handler.run(10_000);
+        boolean still = m.source == 3; m.handler.run(3_000);
+        out("the same muezzin again: the same few seconds again, and one end", still && m.source == 0 && m.played.size() == 1, still, m.source);
+        m = with(""); m.playAdhan(5, "y", 12, -1); m.sounds(); m.playAdhan(6, "z", 12, -1); m.sounds(); m.handler.run(12_500);
+        out("another muezzin takes the place of the first preview", m.played.equals(List.of("adhan5", "adhan6")) && m.source == 0, m.played, m.source);
+        m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.playAdhan(1, "x", 0, 2); m.sounds(); m.playAdhan(5, "y", 12, -1); m.ends();
+        out("what the adhan paused comes back after it", m.last().equals("A/007.mp3") && m.source == 1, m.played);
+        m = with(""); m.playAdhan(1, "x", 0, 2); m.sounds(); m.playing = false; m.wish.pause(); m.playAdhan(5, "y", 12, -1);
+        out("an adhan the person paused does not hold a preview back", m.last().equals("adhan5"), m.played);
+
+        AudioStore.THERE.add(5); m = with(""); m.press("a:5"); m.sounds(); m.playAdhan(1, "x", 0, 2); m.sounds(); AudioStore.THERE.remove(5); m.ends();
+        boolean over = m.source == 0; m.playAdhan(1, "x", 0, 3); m.sounds();
+        out("what the adhan paused is gone when it ends: the service stops, and the next adhan comes", over && m.played.equals(List.of("own5", "adhan1", "adhan1")) && m.adhanLive, m.played, over);
+
+        // ---- R-1621: an item leaves the list when it is heard
+        m = with(A2 + "|" + B3); m.press("later");
+        out("an item that is still loading is in the list", LaterList.parse(m.prefs.later).equals(List.of(A2, B3)), m.prefs.later);
+        m.fails();
+        out("and when the network is away it stays", LaterList.parse(m.prefs.later).equals(List.of(A2, B3)), m.prefs.later);
+        m.onNetworkBack(); m.sounds();
+        out("the network is back and it sounds: it is out of the list, once", m.last().equals("A/002.mp3") && m.prefs.later.equals(B3), m.played, m.prefs.later);
+        m.ends(); m.sounds();
+        out("R-1622: then the next of the list, not the next surah", m.last().equals("B/003.mp3") && m.prefs.later.isEmpty(), m.played, m.prefs.later);
+        m.ends();
+        out("an empty list ends quietly", m.source == 0 && m.played.size() == 3, m.played);
+        m = with(A2 + "|" + B3); m.press("later"); m.sounds(); m.position = 90_000; m.fails(); m.onNetworkBack(); m.sounds(); m.ends();
+        out("R-1622: lost in the middle and back: its place, and the list goes on", m.last().equals("B/003.mp3"), m.played);
+        m = with(A2 + "|" + B3 + "|" + C4); m.press("later"); m.fails(); m.next();
+        out("one that never sounded is stepped over by Next", m.last().equals("B/003.mp3"), m.played);
+        m.sounds(); m.ends(); m.sounds(); m.ends();
+        out("and is not tried again and again: the list ends, it waits in it", m.last().equals("C/004.mp3") && m.source == 0 && m.prefs.later.equals(A2), m.played, m.prefs.later);
+        m.press("later");
+        out("the person starts the list again: it is tried again", m.last().equals("A/002.mp3"), m.played);
+        m = with(A2 + "|" + B3); m.press("later"); m.playAdhan(1, "x", 0, 2); m.sounds();
+        out("an adhan while it loads: it is still in the list", m.prefs.later.equals(A2 + "|" + B3), m.prefs.later);
+        m.ends(); m.sounds(); boolean once = m.prefs.later.equals(B3); m.ends();
+        out("after the adhan it sounds, leaves the list, and the next follows", once && m.last().equals("B/003.mp3"), m.played, once);
+        m = with(A2 + "|" + B3); m.press("later"); m.playSurah(2, 9, 0); m.sounds();
+        out("another pick while it loads: the item stays", m.prefs.later.equals(A2 + "|" + B3), m.prefs.later);
+        m = with(A2 + "|" + B3); m.press(B3); m.sounds(); m.ends();
+        out("one picked out of the list: it leaves, the first follows", m.prefs.later.equals(A2) && m.last().equals("A/002.mp3"), m.played, m.prefs.later);
+        AudioStore.THERE.add(7); AudioStore.THERE.add(8);
+        m = with("a:9|a:7|" + B3); m.press("later"); m.sounds();
+        out("a file that is gone leaves the list, the next one plays", m.last().equals("own7") && m.prefs.later.equals(B3), m.played, m.prefs.later);
+        m.ends();
+        out("a recording that came from the list: the list goes on", m.last().equals("B/003.mp3"), m.played);
+        sa.urtv.home.GuestsNow.on = true;
+        m = with("a:7|" + B3); m.press("later");
+        out("guests: the family's recording does not play and is not lost", m.played.isEmpty() && m.prefs.later.equals("a:7|" + B3), m.played, m.prefs.later);
+        sa.urtv.home.GuestsNow.on = false;
+        m = with(B3); m.playSurah(0, 7, 0); m.sounds(); m.press("r:gone:5");
+        out("a reciter that is gone: what plays is not taken for the list's", !m.fromLater, m.fromLater, m.played);
+
+        // ---- R-1623: a recording on its own
+        m = with(B3); m.press("a:8"); m.sounds(); m.ends();
+        out("a recording played on its own ends, and the list does not start", m.source == 0 && m.played.equals(List.of("own8")) && m.prefs.later.equals(B3), m.played, m.prefs.later);
+        m = with(B3); m.press("a:8"); m.sounds(); m.playAdhan(1, "x", 0, 2); m.sounds(); m.ends(); m.sounds(); m.ends();
+        out("the same with an adhan in between", m.source == 0 && m.last().equals("own8") && m.prefs.later.equals(B3), m.played, m.prefs.later);
+        m = with(B3); m.playSurah(0, 7, 0); m.sounds(); m.fails(); m.onNetworkBack(); m.sounds(); m.ends();
+        out("a surah of a reciter goes on to his next surah", m.last().equals("A/008.mp3") && m.prefs.later.equals(B3), m.played);
+    }
+}

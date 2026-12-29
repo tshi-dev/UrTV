@@ -57,11 +57,14 @@ esac
     got = {}
     for w in ("gone", "there", "maker"):
         (Path(tmp) / "batch").write_text("")
-        subprocess.run(["bash", str(ROOT / "optimize/restore.sh")], env=dict(__import__("os").environ, T=tmp, W=w, PY=str(fake), URTV_RUN_DIR=tmp + "/run", PACKAGE_SETTLE_S="0"), capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["bash", str(ROOT / "optimize/restore.sh")], env=dict(__import__("os").environ, T=tmp, W=w, PY=str(fake), URTV_RUN_DIR=tmp + "/run", PACKAGE_SETTLE_S="0"), capture_output=True, text=True, timeout=120)
+        if w == "maker": unknown = (r.returncode, r.stdout)
         got[w] = (Path(tmp) / "batch").read_text()
     lx = "com.google.android.apps.tv.launcherx"
     check("... run: brought back first and then given Home; a TV that has it, or a maker's own home, gets no such command", 0 <= got["gone"].find("install-existing --user 0 " + lx) < got["gone"].find("add-role-holder --user 0 android.app.role.HOME " + lx)
           and "install-existing" not in got["there"] + got["maker"] and "add-role-holder" in got["there"] and lx not in got["maker"], got)
+
+    check("R-1583: ... run: no home of the TV's own is known: said, exit 1, and never called restored", unknown[0] == 1 and "could not tell which app" in unknown[1] and "Restored." not in unknown[1], unknown)
 
 # 1b (R-1384): the net under the TV (the rescue's own screen, the safety switch of the last home switch) goes only after the TV's own home is on, holds Home and is on the screen
 with tempfile.TemporaryDirectory() as tmp:
@@ -71,19 +74,22 @@ shift 2
 lx=com.google.android.apps.tv.launcherx
 one() { echo "$1" >> "$T/log"
   case "$1" in
+    "echo PIDS;"*) echo PIDS; if [ "$W" = once ]; then [ -e "$T/twice" ] && echo 75 || { echo 71; echo -; }; echo 75; echo 75; touch "$T/twice"; elif [ "$W" = loops ] || [ "$W" = held ]; then echo 71; echo 75; else echo 812; echo 812; fi ;;
+    *"HOME_ON 2>"*) [ "$W" != held ] && [ "$W" != once ] || touch "$T/held" ;;
+    "cmd package resolve-activity"*) [ ! -e "$T/held" ] || echo sa.urtv.rescue/sa.urtv.home.setup.RescueHome ;;
     "cmd package install-existing"*) [ "$W" = noimage ] || touch "$T/in" ;;
     "pm list packages") echo package:android; echo package:sa.urtv.home; echo package:sa.urtv.rescue; [ ! -e "$T/in" ] || echo package:$lx ;;
     "pm list packages -d") echo package:com.some.off; [ "$W" != staysoff ] || echo package:$lx ;;
     "pm list packages -s -u") echo package:android; echo package:$lx ;;
-    "echo BACK_LIST; "*) echo BACK_LIST; echo BACK_OFF; echo $lx/.home.HomeActivity; echo BACK_HOLDS; [ "$W" = black ] || echo "mResumedActivity: u0 $lx/.home.HomeActivity"; echo BACK_PID; if [ "$W" = loops ]; then echo $RANDOM$RANDOM; else echo 812; fi; echo BACK_END ;;
-    "cmd package query-activities"*) [ "$W" = mute ] || echo "    $lx/.home.HomeActivity"; [ "$W" != stays ] || echo "    sa.urtv.rescue/sa.urtv.home.setup.RescueHome" ;;
+    "echo BACK_LIST; "*) echo BACK_LIST; echo BACK_OFF; echo $lx/.home.HomeActivity; echo BACK_HOLDS; [ "$W" = black ] || [ "$W" = once ] || echo "mResumedActivity: u0 $lx/.home.HomeActivity"; echo BACK_PID; if [ "$W" = loops ] || [ "$W" = held ]; then echo $RANDOM$RANDOM; else echo 812; fi; echo BACK_END ;;
+    "cmd package query-activities"*) [ "$W" = mute ] || echo "    $lx/.home.HomeActivity"; [ "$W" != stays ] && [ ! -e "$T/held" ] || echo "    sa.urtv.rescue/sa.urtv.home.setup.RescueHome" ;;
   esac; }
 if [ "$1" = --batch ]; then while IFS= read -r l; do one "$l"; done; else one "$1"; fi
 """, encoding="utf-8"); fake.chmod(0o755)
     (Path(tmp) / "bin").mkdir(); (Path(tmp) / "bin/sleep").write_text("#!/bin/sh\n"); (Path(tmp) / "bin/sleep").chmod(0o755)
     env, ran = __import__("os").environ, {}
-    for w in ("good", "noimage", "staysoff", "black", "loops", "stays", "mute"):
-        run = Path(tmp) / ("run-" + w); run.mkdir(); (Path(tmp) / "in").unlink(missing_ok=True); (Path(tmp) / "log").write_text("")
+    for w in ("good", "noimage", "staysoff", "black", "loops", "held", "once", "stays", "mute"):
+        run = Path(tmp) / ("run-" + w); run.mkdir(); (Path(tmp) / "in").unlink(missing_ok=True); (Path(tmp) / "held").unlink(missing_ok=True); (Path(tmp) / "log").write_text("")
         (run / "home-switch.json").write_text('{\n  "nonce": "n1",\n  "state": "done",\n  "stock": "com.google.android.apps.tv.launcherx/.home.HomeActivity",\n  "step": "verify"\n}\n')
         r = subprocess.run(["bash", str(ROOT / "optimize/restore.sh")], env=dict(env, T=tmp, W=w, PY=str(fake), URTV_RUN_DIR=str(run), PACKAGE_SETTLE_S="0", PATH=tmp + "/bin:" + env["PATH"]), capture_output=True, text=True, timeout=120)
         ran[w] = (r.returncode, r.stdout, (Path(tmp) / "log").read_text().splitlines())
@@ -97,17 +103,26 @@ if [ "$1" = --batch ]; then while IFS= read -r l; do one "$l"; done; else one "$
     code, out, log = ran["black"]
     check("... it holds Home and nothing of it comes to the screen: said plainly, exit 1, the rescue and the safety switch stay", code == 1 and "Restored." not in out and "did not come to the front" in out and "rescue" in out and not net(log), (code, out, log))
     code, out, log = ran["loops"]
-    check("R-1495: ... in front at every look and another process each time (it ends and is started again without end): not restored, the rescue and the safety switch stay", code == 1 and "Restored." not in out and "did not come to the front" in out and not net(log), (code, out, log))
+    check("R-1495: ... in front at every look and another process each time (it ends and is started again without end): not restored, the rescue and the safety switch stay", code == 1 and "Restored." not in out and "did not come to the front" in out and not [x for x in net(log) if "HOME_ON" not in x] and not any("force-stop" in x for x in log), (code, out, log))   # (R-1499: the rescue's screen is asked for there; a rescue that does not answer changes nothing)
+    code, out, log = ran["held"]
+    at = [next((i for i, x in enumerate(log) if w in x), -1) for w in ("HOME_ON", "android.app.role.HOME sa.urtv.rescue", "am force-stop com.google.android.apps.tv.launcherx", "home_ok.n1")]
+    check("R-1499: ... with the rescue app there: its screen is turned on, Home goes to it, that home is ended (never turned off), and the safety switch, which would open it again, goes last; not restored",
+          code == 1 and "Restored." not in out and "crashes at its start" in out and -1 not in at and at == sorted(at) and not any("disable" in x or "HOME_OFF" in x for x in log), (code, out, log))
+    check("R-1583: ... and after that nothing says that the safety switch stays armed; where the rescue did not take Home it does", "stays so" not in out and "(if any) stay" not in out and "safety switch" in out
+          and all("stays so" in ran[w][1] and "(if any) stay" in ran[w][1] for w in ("black", "loops")), out)
+    code, out, log = ran["once"]
+    check("R-1578: ... its process was another one once and lives since: that is no loop: looked at twice, never stopped, Home stays with it",
+          code == 1 and "crashes at its start" not in out and sum(x.startswith("echo PIDS") for x in log) == 2 and not any("force-stop" in x or "HOME_ON" in x or "HOME sa.urtv.rescue" in x for x in log), (code, out, log))
     said = "it was not confirmed that the rescue app's own screen is off"
     check("R-1496: ... the rescue's screen is read back: still on, or the TV does not list its homes: said; off: nothing is said", said in ran["stays"][1] and said in ran["mute"][1] and said not in ran["good"][1], (ran["stays"], ran["mute"]))
 sw, eng, ra = read(SETUP / "HomeSwitch.java"), read(SETUP / "SetupEngine.java"), read(ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/RescueActivity.java")
 mv = part(sw, "private boolean move(Seen s, String stock, String holder, boolean helpers) throws IOException {")
 check("... on the TV: the give-back takes the rescue's screen away only where Home was read back AND that home stands on the screen (R-1461), also when somebody chose another meanwhile",
       "RescueHome.DISARM" not in mv and mv.count("return aside()") == 1 and "if (f == Front.THERE) return aside() || pending(back);" in mv and mv.count("f = has ? stands(back) : Front.OTHER") == 2
-      and "return n == Now.THEIRS && aside(pkg(e.resolveHome()), stockPkg);" in mv and mv.count("aside(") == 3 and "if (at == Front.LOOPS) return loops(s, pkg(h));\n            if (pkg(h).equals(unseen(store)) && !(at == Front.THERE && aside())) return false;" in mv and "boolean there = stands(theirs) == Front.THERE;\n        if (there && aside() || !there && !theirs.equals(stockPkg)) return true;" in sw
+      and "return n == Now.THEIRS && aside(pkg(e.resolveHome()), stockPkg);" in mv and mv.count("aside(") == 3 and "if (at == Front.LOOPS || at != Front.THERE && ends(pkg(h))) return loops(s, pkg(h));\n            if (pkg(h).equals(unseen(store)) && !(at == Front.THERE && aside())) return false;" in mv and "boolean there = stands(theirs) == Front.THERE;\n        if (there && aside() || !there && !theirs.equals(stockPkg)) return true;" in sw
       and "private boolean aside() throws IOException { e.run(RescueHome.DISARM); return gone(); }" in sw and sw.count("RescueHome.DISARM") == 1)
-check("... the two repairs of an old switch never take it away (R-1472): the engine itself does so only where the alias did not arm", eng.count("RescueHome.DISARM") == 1 and "if (!RescueHome.armed(text(RescueHome.HOMES))) { sh.run(RescueHome.DISARM);" in eng)
-check("... the rescue app: its own screen goes only after the TV's home was seen on the screen, and it says so when it was not", 0 < ra.find("RescuePlan.opened(p.home,") < ra.find("if (opened) {") < ra.find("COMPONENT_ENABLED_STATE_DISABLED") and "RescuePlan.NOT_SEEN" in ra)
+check("... the two repairs of an old switch never take it away (R-1472): the engine itself does so only where the alias did not arm", eng.count("RescueHome.DISARM") == 1 and "if (!RescueHome.armed(text(RescueHome.HOMES))) { if (!net) sh.run(RescueHome.DISARM);" in eng)   # R-1580: and only one that this step turned on
+check("... the rescue app: its own screen goes only after the TV's home was seen on the screen, and it says so when it was not", 0 < ra.find("RescuePlan.opened(p.home,") < ra.find("if (opened) {") < ra.find("COMPONENT_ENABLED_STATE_DISABLED") and "RescuePlan.notSeen(net)" in ra)
 
 # 2: the TV that takes Home back at its start
 back = part(hook, "public static int homeBack(Context c) {")

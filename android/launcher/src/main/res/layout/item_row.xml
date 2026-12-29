@@ -27,7 +27,7 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -36,7 +36,7 @@
             android:textColor="@color/sand"
             android:textSize="20sp" />
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/detail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

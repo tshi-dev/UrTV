@@ -1,13 +1,17 @@
 package sa.urtv.home;
 
 import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -15,93 +19,117 @@ import android.widget.TextView;
 import sa.urtv.home.tilawah.NowPlaying;
 
 /**
- * «يُتلى الآن»: the card at the right end of the pills row while a surah or a station is on. HEIGHT tall, 10 dp more than a pill, hanging
- * 5 dp above and below the row (MainActivity's negative margins), so the pills keep their places; a play/pause mark, the surah or station
- * on its first line at a pill's name size (14 sp) and who recites it (and the sleep timer) on its second (12 sp); a long name ends in «…»,
- * the size never shrinks. Measured in Thmanyah: «سورة الشعراء» 73 dp, the longest station 169 dp, the longest reciter with a timer 184
- * dp: LINE_MAX holds them, and the card is then at most 250 dp wide, no wider than the old one at its widest real text (252). The
- * focused hint (262 dp) gets HINT_MAX: a focused card means no pill is open, so the row is still narrower than before at its widest.
- * It takes the focus like a pill; then the second line says what the keys do. MainActivity binds it from NowPlaying and does the keys.
+ * «يُتلى الآن»: the bubble beside the top row's bar while a surah or a station is on (R-1515, the owner's yes on Team-Runs/urtv-44/beta3/bubble/both.png). ONE line: the mark
+ * (pause while it plays, play while it is paused) and the surah or station; while something loads or failed, that note stands in the title's place; the minutes of a sleep timer
+ * stand after it and are never cut, a long title ends in «…». As tall as a pill in the row, and PillBar draws its panel with the bar's own glass, height and corners
+ * (PillBar.bubble), so the two are always one size; focused it is the solid block a focused button of the bar is, in the same size. No help text on the screen: a screen
+ * reader hears the whole sentence, and what the keys do as the hint. MainActivity binds it from NowPlaying and does the keys.
  */
 final class NowCard extends LinearLayout {
-    private static final int ON = 0xE6FFFFFF, FOCUSED = 0xFF111111, GOLD = 0xFFD4AF6A, DIM = 0xFFC6BBA4;
-    /** dp: the card's height (a pill is Pill.HEIGHT, 30), and how wide a line may be before it ends in «…» */
-    static final int HEIGHT = 44, LINE_MAX = 200, HINT_MAX = 270;
-    /** sp: the first line as a pill's name, the second smaller */
-    static final float TITLE_SP = 14, SUB_SP = 12;
+    /** dp: the room at each end, the mark, the gap after it, the gap before the timer, and how wide the words (title, gap and timer) may be: the longest station is 169 (at letters of 1.0; with the TV's larger letters as much wider, where there is room) */
+    static final int PAD = 12, MARK = 13, GAP = 8, LINE_MAX = 197;
+    /** sp: the title as a pill's name, the timer a little smaller */
+    static final float TITLE_SP = 14, TIMER_SP = 12;
 
-    private final GradientDrawable bg = new GradientDrawable();
+    private final GradientDrawable solid = new GradientDrawable();
     private final Drawable play, pause;
     private final ImageView mark;
-    private final TextView title, sub;
-    private String subText = "", hintText = "";
+    private final TextView title, timer;
+    private final float d;
+    private GlassStyle.Look look = GlassStyle.DARK;
+    private String keys = "";
     private boolean playing;
+    private int most = Integer.MAX_VALUE;   // px: what PillBar has room for
 
     NowCard(Context c, Typeface strong, Typeface plain, Drawable playIcon, Drawable pauseIcon) {
         super(c);
-        float d = c.getResources().getDisplayMetrics().density;
+        d = c.getResources().getDisplayMetrics().density;
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
         setFocusable(true);
-        setPadding(Math.round(12 * d), 0, Math.round(14 * d), 0);
-        bg.setCornerRadius(HEIGHT / 2f * d);
-        bg.setColor(0x66000000);
-        setBackground(bg);
-
+        setPadding(px(PAD), 0, px(PAD), 0);
         play = playIcon.mutate();
         pause = pauseIcon.mutate();
         mark = new ImageView(c);
-        addView(mark, new LayoutParams(Math.round(16 * d), Math.round(16 * d)));
-
-        LinearLayout words = new LinearLayout(c);
-        words.setOrientation(VERTICAL);
-        title = line(c, strong, TITLE_SP, d);
-        sub = line(c, plain, SUB_SP, d);
-        words.addView(title, new LayoutParams(-2, -2));
-        LayoutParams sp = new LayoutParams(-2, -2);
-        sp.setMargins(0, Math.round(2 * d), 0, 0);
-        words.addView(sub, sp);
-        LayoutParams wp = new LayoutParams(-2, -2);
-        wp.setMargins(0, 0, Math.round(8 * d), 0);   // the gap to the mark, on the words' right
-        addView(words, wp);
-        paint(false);
+        addView(mark, new LayoutParams(px(MARK), px(MARK)));
+        title = line(c, strong, TITLE_SP);
+        timer = line(c, plain, TIMER_SP);
+        paint();
     }
 
-    private static TextView line(Context c, Typeface face, float sp, float d) {
+    private TextView line(Context c, Typeface face, float sp) {
         TextView t = new TextView(c);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTypeface(face);
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setIncludeFontPadding(false);
-        t.setMaxWidth(Math.round(LINE_MAX * d));   // the row stays clear of the greeting block at the right (see MainActivity)
-        t.setGravity(Dir.start());
+        t.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
+        LayoutParams p = new LayoutParams(-2, -1);   // as tall as the bubble: the dots under a last ي are not cut
+        p.setMarginStart(px(GAP));
+        addView(t, p);
         return t;
     }
 
-    /** what the card says now (MainActivity, on a change and once a minute for the sleep timer) */
+    /** what it says now (MainActivity, on a change and once a minute for the sleep timer) */
     void bind(NowPlaying.State s) {
         playing = s.playing;
-        title.setText(Digits.of(s.title));
-        subText = Digits.of(s.sub);
-        hintText = Digits.of(s.hint);
+        set(title, Digits.of(s.line()));
+        set(timer, Digits.of(s.timer));
+        timer.setVisibility(s.timer.isEmpty() ? GONE : VISIBLE);
+        keys = Digits.of(s.hint);
         setContentDescription(Digits.of(S.t("يُتلى الآن، %s، %s", s.title, s.sub)));
-        paint(hasFocus());
+        paint();
+    }
+
+    private static void set(TextView t, String s) { if (!s.contentEquals(t.getText())) t.setText(s); }
+
+    @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(info);
+        info.setHintText(keys);
+    }
+
+    /** the most px the whole bubble may be wide now (PillBar.onMeasure) */
+    void most(int px) { most = px; }
+
+    /** the timer whole, the title in what is left of the line */
+    @Override protected void onMeasure(int w, int h) {
+        int words = Math.min(px(LINE_MAX * Math.max(1f, getResources().getConfiguration().fontScale)), most - 2 * px(PAD) - px(MARK) - px(GAP));
+        if (timer.getVisibility() == VISIBLE) words -= px(GAP) + (int) Math.ceil(timer.getPaint().measureText(timer.getText().toString()));
+        words = Math.max(0, words);
+        if (title.getMaxWidth() != words) title.setMaxWidth(words);
+        super.onMeasure(w, h);
     }
 
     @Override protected void onFocusChanged(boolean gained, int direction, Rect previouslyFocusedRect) {
         super.onFocusChanged(gained, direction, previouslyFocusedRect);
-        paint(gained);
+        paint();
     }
 
-    private void paint(boolean focused) {
-        bg.setColor(focused ? 0xF2FFFFFF : 0x66000000);
-        title.setTextColor(focused ? FOCUSED : ON);
-        sub.setTextColor(focused ? FOCUSED : DIM);
-        sub.setMaxWidth(Math.round((focused ? HINT_MAX : LINE_MAX) * getResources().getDisplayMetrics().density));
-        sub.setText(focused ? hintText : subText);   // the keys, while it has the focus
-        Drawable icon = playing ? pause : play;   // the mark says what OK does: pause while it plays, play while it is paused
-        icon.setTint(focused ? FOCUSED : GOLD);
-        mark.setImageDrawable(icon);
+    /** the colours of the bar's buttons now, and theirs only (Pill.look) */
+    void look(GlassStyle.Look l) {
+        if (l == null) return;
+        look = l;
+        paint();
     }
+
+    private void paint() {
+        boolean f = hasFocus();
+        Pill.block(solid, look, f, d);
+        title.setTextColor(f ? look.onFocus : look.text);
+        timer.setTextColor(f ? look.onFocus : look.text);
+        Drawable icon = playing ? pause : play;   // the mark says what OK does
+        icon.setTint(f ? look.onFocus : look.text);
+        mark.setImageDrawable(icon);
+        if (getParent() instanceof View) ((View) getParent()).invalidate();   // its panel is drawn there
+    }
+
+    /** the focused block, in the very box the bar's glass has at rest (PillBar.bubble) */
+    void block(Canvas c, RectF r, float radius) {
+        solid.setCornerRadius(radius);
+        solid.setBounds(Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom));
+        solid.draw(c);
+    }
+
+    private int px(float v) { return Math.round(v * d); }
 }

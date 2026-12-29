@@ -54,8 +54,8 @@ if shutil.which("javac"):
     bad = [c for c in couch if c[1] <= 12 and not (c[3] >= 0 and c[3] + c[4] <= 1920 and c[5] >= 20 and c[8] >= 0 and c[6] * 1.16 / 2 + c[8] + 4 <= 78)]
     check("«كنبة»: at every place the icons stand in the same tray with a gap, and the focused one with its ring stays inside it", not bad, bad[:3])
     tv = {r[0]: num(r[1:]) for r in get("tvos")}
-    check("«tvOS»: whole tiles from edge to edge at every place, the focused one inside its tray and off the next", tv["usual"][:4] == [6, 240, 36, 28] and
-          all(abs(2 * t[5] + 2 * t[4] + t[0] * t[1] + (t[0] - 1) * t[2] - 1920) <= 5 and t[1] * .6 * t[7] <= t[6] and t[1] * t[7] <= t[1] + t[2] and abs(2 * t[3] + t[1] * .6 - t[6]) < 1.1 for t in tv.values()), tv)
+    check("«tvOS»: whole tiles from edge to edge at every place, the focused one inside its tray and off the next", tv["usual"][:4] == [9, 148, 36, 26] and
+          all(abs(2 * t[5] + 2 * t[4] + t[0] * t[1] + (t[0] - 1) * t[2] - 1920) <= 5 and t[1] * t[7] <= t[6] and t[1] * t[7] <= t[1] + t[2] and abs(2 * t[3] + t[1] - t[6]) < 1.1 for t in tv.values()), tv)
 
 prefs, s = read(A / "Prefs.java"), {k: read(p / "S.java") for k, p in (("app", A), ("home", H))}
 check("R-1250: nothing is sent, and no context is made, at «المعتاد»", '(SitSize.USUAL.equals(sit()) ? "" : "&sit=" + sit())' in prefs and "if (f == now.fontScale) return c;" in read(H / "SitSize.java"))
@@ -69,7 +69,7 @@ check("R-1254: the largest letters have their room: the names under the pictures
 check("R-1256: the name under a «كنبة» icon gets its whole box, also when that was asked for inside a layout pass", "if (zoomName.getWidth() != zoomName.getLayoutParams().width) zoomName.requestLayout();" in read(H / "MainActivity.java"))
 check("R-1255: a picture the strip has passed is not drawn over the rows, and is there again when the focus is", "setAlpha(i < off ? 0f : 1f)" in page and "for (View t : tileViews) t.setAlpha(1f);" in page)
 cell = read(H / "MainActivity.java").split("LayoutParams dockCell(int i, int n, int favs, String way) {", 1)[1].split("\n    }", 1)[0]
-check("R-1326: an icon of «كنبة» is as wide as its tray is measured for", "couch != null && FavBar.ICONS.equals(way) ? bar(CouchPlan.icon()) : FavBar.cellW(" in cell)
+check("R-1326: an icon of «كنبة» is as wide as its tray is measured for", "couch != null && FavBar.ICONS.equals(way) ? bar(i < n - ownTiles() ? couch.room.cell() : couch.room.icon()) : FavBar.cellW(" in cell and "int cell() { return wide ? Math.round(icon() * 16 / 9f) : icon(); }" in read(H / "RoomPlan.java"))
 check("R-1326: «كل التطبيقات» grows its icons with the seat, and a page in a process of its own reads the seat again with the language",
       "dp(56 * SitSize.things(S.sit()))" in read(H / "AllAppsActivity.java") and 'sit = SitSize.of(sp.getString("sit", null));' in read(H / "S.java").split("void reread(", 1)[1].split("\n    }", 1)[0])
 sh, mv, rc, bk = read("optimize/saver.sh"), read("optimize/settings_move.py"), read(A / "SaverReceiver.java"), read(H / "BackupRule.java")

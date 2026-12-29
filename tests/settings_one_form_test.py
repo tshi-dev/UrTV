@@ -24,7 +24,7 @@ def check(name, ok, detail=""):
 st = (APP / "SettingsActivity.java").read_text(encoding="utf-8")
 prefs = (APP / "Prefs.java").read_text(encoding="utf-8")
 check("4.4 beta 2: «شكل شاشة الإعدادات» is its own setting, «أزرار» (4.3.2) unless the TV showed the couch screen before the update (it keeps what it shows)",
-      'static final String[] SETTINGS_STYLES = {"buttons", "couch", "tvos"};' in prefs and 'static final String[] SETTINGS_STYLE_NAMES = {"أزرار", "كنبة", "tvOS"};' in prefs
+      'static final String[] SETTINGS_STYLES = {"buttons", "couch", "tvos"};' in prefs and 'static final String[] SETTINGS_STYLE_NAMES = {"أزرار", OneLook.NAME, "قائمة وصورة"};' in prefs
       and 'v = couchOn() || sp.getBoolean("uiOneForm", false) || SIDE_FOR_NEW_SETUPS && FreshInstall.is(ctx) ? "couch" : "buttons";' in prefs and "static final boolean SIDE_FOR_NEW_SETUPS = true;" in prefs and 'e.putString("settingsStyleBefore", "buttons");' in prefs
       and 'classic = !"couch".equals(prefs.settingsStyle());' in st and 'row("شكل شاشة الإعدادات", Prefs.settingsStyleLabel(prefs.settingsStyle())' in st)
 check("only existing styles are offered (no dead option), from the one list the row, the command and the check read",
@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as tmp:
                          check=True, capture_output=True).stdout.decode("utf-8")
 rows = [l.split("\t")[1:] for l in out.splitlines() if l.startswith("row\t")]
 tiles = [l.split("\t")[1:] for l in out.splitlines() if l.startswith("tile\t")]
-RENAMED = {"\u2066UrTV\u2069 النظيف": "الوضع البسيط", "قبل ما تحذف التطبيق…": "قبل ما تحذف التطبيق", "حجم شريط tvOS": "حجم الشريط الزجاجي", "صفوف شريط tvOS": "صفوف الشريط الزجاجي",
+RENAMED = {"شكل كنبة": "شكل رَحب", "\u2066UrTV\u2069 النظيف": "الوضع البسيط", "قبل ما تحذف التطبيق…": "قبل ما تحذف التطبيق", "حجم شريط tvOS": "حجم الشريط الزجاجي", "صفوف شريط tvOS": "صفوف الشريط الزجاجي",
            "الأسواق": "أسواق الشريط", "عرض الأسواق": "السعر أو الاتجاه", "خلّ UrTV هي الشاشة الرئيسية": "إعداد تلفزيوني"}   # R-836 no name ends in dots; 4.4 one simple mode: the row has another name (and is the first of all)
 hub = (APP / "SettingsHub.java").read_text(encoding="utf-8")
 lost = [r[0] for r in rows if r[2] == "null" and f'{{"{RENAMED.get(r[0])}", ' not in hub]

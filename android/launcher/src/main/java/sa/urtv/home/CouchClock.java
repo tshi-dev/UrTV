@@ -48,13 +48,13 @@ final class CouchClock {
 
     /**
      * Off the UI thread. {@code glass}: the scene's blurred copy (any size, the whole screen; null: plain white); {@code pale}: a pale scene, dark digits;
-     * {@code lift}: how much a bright sky asks for (CouchPlan.sky); {@code top}: the digits' top (px of 1080); {@code cut}: null when no scenery reaches them. Null when there is no memory for it.
+     * {@code lift}: how much a bright sky asks for (CouchPlan.sky); {@code top}: the digits' top (px of 1080); {@code cut}: null when no scenery reaches them; {@code natural}: digits(). Null when there is no memory for it.
      */
-    static Art draw(String time, Typeface face, Bitmap glass, boolean pale, int tint, float lift, int top, Cut cut, int w, int h, boolean night, int aside) {
+    static Art draw(String time, Typeface face, Bitmap glass, boolean pale, int tint, float lift, int top, Cut cut, int w, int h, boolean night, int aside, boolean natural) {
         if (HandsPlan.is(time)) return hands(time, face, pale || lift <= 0f ? 0 : CouchPlan.alpha(CouchPlan.dim(lift), tint), w, h, night, aside);
         try {
-            float k = h / 1080f;
-            Path digits = digits(time, face, k);
+            float k = h / 1080f, high = natural ? CouchPlan.NATURAL : CouchPlan.DIGIT;
+            Path digits = digits(time, face, k, natural);
             RectF b = new RectF();
             digits.computeBounds(b, true);
             if (b.isEmpty()) return null;
@@ -77,7 +77,7 @@ final class CouchClock {
             c.restore();
             p.setMaskFilter(null);
             p.setColor(0xFFFFFFFF);
-            if (night) p.setColor(NightPics.INK); else p.setShader(fill(glass, pale, lift, r.top, top * k + CouchPlan.DIGIT * k, w, h));
+            if (night) p.setColor(NightPics.INK); else p.setShader(fill(glass, pale, lift, r.top, top * k + high * k, w, h));
             c.drawPath(digits, p);
             p.setShader(null);
             p.setStyle(Paint.Style.STROKE);
@@ -177,9 +177,9 @@ final class CouchClock {
 
     /**
      * The digits' own outlines, one beside the other, the top of ٨ (or 8) at y 0 and DIGIT high whatever the font: the same size at every minute, so the digits
-     * never grow or shrink from one to the next. Outlines, not text: Android measures large text a few px off and spaces Arabic digits as it likes.
+     * never grow or shrink from one to the next; {@code natural} (R-1561): CouchPlan.NATURAL high and as wide as the letters are, one scale both ways. Outlines, not text: Android measures large text a few px off and spaces Arabic digits as it likes.
      */
-    static Path digits(String time, Typeface face, float k) {
+    static Path digits(String time, Typeface face, float k, boolean natural) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.LINEAR_TEXT_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         p.setTypeface(face);
         p.setTextSize(200);
@@ -188,7 +188,7 @@ final class CouchClock {
         p.getTextPath(time.matches(".*[0-9].*") ? "8" : "٨", 0, 1, 0, 0, one);
         one.computeBounds(b, true);
         if (b.isEmpty()) return all;
-        float tall = CouchPlan.DIGIT * k / b.height(), wide = tall / CouchPlan.TALL, x = 0, foot = -b.top;
+        float tall = (natural ? CouchPlan.NATURAL : CouchPlan.DIGIT) * k / b.height(), wide = natural ? tall : tall / CouchPlan.TALL, x = 0, foot = -b.top;
         for (int i = 0; i < time.length(); i++) {
             one.reset();
             p.getTextPath(time, i, i + 1, x, foot, one);

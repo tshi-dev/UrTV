@@ -120,15 +120,14 @@ final class HomeSwitch {
     boolean back(Seen s, String stock, String holder, boolean helpers) throws IOException {
         stockShut = false;
         try (java.io.Closeable l = store.lock("home", LOCK_MS)) {
-            if (l == null || !move(s, stock, holder, helpers)) return false;
+            if (l == null || !move(s, stock, holder, helpers)) return false; seenNow();
             if (String.valueOf(store.get(GIVING)).startsWith("1")) {
                 e.sleep(LANDS_MS);
                 boolean late = !settled(String.valueOf(store.get(GIVING)), store.clock());   // asked BEFORE Home is read back: one that ends after this is not covered by that look
-                if (!move(s, stock, holder, helpers)) return false;
+                if (!move(s, stock, holder, helpers)) return false; seenNow();
                 if (late) return false;   // a command over the add-on was cut and may still land. The stock home is back, the mark, the debt and its alarm stay until it no longer can
                 store.put(GIVING, "");
             }
-            seenNow();
             e.restored();
             return true;
         }
@@ -160,7 +159,7 @@ final class HomeSwitch {
                 if (SetupEngine.SELF.equals(e.roleNow())) return false;   // read back: with the role still ours the next start may open ours again
             }
             Front at = stands(pkg(h));
-            if (at == Front.LOOPS) return loops(s, pkg(h));
+            if (at == Front.LOOPS || at != Front.THERE && ends(pkg(h))) return loops(s, pkg(h));
             if (pkg(h).equals(unseen(store)) && !(at == Front.THERE && aside())) return false;   // R-1471
             return !off.contains(stockPkg);
         }
@@ -170,11 +169,15 @@ final class HomeSwitch {
         if (off.contains(back) || !pkg(h).equals(back) && !e.opens(back, stock) && !(e.returned(back) && e.opens(back, stock))) {   // R-1444: removed for the user: brought back, then looked for again
             stockShut = true; return false; }
         String[] cmds = {"cmd role add-role-holder --user 0 android.app.role.HOME " + back, back.equals(stockPkg) ? "cmd package set-home-activity --user 0 " + SetupEngine.q(stock) : null};
+        String was = unseen(store);
+        store.put(UNSEEN, back + "\n");   // R-1579: written before the first command: a power cut after it leaves a home that nobody has seen stand
+        boolean sent = false;
         for (String c : cmds) {
             if (c == null) continue;
             Now n = now(s, back);
-            if (n != Now.AS_SEEN) return n == Now.THEIRS && aside(pkg(e.resolveHome()), stockPkg);
+            if (n != Now.AS_SEEN) { unmark(sent, back, was); return n == Now.THEIRS && aside(pkg(e.resolveHome()), stockPkg); }
             e.run(c);
+            sent = true;
         }
         if (stockPkg.equals(SetupEngine.LAUNCHERX)) e.run("cmd notification allow_listener " + SetupEngine.NOTIFICATION_LISTENER);
         for (int i = 0; ; i++) {
@@ -190,16 +193,30 @@ final class HomeSwitch {
             // R-1461: Home names it and something else is on the screen each time: it does not open (or ends at once). Not a home that works: nothing that keeps this TV safe goes
             // R-1471: the TV does not say what is in front: Home stays with it, and nothing brings ours back, but it is not confirmed: the later tries look again
             if (i == 3) {
-                if (f == Front.LOOPS) return loops(s, back);
-                if (has) store.put(UNSEEN, back + "\n");
+                if (f == Front.LOOPS || has && ends(back)) return loops(s, back);   // R-1499: it may be missed on the screen each time and still be started again without end
+                if (has) store.put(UNSEEN, back + "\n"); else unmark(true, back, was);
                 if (has && f == Front.UNSAID) e.unwanted();
                 return false;
             }
         }
     }
 
+    /** R-1579: {@code back} did not get Home: the mark says again what it said before. It has it, or the TV does not say: the mark stays */
+    private void unmark(boolean sent, String back, String was) throws IOException {
+        String h = pkg(e.resolveHome());
+        if (!sent || !h.isEmpty() && !h.equals(back)) store.put(UNSEEN, was.isEmpty() ? "" : was + "\n");
+    }
+
     /** 4.4 (R7), R-1384, R-1461: a home that is not ours holds Home, was seen in front and stayed there: only now the rescue's own screen is not needed */
     private boolean aside() throws IOException { e.run(RescueHome.DISARM); return gone(); }
+
+    /** R-1528: the factory step turned the rescue's screen on and then turned nothing off: it goes again. Only where the switch is over and no home of the TV waits to be seen: else it stays */
+    void unarm() throws IOException {
+        try (java.io.Closeable l = store.lock("home", LOCK_MS)) {
+            if (l == null || !unseen(store).isEmpty() || "switching".equals(e.journal("state")) || String.valueOf(store.get(GIVING)).startsWith("1") || !pkg(e.resolveHome()).equals(SetupEngine.SELF) && !SetupEngine.realHome(e.resolveHome())) return;
+            aside();
+        }
+    }
 
     /** R-1487: read back: the rescue's screen no longer answers Home. A TV that does not say: only where the rescue app is not there at all */
     private boolean gone() throws IOException {
@@ -225,20 +242,32 @@ final class HomeSwitch {
         return false;
     }
 
-    /** R-1495: this home ends and Android starts it again without end (it does that with the home that holds Home), and no other screen comes up. Written down, and Home goes to the rescue's screen where that is on: the one screen that then comes up. Never done */
+    /**
+     * R-1495, R-1499: this home ends and Android starts it again without end, and no other screen comes up. Written down, Home goes to the rescue's screen (turned on first where it was not),
+     * and the home is ended: read back, and done again when it still runs. It stays on, nothing of it is cleared. Never done
+     */
     private boolean loops(Seen s, String theirs) throws IOException {
         pending(theirs);
-        if (RescueHome.armed(e.run(RescueHome.HOMES).output)) {
-            for (String c : new String[] {"cmd role add-role-holder --user 0 android.app.role.HOME " + RescueHome.PKG, "cmd package set-home-activity --user 0 " + SetupEngine.q(RescueHome.ALIAS)}) {
+        if (!RescueHome.armed(e.run(RescueHome.HOMES).output)) e.run(RescueHome.ARM);
+        if (!RescueHome.armed(e.run(RescueHome.HOMES).output)) return false;   // no rescue app here: there is no other screen to give Home to
+        for (int i = 0; i < 3; i++) {
+            for (String c : RescueHome.hold(theirs)) {
                 if (now(s, theirs) != Now.AS_SEEN) return false;
                 e.run(c);
             }
-            e.run("input keyevent KEYCODE_HOME");   // Android asks anew who the home is
+            if (!ends(theirs)) return false;
         }
         return false;
     }
 
-    /** what is on the screen: THERE, and still there a moment later, in the same process; LOOPS: there at both looks, and it ended in between; OTHER; UNSAID: the TV did not say (nothing in front, or a TV whose window cannot be read) */
+    /** nobody presses anything, and it runs in another process again and again. {@code seen}: the looks before this */
+    private boolean ends(String pkg, String... seen) throws IOException {
+        java.util.List<String> pids = new java.util.ArrayList<>(java.util.Arrays.asList(seen));
+        while (RescueHome.more(pids)) { e.sleep(RescueHome.LOOK_MS); pids.add(e.run(RescueHome.pid(pkg)).output); }
+        return RescueHome.ends(pids);
+    }
+
+    /** what is on the screen: THERE, and still there a moment later, in the same process; LOOPS: there at both looks, and it ends again and again; OTHER; UNSAID: the TV did not say (nothing in front, or a TV whose window cannot be read) */
     enum Front { THERE, LOOPS, OTHER, UNSAID }
     static final int STAYS_MS = 4000;
 
@@ -249,7 +278,12 @@ final class HomeSwitch {
         String pid = e.run(RescueHome.pid(pkg)).output.trim();
         e.sleep(STAYS_MS);
         f = front(pkg);
-        return f == Front.THERE && !pid.equals(e.run(RescueHome.pid(pkg)).output.trim()) ? Front.LOOPS : f;   // (a TV that names no process says the same nothing twice)
+        if (f != Front.THERE) return f;
+        String then = e.run(RescueHome.pid(pkg)).output.trim();
+        if (!pid.isEmpty() && pid.equals(then)) return f;
+        if (ends(pkg, pid, then)) return Front.LOOPS;   // R-1499: no process at both looks: a TV that names none, or a home that dies too fast to be seen
+        // R-1578: another process, once, and it lives since: it works when it is still in front. One that had a process and has none now does not
+        return !pid.isEmpty() && e.run(RescueHome.pid(pkg)).output.trim().isEmpty() ? Front.OTHER : front(pkg);
     }
 
     private Front front(String pkg) throws IOException {

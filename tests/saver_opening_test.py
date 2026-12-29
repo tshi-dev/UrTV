@@ -91,6 +91,16 @@ with tempfile.TemporaryDirectory() as tmp:
     check("OpenClock compiles alone", r.returncode == 0, r.stderr[-500:])
     if r.returncode == 0:
         out = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.OpenClockRun"], input="\n".join(c[1] for c in CASES) + "\n", capture_output=True, text=True).stdout.splitlines()
+        # R-1523: a time wider than the one the page said its place with («10:00 AM» after «9:41 AM») stands inside the page's own margin, not cut at the screen's side
+        WIDE = {"0": .56, "1": .4, "4": .56, "9": .5, ":": .25, "AM": 1.1}
+        def ends(hour, minute):
+            line = "\t".join(["letters", good, hour, minute, "AM", "1920", "1080", " ".join(f"{k}={v}" for k, v in WIDE.items())])
+            got = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.OpenClockRun"], input=line + "\n", capture_output=True, text=True).stdout.strip().split(";")
+            first, last = got[0].split(","), got[-1].split(",")
+            return float(first[1]), float(last[1]) + WIDE[last[0]] * float(last[3])
+        (a, b), (c, d) = ends("10", "40"), ends("9", "41")
+        check("R-1523: the opening's widest English time stands on the page's margin (72 of 1920)", abs(a - 72) < 1 and b < 1848, (a, b))
+        check("a narrower one stands where the page had it", abs((c + d) / 2 - .27958 * 1920) < 1, (c, d))
         for (name, _, want), got in zip(CASES, out + [""] * len(CASES)):
             check(name, got == want, f"{got!r}, wanted {want!r}")
 sys.exit(1 if failed else 0)

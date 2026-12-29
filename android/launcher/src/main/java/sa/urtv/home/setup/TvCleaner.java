@@ -41,7 +41,7 @@ public final class TvCleaner {
     /** when the temporary files of every app were last cleared here; 0: never */
     public static long last(Context c) { return prefs(c).getLong("last", 0); }
 
-    /** the apps the person picked the last time, without the ones removed since; only on this TV (R-1548, R-1550) */
+    /** the apps the person picked the last time, without the ones removed since; only on this TV (R-1548, R-1680) */
     public static List<String> picks(Context c) {
         List<String> kept = TvCleanLast.read(prefs(c).getString("picks", "")), here = new ArrayList<>();
         for (String p : kept) try { c.getPackageManager().getApplicationInfo(p, PackageManager.MATCH_DISABLED_COMPONENTS); here.add(p); } catch (PackageManager.NameNotFoundException gone) { }   // removed since: dropped
@@ -182,7 +182,7 @@ public final class TvCleaner {
         return d;
     }
 
-    /** «الكل» (R-1551); kept as «all», never as picks */
+    /** «الكل» (R-1681); kept as «all», never as picks */
     public static Done closeAll(Context c) {
         Done d = clean(c, false, null, true);
         if (d.sorry.isEmpty() && d.closed >= 0) prefs(c).edit().putString("how", TvCleanLast.ALL).apply();

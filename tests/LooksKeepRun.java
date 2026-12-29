@@ -88,7 +88,7 @@ public final class LooksKeepRun {
       String at = (older == 1 ? "an older file " : "a file ") + "of " + on + ", then " + to;
       Prefs p = fill(sp, c, home); p.preset(); String want = home(p); p.setPreset(on); String then = text(sp), look = home(p);
       p = fill(sp, c); is(at + ": taken", SettingsCopy.applyBackup(c, sa.urtv.home.LooksBackupRun.copy(then, text(sp), older == 1)) > 0, true);
-      p = new Prefs(c); is(at + ": the look it was made with", p.preset() + " " + home(p), on + " " + look);
+      p = new Prefs(c); is(at + ": the look it was made with", p.preset() + " " + home(p), OneLook.now(on) + " " + look);
       p.setPreset(to); p.setPreset("tv");
       if (older == 0) is(at + " and back", home(p), want);
       else is(at + " and back: the usual home, never the look's own", p.homeLayout() + " " + p.homeBg() + " " + p.homeClock() + " " + Prefs.appsWay(p.appsStyle()), "classic photos plain tiles");

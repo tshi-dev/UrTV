@@ -286,6 +286,7 @@
 بث مباشر	Live
 جاري التحميل…	Loading…
 %s، نوم %s د	%s, sleep %s min
+نوم %s د	sleep %s min
 اختيار: إيقاف/تشغيل، مطولًا: فتح	OK: pause/play, hold: open
 اختيار: تشغيل، رجوع: إغلاق، مطولًا: فتح	OK: play, Back: close, hold: open
 اختيار: إيقاف/تشغيل، يمين/يسار: السورة، مطولًا: فتح	OK: pause/play, left/right: surah, hold: open
@@ -351,6 +352,7 @@
 فتح شاشة السماح	Open the permission screen
 جاري التحقق…	Checking…
 ننزّل التحديث ونتأكد منه…	Downloading and checking the update…
+الإنترنت ضعيف، ونكمّل من حيث وقفنا	Weak internet, going on from where it stopped
 أكّد التثبيت على شاشة أندرويد بالريموت.	Confirm the install on Android’s screen with the remote.
 اعرض شاشة التثبيت	Show the install screen
 ما تم التحديث	The update didn’t finish
@@ -361,6 +363,8 @@
 فيه نسخة أحدث من اللي عندك	A newer version than yours is ready
 أندرويد بيسألك عن كل تطبيق. وافق كل مرة وانتظر لين ترجع الشاشة.	Android asks about each app. Agree every time and wait until the screen comes back.
 باقي ما تحدّث: %s	Still to update: %s
+%s من %s: %s	%s of %s: %s
+إذا سألك أندرويد، وافق وانتظر.	If Android asks you, agree and wait.
 تلفزيونك على آخر نسخة، وهذا بس يلحقها. إعداداتك تبقى مثل ما هي.	Your TV has the newest version; this one only catches up. Your settings stay as they are.
 تطبيق الإنقاذ	The rescue app
 حدّث الحين	Update now
@@ -1062,7 +1066,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 الجديد في %s	New in %s
 اختيار ياخذك له، ورجوع لشاشتك	OK takes you there, Back to your home
 شكل شاشتك	Your look
-سبعة أشكال جاهزة	Seven ready looks
+ستة أشكال جاهزة	Six ready looks
 اختر واحد وتشوف شاشتك فيه قبل ما تثبّته. بطاقاتك وتطبيقاتك تبقى مثل ما هي.	Pick one and see your screen in it before you keep it. Your cards and apps stay as they are.
 ١٣ لعبة جديدة للعائلة	13 new games for the family
 العبوها بالريموت، أو كل واحد من جواله.	Play with the remote, or everyone on their own phone.
@@ -1121,7 +1125,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 بطاقات على الجنب	Cards at the side
 بدون بطاقات	No cards
 اضغط اختيار على الشكل اللي يعجبك	Press OK on the one you like
-هذي الترتيبات لشكل كنبة، وإذا اخترت واحد يصير شكل شاشتك	These belong to the Couch look; choosing one makes it your screen’s look
+هذي الترتيبات لشكل رَحب، وإذا اخترت واحد يصير شكل شاشتك	These belong to the Rahb look; choosing one makes it your screen’s look
 شاشتك الآن	Your screen now
 ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية	Not saved. Update the screensaver app and try again
 بطاقاتك	Your cards
@@ -1200,8 +1204,11 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 مكان فاضي	Empty place
 مثال	example
 المكان %s	Place %s
-فوق وتحت يحرّكها، واختيار يبدّلها بغيرها	Up and down move it, OK changes it for another
-يمين ويسار يحرّكها، واختيار يبدّلها بغيرها	Left and right move it, OK changes it for another
+فوق وتحت يحرّكها، واختيار يثبّتها	Up and down move it, OK puts it down
+يمين ويسار يحرّكها، واختيار يثبّتها	Left and right move it, OK puts it down
+غيّر البطاقة	Change the card
+انقل البطاقة	Move the card
+اضغط اختيار مطوّلًا وتغيّر البطاقة	Hold OK to change the card
 اختيار يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وبدّلها	OK goes to the cards. On your screen, hold OK on a card to change it
 الملعب له بطاقاته هو، وترجع إذا اخترت أي بطاقة هنا	The football look has its own cards. They come back once you choose any card here
 الملعب له بطاقاته هو، واللي تختاره هنا ما يظهر عليه	The football look has its own cards. What you choose here does not show on it
@@ -1690,8 +1697,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 %s مطفي، شغّله من ريموته	%s is off. Turn it on with its remote
 أي زر يخلّيك هنا	Any button keeps you here
 %s ما عاد موجود، فما نفتح شي أول ما يشتغل التلفزيون	%s is no longer here, so nothing opens when the TV starts
-افتحه أول ما يشتغل التلفزيون	Open it when the TV starts
-لا تفتحه أول ما يشتغل التلفزيون	Stop opening it when the TV starts
+يفتح مع التلفزيون	Opens with the TV
+لا يفتح مع التلفزيون	Does not open with the TV
 إذا بدأ التلفزيون من شاشتنا نفتح لك %s	When the TV starts on our home, %s opens by itself
 ما نفتح شي أول ما يشتغل التلفزيون	Nothing opens when the TV starts
 يفتح أول ما يشتغل التلفزيون	Opens when the TV starts
@@ -1926,3 +1933,4 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 يسكّر المفتوح غير يوتيوب ونتفلكس	Closes all but YouTube and Netflix
 نمسح الملفات المؤقتة ونسكّر كل التطبيقات المفتوحة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.	Clears temporary files and closes every open app. You stay signed in, and whatever is playing now is left alone.
 نمسح الملفات المؤقتة ونسكّر التطبيقات المفتوحة غير يوتيوب ونتفلكس. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.	Clears temporary files and closes the open apps, but not YouTube and Netflix. You stay signed in, and whatever is playing now is left alone.
+البطاقات والساعة والشريط	Cards, clock and bar

@@ -26,6 +26,9 @@ final class ConfigSnapshot {
     String homeLayout = "classic", scenePacks = "saudi", sceneStay = "20";
     /** 4.4 «ترتيب الشاشة»: where «كنبة»'s cards are (CouchPlan.PLACES); an older screensaver says nothing: the row, as it was */
     String cardsPlace = CouchPlan.ROW;
+    /** R-1561 «شكل الشاشة»: the choices of the one look in one line (RoomPlan.of); null: an app that has none of them */
+    String room;
+    RoomPlan room() { return RoomPlan.of(room); }
     /** 4.4 «الخلفية» (photos, scenes) and «الساعة» (plain, glass): an older screensaver says nothing: photos and plain, the home as it was */
     String homeBg = "photos", homeClock = "plain", appsStyle = "frame";
     /** 4.5 «زجاجي»: the bar's size (50..150) and rows (1..3), FavBar.glassK and glassRows read them */
@@ -55,7 +58,7 @@ final class ConfigSnapshot {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:^|&)rows=([01])(?:&|$)").matcher(fragment == null ? "" : fragment);
         return m.find() ? "1".equals(m.group(1)) : rowsByLook(homeLayout);
     }
-    static boolean rowsByLook(String layout) { return "couch".equals(layout) || "tvos".equals(layout); }
+    static boolean rowsByLook(String layout) { return RoomPlan.KEY.equals(layout) || RoomPlan.OLD.equals(layout); }
     /** 4.4 «ابدأ بـ» was answered on this TV: the fragment says «&ask=1» until it is (an older screensaver says nothing: no welcome then) */
     boolean startSeen() { return fragment == null || !java.util.regex.Pattern.compile("(?:^|&)ask=1(?:&|$)").matcher(fragment).find(); }
     /** 4.4 beta 2 «تبديل الشكل بدون وميض» (the screensaver's switch, off by default; an older screensaver says nothing: off) */
@@ -108,7 +111,7 @@ final class ConfigSnapshot {
     }
 
     /** The same values, marked as an old copy. */
-    ConfigSnapshot asStale() { ConfigSnapshot c = new ConfigSnapshot(fragment, greetingOn, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, true, placeTicket); c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName; return c; }
+    ConfigSnapshot asStale() { ConfigSnapshot c = new ConfigSnapshot(fragment, greetingOn, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, true, placeTicket); c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.room = room; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName; return c; }
 
     /** 4.4 «صور ليلية» while it is night (NightPics): the same home in its dark light, on our dark photos; never saved */
     ConfigSnapshot atNight() { return withLook(null, "photos", null, null, Look.DARK); }
@@ -120,15 +123,24 @@ final class ConfigSnapshot {
     ConfigSnapshot withLook(String layout, String bg, String clock, String apps, String light) {
         ConfigSnapshot c = with(new ConfigSnapshot(fragment, greetingOn, adhanBarOn, listenPillOn, updateBellOn, light != null ? light : appearance, watchNextOn, look, stale, placeTicket));
         if (layout != null || bg != null || clock != null || apps != null || light != null) c.lookId = "";   // another home than the one kept
-        if (layout != null) c.homeLayout = layout;
+        if (layout != null) { c.homeLayout = layout; oneLook(c); }
         if (bg != null) c.homeBg = bg;
         if (clock != null) c.homeClock = clock;
         if (apps != null) c.appsStyle = apps;
         return c;
     }
 
+    /** R-1561: the look that was «tvOS», from an app of the betas (or kept from one): the one look, with what that one had. The app itself moves its settings once (its OneLook) */
+    private static ConfigSnapshot oneLook(ConfigSnapshot c) {
+        if (!RoomPlan.OLD.equals(c.homeLayout)) return c;
+        c.homeLayout = RoomPlan.KEY;
+        c.cardsPlace = CouchPlan.NONE;
+        c.room = RoomPlan.MOVED;
+        return c;
+    }
+
     /** «ترتيب الشاشة»'s pictures: the same values in «كنبة» with the cards in that place; a copy, never saved */
-    ConfigSnapshot placed(String place) { ConfigSnapshot c = withLook("couch", null, null, null, null); c.cardsPlace = place; return c; }
+    ConfigSnapshot placed(String place) { ConfigSnapshot c = withLook("couch", null, null, null, null); c.cardsPlace = place; c.room = (c.room == null ? "" : c.room.replace("line=1;", "")) + (CouchPlan.NONE.equals(place) ? "line=1;" : ""); return c; }
 
     /** the cards the home shows, without those of a part that is off */
     java.util.List<String> cards() {
@@ -140,7 +152,7 @@ final class ConfigSnapshot {
 
     /** the values that are not the constructor's, in another copy */
     private ConfigSnapshot with(ConfigSnapshot c) {
-        c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName; c.lookId = lookId;
+        c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.room = room; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName; c.lookId = lookId;
         c.simple = simple; c.still = still; c.weatherLine = weatherLine; c.whole = whole;
         return c;
     }
@@ -156,7 +168,7 @@ final class ConfigSnapshot {
      */
     ConfigSnapshot simple(boolean weather, boolean scenes) {
         ConfigSnapshot c = with(new ConfigSnapshot(fragment, weather, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, stale, placeTicket));
-        c.homeLayout = "couch"; c.cardsPlace = CouchPlan.ROW; c.homeClock = "glass"; c.appsStyle = "icons";
+        c.homeLayout = "couch"; c.cardsPlace = CouchPlan.ROW; c.room = null; c.homeClock = "glass"; c.appsStyle = "icons";
         c.lookId = "";
         c.simple = true; c.still = !scenes; c.weatherLine = weather;
         if (!scenes) c.sceneByTime = c.sceneByWeather = false;
@@ -258,6 +270,8 @@ final class ConfigSnapshot {
         s.pillsHidden = p.getString("pills_hidden", "");
         s.homeLayout = p.getString("home_layout", "classic");
         s.cardsPlace = CouchPlan.place(p.getString("cards_place", null));
+        s.room = p.getString("room", null);
+        oneLook(s);
         s.scenePacks = p.getString("scene_packs", "saudi");
         s.sceneStay = p.getString("scene_stay", "20");
         s.sceneByTime = "1".equals(p.getString("scene_time", "0"));
@@ -281,7 +295,7 @@ final class ConfigSnapshot {
         return appearance + "|" + look + "|" + tweaks + "|" + pagesDark + "|" + matchApp + "|" + greetingOn + adhanBarOn + listenPillOn + updateBellOn + watchNextOn
                 + "|" + favBar + "|" + pillsHidden + "|" + homeLayout + "|" + scenePacks + "|" + sceneStay + "|" + sceneByTime + sceneByWeather
                 + "|" + homeBg + "|" + homeClock + "|" + appsStyle + "|" + greetingName + "|" + cityChosen
-                + "|" + glassSize + "|" + glassRows + "|" + appsAlign + "|" + uiSmooth + "|" + simple + still + weatherLine + "|" + cardsPlace;
+                + "|" + glassSize + "|" + glassRows + "|" + appsAlign + "|" + uiSmooth + "|" + simple + still + weatherLine + "|" + cardsPlace + "|" + room;
     }
 
     /** the values a screen's first draw needs, kept beside the fragment when they change (a real answer only) */
@@ -296,7 +310,7 @@ final class ConfigSnapshot {
                     .putString("greeting", s.greetingOn ? "1" : "0").putString("adhan_bar", s.adhanBarOn ? "1" : "0")
                     .putString("listen_pill", s.listenPillOn ? "1" : "0").putString("update_bell", s.updateBellOn ? "1" : "0")
                     .putString("watch_next", s.watchNextOn ? "1" : "0")
-                    .putString("fav_bar", s.favBar).putString("pills_hidden", s.pillsHidden).putString("home_layout", s.homeLayout).putString("cards_place", s.cardsPlace)
+                    .putString("fav_bar", s.favBar).putString("pills_hidden", s.pillsHidden).putString("home_layout", s.homeLayout).putString("cards_place", s.cardsPlace).putString("room", s.room)
                     .putString("scene_packs", s.scenePacks).putString("scene_stay", s.sceneStay)
                     .putString("scene_time", s.sceneByTime ? "1" : "0").putString("scene_weather", s.sceneByWeather ? "1" : "0")
                     .putString("home_bg", s.homeBg).putString("home_clock", s.homeClock).putString("apps_style", s.appsStyle)
@@ -344,7 +358,7 @@ final class ConfigSnapshot {
         boolean sceneByTime = false, sceneByWeather = false;
         String homeBg = "photos", homeClock = "plain", appsStyle = "frame", glassSize = "100", glassRows = "1", appsAlign = "center";
         boolean uiSmooth = false;
-        String homePanel = null, homePanels = null, layoutSaid = null, cardFit = null, lookId = "";
+        String homePanel = null, homePanels = null, layoutSaid = null, cardFit = null, room = null, lookId = "";
         try (Cursor cur = !HomePage.providerIsOurs(c) ? null : c.getContentResolver().query(URI, null, null, null, null)) {
             if (cur != null && cur.moveToFirst()) {
                 fragment = cur.getString(0);
@@ -392,6 +406,8 @@ final class ConfigSnapshot {
                 if (hl >= 0 && cur.getString(hl) != null) homeLayout = cur.getString(hl);
                 int cp = cur.getColumnIndex("cards_place");
                 if (cp >= 0) cardsPlace = CouchPlan.place(cur.getString(cp));
+                int rm = cur.getColumnIndex("room");   // R-1561; an older screensaver has none: the look as it always was
+                if (rm >= 0) room = cur.getString(rm) == null ? "" : cur.getString(rm);
                 int sp = cur.getColumnIndex("scene_packs");
                 if (sp >= 0 && cur.getString(sp) != null) scenePacks = cur.getString(sp);
                 int ss = cur.getColumnIndex("scene_stay");
@@ -437,6 +453,8 @@ final class ConfigSnapshot {
         made.cityChosen = cityChosen;
         made.homeLayout = homeLayout;
         made.cardsPlace = cardsPlace;
+        made.room = room;
+        oneLook(made);
         made.scenePacks = scenePacks;
         made.sceneStay = sceneStay;
         made.sceneByTime = sceneByTime;

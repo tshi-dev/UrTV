@@ -47,6 +47,7 @@ public class AdhanActivity extends Activity {
         Ui.glassPage(this, R.id.bg);   // the glass page
         prefs = new Prefs(this);
         own = OwnAdhan.exists(this) ? 1 : 0;
+        files = sa.urtv.home.GuestsNow.closes(this, AudioActivity.class) ? 0 : 1;
         fajr = getIntent().getBooleanExtra(EXTRA_FAJR, false);
         ownFajr = fajr && OwnAdhan.fajrExists(this) ? 1 : 0;
         voices = fajr ? AdhanVoices.fajrList() : AdhanVoices.normal();
@@ -56,6 +57,7 @@ public class AdhanActivity extends Activity {
         Ui.text((TextView) findViewById(R.id.hint), "Thmanyah-Regular.otf", 14, R.color.dim);
 
         list = findViewById(R.id.list);
+        Ui.fade(list);
         adapter = new Voices();
         list.setAdapter(adapter);
         list.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -68,11 +70,11 @@ public class AdhanActivity extends Activity {
         list.setOnItemLongClickListener((parent, view, position, id) -> { if (position == fileRow()) return false; hear(voiceAt(position)); return true; });   // heard, nothing chosen
         list.setOnItemClickListener((parent, view, position, id) -> {
             soon.removeCallbacksAndMessages(null);
-            heard = false;   // what plays from here on is the chosen one
             if (position == fileRow()) {   // 4.4 beta 4 «أذاني من ملف»: «صوتياتي» opens to add a file, and it becomes this adhan
                 startActivity(new Intent(this, AudioActivity.class).putExtra(AudioActivity.EXTRA_USE, fajr ? "own_fajr" : "own"));
-                return;
+                return;   // what was tried stops as this page goes (onPause)
             }
+            heard = false;   // what plays from here on is the chosen one
             int voice = voiceAt(position);
             if (fajr) {
                 if (voice == Prefs.OWN_FAJR) { prefs.setFajrOwn(true); prefs.setFajrOwnSecond(true); }
@@ -86,7 +88,7 @@ public class AdhanActivity extends Activity {
 
         int current = chosenVoice();
         int selected = 0;
-        for (int i = 1; i <= voices.length + own + ownFajr; i++) if (voiceAt(i) == current) selected = i;   // the voice in use keeps the focus (row 0 is «أذاني من ملف»)
+        for (int i = files; i < voices.length + own + ownFajr + files; i++) if (voiceAt(i) == current) selected = i;   // the voice in use keeps the focus (row 0 is «أذاني من ملف»)
         list.setSelection(selected);
         list.post(() -> {
             list.requestFocus();
@@ -98,12 +100,16 @@ public class AdhanActivity extends Activity {
     /** something of this page's is playing: it stops when the page is left without a choice */
     private boolean heard;
     private int lastHeard = -1;
+    /** no row: the one heard last was left */
+    private static final int LEFT = Integer.MAX_VALUE;
 
     /** «اسمع المؤذن وأنت تتنقل»: a moment on a row plays it; the row the page opens on is left quiet */
     private void hearSoon(int position) {
         soon.removeCallbacksAndMessages(null);
         if (lastHeard < 0) { lastHeard = position; return; }
-        if (position == lastHeard || position == fileRow() || !prefs.hearOnFocus()) return;
+        if (position == lastHeard) return;
+        lastHeard = LEFT;   // another row: the one that was heard is heard again when the person comes back to it
+        if (position == fileRow() || !prefs.hearOnFocus()) return;
         soon.postDelayed(() -> { lastHeard = position; hear(voiceAt(position)); }, 900);
     }
 
@@ -129,11 +135,14 @@ public class AdhanActivity extends Activity {
      * the first row, before every voice: «أذاني من ملف» (4.4 beta 4, the emulator's count of the findability review: as the last row, after the 21
      * voices, it was ~37 presses from the settings; first, it is one UP from the voice in use)
      */
-    private int fileRow() { return 0; }
+    private int fileRow() { return files - 1; }
+
+    /** 1, and 0 with guests there: their «صوتياتي» does not open (R-1627), so its row is not shown */
+    private int files = 1;
 
     /** the voice a row stands for: 0 (the person's own), or 1..21 */
     private int voiceAt(int position) {
-        position -= 1;   // after «أذاني من ملف»
+        position -= files;   // after «أذاني من ملف»
         if (ownFajr == 1 && position == 0) return Prefs.OWN_FAJR;
         position -= ownFajr;
         return own == 1 && position == 0 ? Prefs.OWN : voices[position - own];
@@ -160,7 +169,7 @@ public class AdhanActivity extends Activity {
     }
 
     private final class Voices extends BaseAdapter {
-        @Override public int getCount() { return voices.length + own + ownFajr + 1; }
+        @Override public int getCount() { return voices.length + own + ownFajr + files; }
         @Override public Object getItem(int position) { return position == fileRow() ? -1 : voiceAt(position); }
         @Override public long getItemId(int position) { return position; }
 

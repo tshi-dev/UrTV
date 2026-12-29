@@ -16,14 +16,15 @@ def check(name, ok, detail=""):
 
 
 prefs, st, hub, recv, page, panel = ((APP / f).read_text(encoding="utf-8") for f in ("Prefs.java", "SettingsActivity.java", "SettingsHub.java", "SaverReceiver.java", "LooksPage.java", "LookPanelActivity.java"))
+prefs = prefs.replace("OneLook.KEY", '"couch"').replace("OneLook.NAME", '"رَحب"')   # R-1561: the one look's key and name are one constant
 saver = (ROOT / "optimize/saver.sh").read_text(encoding="utf-8")
 arr = lambda name: re.findall(r'"([^"]*)"', prefs[prefs.index(f"static final String[] {name} = {{"):].split("};")[0].split("{", 1)[1])
 keys, names, fields = arr("PRESETS"), arr("PRESET_NAMES"), arr("PRESET_FIELDS")
-check("the seven looks with the owner's names, in his order", keys == ["tv", "couch", "tvos", "sport", "family", "calm", "clean"]
-      and names == ["تلفزيونك", "كنبة", "tvOS", "الملعب", "إسلامي", "ليل هادئ", "صورة وساعة"], (keys, names))
+check("the six looks with the owner's names, in his order (R-1561: «كنبة» and «tvOS» are one, «رَحب»)", keys == ["tv", "couch", "sport", "family", "calm", "clean"]
+      and names == ["تلفزيونك", "رَحب", "الملعب", "إسلامي", "ليل هادئ", "صورة وساعة"], (keys, names))
 about = arr("PRESET_ABOUT")
 check("each look has one short line, the owner's (two of them true to what the home shows: «والجاية منوّرة», and no large clock in «ليل هادئ», whose large clock is the screensaver's)",
-      about == ["شكلك المعتاد: ساعتك وبطاقاتك والتطبيقات تحت", "ساعة كبيرة ورا الجبل، وثلاث بطاقات فوق التطبيقات", "بطاقة وحدة كبيرة تتبدل، وتطبيقات عريضة",
+      about == ["شكلك المعتاد: ساعتك وبطاقاتك والتطبيقات تحت", "ساعة كبيرة ورا الجبل، وثلاث بطاقات فوق التطبيقات",
                 "مباراة فريقك كبيرة في الوسط، والمباشر والترتيب جنبها", "كل الصلوات والجاية منوّرة، وآية اليوم وختمة البيت", "شاشة معتّمة والصلاة الجاية بس، للسهر والنوم",
                 "صورتك والساعة والتطبيقات بس، بدون أي بطاقة"], about)
 old = ("شكلك المعتاد\"", "صورة فقط", "مواقيت يومي", "مباريات اليوم +", "تركيبات", "أشكال بسيطة", "تصميم كامل")
@@ -33,7 +34,7 @@ said = {f: [w for w in old if w in "\n".join(l.split(" //")[0] for l in (ROOT / 
 check("R-1080: no screen, command or page says a look's old name", not any(said.values()), {f: w for f, w in said.items() if w})
 vals = prefs[prefs.index("static final String[][] PRESET_VALUES = {"):].split("};")[0]
 rows = re.findall(r"\n        \{(.*?)\}", vals)
-check("each look gives every field a value or null (the person's own)", len(rows) == 7 and all(len(re.split(r",\s(?![^()]*\))", r)) == len(fields) for r in rows),
+check("each look gives every field a value or null (the person's own)", len(rows) == 6 and all(len(re.split(r",\s(?![^()]*\))", r)) == len(fields) for r in rows),
       [len(re.split(r",\s(?![^()]*\))", r)) for r in rows])
 check("«كنبة» is the Couch look with the apps as icons, «تلفزيونك» the coloured tiles (when nothing of the person's was kept)",
       rows[1].startswith('"couch", "scenes", "glass", "icons"') and rows[0].startswith('"classic", "photos", "plain", "tiles"'), rows[:2])
@@ -46,13 +47,11 @@ check("each look's values are still its own after the new order, and give what i
       and (val("clean", "cards"), val("clean", "greeting"), val("clean", "clock")) == ("none", "false", "glass") and val("sport", "saverPanel") == "matchday", row)
 check("the two open questions are flags, both on: it replaces «شكل كنبة»; «صورة وساعة» hides the round buttons",
       "static final boolean PRESETS_REPLACE_COUCH = true;" in prefs and "static final boolean CLEAN_HIDES_BUTTONS = true;" in prefs
-      and 'CLEAN_HIDES_BUTTONS ? "hidden" : null' in rows[keys.index("clean")] and 'if (!Prefs.PRESETS_REPLACE_COUCH) row("شكل كنبة"' in st)
+      and 'CLEAN_HIDES_BUTTONS ? "hidden" : null' in rows[keys.index("clean")] and 'if (!Prefs.PRESETS_REPLACE_COUCH) row("شكل رَحب"' in st)
 hid = re.search(r'BUTTONS_HIDDEN = "([^"]*)";', prefs).group(1)
 check("«صورة وساعة» (the owner): the sources, the tasks, the recitation, the markets, the games, the phone and the search hidden; «مركز التحكم» and «تحديث جديد» stay",
       sorted(hid.split("|")[0].split(",")) == ["inputs", "markets", "matches", "phone"] and hid.split("|")[1:] == ["false", "false", "false"]
       and '"inputs"' in prefs[prefs.index("QUICK_BUTTONS = {"):].split("}")[0], hid)
-check("4.4 beta 2 «tvOS» (the owner approved the full look): after «كنبة», the tvOS layout, the photos, the plain clock, the tvOS bar; the rest the person's own (no forced dark); it sets the tvOS settings screen",
-      rows[2] == '"tvos", "photos", "plain", "glass", null, null, null, null, null, null, null, null' and 'm.put("tvos", "tvos");' in prefs, rows[2])
 sp = prefs[prefs.index("    void setPreset(String key) {"):prefs.index("    /** the rows changed since the look was chosen")]   # 4.5: setPreset and the writePreset it holds the lock for
 check("the person's own values kept once (the first look chosen), put back before each look, and exactly by «تلفزيونك»",
       'if (before == null) { before = presetNow(); sp.edit().putString("presetBefore", before).apply(); }' in sp and "else presetPut(before);" in sp
@@ -62,13 +61,13 @@ check("a row changed after reads «مخصّص» (what the look set is kept, comp
       and not any(f in fields for f in ("city", "adhan", "teams", "pin", "lock")))
 check("a TV that had «شكل كنبة» on reads «كنبة», its four values kept as the person's own", 'if (!sp.contains("preset") && sp.getBoolean("couchOn", false))' in prefs
       and 'putString("preset", "couch").putString("presetBefore", before)' in prefs and 'if (PRESETS_REPLACE_COUCH) return "couch".equals(preset());' in prefs)
-check("the row is in the first group of «الشكل» (one tree for every settings style, 4.4 beta 4), the picture picker opens from it; 4.4 beta 2 (the owner): only a full-design look («كنبة», 4.4 beta 2 «tvOS») changes the settings screen too, then they open again in it on this row; any other look is drawn again in place",
+check("the row is in the first group of «الشكل» (one tree for every settings style, 4.4 beta 4), the picture picker opens from it; 4.4 beta 2 (the owner): only a full-design look («رَحب») changes the settings screen too, then they open again in it on this row; any other look is drawn again in place",
       'row("أشكال جاهزة", prefs.presetLabel()' in st and "private void pickPreset()" in st and '.putExtra("want", "أشكال جاهزة")' in st
       and "if (styleBefore.equals(prefs.settingsStyle())) { render(); return; }" in st
-      and 'm.put("couch", "couch");' in prefs and 'm.put("tvos", "tvos");' in prefs and "FULL_DESIGN_STYLE = fullDesign();" in prefs
+      and 'm.put("couch", "couch");' in prefs and "FULL_DESIGN_STYLE = fullDesign();" in prefs
       and 'if (!sp.contains("settingsStyleBefore")) sp.edit().putString("settingsStyleBefore", settingsStyle()).apply();' in prefs
       and 'if (sb != null) sp.edit().putString("settingsStyle", sb).remove("settingsStyleBefore").apply();' in prefs
-      and '"رجّع الشكل السابق", "أشكال جاهزة", "رجّع بطاقاتك", "رتّب الشاشة بنفسك", "التخطيط", "ترتيب الشاشة", "تخصيص", "شكل كنبة", "المظهر على الرئيسية",' in hub and 'H + "خيارات أخرى للشكل", "شكل شاشة الإعدادات",' in hub and all(f'{{"{r}", LOOK}}' in hub for r in ("أشكال جاهزة", "شكل شاشة الإعدادات", "تخصيص", "رجّع بطاقاتك", "شكل كنبة")) and '{LOOK, H + "أشكال جاهزة والتخطيط", "رجّع الشكل السابق", "أشكال جاهزة",' in hub)
+      and '"رجّع الشكل السابق", "أشكال جاهزة", "رجّع بطاقاتك", "رتّب الشاشة بنفسك", "التخطيط", "ترتيب الشاشة", "تخصيص", "شكل رَحب", "المظهر على الرئيسية",' in hub and 'H + "خيارات أخرى للشكل", "شكل شاشة الإعدادات",' in hub and all(f'{{"{r}", LOOK}}' in hub for r in ("أشكال جاهزة", "شكل شاشة الإعدادات", "تخصيص", "رجّع بطاقاتك", "شكل رَحب")) and '{LOOK, H + "أشكال جاهزة والتخطيط", "رجّع الشكل السابق", "أشكال جاهزة",' in hub)
 put = st[st.index("    private void applyPreset(String key, boolean noCards) {"):].split("\n    }\n")[0]
 check("R-774: OK on the look (or the mix) that is on throws nothing of the person's away (its cases: tests/saver_cards_test.py)",
       "prefs.chooseLook(key, noCards);" in put and "if (noCards || older || !key.equals(lookKey())) { setPreset(key, noCards); return; }" in prefs)
@@ -84,15 +83,15 @@ check("R-1080: each look's picture is in the app as large as the page shows it (
       and sum(p.stat().st_size for p in PRE.iterdir()) < 700 * 1024, (have, sum(p.stat().st_size for p in PRE.iterdir())))
 tool = (ROOT / ".github/tools/look_pictures.py").read_text(encoding="utf-8")
 check("…and how they are made again is a tool", f"KEYS = {keys}".replace("'", '"') in tool and "(1120, 630), (640, 360), 700 * 1024" in tool)
-check("saver.sh preset tv|couch|tvos|clean|family|sport|calm; show says «preset: family» or «family (custom)»; given before any one row",
-      'preset)     set1 preset "${2:?usage: optimize/saver.sh preset tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass}" ;;' in saver and '"\\npreset: " + p.presetShow()' in recv
+check("saver.sh preset tv|couch|clean|family|sport|calm; show says «preset: family» or «family (custom)»; given before any one row",
+      'preset)     set1 preset "${2:?usage: optimize/saver.sh preset tv|couch|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass}" ;;' in saver and '"\\npreset: " + p.presetShow()' in recv
       and recv.index("if (preset != null) p.setPreset(preset);") < recv.index("if (homeLayout != null) p.setHomeLayout(homeLayout);"))
 check("docs/SETTINGS.md has the row and its command", "`optimize/saver.sh preset family`" in (ROOT / "docs/SETTINGS.md").read_text(encoding="utf-8"))
 
 # ---- the four mixes of the betas: off the page (the owner, 26 Dec 2026), and a TV that has one on keeps it
 combos = re.findall(r'\{"([a-z-]+)", "([^"]+)", "([^"]+)", "([a-z]+)"((?:, "[a-zA-Z]+=[^"]+")+)\}', prefs[prefs.index("static final String[][] COMBOS = {"):].split("};")[0])
 check("four mixes, each one of the looks and a row or two, said with the looks' new names", [c[0] for c in combos] == ["couch-prayers", "clean-icons", "sport-night", "tv-glass"]
-      and [c[1] for c in combos] == ["كنبة + الصلوات", "صورة وساعة + أيقونات", "الملعب + ليل هادئ", "تلفزيونك + الساعة الزجاجية"]
+      and [c[1] for c in combos] == ["رَحب + الصلوات", "صورة وساعة + أيقونات", "الملعب + ليل هادئ", "تلفزيونك + الساعة الزجاجية"]
       and all(c[3] in keys for c in combos) and all(re.findall(r'"([a-zA-Z]+)=', c[4]) and set(re.findall(r'"([a-zA-Z]+)=', c[4])) <= set(fields) for c in combos), combos)
 sc = prefs[prefs.index("    void setCombo(String key) {"):prefs.index("    /** the look chosen (\"tv\" when none)")]   # 4.5: setCombo and the comboNow it holds the lock for
 check("a mix: its look first (the person's own kept the same way), then its rows, and it reads as itself until a row is changed after",
@@ -134,7 +133,7 @@ check("large letters: the words get smaller first; the list runs along so that t
 words = (APP / "Words.java").read_text(encoding="utf-8")
 pats = words[words.index("static final String[] PATTERNS = {"):]
 check("R-1082: with English the cards question says «tvOS without cards», whole: its pattern stands before «%s بطاقات»", 0 < pats.index('S.n("%s بدون بطاقات")') < pats.index('S.n("%s بطاقات")'))
-check("saver.sh preset takes a mix's key too", "preset tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass}" in saver)
+check("saver.sh preset takes a mix's key too", "preset tv|couch|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass}" in saver)
 
 # ---- 4.4 beta 2 (the owner approved docs/mockups/full-look 06): the cards question of a full-design look
 ask = st[st.index("    private void askCards(final String key) {"):].split("\n    }\n")[0]

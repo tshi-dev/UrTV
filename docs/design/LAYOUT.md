@@ -10,7 +10,7 @@ The numbers are pixels of the 1920 × 1080 screen ("1080p px"). The home scales 
 5 % overscan-safe area and 48 dp side margins, Google TV's and tvOS's focus scale of about 1.05 to 1.1, and 10-foot legibility (text read from 3 m on
 a 55" panel: about 22 px at 1080p is the floor for anything a person must read; under it a line is decoration).
 
-> **«كنبة» has its own whole look since 22 December 2026: §10.** Where a line below speaks of «كنبة»'s side column, its strip or its clock, §10 replaces it.
+> **«رَحب» has its own whole look since 22 December 2026: §10.** Where a line below speaks of «رَحب»'s side column, its strip or its clock, §10 replaces it.
 
 ## 1. One grid
 
@@ -21,11 +21,11 @@ a 55" panel: about 22 px at 1080p is the floor for anything a person must read; 
 | Columns | 12 columns of 114 with gutters of 28 (12 × 114 + 11 × 28 = 1676, the dock's width) | `HomeGrid.COLS`, `COL`, `GUTTER` |
 | A card | 3 columns: **398 px** wide | `HomeGrid.span(3)` |
 
-**Every block starts on one left edge and ends on one right edge**, within 2 px: the buttons' panel and the greeting (the header), «كنبة»'s side
+**Every block starts on one left edge and ends on one right edge**, within 2 px: the buttons' panel and the greeting (the header), «رَحب»'s side
 column, the strip of cards, the classic cards, the dock. The *panel's* edge is on the grid, not the buttons inside it (the panel is drawn 4 dp round
 them: `PillBar`). A block is sized to its content; sharing an edge does not mean sharing a width (the buttons' panel is as wide as its two buttons).
 
-In «كنبة» the side column is columns 1 to 3 (x 122 to 520) and the strip is columns 4 to 12 (x 548 to 1798): three slots of 398, the same width as
+In «رَحب» the side column is columns 1 to 3 (x 122 to 520) and the strip is columns 4 to 12 (x 548 to 1798): three slots of 398, the same width as
 the side cards. Without the column the strip is the whole width (three slots of 540).
 
 ## 2. Vertical rhythm
@@ -40,12 +40,12 @@ the side cards. Without the column the strip is the whole width (three slots of 
 The strip used to end at the icons' row's top (y 782) while the tiles' tray starts at 760: it lay 6 px over the dock. A row now ends `ROW_GAP` above
 the dock's *measured* top (`HomeGrid.aboveDock`).
 
-**«كنبة»'s shelf.** The strip's cards and the side column's last card stand on **one line, 32 above the dock** (both pages align their cards to their
+**«رَحب»'s shelf.** The strip's cards and the side column's last card stand on **one line, 32 above the dock** (both pages align their cards to their
 bottom). Cards are their content's height, so their tops differ; the shared bottom line is what makes them one row, the way apps stand on a shelf.
 The column's cards keep 24 between them and grow upward from that line; the first card's top floats (never higher than 24 under the buttons' panel).
 A card that does not fit whole, in the column or in the strip (a long verse at the 22 px floor), is left out, never cut through the shelf (`frostColumn`).
 
-**The dock is centred** in «كنبة» (icons) and on the grid in the other ways (tiles). A row of icons on «كنبة» stands under the big clock, which is centred
+**The dock is centred** in «رَحب» (icons) and on the grid in the other ways (tiles). A row of icons on «رَحب» stands under the big clock, which is centred
 on the screen's axis with the date over it: the row is part of that axis (the owner's 4.4 decision, «the row centred in every way»). Its band, the
 dock block, spans the grid's edges 122 to 1798 (measured), so it shares the edges like every other block; only its icons sit in the middle of it.
 
@@ -113,7 +113,7 @@ the photo: empty space is a place, not a gap to fill.
 |---|---|
 | **The shape never changes on focus**: the same radius, the same box; focus is a fill and a scale (THEME.md §4) | a row that turns square when focused looks like a different control |
 | **Nothing escapes its container**: a focused view, as drawn (scale included), stays inside its parent with at least 12 px to spare | the focused YouTube tile came within 9 px of the tray's edge, and its shadow was cut there: it read as breaking out |
-| Scale **1.10** for the dock's tiles (`FavBar.FOCUS_SCALE`, `ZOOM_SCALE`; was 1.14), 1.02 for a settings row, 1.035 for a tvOS row | Google TV and tvOS: 1.05 to 1.1 |
+| Scale **1.10** for the dock's tiles (`FavBar.FOCUS_SCALE`, `ZOOM_SCALE`; was 1.14), 1.02 for a settings row, 1.035 for a row of «قائمة وصورة» | Google TV and tvOS: 1.05 to 1.1 |
 | A card's focus is **one solid block** (R-1383): soft white with dark words, dark with white words on pale glass; 8 px larger than the card on every side (14 in the hand), never a line round it | the owner's rule: no outlines. The page cannot draw past its box, so the launcher lays the larger block behind it (`HomeCard.block`) |
 | **A card hugs its content**: the same 24 px on all four sides, from its edge to its first and last line of words (or picture, or lit box), ±4 | the prayer and hours cards had 70 to 100 px of empty glass under their words (the owner: «Empty spots.»); measured on every card (`cardPads`, `UrTVLayout pad`) |
 | **The label stays readable in both modes** | «يوتيوب» under the tray was white with a dark halo on the light veil; it is now the light's ink with a white halo |
@@ -162,10 +162,14 @@ which must show as its monogram.
 The football home «الملعب» (4.4, the owner's picture of 26 December 2026; its page's own layout, `fs*` in src/sports.js): on the grid's edges (122), the cards from
 176 to 716, the side column 558 at the reading start, the team's game 1094 after it (1676 when nothing stands beside it), 24 between them, radius 36; the
 top line on the buttons' row (SportTop: words 32, the clock 60, × the TV's letters up to 1.15); the tray on FavBar.BOTTOM (y 800 to 1026). A home of 4.3
-that opens this page still gets its three widgets (`fb*`). «tvOS» (the layout) shows one card at a time (§11). Rows on ↓ and settings backup are another
+that opens this page still gets its three widgets (`fb*`). Rows on ↓ and settings backup are another
 session's.
 
-## 10. The look «كنبة», whole
+## 10. The look «رَحب», whole
+
+It was «كنبة» until 29 December 2026, when the owner made it and «tvOS» one look (R-1561). The stored key is still `couch`; the name is one constant,
+`OneLook.NAME` in the app and `RoomPlan.NAME` in the home (`tests/one_look_test.py` compares them), always with the fatha; Rahb in English. This section is the
+look as it comes: **a TV that chose nothing in it keeps every pixel it had.** Its choices are in §11.
 
 Approved on four pictures, 22 December 2026 (night, golden hour, Riyadh, the settings). Every number is px of the 1920 x 1080 screen, scaled by the
 screen's height, and lives in **one file with no Android in it**, `CouchPlan` (the home) and `CouchStyle` (the settings). The other looks use none of it.
@@ -208,43 +212,52 @@ scene's dark (0.50, 0.46, 0.42) and a fine line. A weak TV (`Ram.low`): a flat t
 `#couch=1`, `couchForm`). Never chosen a card: the next prayer, the team's match, the weather. The home's question (the city, an update) is the row's last card
 while it is there. One card alone is one of the three, in the middle, and the tray then hugs its icons.
 
+**OK on a card.** OK opens its page, where it has one. OK held opens a small menu above the card (below): change it («بطاقاتك» at its place), or move it. In the hand the
+arrows move it; OK or Back puts it down (`CardsPlan.page`, `MainActivity.cardMenu`).
+
 **Light.** The same picture with light cards and dark words on them. Never a white wash over the photo.
 
 **A large font** makes the words at the top and the names 1.15 times as large at most; the clock and the boxes stay.
 
-## 11. The look «tvOS», whole
+**The small menus** (`MenuBox`, one builder for a card's menu, an app's and the hidden apps' list; approved 29 December 2026, R-1560). In dp at the usual letters:
+rows of 38, 4 between them, 18 in from the box's inside at the icon's side and 30 after the words, 10 round the rows, corners of 16. An icon in every row. The box
+is as wide as its longest line and its pads, never less and never a fixed number; it grows with the letters up to the screen less its margins, and what does not
+fit in height scrolls with the focus in sight (`OptionsFit`).
 
-Approved on three pictures, 22 December 2026 (the prayer, the match, the settings). Every number is px of the 1920 x 1080 screen, scaled by the screen's height,
-in **one file with no Android in it**, `TvosPlan` (the home), and in `TvosHub` (the settings). The backdrop and the glass are «كنبة»'s (`CouchStage`,
-`CouchGlass`) with this look's skin; the other looks use none of the numbers.
+## 11. The choices of «رَحب»: «شكل الشاشة»
 
-| Part | Numbers | In code |
+Approved on two pictures, 29 December 2026 (the cards hidden with the box open; the cards with the wide bar). Every number is px of the 1920 x 1080 screen, scaled
+by its height, with no Android in it: `RoomPlan` (what a choice changes), `CouchPlan` (the natural clock), `RoomBox` and `NameBubble`.
+
+Each choice is **stored once**, in the screensaver app, and shown in two places that write the same key (`room_*`): the box in the control centre and the rows in
+the settings. The home reads one column, `room`, that says only what is not as the look comes; empty is §10 to the pixel (`RoomPlan.WAS`).
+
+| Choice | Values | What it changes | Stored |
+|---|---|---|---|
+| **البطاقات** | ظاهرة / مخفية | hidden: no cards, the weather and the next prayer in the one line above the clock (off or unknown is left out), the lower bar, the name over the icon | `cardsPlace` = `none` (the one that was there), `cardsLine` |
+| **الساعة** | طويلة / عادية | natural: the letters' own shape, the same scale both ways, 242 high, its top 192 and never above 158; its foot stays over the photo's towers | `roomClock` |
+| **عرض الشريط** | عريض / على قد التطبيقات | wide: 186 to 1734; fit: as wide as its icons, in the middle. Not chosen: wide with two cards or more, as it always was | `roomBar` |
+| **زجاج الشريط** | داكن / شفاف / سائل | the one setting «زجاج البطاقات»; the bar wears it from the first choice made here | `cardGlass`, `barGlass` |
+| **الأيقونات** | عريضة / مربعة | wide: 16 by 9, each app's own banner; settings and all apps stay square | `roomIcons` |
+
+| Part, with the cards hidden | Numbers | In code |
 |---|---|---|
-| **The two edges** | 122 at each side | `TvosPlan.SIDE` |
-| **The top** | 54 down, 76 high: a glass pill with the temperature, one word and the city at the start side; the clock (32) and the one button at the end side | `TvosHome`, `PillBar.at` |
-| **The card** | one at a time, words only, on the photo: a label (28), one strong line (84), one line (30), and up to five small columns; 316 from the top | `src/template.html` `#hero=1`, `HomeCard` |
-| **The dots** | 716: 9 wide, 26 for the card that shows, 12 between | `TvosPlan.dots` |
-| **The tray** | six tiles of 240 x 144 (radius 20), 36 between, 28 inside, 200 high at 752, radius 36 | `TvosPlan.TILE_W`, `TRAY_TOP` |
-| **The rest of the apps** | the same six columns, from 988; the page scrolls; under the rows by kind the list has its own title, like theirs | `MainActivity` |
-| **The focus** | a tile 1.14; the card gets the glass under its words; 240 ms | `TvosPlan.FOCUS`, `TvosHome.Plate` |
-| **The settings** | a list of 860 and a preview of 760; rows of 74 in groups; the focus a white row, 1.035 | `TvosHub` |
+| **The button** (also with the natural clock) | 80, 84 from the end side, 58 down | `RoomPlan.BUTTON`, `SIDE`, `BUTTON_TOP` |
+| **The words above the clock** | 30, one line on the button's middle (98) | `RoomPlan.WORDS`, `WORDS_MID` |
+| **The bar** | 148 high, 32 from the foot, 24 inside; icons 108 (radius 27), 22 between | `RoomPlan.trayH`, `trayBottom`, `icon`, `gap` |
+| **The focus** | 1.2, 6 up, no ring; the name over the icon: 27 on a dark ground of 56, radius 16, 24 at its sides, 8 clear | `RoomPlan.focus`, `NameBubble` |
 
-**Whose turn.** The order: a match on now, a prayer within 60 minutes, then the person's own cards in their order. Only cards the person chose; three at most, as
-in every look. Never chosen a card: the next prayer, the team's match, the weather. The card changes every 12 seconds by itself, only while no key was pressed for
-a whole turn, the card has no focus, the home is in front and Android's animations are on (`TvosPlan.turns`). With the focus on it, right and left change it by
-hand; OK opens the cards that have a page (tasks, stocks), else it shows the next one. The home asks and the page answers (`heroTurn`): there is no timer in the page.
+**The box.** 560 wide, 84 from the end side, 160 down, radius 40; the title 34, a row's words 30, its value 26, its line 24. The focus is a solid light block with
+dark ink. As many dots as the row has values, the one of now the long one: they say that OK changes it. The focused row alone has its line, and its place is kept, so
+**no row moves when a value changes**. OK or an arrow to a side changes, Back closes and keeps, «رجّع الأصل» is the last row. The home behind changes at once.
 
-**Words on any photo.** The approved pictures' two gradients are always there. The photo is measured once at 240 x 135 off the UI thread, and where a line of words
-has less than 4.5 to 1 (the dots 3 to 1) more of the same dark comes, as dark as it takes: one wide even fade from the start side for the card, one from the top
-for the clock, one from the foot for the dots, never a spot behind a word (`TvosPlan.patches`). It changes with the
-card and the scene. The temperature's glass gets its dark the same way (`TvosPlan.under`). `tests/tvos_plan_test.py` measures all 16 scenes and even greys up to white.
+**Who moves to it.** A TV of the betas on «tvOS» (`tvos`) becomes `couch` once with the cards hidden, the natural clock and the fitted bar (`OneLook.MOVED`): in its
+settings, in the looks kept beside them and in an older backup. A home newer than its app reads `tvos` the same way. `TvosPlan`, `TvosHome` and `TvosCards` draw
+the old layout and are no longer reached.
 
-**Focus.** The card is one target over its words. With one card and nothing to open, or no card, it is not there at all: hidden, its arrows point nowhere, and the
-focus goes to the tray first (`TvosCards.hide`; Android 8.0 follows a hidden view's arrows for ever).
-
-**An app without a banner** is a plain tile with its icon; its name stands under the tray while it has the focus.
-
+**The settings «قائمة وصورة»** (its name was «tvOS», stored `tvos`; `TvosHub`): a list of 860 and a preview of 760; rows of 74 in groups; the focus a white row, 1.035.
 **The settings' preview** is the last picture the home took of itself (`HomeSnapshot`, through the launcher's provider, read only), and only when it is newer than
 the last change of look; else the ready look's own picture. OK on «الشكل» shows the ready looks, each with its picture before it is chosen.
 
-**A weak TV** (`Ram.low`): flat glass, nothing grows in the settings. **Light:** the same photo and white words on it; the glass is light with dark words.
+**A weak TV** (`Ram.low`): the box and the bar are flat, nothing is blurred live, and the glass's three names have plain words of their own (`WEAK`). A choice costs one
+drawing of the bar or one clock picture, never work in every frame.

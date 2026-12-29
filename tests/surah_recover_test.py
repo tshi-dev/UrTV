@@ -37,8 +37,8 @@ check("a failed surah: on from its place after SurahRecover's wait, «يعيد �
       and "if (!wish.retry(gen, playing) || source != Prefs.SOURCE_SURAH || !failed.equals(currentUrl)) return;" in err and "startUrl(failed);   // pendingSeek" in err
       and "if (source == Prefs.SOURCE_SURAH && position > 0) pendingSeek = position;" in err)
 check("the surah's way comes before the old two-tries one (no loop of prepares for a surah)", err.index("surahRecover.after(") < err.index("if (failed != null && retries < 2) {"))
-check("a pick (and the network coming back: playSurah) starts with nothing held against it", "surahRecover.reset();" in svc.split("private void playSurah(int index, int n, int startAt)")[1].split("startUrl(")[0])
-check("the network coming back still takes a failed surah on from its place (4.4 radio work)", "playSurah(reciter, surah, Math.max(position, pendingSeek));" in svc)
+check("a pick (and the network coming back: playSurah) starts with nothing held against it", "surahRecover.reset();" in svc.split("private boolean playSurah(int index, int n, int startAt)")[1].split("startUrl(")[0])
+check("the network coming back still takes a failed surah on from its place (4.4 radio work)", "again(0, reciter, surah, Math.max(position, pendingSeek), fromLater, laterItem);" in svc and "!playSurah(r, n, at)" in svc[svc.index("private boolean again("):][:400])
 
 if shutil.which("javac"):
     run = r"""package sa.urtv.home.tilawah;

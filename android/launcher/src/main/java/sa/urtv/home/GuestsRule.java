@@ -113,6 +113,7 @@ final class GuestsRule {
         {"control:sleep", STAYS, "sleep"}, {"control:off", STAYS, "power"}, {"control:black", STAYS, "Quran"}, {"control:mirror", STAYS, "mirroring"}, {"control:saver", STAYS, "the screensaver"},
         {"control:city", STAYS, "settings"}, {"control:games", STAYS, "games"}, {"control:matches", STAYS, "matches"}, {"control:settings", STAYS, "settings"}, {"control:update", STAYS, "updates"}, {"control:tv", STAYS, "settings"},
         {"control:restart", STAYS, "power"}, {"control:apps", STAYS, "settings"}, {"control:guests", STAYS, "the mode itself"}, {"control:asleep", STAYS, "a guest's house sleeps too"},
+        {"control:room", HIDDEN, "the shape of the family's home: chosen when the mode is over (MainActivity.roomy)"},
         // ---- the phone page, whose phone the owner allowed
         {"phone:@tasks", HIDDEN, "tasks on the TV"}, {"phone:@saver", STAYS, "the screensaver"}, {"phone:@inputs", STAYS, "the inputs"}, {"phone:@settings", STAYS, "settings"},
         {"phone:@listen", STAYS, "Quran and adhan"}, {"phone:@parental", STAYS, "the family lock"}, {"phone:@guests", STAYS, "the mode itself"},

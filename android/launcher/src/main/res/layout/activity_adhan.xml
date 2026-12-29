@@ -23,7 +23,7 @@
         android:paddingEnd="72dp"
         android:paddingBottom="28dp">
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -45,7 +45,7 @@
             android:paddingBottom="8dp"
             android:scrollbars="none" />
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

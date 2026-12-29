@@ -134,7 +134,7 @@ public final class TvCleanRun {
         r = new TvClean(line(t)).clean(false, Arrays.asList(remote, "com.tcl.tv", "sa.urtv.home"), with, new ArrayList<>());
         p("last_never", "wanted=" + r.wanted + " kills=" + kills(t));
         p("way", TvCleanLast.way(null) + " " + TvCleanLast.way("") + " " + TvCleanLast.way("all") + " " + TvCleanLast.way("picks"));
-        // R-1551, the owner's word of 29 Dec 2026: «الكل» is really all
+        // R-1681, the owner's word of 29 Dec 2026: «الكل» is really all
         t = tv(); t.open.addAll(Arrays.asList(yt, nf, pv, remote, MUSIC));
         t.media = "      package=" + nf + "\n      state=PlaybackState {state=3, position=0}\n";
         r = new TvClean(line(t)).all(false, with, Arrays.asList(MUSIC));

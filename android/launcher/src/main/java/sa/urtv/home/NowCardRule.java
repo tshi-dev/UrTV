@@ -17,6 +17,9 @@ final class NowCardRule {
         return was > 0 && was <= now ? was : now;
     }
 
+    /** R-1515: how wide the bubble may be, in the row's own px: {@code free} px of the screen for the whole row, drawn {@code k} times as large, less what else is on it */
+    static int most(float free, float k, float others) { return (int) Math.max(0f, Math.min(1e6f, free / k - others)); }
+
     static boolean visible(boolean show, boolean playing, long pausedSince, long now) {
         if (!show) return false;
         return playing || pausedSince <= 0 || now - pausedSince < HIDE_PAUSED_MS;

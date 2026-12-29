@@ -11,7 +11,7 @@ import java.util.Set;
  * no backup, no move and no report carries them. R-1548: like the last time closes those of them that are open now, and never something else instead. R-1549: {@link #way}.
  */
 public final class TvCleanLast {
-    /** the last way: none yet; «الكل», really all (R-1551); the person's own picks */
+    /** the last way: none yet; «الكل», really all (R-1681); the person's own picks */
     public enum Way { FIRST, ALL, PICKS }
 
     private TvCleanLast() { }

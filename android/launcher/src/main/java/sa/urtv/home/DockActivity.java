@@ -280,7 +280,7 @@ public class DockActivity extends Activity {
     // ---------------------------------------------------------------- helpers
 
     private TextView text(String s, float sp, String weight, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(S.tv(s));   // the screen's words given as Arabic are said in «اللغة»; one already said stays
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

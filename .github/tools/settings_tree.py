@@ -18,7 +18,7 @@ OUT = ROOT / "docs/SETTINGS-TREE.md"
 CHOICES = {
     "الأرقام": ("DIGITS", None, "digits"),
     "أشكال جاهزة": ("PRESETS", "PRESET_NAMES", "preset"),
-    "شكل كنبة": (None, None, "couchOn"),
+    "شكل رَحب": (None, None, "couchOn"),
     "التخطيط": ("HOME_LAYOUTS", "HOME_LAYOUT_NAMES", "homeLayout"),
     "الخلفية": ("HOME_BGS", "HOME_BG_NAMES", "homeBg"),
     "الساعة": ("HOME_CLOCKS", "HOME_CLOCK_NAMES", "homeClock"),
@@ -56,12 +56,12 @@ PHONE = {"city": "المدينة", "home_cards": "البطاقة الأولى", 
          "adhan_fajr_voice": "الأذان", "adhan_volume": "الأذان", "adhan_prayers": "الأذان لكل صلاة", "sleep_minutes": None, "saver_idle": "بدء شاشة التوقف بعد", "lang": "اللغة",
          "fav_bar": "تطبيقات في الشريط", "card_glass": "زجاج البطاقات"}
 # the control centre's blocks (ControlShape.BIG and SMALL) that open a setting's row; the others are actions or screens of their own
-CONTROL = {"games": None, "matches": None, "saver": None, "settings": None, "net": None, "sound": None, "bluetooth": None, "sleep": None, "speed": None, "city": "المدينة", "tv": None, "guests": "وضع الضيوف", "asleep": "البيت نايم", "off": None,
+CONTROL = {"room": "شكل الشاشة", "games": None, "matches": None, "saver": None, "settings": None, "net": None, "sound": None, "bluetooth": None, "sleep": None, "speed": None, "city": "المدينة", "tv": None, "guests": "وضع الضيوف", "asleep": "البيت نايم", "off": None,
            "adhan": None, "mirror": None, "restart": None, "apps": None}
 YES, NO = "مفعّل", "متوقف"
 # a row's command where docs/SETTINGS.md names its place another way: an example each (the subcommand must be a case of optimize/saver.sh: checked)
 MORE_CMDS = {
-    "شكل كنبة": ["optimize/saver.sh couch on"],
+    "شكل رَحب": ["optimize/saver.sh couch on"],
     "نظام الساعة": ["optimize/saver.sh clock24 on"], "الدولة": ["optimize/saver.sh city '<name>' <lat> <lon> <time zone> SA"],
     "الألوان والإضاءة": ["optimize/saver.sh look navy", "optimize/saver.sh appearance auto"], "إظهار الثواني": ["optimize/saver.sh seconds on"],
     "البطاقة الأولى": ["optimize/saver.sh home-card prayers,hourly,verse"], "البطاقة الثانية": ["optimize/saver.sh home-card prayers,hourly,verse"],
@@ -85,8 +85,9 @@ ACTIONS = {"أذاني من ملف", "الأدعية والتذكيرات", "ص�
 # rows the code gives no command (no saver.sh case, no receiver extra): set from the TV only
 TV_ONLY = {"أرقام البيت", "أول ما يشتغل التلفزيون", "مسلسلات مختارة", "إحصائية الاستخدام", "التحديث التلقائي للصفحة"}
 # what a row's choices cannot say by themselves
-NOTES = {"زجاج البطاقات": "قبل الاختيار: المباريات شفاف، وباقي الأشكال مثل ما هي",
-         "شكل كنبة": "تشغيله يضبط مرة وحدة: التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، شكل التطبيقات أيقونات، ويحفظ اختياراتك؛ وإيقافه يرجّعها كما كانت. وتغيير أي واحد منها وهو مفعّل يبقيه مفعّلًا ويقول «مخصّص»"}
+NOTES = {"شكل الشاشة": "يطلع لما يكون الشكل رَحب: البطاقات ظاهرة أو مخفية، الساعة طويلة أو عادية، الشريط عريض أو على قد التطبيقات، وزجاجه (نفسه زجاج البطاقات)، والأيقونات عريضة أو مربعة. نفس الاختيار في مركز التحكم",
+         "زجاج البطاقات": "قبل الاختيار: المباريات شفاف، وباقي الأشكال مثل ما هي",
+         "شكل رَحب": "تشغيله يضبط مرة وحدة: التخطيط رَحب، الخلفية الآفاق، الساعة زجاجية، شكل التطبيقات أيقونات، ويحفظ اختياراتك؛ وإيقافه يرجّعها كما كانت. وتغيير أي واحد منها وهو مفعّل يبقيه مفعّلًا ويقول «مخصّص»"}
 
 
 def read(p):
@@ -237,7 +238,7 @@ def hub():
 
 
 def build():
-    prefs = read(APP / "Prefs.java")
+    prefs = read(APP / "Prefs.java").replace("OneLook.KEY", '"couch"').replace("OneLook.NAME", re.search(r'NAME = S\.n\(("[^"]+")\)', read(APP / "OneLook.java")).group(1))
     cmds, uses, scope, inside = commands(), usages(), scopes(), groups()
     cases = set(re.findall(r"^  ([a-z0-9-]+)\)", read(ROOT / "optimize/saver.sh"), re.M))
     bad = [c for v in MORE_CMDS.values() for c in v if c.startswith("optimize/saver.sh ") and c.split()[1] not in cases]
@@ -307,9 +308,9 @@ def build():
             "Every setting of the TV with its full path, generated from the code; do not edit by hand. [ ] says where it shows (the home, the screensaver,\n"
             "both, or the whole TV); «الأصل» is the default, «مثال للوكيل» one example of the agent's command with the values it accepts under it; «صفحة الجوال»\n"
             "the phone page's key, «مركز التحكم» the control centre's row that opens it; «من التلفزيون فقط» a row with no command on purpose.\n\n")
-    return (head + "## شجرة واحدة لكل أشكال شاشة الإعدادات (أزرار، كنبة، tvOS)\n\n"
-            + "٤.٤ التجريبية ٤ (مراجعة سهولة الوصول، docs/research/SETTINGS-FINDABILITY.md): الأقسام التسعة نفسها في كل شكل؛ «أزرار» وtvOS تعرضها أزرارًا في أول شاشة،\n"
-            + "و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره، إلا صفوف الشغلة الواحدة: صف واحد يفتح صفحتها (٤.٥، SettingsHub.GROUPS)، ورجوع يرجّع للصف نفسه.\n\n٤.٤: صفوف «شاشتك» و«شاشة التوقف» و«صوري والخلفيات» تطلع في التلفزيون في مكان واحد، «شاشتك»، ببابين: الشاشة الرئيسية وشاشة التوقف. ستة صفوف في كل باب والباقي تحت «خيارات أكثر»\n(ScreenRooms). هنا مرتبة بأقسامها في الكود.\n\n```text\n" + "\n".join(lines) + "\n```\n")
+    return (head + "## شجرة واحدة لكل أشكال شاشة الإعدادات (أزرار، رَحب، قائمة وصورة)\n\n"
+            + "٤.٤ التجريبية ٤ (مراجعة سهولة الوصول، docs/research/SETTINGS-FINDABILITY.md): الأقسام التسعة نفسها في كل شكل؛ «أزرار» و«قائمة وصورة» تعرضها أزرارًا في أول شاشة،\n"
+            + "و«رَحب» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره، إلا صفوف الشغلة الواحدة: صف واحد يفتح صفحتها (٤.٥، SettingsHub.GROUPS)، ورجوع يرجّع للصف نفسه.\n\n٤.٤: صفوف «شاشتك» و«شاشة التوقف» و«صوري والخلفيات» تطلع في التلفزيون في مكان واحد، «شاشتك»، ببابين: الشاشة الرئيسية وشاشة التوقف. ستة صفوف في كل باب والباقي تحت «خيارات أكثر»\n(ScreenRooms). هنا مرتبة بأقسامها في الكود.\n\n```text\n" + "\n".join(lines) + "\n```\n")
 
 
 def main():

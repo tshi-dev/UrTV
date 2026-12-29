@@ -129,6 +129,8 @@ public class TvCleanActivity extends MiniPage {
             files.setNextFocusDownId(custom.getId());
             extra.setNextFocusUpId(custom.getId());
             for (Choice c : new Choice[] {custom, every}) { c.setNextFocusUpId(files.getId()); c.setNextFocusDownId(extra.getId()); }
+            side(custom, true);
+            side(every, false);
             LinearLayout two = new LinearLayout(this);
             two.setLayoutDirection(Dir.layout());
             pill = new Item(R.drawable.ic_center, S.t("زر في الشاشة الرئيسية"), S.t("تنظيف بضغطة وحدة"));
@@ -331,7 +333,7 @@ public class TvCleanActivity extends MiniPage {
         (picked.isEmpty() ? head : go).requestFocus();   // with picks one press does it like the last time; without, the first app to pick
     }
 
-    // ---------------------------------------------------------------- R-1551: «مخصّص» and «الكل» in the row
+    // ---------------------------------------------------------------- R-1681: «مخصّص» and «الكل» in the row
 
     /** the row's two choices at its end (the owner's picture of 29 Dec 2026): only the one under the focus is lit, the row stays calm; its line says what the lit one does */
     private void choices() {
@@ -346,6 +348,12 @@ public class TvCleanActivity extends MiniPage {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(px(230), px(92));
         p.setMarginStart(px(16));
         close.addView(every, p);
+    }
+
+    /** nothing beyond {@code v} on its outer side: the arrow stays, it does not jump to another row (R-1682) */
+    private static void side(View v, boolean start) {
+        if (start == Dir.rtl()) v.setNextFocusRightId(v.getId());
+        else v.setNextFocusLeftId(v.getId());
     }
 
     private final class Choice extends TextView {

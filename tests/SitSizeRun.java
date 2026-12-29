@@ -15,7 +15,7 @@ public final class SitSizeRun {
             for (int n = 5; n <= 10; n++) p("seated", s, n, FavBar.seated(n));
             for (String g : new String[] {"50", "100", "150"}) p("glass", s, g, FavBar.sized(g), FavBar.glassK(g));
             for (int n = 1; n <= 14; n++) for (int cards = 0; cards <= 3; cards++) { int[] t = CouchPlan.tray(n, cards); p("couch", s, n, cards, t[0], t[1], t[2], CouchPlan.icon(), CouchPlan.trayY(), CouchPlan.lift(), CouchPlan.linesFoot(1080, false)); }
-            p("tvos", s, TvosPlan.tiles(), TvosPlan.tileW(), TvosPlan.tileGap(), TvosPlan.trayY(), TvosPlan.TRAY_X, TvosPlan.SIDE, TvosPlan.TRAY_H, TvosPlan.FOCUS);
+            p("tvos", s, TvosPlan.tiles(), TvosPlan.tile(), TvosPlan.tileGap(), TvosPlan.trayY(), TvosPlan.TRAY_X, TvosPlan.SIDE, TvosPlan.TRAY_H, TvosPlan.FOCUS);
         }
     }
 }

@@ -9,10 +9,10 @@ Every setting of the TV with its full path, generated from the code; do not edit
 both, or the whole TV); «الأصل» is the default, «مثال للوكيل» one example of the agent's command with the values it accepts under it; «صفحة الجوال»
 the phone page's key, «مركز التحكم» the control centre's row that opens it; «من التلفزيون فقط» a row with no command on purpose.
 
-## شجرة واحدة لكل أشكال شاشة الإعدادات (أزرار، كنبة، tvOS)
+## شجرة واحدة لكل أشكال شاشة الإعدادات (أزرار، رَحب، قائمة وصورة)
 
-٤.٤ التجريبية ٤ (مراجعة سهولة الوصول، docs/research/SETTINGS-FINDABILITY.md): الأقسام التسعة نفسها في كل شكل؛ «أزرار» وtvOS تعرضها أزرارًا في أول شاشة،
-و«كنبة» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره، إلا صفوف الشغلة الواحدة: صف واحد يفتح صفحتها (٤.٥، SettingsHub.GROUPS)، ورجوع يرجّع للصف نفسه.
+٤.٤ التجريبية ٤ (مراجعة سهولة الوصول، docs/research/SETTINGS-FINDABILITY.md): الأقسام التسعة نفسها في كل شكل؛ «أزرار» و«قائمة وصورة» تعرضها أزرارًا في أول شاشة،
+و«رَحب» قائمة جانبية. لا شيء أعمق من: القسم ← الصف ← اختياره، إلا صفوف الشغلة الواحدة: صف واحد يفتح صفحتها (٤.٥، SettingsHub.GROUPS)، ورجوع يرجّع للصف نفسه.
 
 ٤.٤: صفوف «شاشتك» و«شاشة التوقف» و«صوري والخلفيات» تطلع في التلفزيون في مكان واحد، «شاشتك»، ببابين: الشاشة الرئيسية وشاشة التوقف. ستة صفوف في كل باب والباقي تحت «خيارات أكثر»
 (ScreenRooms). هنا مرتبة بأقسامها في الكود.
@@ -162,16 +162,16 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— رجّع الشكل السابق [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh lookback
 ——— أشكال جاهزة [الرئيسية وشاشة التوقف]
-    الخيارات: تلفزيونك / كنبة / tvOS / الملعب / إسلامي / ليل هادئ / صورة وساعة
-    مثال للوكيل: optimize/saver.sh preset family  (tv, couch, tvos, sport, family, calm, clean, or a mix: couch-prayers, clean-icons, sport-night, tv-glass)
-      القيم المقبولة: tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
+    الخيارات: تلفزيونك / رَحب / الملعب / إسلامي / ليل هادئ / صورة وساعة
+    مثال للوكيل: optimize/saver.sh preset family  (tv, couch, sport, family, calm, clean, or a mix: couch-prayers, clean-icons, sport-night, tv-glass)
+      القيم المقبولة: tv|couch|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
 ——— رجّع بطاقاتك [الرئيسية]
     مثال للوكيل: optimize/saver.sh preset tv  (the person's own look and cards back)
-      القيم المقبولة: tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
+      القيم المقبولة: tv|couch|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
 ——— رتّب الشاشة بنفسك [الرئيسية]
     صف يفتح صفحة فيها الصفوف التي تحته
 ———— التخطيط [الرئيسية]
-     الخيارات: تلفزيونك / كنبة / كرة القدم / tvOS
+     الخيارات: تلفزيونك / رَحب / كرة القدم
      الأصل: تلفزيونك
      مثال للوكيل: optimize/saver.sh homelayout classic  (تلفزيونك, the default)
        القيم المقبولة: classic|couch|football
@@ -180,11 +180,11 @@ the phone page's key, «مركز التحكم» the control centre's row that op
        القيم المقبولة: row|one|side|none
 ———— تخصيص [الرئيسية وشاشة التوقف]
      مثال للوكيل: optimize/saver.sh preset tv
-       القيم المقبولة: tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
-———— شكل كنبة [الرئيسية]
+       القيم المقبولة: tv|couch|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass
+———— شكل رَحب [الرئيسية]
      الخيارات: مفعّل / متوقف
      الأصل: متوقف
-     تشغيله يضبط مرة وحدة: التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، شكل التطبيقات أيقونات، ويحفظ اختياراتك؛ وإيقافه يرجّعها كما كانت. وتغيير أي واحد منها وهو مفعّل يبقيه مفعّلًا ويقول «مخصّص»
+     تشغيله يضبط مرة وحدة: التخطيط رَحب، الخلفية الآفاق، الساعة زجاجية، شكل التطبيقات أيقونات، ويحفظ اختياراتك؛ وإيقافه يرجّعها كما كانت. وتغيير أي واحد منها وهو مفعّل يبقيه مفعّلًا ويقول «مخصّص»
      مثال للوكيل: optimize/saver.sh couch on
        القيم المقبولة: on|off
 ———— المظهر على الرئيسية [الرئيسية]
@@ -210,6 +210,11 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— البطاقات
 ——— بطاقاتك [الرئيسية]
     مثال للوكيل: optimize/saver.sh home-card nextprayer,nextmatch,hourly  (the same list as the three rows «البطاقة الأولى، الثانية، الثالثة»)
+——— شكل الشاشة [الرئيسية]
+    يطلع لما يكون الشكل رَحب: البطاقات ظاهرة أو مخفية، الساعة طويلة أو عادية، الشريط عريض أو على قد التطبيقات، وزجاجه (نفسه زجاج البطاقات)، والأيقونات عريضة أو مربعة. نفس الاختيار في مركز التحكم
+    مثال للوكيل: optimize/saver.sh room cards hidden  (`cards shown, hidden`, `clock tall, natural`, `bar wide, fit`, `glass dark, clear, liquid`, `icons wide, square`)
+    مثال للوكيل: optimize/saver.sh room reset  («رجّع الأصل»)
+    مركز التحكم: room
 ——— زجاج البطاقات [الرئيسية]
     الخيارات: داكن / شفاف / سائل
     قبل الاختيار: المباريات شفاف، وباقي الأشكال مثل ما هي
@@ -223,7 +228,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— حجم البطاقات [الرئيسية وشاشة التوقف]
     الخيارات: أصغر / عادي / أكبر
     الأصل: عادي
-    مثال للوكيل: optimize/saver.sh cardsize <s, m, l>  (`m` is the default; in «كنبة» the strip's height is fixed, so `l` is as big as the strip)
+    مثال للوكيل: optimize/saver.sh cardsize <s, m, l>  (`m` is the default; in «رَحب» the strip's height is fixed, so `l` is as big as the strip)
 ——— زوايا البطاقات [الرئيسية وشاشة التوقف]
     الخيارات: كما في الشكل / حادة / ناعمة / أنعم
     الأصل: كما في الشكل
@@ -289,7 +294,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— صفوف الشريط الزجاجي [الرئيسية]
     الخيارات: صف واحد / صفّان / ثلاثة صفوف
     الأصل: صف واحد
-    مثال للوكيل: optimize/saver.sh glassrows 2  (`1` the default, to `3`; «tvOS» only)
+    مثال للوكيل: optimize/saver.sh glassrows 2  (`1` the default, to `3`; «شريط زجاجي» only)
       القيم المقبولة: 1|2|3
 ——— توهّج لون التطبيق [الرئيسية]
     مثال للوكيل: optimize/saver.sh glow light  (`off` = the default, `light` = a third of the strength, `on` = full)

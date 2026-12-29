@@ -29,6 +29,7 @@ public class FallbackHomeActivity extends Activity {
 
     private LinearLayout col;
     private boolean withUrtv, shut;   // shut: the TV's own home is on and did not open
+    private boolean pressed;          // Home was pressed: it came to this screen, which was there already (R-1529)
     private StepAside aside;
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
@@ -75,7 +76,7 @@ public class FallbackHomeActivity extends Activity {
         page.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sa.urtv.home.Compact.HERO_SP);
         final Intent ours = ours();
         withUrtv = ours != null;
-        aside = new StepAside(getSharedPreferences("step-aside", MODE_PRIVATE).getString("s", ""), Settings.Global.getInt(getContentResolver(), "boot_count", -1), now());
+        aside = StepAside.of(getSharedPreferences("step-aside", MODE_PRIVATE).getString("s", ""), Settings.Global.getInt(getContentResolver(), "boot_count", -1), now());
         shut = aside.shut(stock() != null);
         page.title.setText(ours != null ? "هذي تطبيقاتك لين يرجع UrTV" : "تلفزيونك بدون شاشة رئيسية");
         col = page.content;
@@ -99,11 +100,17 @@ public class FallbackHomeActivity extends Activity {
         page.focusFirst(first);
     }
 
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        pressed = i != null && i.hasCategory(Intent.CATEGORY_HOME);
+    }
+
     @Override protected void onResume() {
         super.onResume();
         if (withUrtv != (ours() != null)) { recreate(); return; }   // UrTV was removed, or came back, while this page stayed: other words
         // a stock home answers Home again (turned on by hand, or by «رجّع واجهة المصنع»): it is what the person gets, and this screen stays behind it (R-1470)
-        StepAside.Do what = aside.front(stock() != null, now());
+        StepAside.Do what = aside.front(stock() != null, now(), pressed);
+        pressed = false;
         keep();
         if (what == StepAside.Do.OPEN && openStock(false)) return;
         if (shut != aside.shut(stock() != null)) recreate();   // other words
@@ -129,9 +136,10 @@ public class FallbackHomeActivity extends Activity {
         aside.opened(person);
         keep();
         try {
-            // R-1489: by its component. By its package alone Android takes it for the home, and one that crashes is started again without end instead of this screen
+            // R-1489, R-1498: by its component and without the HOME category. With it Android (11 and later, whoever asks) takes it for the home, and one that crashes at its start is started
+            // again without end instead of this screen
             for (ResolveInfo r : homes()) if (r.activityInfo != null && pkg.equals(r.activityInfo.packageName)) {
-                startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setClassName(pkg, r.activityInfo.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                startActivity(new Intent(Intent.ACTION_MAIN).setClassName(pkg, r.activityInfo.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return true;
             }
             aside.other(); keep(); return false;

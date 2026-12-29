@@ -72,7 +72,7 @@ public class NumbersActivity extends Activity {
     }
     private final android.content.BroadcastReceiver maskChanged = new android.content.BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { if (GuestsMask.on(c)) finish(); } };
     @Override protected void onPause() { super.onPause(); try { unregisterReceiver(maskChanged); } catch (IllegalArgumentException never) { /* it closed before it was registered */ } }
-    @Override protected void onDestroy() { drawn = -1; painter.shutdownNow(); super.onDestroy(); }
+    @Override protected void onDestroy() { drawn = -1; painter.shutdownNow(); super.onDestroy(); if (art != null) art.close(); }
     @Override public boolean onKeyDown(int k, KeyEvent e) {
         if (k == KeyEvent.KEYCODE_BACK && back != null) { Runnable r = back; back = null; r.run(); return true; }
         return super.onKeyDown(k, e);
@@ -85,7 +85,7 @@ public class NumbersActivity extends Activity {
     private void fresh(PhotoGround ground) { drawn++; tabs = null; typed = null; back = null; page = new AdKit.Box(this); page.setBackground(ground); setContentView(page); body = page; }
     private GradientDrawable ground(int colour, float round) { GradientDrawable g = new GradientDrawable(); g.setColor(colour); g.setCornerRadius(round * page.scale); return g; }
     private TextView words(String s, float size, int colour, Typeface face, int gravity) {
-        TextView v = new TextView(this);
+        TextView v = new WordsText(this);
         v.setText(s); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * page.scale); v.setTextColor(colour); v.setTypeface(face); v.setGravity(gravity | Gravity.CENTER_VERTICAL); v.setIncludeFontPadding(false); v.setTextDirection(Dir.text());
         return v;
     }
@@ -160,7 +160,8 @@ public class NumbersActivity extends Activity {
         if (p == null) {
             body.put(new Dune(this, false, 0, page.scale), 0, 0, 1920, 1080);
             body.put(line(S.t("مين في البيت؟"), 118, 60, 0xFFFFFFFF, display, Gravity.START, 1300), 110, 170, 1300, 240);
-            body.put(line(S.t("كل واحد يختار اسمه قبل اللعبة، وأرقامه تطلع هنا."), 44, 28, SOFT, medium, Gravity.START, 1500), 110, 380, 1500, 70);
+            TextView why = line(S.t("كل واحد يختار اسمه قبل اللعبة، وأرقامه تطلع هنا."), 44, 28, SOFT, medium, Gravity.START, 1500);
+            int in = Math.round(24 * page.scale); why.setPadding(in, 0, in, 0); body.put(why, 110 - 24, 380, 1500 + 48, 70);   // R-1520: room for the first letter's arm, the words in the same place
             if (!locked) { String s = S.t("شخص جديد"); body.put(button(s, wide(s), () -> name(null)), 110, 490, wide(s), 84); }
             return;
         }

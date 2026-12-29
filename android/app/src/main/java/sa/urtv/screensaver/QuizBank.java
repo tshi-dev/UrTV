@@ -28,7 +28,7 @@ final class QuizBank {
     static final long CHECK_MS = 24L * 3600 * 1000;
     /** the build of the bank bundled in the app (assets/quiz/bank.json): a downloaded copy older than this is not used. Always newer than any published build made from older questions:
      *  the build 2026122711 online holds the questions from before the check of 27 December (R-1201) */
-    static final long BUNDLED_REV = 2026122712L;
+    static final long BUNDLED_REV = 2026122923L;
     private static final String FILE = "quiz-bank.json", PREFS = "quiz";
     private static volatile boolean fetching;
     /** a round is being played: the background download waits (it is only ever started when a quiz screen opens, and it never writes anything a round reads) */

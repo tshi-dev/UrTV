@@ -18,7 +18,6 @@ import android.util.Log;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -60,8 +59,12 @@ public final class PhoneUpdater {
     private static final List<File> queue = new ArrayList<>();           // still to hand to the installer
     private static final List<String> queuePackages = new ArrayList<>();
     private static String installing = "";                              // the package whose session is open now
+    private static int sessionId = -1;                                    // R-1587: Android's number of that session
     private static Intent confirm;                                        // the installer's confirm screen, until its answer
     private static boolean confirmShown, visible;
+    private static int asks;                                              // R-1551: how many apps this run installs
+    private static int openedInFront;                                     // R-1553 (UpdateAsk.openIn): how often the question was opened from the page in front
+    private static long askedAt, openedAt, backAt;                        // elapsedRealtime: the box named the app, the question was opened, the page came to the front
     private static String behind = "";   // R-947: the home is current and these of our apps are not (packages, with commas); «» when the home itself is behind
     private static Runnable listener;
 
@@ -76,6 +79,10 @@ public final class PhoneUpdater {
         if (!why.isEmpty()) m.put("why", why);
         if (build > 0) m.put("build", (long) build);
         if (!behind.isEmpty()) m.put("behind", behind);
+        if (asks > 1 && shown[0].equals("waiting_owner") && !installing.isEmpty()) {
+            m.put("at", (long) (asks - queue.size()));
+            m.put("of", (long) asks);
+        }
         return m;
     }
 
@@ -87,7 +94,10 @@ public final class PhoneUpdater {
 
     // ---- what the TV's update screen draws while the files come: read-only counters, they decide nothing
     private static volatile long dlDone, dlTotal, dlAt;
-    private static volatile boolean verifying;
+    private static volatile boolean verifying, lineWeak;
+
+    /** the line broke during the download and it waits to go on (R-1670) */
+    public static boolean lineWeak() { return lineWeak; }
 
     /** {bytes received, bytes expected (0: not known), 1 while a file is being checked else 0}: for UpdateActivity's progress bar */
     public static long[] progress() { return new long[] {dlDone, dlTotal, verifying ? 1 : 0}; }
@@ -104,7 +114,16 @@ public final class PhoneUpdater {
     }
 
     /** The update screen is in front: the installer's confirm screen may be opened from it. */
-    public static synchronized void setVisible(boolean v) { visible = v; }
+    public static synchronized void setVisible(boolean v) {
+        if (v && !visible) backAt = SystemClock.elapsedRealtime();
+        visible = v;
+    }
+
+    /** the update screen, or its cover, is what the person sees */
+    public static synchronized boolean inFront() { return visible || coverShown; }
+
+    /** an update of this process is on its way: running, or waiting for an answer on Android's question */
+    public static synchronized boolean midway() { return busy() || confirm != null; }
 
     private static void set(String s, String reason, String d) { set(s, reason, d, ""); }
 
@@ -133,14 +152,18 @@ public final class PhoneUpdater {
     // ---- check
 
     /** The TV's own screen: reads version.txt, and when there is a newer version downloads and checks the files. */
-    public static Map<String, Object> check(final Context c) { return check(c, true); }
+    public static Map<String, Object> check(final Context c) { return check(c, true, false); }
 
     /** The phone page's «افحص التحديث»: version.txt only, nothing is downloaded until «ثبّت» (install). */
-    public static Map<String, Object> checkVersion(final Context c) { return check(c, false); }
+    public static Map<String, Object> checkVersion(final Context c) { return check(c, false, false); }
 
-    private static Map<String, Object> check(final Context c, final boolean download) {
+    /** R-1552, R-1553 «كمّل»: what is left of an update is looked up, downloaded, checked and handed to the installer in one go (the person pressed it). In the middle of one: nothing new begins. */
+    public static Map<String, Object> goOn(final Context c) { return midway() ? status() : check(c, true, true); }
+
+    private static Map<String, Object> check(final Context c, final boolean download, final boolean goOn) {
         synchronized (PhoneUpdater.class) {
             if (busy()) return status();
+            goingOn = goOn;
             set("checking", "", "");
         }
         final Context app = c.getApplicationContext();
@@ -156,6 +179,7 @@ public final class PhoneUpdater {
     private static volatile String releaseBase = UpdateRules.BASE;
 
     private static void prepare(Context c, boolean download) throws Exception {
+        final boolean goOn = goingOn;
         clearReady();
         final String channel = UpdateChannel.read(c);
         String base = UpdateRules.baseFor(channel);
@@ -173,17 +197,24 @@ public final class PhoneUpdater {
         if (v.result == UpdateFlow.Result.CANNOT) { cannot(v.reason); return; }
         Set<String> gone = missingOptional(c, base);
         String late = installedCode(c, UpdateOrder.LAUNCHER) < newest ? "" : late(c, newest, gone);
+        if (late.isEmpty()) late = leftOver(c, newest, gone);   // R-1553: the home itself may be what is left
         synchronized (PhoneUpdater.class) { behind = late; }
         v = UpdateFlow.first(newest, lowestInstalled(c, gone), canInstall(c));   // R-288: an add-on whose file this release lacks cannot keep «a newer build» on
         switch (v.result) {
             case OFFLINE: set("error", "offline", ""); return;
-            case UP_TO_DATE: set("uptodate", "", ""); return;
+            case UP_TO_DATE:
+                if (goOn) sa.urtv.home.UpdateFinish.failed(c, newest, "nothing");   // R-1554: the release has nothing for it: not offered again for this build
+                set("uptodate", "", "");
+                return;
             case NEED_PERMISSION: set("error", "need_permission", ""); return;
             default: break;
         }
         if (UpdateFlow.plan(v, download).result == UpdateFlow.Result.FOUND) { set("found", "", ""); return; }
+        if (goOn && !late.isEmpty() && UpdateOrder.has(have(c, gone), newest)) betaAgreed = newest;   // one of our apps has this very build: the question was answered then
         if (UpdateRules.betaAsks(fromBeta(), newest, betaAgreed)) { set("found", "", ""); return; }   // 4.3.4: a beta build: the TV asks before anything is downloaded
-        downloadAndVerify(c, false);
+        if (!goOn) { downloadAndVerify(c, false); return; }
+        sa.urtv.home.setup.SaverHold.begin(c, sa.urtv.home.setup.SaverHoldRule.UPDATE_MS, HOLD);   // as in install()
+        if (downloadAndVerify(c, true)) installNext(c);
     }
 
     /**
@@ -240,7 +271,7 @@ public final class PhoneUpdater {
             if (why == null) { files.add(f); pkgs.add(pkg); }
         }
         v = UpdateFlow.files(verdicts, home != null && home >= build);
-        if (v.result != UpdateFlow.Result.AVAILABLE) { clean(dir); cannot(v.reason); return false; }
+        if (v.result != UpdateFlow.Result.AVAILABLE) { clean(dir); sa.urtv.home.UpdateFinish.failed(c, build, v.reason); cannot(v.reason); return false; }
         synchronized (PhoneUpdater.class) {
             ready.clear();
             ready.addAll(files);
@@ -255,6 +286,8 @@ public final class PhoneUpdater {
         set("available", "", "");
         return true;
     }
+
+    private static volatile boolean goingOn;   // this check was asked for by «كمّل» (goOn): it does not stop before the installer
 
     interface Job { void run() throws Exception; }
 
@@ -326,7 +359,7 @@ public final class PhoneUpdater {
     private static volatile int betaAgreed = -1;   // the beta build «حمّل» was answered for (this process)
 
     /** the beta build the person answered «لاحقاً» to: not offered again; a newer beta, or any official build, is */
-    static int betaDeclined(Context c) { return c.getSharedPreferences(BETA_PREFS, Context.MODE_PRIVATE).getInt("declined", -1); }
+    public static int betaDeclined(Context c) { return c.getSharedPreferences(BETA_PREFS, Context.MODE_PRIVATE).getInt("declined", -1); }
 
     /** the found update is a beta build and «نسخة تجريبية» was not answered yet for it (the TV's screen asks) */
     public static synchronized boolean betaQuestion() { return state.equals("found") && UpdateRules.betaAsks(fromBeta(), build, betaAgreed); }
@@ -450,6 +483,7 @@ public final class PhoneUpdater {
             queue.add(ready.get(readyPackages.indexOf(pkg)));
             queuePackages.add(pkg);
         }
+        asks = queue.size();
         confirm = null;
         confirmShown = false;
         set("waiting_owner", "", "");
@@ -502,37 +536,33 @@ public final class PhoneUpdater {
     /** The one place a file is deleted: a file of the update's own folder (clean, or one just installed). */
     private static void gone(File f) { f.delete(); }
 
+    /** One file of our release. R-1670: over a weak line it goes on from where it stopped (ApkFetch). */
     private static boolean fetch(String url, File out) throws Exception {
         if (!UpdateRules.isReleaseUrl(url)) return false;
-        HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
-        con.setConnectTimeout(10000);
-        con.setReadTimeout(30000);
         try {
-            if (con.getResponseCode() != HttpURLConnection.HTTP_OK) return false;
-            long len = con.getContentLength();
-            if (len > UpdateRules.MAX_APK_BYTES) return false;
-            long total = 0;
-            InputStream in = con.getInputStream();
-            OutputStream o = new FileOutputStream(out);
-            try {
-                byte[] buf = new byte[64 * 1024];
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    total += n;
-                    if (total > UpdateRules.MAX_APK_BYTES) return false;
-                    o.write(buf, 0, n);
+            return ApkFetch.get(url, out, UpdateRules.MAX_APK_BYTES, new ApkFetch.Watcher() {
+                @Override public void bytes(int n) {
                     dlDone += n;
+                    alive();
                     tickProgress();
                 }
-            } finally {
-                o.close();
-                in.close();
-            }
-            return total > 0;
+
+                @Override public void waiting(boolean on) {
+                    lineWeak = on;
+                    alive();
+                    dlAt = 0;   // the words change now
+                    tickProgress();
+                }
+
+                @Override public void sleep(long ms) throws InterruptedException { Thread.sleep(ms); }
+            });
         } finally {
-            con.disconnect();
+            lineWeak = false;
         }
     }
+
+    /** R-1671: the download moves: «stuck» (STUCK_MS) counts from its last sign of life, not from its start. */
+    private static synchronized void alive() { if (state.equals("downloading")) since = SystemClock.elapsedRealtime(); }
 
     // ---- the check of the file against the installed app
 
@@ -558,11 +588,16 @@ public final class PhoneUpdater {
 
     /** The lowest build among our apps that are installed and count: the TV is up to date only when all of them are (an optional one whose file the release lacks does not count, R-288). */
     /** our installed apps older than the release (UpdateOrder.pending), without those it has no file for */
-    private static String late(Context c, long newest, Set<String> missing) {
+    private static String late(Context c, long newest, Set<String> missing) { return android.text.TextUtils.join(",", UpdateOrder.pending(have(c, missing), newest)); }
+
+    private static Map<String, Long> have(Context c, Set<String> missing) {
         Map<String, Long> have = new LinkedHashMap<>();
         for (String[] apk : UpdateRules.APKS) if (installedCode(c, apk[0]) >= 0 && !missing.contains(apk[0])) have.put(apk[0], installedCode(c, apk[0]));
-        return android.text.TextUtils.join(",", UpdateOrder.pending(have, newest));
+        return have;
     }
+
+    /** some of our apps have the release's build and these have not (UpdateOrder.left) */
+    private static String leftOver(Context c, long newest, Set<String> missing) { return android.text.TextUtils.join(",", UpdateOrder.left(have(c, missing), newest)); }
 
     private static long lowestInstalled(Context c, Set<String> missing) {
         Map<String, Long> have = new LinkedHashMap<>();
@@ -589,14 +624,14 @@ public final class PhoneUpdater {
         }
     }
 
-    /** Null when the file may be installed; else a word from UpdateRules.verify, or "unreadable". */
+    /** Null when the file may be installed; else a word from UpdateRules.verify, "mixed" (UpdateRules.ofRelease), or "unreadable". */
     private static String verify(Context c, String pkg, File f) {
         try {
             PackageManager pm = c.getPackageManager();
             PackageInfo archive = pm.getPackageArchiveInfo(f.getAbsolutePath(), flags());
             if (archive == null || archive.packageName == null) return "unreadable";
             PackageInfo installed = pm.getPackageInfo(pkg, flags());
-            return UpdateRules.verify(pkg, archive.packageName, code(installed), code(archive), signers(installed), signers(archive));
+            return UpdateRules.ofRelease(UpdateRules.verify(pkg, archive.packageName, code(installed), code(archive), signers(installed), signers(archive)), code(archive), build);
         } catch (Exception e) {
             return "unreadable";
         }
@@ -611,6 +646,8 @@ public final class PhoneUpdater {
             if (queue.isEmpty()) {
                 if (installing.isEmpty()) return;   // a late answer in a restarted process: the launcher's start reads the record and tells the owner
                 installing = "";
+                sessionId = -1;
+                confirm = null;   // answered: nothing is «midway» any more
                 cleanDownloads();
                 set("done", "", "");
                 return;
@@ -618,18 +655,24 @@ public final class PhoneUpdater {
             file = queue.remove(0);
             pkg = queuePackages.remove(0);
             installing = pkg;
+            sessionId = -1;
             confirm = null;
             confirmShown = false;
+            openedInFront = 0;
+            askedAt = SystemClock.elapsedRealtime();
             set("waiting_owner", "", pkg);   // the TV shows Android's install screen: the owner confirms with the remote
         }
         // the file is checked again right before its turn: it is what gets installed
         String why = verify(c, pkg, file);
         if (why != null) { fail(c, "failed", pkg, why); return; }
         UpdateStore store = new UpdateStore(c);
+        boolean silentSelf = UpdateOrder.replacesUs(pkg) && UpdateAsk.selfSilent(Build.VERSION.SDK_INT, c.getApplicationInfo().targetSdkVersion);
+        long waited = silentSelf ? adhanOver(0) : 0;   // R-1555: the adhan is in this process
+        long target = -1;
         if (UpdateOrder.replacesUs(pkg)) {
             // this process dies with the launcher: the next start of the launcher reads this and tells the owner how it went
             // the target is what the file says, not what version.txt said: the screen compares it with the build that is installed then
-            long target = archiveCode(c, file);
+            target = archiveCode(c, file);
             if (target < 0 || !UpdateRecords.begin(store, (int) Math.min(target, 999_999_999L), pkg)) { fail(c, "failed", pkg, "record"); return; }
             sa.urtv.home.UpdateCarry.before(c, (int) Math.min(target, 999_999_999L));   // right before our own replace: the mute and our accessibility entry, put back if it loses them
         }
@@ -639,7 +682,9 @@ public final class PhoneUpdater {
             installer = c.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);   // rescue too: a session that inherits must have the installed build's own number, so an update of it always failed, and the home after it never came (verify has just seen that it is installed)
             params.setAppPackageName(pkg);
+            if (UpdateAsk.mayBeSilent(Build.VERSION.SDK_INT)) params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);   // R-1550: the person pressed «حدّث»; where Android's conditions are not met it asks all the same
             id = installer.createSession(params);
+            synchronized (PhoneUpdater.class) { sessionId = id; }
             PackageInstaller.Session session = installer.openSession(id);
             try {
                 OutputStream out = session.openWrite("base.apk", 0, file.length());
@@ -653,8 +698,19 @@ public final class PhoneUpdater {
                     in.close();
                     out.close();
                 }
-                Intent result = new Intent(c, PhoneInstallReceiver.class).setAction(ACTION_RESULT).putExtra("pkg", pkg);
+                Intent result = new Intent(c, PhoneInstallReceiver.class).setAction(ACTION_RESULT).putExtra("pkg", pkg).putExtra("session", id);
                 int pi = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+                if (silentSelf) {
+                    // R-1585: the copy takes its time, and the cover too: an adhan that began meanwhile is waited for as well, within the one limit and never under the cover
+                    long before = waited;
+                    while (true) {
+                        waited = adhanOver(waited);
+                        openCover(c);   // R-1555: no question to put it under
+                        if (!UpdateAsk.waitsForAdhan(sa.urtv.home.tilawah.NowPlaying.adhanLive(), waited)) break;
+                        closeCover(c);
+                    }
+                    if (waited > before) sa.urtv.home.UpdateCarry.before(c, (int) Math.min(target, 999_999_999L));   // minutes later: the sound, and whether our page is still in front, as they are now
+                }
                 session.commit(PendingIntent.getBroadcast(c, id, result, pi).getIntentSender());
             } finally {
                 session.close();
@@ -668,16 +724,24 @@ public final class PhoneUpdater {
         }
     }
 
+    /** waits while the adhan sounds, at most UpdateAsk.ADHAN_MS with what was {@code waited} before; the new sum */
+    private static long adhanOver(long waited) {
+        for (; UpdateAsk.waitsForAdhan(sa.urtv.home.tilawah.NowPlaying.adhanLive(), waited); waited += 1000) SystemClock.sleep(1000);
+        return waited;
+    }
+
     /** A failure ends the update: nothing more is handed to the installer, and the record (if one was written) is removed, since the screen says it now. */
     private static void fail(Context c, String reason, String pkg, String why) {
         closeCover(c);
         new UpdateStore(c).clear();
         cleanDownloads();
         Log.w(TAG, "update stopped at " + pkg + ": " + why);
+        sa.urtv.home.UpdateFinish.failed(c, build, why);
         synchronized (PhoneUpdater.class) {
             queue.clear();
             queuePackages.clear();
             installing = "";
+            sessionId = -1;
             confirm = null;
         }
         set("error", reason, pkg, why);
@@ -695,6 +759,10 @@ public final class PhoneUpdater {
                 Log.w(TAG, "installer answer ignored: not the package being installed");
                 return;
             }
+            if (!UpdateRules.sameSession(sessionId, intent.getIntExtra("session", -1), intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1))) {   // R-1587: a question left open for ten minutes, answered while a new try runs
+                Log.w(TAG, "installer answer ignored: an earlier session's");
+                return;
+            }
         }
         Log.i(TAG, "installer answered: status=" + status + " (-1 = the confirm screen is needed, 0 = installed without one)");   // a number only: tells a silent step from a confirmed one
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
@@ -708,7 +776,7 @@ public final class PhoneUpdater {
             }
             if (front) {
                 set("waiting_owner", "", pkg == null ? "" : pkg);   // the update screen opens it (UpdateActivity), from the front
-            } else {
+            } else if (!uncover(c)) {
                 showConfirm(c);
             }
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
@@ -723,7 +791,13 @@ public final class PhoneUpdater {
                 closeCover(c);
                 new UpdateStore(c).clear();
                 cleanDownloads();
-                synchronized (PhoneUpdater.class) { queue.clear(); queuePackages.clear(); installing = ""; confirm = null; }
+                sa.urtv.home.UpdateFinish.quiet(c);   // the home does not ask again today
+                synchronized (PhoneUpdater.class) {
+                    List<String> left = new ArrayList<>(queuePackages);   // what the page says is left, with one button to go on
+                    left.add(0, pkg);
+                    behind = android.text.TextUtils.join(",", left);
+                    queue.clear(); queuePackages.clear(); installing = ""; sessionId = -1; confirm = null;
+                }
                 set("error", "declined", pkg == null ? "" : pkg);
             } else {
                 fail(c, "failed", pkg == null ? "" : pkg, why == null ? "failed" : why);
@@ -734,6 +808,8 @@ public final class PhoneUpdater {
     /** Opens the installer's confirm screen (from the screen in front, or from the background where Android allows it). */
     public static synchronized boolean showConfirm(Context c) {
         if (confirm == null) return false;
+        if (visible) openedInFront++;
+        openedAt = SystemClock.elapsedRealtime();
         try {
             Intent screen = new Intent(confirm).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             // step 41 (build 209): over our own replace the screensaver's cover goes under the confirm screen, so the app used before does not come to
@@ -770,6 +846,34 @@ public final class PhoneUpdater {
         try { return c.getPackageManager().resolveActivity(cover(), 0) != null; } catch (RuntimeException e) { return false; }
     }
 
+    /** R-1555: our own replace without a question: the cover alone, from our page in front (never over another app), after the box was read, and up before this process goes */
+    private static void openCover(Context c) {
+        try {
+            long read = SystemClock.elapsedRealtime() - askedAt;
+            if (read < UpdateAsk.READ_MS) SystemClock.sleep(UpdateAsk.READ_MS - read);
+            synchronized (PhoneUpdater.class) {
+                if (!visible || !coverThere(c)) return;
+                c.startActivity(cover());
+                coverShown = true;
+            }
+            SystemClock.sleep(1200);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "update cover: " + e.getClass().getSimpleName());
+        }
+    }
+
+    /** Android asks after all: the cover goes, and the page under it opens the question as it comes back. False: no cover was open. A cover that is only just starting does not hear the first word. */
+    private static boolean uncover(Context c) {
+        synchronized (PhoneUpdater.class) { if (!coverShown) return false; }
+        closeCover(c);
+        for (int i = 0; i < 5; i++) {
+            SystemClock.sleep(1000);
+            synchronized (PhoneUpdater.class) { if (visible) break; }
+            try { c.sendBroadcast(new Intent(COVER_CLOSE).setPackage(COVER_PKG)); } catch (RuntimeException ignored) { }
+        }
+        return true;
+    }
+
     /** the install of our own build was declined or failed: the cover closes, and the update screen under it says why */
     private static void closeCover(Context c) {
         synchronized (PhoneUpdater.class) {
@@ -794,8 +898,11 @@ public final class PhoneUpdater {
         try { c.sendBroadcast(new Intent(COVER_CLOSE).setPackage(COVER_PKG)); } catch (RuntimeException ignored) { }
     }
 
-    /** True when the installer's confirm screen is waiting and nobody has opened it yet. */
-    public static synchronized boolean confirmWaiting() { return confirm != null && !confirmShown; }
+    /** In how many ms the page in front opens Android's question by itself, -1: not by itself (UpdateAsk.openIn) */
+    public static synchronized long confirmIn() {
+        long now = SystemClock.elapsedRealtime();
+        return UpdateAsk.openIn(confirm != null, confirmShown, openedInFront, backAt > openedAt, now - askedAt, now - backAt);
+    }
 
     /** True when there is a confirm screen to open again (the owner left it, or Android didn't show it). */
     public static synchronized boolean confirmKnown() { return confirm != null; }

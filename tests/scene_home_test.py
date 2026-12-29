@@ -304,13 +304,13 @@ check("off: the scenes' memory tier, font and pictures are asked for only when t
 
 # ---- the settings
 check("4.4 three choices: «التخطيط» (تلفزيونك, the default, كنبة or كرة القدم), «الخلفية» (photos, the default, or scenes), «الساعة» (plain, the default, or glass)",
-      'HOME_LAYOUTS = {"classic", "couch", "football", "tvos"};' in prefs and '{"تلفزيونك", "كنبة", "كرة القدم", "tvOS"}' in prefs and 'HOME_BGS = {"photos", "scenes"};' in prefs
+      'HOME_LAYOUTS = {"classic", "couch", "football"};' in prefs and '{"تلفزيونك", OneLook.NAME, "كرة القدم"}' in prefs and 'HOME_BGS = {"photos", "scenes"};' in prefs
       and 'HOME_CLOCKS = {"plain", "glass"};' in prefs and 'sp.getString("homeBg", oldScenes() ? "scenes" : "photos")' in prefs and 'sp.getString("homeClock", oldScenes() ? "glass" : "plain")' in prefs)
 check("the presets set the three at once: «شكل تلفزيونك» (our layout, photos, plain clock; the default) and «شكل كنبة» (the couch layout, scenes, glass clock); any other mix reads «مخصّص»",
       # 4.4: Couch's apps are «أيقونات» (the owner); a TV set to Couch before («تكبير وظل», "zoom") still reads Couch (presetApps)
-      '{{"urtv", "شكل تلفزيونك", "classic", "photos", "plain", "frame"}, {"couch", "شكل كنبة", "couch", "scenes", "glass", "icons"}}' in prefs and 'return "مخصّص";' in prefs
+      '{{"urtv", "شكل تلفزيونك", "classic", "photos", "plain", "frame"}, {"couch", OneLook.NAME, "couch", "scenes", "glass", "icons"}}' in prefs and 'return "مخصّص";' in prefs
       and '("icons".equals(want) && "zoom".equals(have))' in prefs
-      and 'row("شكل كنبة", prefs.couchLabel()' in st and 'prefs.setCouch(!prefs.couchOn())' in st and 'row("التخطيط"' in st and 'row("الخلفية"' in st and 'row("الساعة"' in st)
+      and 'row("شكل رَحب", prefs.couchLabel()' in st and 'prefs.setCouch(!prefs.couchOn())' in st and 'row("التخطيط"' in st and 'row("الخلفية"' in st and 'row("الساعة"' in st)
 check("the home: «الخلفية ← الآفاق» shows the scenes on any layout; the glass clock and the cut-out only with «الساعة ← زجاجية», else the header's clock stays",
       'boolean on = "scenes".equals(cfg.homeBg);' in tick and 'boolean glass = glassClock(cfg.homeClock, homeCard != null && homeCard.shownCards() > 0, homeCard != null && homeCard.inRow());' in tick and "boolean bigClock = glass;" in tick
       and "final Bitmap glass = withClock ? decode(" in scene and "final Bitmap cut = withClock && sc.mask != null" in scene

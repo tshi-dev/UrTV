@@ -23,7 +23,7 @@
         android:paddingEnd="64dp"
         android:paddingBottom="28dp">
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/count"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -31,7 +31,7 @@
             android:textColor="@color/dim"
             android:textSize="14sp" />
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/reciter"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -39,7 +39,7 @@
             android:textColor="@color/sand"
             android:textSize="36sp" />
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/choose"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -65,7 +65,7 @@
             android:stretchMode="columnWidth"
             android:verticalSpacing="8dp" />
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

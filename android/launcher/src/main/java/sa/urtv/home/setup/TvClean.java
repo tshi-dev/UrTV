@@ -54,7 +54,7 @@ final class TvClean {
     private static final Pattern PART = Pattern.compile("(?i)(.*[._])?(bluetooth|remote\\w*|sound|audio|volume|\\w*launcher\\w*|talkback|accessibility|input\\w*)([._].*)?");
 
     /**
-     * R-1547: of the setup's keep list, the apps a person opens to watch, to listen or to see their files: they are closed only when the person picked them or pressed «الكل» (R-1551, the owner's
+     * R-1547: of the setup's keep list, the apps a person opens to watch, to listen or to see their files: they are closed only when the person picked them or pressed «الكل» (R-1681, the owner's
      * word of 29 Dec 2026: really all), never by the setup. The rest of
      * that list is the TV itself (its homes, the remote, the sound, the inputs, the accounts) and is never closed. The keep list stays as it is for everything the setup does.
      */
@@ -156,7 +156,7 @@ final class TvClean {
     /** {@code trim}: the files too; {@code chosen}: the apps the person picked, null for every open one (then none of {@link #PICKED}) */
     Result clean(boolean trim, List<String> chosen, Collection<String> apps, Collection<String> also) { return clean(trim, chosen, apps, also, true, false); }
 
-    /** «الكل» (R-1551): every open one, {@link #PICKED} too; still never what plays, what is in use or a part of the TV */
+    /** «الكل» (R-1681): every open one, {@link #PICKED} too; still never what plays, what is in use or a part of the TV */
     Result all(boolean trim, Collection<String> apps, Collection<String> also) { return clean(trim, null, apps, also, true, true); }
 
     private Result clean(boolean trim, List<String> chosen, Collection<String> apps, Collection<String> also, boolean close, boolean every) {

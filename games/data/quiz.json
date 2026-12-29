@@ -336,40 +336,6 @@
 "verified": true
 },
 {
-"id": "geo-rev-Q1007",
-"type": "quiz",
-"category": "geography",
-"difficulty": 3,
-"age": "all",
-"question": {
-"ar": "بيساو هي عاصمة أي دولة؟",
-"en": "Bissau is the capital of which country?"
-},
-"answer": {
-"ar": "غينيا بيساو",
-"en": "Guinea-Bissau"
-},
-"wrong": [
-{
-"ar": "بروناي",
-"en": "Brunei"
-},
-{
-"ar": "إثيوبيا",
-"en": "Ethiopia"
-},
-{
-"ar": "بليز",
-"en": "Belize"
-}
-],
-"source": [
-"https://www.wikidata.org/wiki/Q1007",
-"https://www.wikidata.org/wiki/Q3739"
-],
-"verified": true
-},
-{
 "id": "geo-cap-Q1009",
 "type": "quiz",
 "category": "geography",
@@ -561,7 +527,7 @@
 "en": "North Korea"
 },
 {
-"ar": "لتوانيا",
+"ar": "ليتوانيا",
 "en": "Lithuania"
 }
 ],
@@ -851,7 +817,7 @@
 "en": "What is the capital of Madagascar?"
 },
 "answer": {
-"ar": "أنتانانريفو",
+"ar": "أنتاناناريفو",
 "en": "Antananarivo"
 },
 "wrong": [
@@ -914,7 +880,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أنتانانريفو هي عاصمة أي دولة؟",
+"ar": "أنتاناناريفو هي عاصمة أي دولة؟",
 "en": "Antananarivo is the capital of which country?"
 },
 "answer": {
@@ -1058,7 +1024,7 @@
 },
 "wrong": [
 {
-"ar": "غواتيمالا",
+"ar": "مدينة غواتيمالا",
 "en": "Guatemala City"
 },
 {
@@ -1924,7 +1890,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع ساو تومي وبرينسيب؟",
+"ar": "في أي قارة تقع ساو تومي وبرينسيبي؟",
 "en": "On which continent is São Tomé and Príncipe?"
 },
 "answer": {
@@ -1947,40 +1913,6 @@
 ],
 "source": [
 "https://www.wikidata.org/wiki/Q1039"
-],
-"verified": true
-},
-{
-"id": "geo-rev-Q1039",
-"type": "quiz",
-"category": "geography",
-"difficulty": 3,
-"age": "all",
-"question": {
-"ar": "ساو تومي هي عاصمة أي دولة؟",
-"en": "São Tomé is the capital of which country?"
-},
-"answer": {
-"ar": "ساو تومي وبرينسيب",
-"en": "São Tomé and Príncipe"
-},
-"wrong": [
-{
-"ar": "غينيا",
-"en": "Guinea"
-},
-{
-"ar": "تونغا",
-"en": "Tonga"
-},
-{
-"ar": "ألبانيا",
-"en": "Albania"
-}
-],
-"source": [
-"https://www.wikidata.org/wiki/Q1039",
-"https://www.wikidata.org/wiki/Q3932"
 ],
 "verified": true
 },
@@ -2096,7 +2028,7 @@
 "en": "What is the capital of Seychelles?"
 },
 "answer": {
-"ar": "فكتوريا",
+"ar": "فيكتوريا",
 "en": "Victoria"
 },
 "wrong": [
@@ -2159,7 +2091,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "فكتوريا هي عاصمة أي دولة؟",
+"ar": "فيكتوريا هي عاصمة أي دولة؟",
 "en": "Victoria is the capital of which country?"
 },
 "answer": {
@@ -2471,7 +2403,7 @@
 },
 "wrong": [
 {
-"ar": "أستانة",
+"ar": "أستانا",
 "en": "Astana"
 },
 {
@@ -2538,11 +2470,11 @@
 },
 "wrong": [
 {
-"ar": "إرتريا",
+"ar": "إريتريا",
 "en": "Eritrea"
 },
 {
-"ar": "الدومينيكان",
+"ar": "جمهورية الدومينيكان",
 "en": "Dominican Republic"
 },
 {
@@ -2799,8 +2731,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "في أي قارة تقع فرنسا؟",
-"en": "On which continent is France?"
+"ar": "في أي قارة يقع الجزء الأكبر من فرنسا؟",
+"en": "On which continent is most of France?"
 },
 "answer": {
 "ar": "أوروبا",
@@ -2808,16 +2740,16 @@
 },
 "wrong": [
 {
+"ar": "آسيا",
+"en": "Asia"
+},
+{
 "ar": "أوقيانوسيا",
 "en": "Oceania"
 },
 {
 "ar": "أمريكا الشمالية",
 "en": "North America"
-},
-{
-"ar": "أمريكا الجنوبية",
-"en": "South America"
 }
 ],
 "source": [
@@ -3047,7 +2979,7 @@
 "en": "Windhoek"
 },
 {
-"ar": "فكتوريا",
+"ar": "فيكتوريا",
 "en": "Victoria"
 },
 {
@@ -3986,7 +3918,7 @@
 },
 "wrong": [
 {
-"ar": "فكتوريا",
+"ar": "فيكتوريا",
 "en": "Victoria"
 },
 {
@@ -4091,7 +4023,7 @@
 "en": "Helsinki"
 },
 {
-"ar": "مونتفيدو",
+"ar": "مونتيفيديو",
 "en": "Montevideo"
 },
 {
@@ -4457,7 +4389,7 @@
 },
 "wrong": [
 {
-"ar": "الدومينيكان",
+"ar": "جمهورية الدومينيكان",
 "en": "Dominican Republic"
 },
 {
@@ -4903,7 +4835,7 @@
 "en": "Nairobi"
 },
 {
-"ar": "مكسيكو",
+"ar": "مدينة مكسيكو",
 "en": "Mexico City"
 }
 ],
@@ -5165,16 +5097,16 @@
 },
 "wrong": [
 {
-"ar": "نواكشوط",
-"en": "Nouakchott"
+"ar": "لوكسمبورغ",
+"en": "Luxembourg"
 },
 {
-"ar": "نغيرولمود",
-"en": "Ngerulmud"
+"ar": "سان مارينو",
+"en": "San Marino"
 },
 {
-"ar": "كيغالي",
-"en": "Kigali"
+"ar": "موناكو",
+"en": "Monaco"
 }
 ],
 "source": [
@@ -5435,7 +5367,7 @@
 },
 "wrong": [
 {
-"ar": "ساو تومي وبرينسيب",
+"ar": "ساو تومي وبرينسيبي",
 "en": "São Tomé and Príncipe"
 },
 {
@@ -5602,7 +5534,7 @@
 },
 "wrong": [
 {
-"ar": "إفريقيا الوسطى",
+"ar": "جمهورية أفريقيا الوسطى",
 "en": "Central African Republic"
 },
 {
@@ -5636,8 +5568,8 @@
 },
 "wrong": [
 {
-"ar": "الجزائر العاصمة",
-"en": "Algiers"
+"ar": "الرباط",
+"en": "Rabat"
 },
 {
 "ar": "ماجورو",
@@ -5856,40 +5788,6 @@
 "verified": true
 },
 {
-"id": "geo-cap-Q262",
-"type": "quiz",
-"category": "geography",
-"difficulty": 1,
-"age": "kids",
-"question": {
-"ar": "ما عاصمة الجزائر؟",
-"en": "What is the capital of Algeria?"
-},
-"answer": {
-"ar": "الجزائر العاصمة",
-"en": "Algiers"
-},
-"wrong": [
-{
-"ar": "ماناغوا",
-"en": "Managua"
-},
-{
-"ar": "بوينس آيرس",
-"en": "Buenos Aires"
-},
-{
-"ar": "سان مارينو",
-"en": "San Marino"
-}
-],
-"source": [
-"https://www.wikidata.org/wiki/Q262",
-"https://www.wikidata.org/wiki/Q3561"
-],
-"verified": true
-},
-{
 "id": "geo-cont-Q262",
 "type": "quiz",
 "category": "geography",
@@ -6009,7 +5907,7 @@
 "en": "Lesotho"
 },
 {
-"ar": "إفريقيا الوسطى",
+"ar": "جمهورية أفريقيا الوسطى",
 "en": "Central African Republic"
 },
 {
@@ -6043,8 +5941,8 @@
 "en": "Port Vila"
 },
 {
-"ar": "أندورا لا فيلا",
-"en": "Andorra la Vella"
+"ar": "كوبنهاغن",
+"en": "Copenhagen"
 },
 {
 "ar": "كيشيناو",
@@ -6308,8 +6206,8 @@
 },
 "wrong": [
 {
-"ar": "أندورا لا فيلا",
-"en": "Andorra la Vella"
+"ar": "كوبنهاغن",
+"en": "Copenhagen"
 },
 {
 "ar": "كامبالا",
@@ -6333,8 +6231,8 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع تشيلي؟",
-"en": "On which continent is Chile?"
+"ar": "في أي قارة يقع الجزء الأكبر من تشيلي؟",
+"en": "On which continent is most of Chile?"
 },
 "answer": {
 "ar": "أمريكا الجنوبية",
@@ -6484,7 +6382,7 @@
 "en": "Bridgetown"
 },
 {
-"ar": "أنتانانريفو",
+"ar": "أنتاناناريفو",
 "en": "Antananarivo"
 }
 ],
@@ -6744,7 +6642,7 @@
 },
 "wrong": [
 {
-"ar": "أنتانانريفو",
+"ar": "أنتاناناريفو",
 "en": "Antananarivo"
 },
 {
@@ -6912,7 +6810,7 @@
 },
 "wrong": [
 {
-"ar": "ميكرونيسيا",
+"ar": "ولايات ميكرونيسيا المتحدة",
 "en": "Federated States of Micronesia"
 },
 {
@@ -6946,7 +6844,7 @@
 },
 "wrong": [
 {
-"ar": "انجمينا",
+"ar": "إنجمينا",
 "en": "N'Djamena"
 },
 {
@@ -7038,7 +6936,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة لتوانيا؟",
+"ar": "ما عاصمة ليتوانيا؟",
 "en": "What is the capital of Lithuania?"
 },
 "answer": {
@@ -7072,7 +6970,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع لتوانيا؟",
+"ar": "في أي قارة تقع ليتوانيا؟",
 "en": "On which continent is Lithuania?"
 },
 "answer": {
@@ -7109,7 +7007,7 @@
 "en": "Vilnius is the capital of which country?"
 },
 "answer": {
-"ar": "لتوانيا",
+"ar": "ليتوانيا",
 "en": "Lithuania"
 },
 "wrong": [
@@ -7152,7 +7050,7 @@
 "en": "Basseterre"
 },
 {
-"ar": "فكتوريا",
+"ar": "فيكتوريا",
 "en": "Victoria"
 },
 {
@@ -8090,7 +7988,7 @@
 },
 "wrong": [
 {
-"ar": "غواتيمالا",
+"ar": "مدينة غواتيمالا",
 "en": "Guatemala City"
 },
 {
@@ -8149,8 +8047,8 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع البرتغال؟",
-"en": "On which continent is Portugal?"
+"ar": "في أي قارة يقع الجزء الأكبر من البرتغال؟",
+"en": "On which continent is most of Portugal?"
 },
 "answer": {
 "ar": "أوروبا",
@@ -8321,7 +8219,7 @@
 "en": "What is the capital of Chad?"
 },
 "answer": {
-"ar": "انجمينا",
+"ar": "إنجمينا",
 "en": "N'Djamena"
 },
 "wrong": [
@@ -8384,7 +8282,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "انجمينا هي عاصمة أي دولة؟",
+"ar": "إنجمينا هي عاصمة أي دولة؟",
 "en": "N'Djamena is the capital of which country?"
 },
 "answer": {
@@ -8629,7 +8527,7 @@
 },
 "wrong": [
 {
-"ar": "إرتريا",
+"ar": "إريتريا",
 "en": "Eritrea"
 },
 {
@@ -8663,7 +8561,7 @@
 },
 "wrong": [
 {
-"ar": "غواتيمالا",
+"ar": "مدينة غواتيمالا",
 "en": "Guatemala City"
 },
 {
@@ -8835,7 +8733,7 @@
 "en": "Kenya"
 },
 {
-"ar": "إفريقيا الوسطى",
+"ar": "جمهورية أفريقيا الوسطى",
 "en": "Central African Republic"
 },
 {
@@ -9001,7 +8899,7 @@
 },
 "wrong": [
 {
-"ar": "مكسيكو",
+"ar": "مدينة مكسيكو",
 "en": "Mexico City"
 },
 {
@@ -9194,7 +9092,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة ميكرونيسيا؟",
+"ar": "ما عاصمة ولايات ميكرونيسيا المتحدة؟",
 "en": "What is the capital of Federated States of Micronesia?"
 },
 "answer": {
@@ -9203,7 +9101,7 @@
 },
 "wrong": [
 {
-"ar": "فكتوريا",
+"ar": "فيكتوريا",
 "en": "Victoria"
 },
 {
@@ -9228,7 +9126,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع ميكرونيسيا؟",
+"ar": "في أي قارة تقع ولايات ميكرونيسيا المتحدة؟",
 "en": "On which continent is Federated States of Micronesia?"
 },
 "answer": {
@@ -9265,7 +9163,7 @@
 "en": "Palikir is the capital of which country?"
 },
 "answer": {
-"ar": "ميكرونيسيا",
+"ar": "ولايات ميكرونيسيا المتحدة",
 "en": "Federated States of Micronesia"
 },
 "wrong": [
@@ -9578,7 +9476,7 @@
 "en": "Kampala"
 },
 {
-"ar": "فكتوريا",
+"ar": "فيكتوريا",
 "en": "Victoria"
 },
 {
@@ -9646,11 +9544,11 @@
 "en": "San Salvador"
 },
 {
-"ar": "الجزائر العاصمة",
-"en": "Algiers"
+"ar": "الرباط",
+"en": "Rabat"
 },
 {
-"ar": "مونتفيدو",
+"ar": "مونتيفيديو",
 "en": "Montevideo"
 }
 ],
@@ -10050,7 +9948,7 @@
 "en": "Castries"
 },
 {
-"ar": "أنتانانريفو",
+"ar": "أنتاناناريفو",
 "en": "Antananarivo"
 },
 {
@@ -10172,8 +10070,8 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع كولومبيا؟",
-"en": "On which continent is Colombia?"
+"ar": "في أي قارة يقع الجزء الأكبر من كولومبيا؟",
+"en": "On which continent is most of Colombia?"
 },
 "answer": {
 "ar": "أمريكا الجنوبية",
@@ -10450,7 +10348,7 @@
 },
 "wrong": [
 {
-"ar": "بنما",
+"ar": "مدينة بنما",
 "en": "Panama City"
 },
 {
@@ -10559,8 +10457,8 @@
 "en": "Canberra"
 },
 {
-"ar": "الجزائر العاصمة",
-"en": "Algiers"
+"ar": "الرباط",
+"en": "Rabat"
 }
 ],
 "source": [
@@ -10622,7 +10520,7 @@
 "en": "Jamaica"
 },
 {
-"ar": "الدومينيكان",
+"ar": "جمهورية الدومينيكان",
 "en": "Dominican Republic"
 },
 {
@@ -10744,7 +10642,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة غرنادة؟",
+"ar": "ما عاصمة غرينادا؟",
 "en": "What is the capital of Grenada?"
 },
 "answer": {
@@ -10778,7 +10676,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع غرنادة؟",
+"ar": "في أي قارة تقع غرينادا؟",
 "en": "On which continent is Grenada?"
 },
 "answer": {
@@ -10815,7 +10713,7 @@
 "en": "St. George's is the capital of which country?"
 },
 "answer": {
-"ar": "غرنادة",
+"ar": "غرينادا",
 "en": "Grenada"
 },
 "wrong": [
@@ -10849,7 +10747,7 @@
 "en": "What is the capital of Uruguay?"
 },
 "answer": {
-"ar": "مونتفيدو",
+"ar": "مونتيفيديو",
 "en": "Montevideo"
 },
 "wrong": [
@@ -10912,7 +10810,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "مونتفيدو هي عاصمة أي دولة؟",
+"ar": "مونتيفيديو هي عاصمة أي دولة؟",
 "en": "Montevideo is the capital of which country?"
 },
 "answer": {
@@ -11156,7 +11054,7 @@
 },
 "wrong": [
 {
-"ar": "الدومينيكان",
+"ar": "جمهورية الدومينيكان",
 "en": "Dominican Republic"
 },
 {
@@ -11282,7 +11180,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة الدومينيكان؟",
+"ar": "ما عاصمة جمهورية الدومينيكان؟",
 "en": "What is the capital of Dominican Republic?"
 },
 "answer": {
@@ -11291,16 +11189,16 @@
 },
 "wrong": [
 {
-"ar": "نوكو ألوفا",
-"en": "Nukuʻalofa"
+"ar": "سان خوسيه",
+"en": "San José"
 },
 {
-"ar": "كتمندو",
-"en": "Kathmandu"
+"ar": "سانتياغو",
+"en": "Santiago"
 },
 {
-"ar": "لوكسمبورغ",
-"en": "Luxembourg"
+"ar": "بورت أو برانس",
+"en": "Port-au-Prince"
 }
 ],
 "source": [
@@ -11316,7 +11214,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع الدومينيكان؟",
+"ar": "في أي قارة تقع جمهورية الدومينيكان؟",
 "en": "On which continent is Dominican Republic?"
 },
 "answer": {
@@ -11353,7 +11251,7 @@
 "en": "Santo Domingo is the capital of which country?"
 },
 "answer": {
-"ar": "الدومينيكان",
+"ar": "جمهورية الدومينيكان",
 "en": "Dominican Republic"
 },
 "wrong": [
@@ -11417,8 +11315,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "في أي قارة تقع مصر؟",
-"en": "On which continent is Egypt?"
+"ar": "في أي قارة يقع الجزء الأكبر من مصر؟",
+"en": "On which continent is most of Egypt?"
 },
 "answer": {
 "ar": "أفريقيا",
@@ -11594,16 +11492,16 @@
 },
 "wrong": [
 {
-"ar": "أنقرة",
-"en": "Ankara"
+"ar": "سان خوسيه",
+"en": "San José"
 },
 {
-"ar": "أسونسيون",
-"en": "Asunción"
+"ar": "سان مارينو",
+"en": "San Marino"
 },
 {
-"ar": "دمشق",
-"en": "Damascus"
+"ar": "سانتياغو",
+"en": "Santiago"
 }
 ],
 "source": [
@@ -11736,7 +11634,7 @@
 "en": "Conakry"
 },
 {
-"ar": "أنتانانريفو",
+"ar": "أنتاناناريفو",
 "en": "Antananarivo"
 }
 ],
@@ -11996,16 +11894,16 @@
 },
 "wrong": [
 {
-"ar": "ليوبليانا",
-"en": "Ljubljana"
+"ar": "تيغوسيغالبا",
+"en": "Tegucigalpa"
 },
 {
-"ar": "ويندهوك",
-"en": "Windhoek"
+"ar": "بوغوتا",
+"en": "Bogotá"
 },
 {
-"ar": "مينسك",
-"en": "Minsk"
+"ar": "مدينة بنما",
+"en": "Panama City"
 }
 ],
 "source": [
@@ -12088,7 +11986,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة قرغيزستان؟",
+"ar": "ما عاصمة قيرغيزستان؟",
 "en": "What is the capital of Kyrgyzstan?"
 },
 "answer": {
@@ -12101,7 +11999,7 @@
 "en": "Tallinn"
 },
 {
-"ar": "فكتوريا",
+"ar": "فيكتوريا",
 "en": "Victoria"
 },
 {
@@ -12122,7 +12020,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع قرغيزستان؟",
+"ar": "في أي قارة تقع قيرغيزستان؟",
 "en": "On which continent is Kyrgyzstan?"
 },
 "answer": {
@@ -12159,7 +12057,7 @@
 "en": "Bishkek is the capital of which country?"
 },
 "answer": {
-"ar": "قرغيزستان",
+"ar": "قيرغيزستان",
 "en": "Kyrgyzstan"
 },
 "wrong": [
@@ -12332,8 +12230,8 @@
 },
 "wrong": [
 {
-"ar": "أندورا لا فيلا",
-"en": "Andorra la Vella"
+"ar": "كوبنهاغن",
+"en": "Copenhagen"
 },
 {
 "ar": "لوساكا",
@@ -13415,7 +13313,7 @@
 "en": "Praia"
 },
 {
-"ar": "أنتانانريفو",
+"ar": "أنتاناناريفو",
 "en": "Antananarivo"
 }
 ],
@@ -14080,16 +13978,16 @@
 },
 "wrong": [
 {
-"ar": "مكسيكو",
+"ar": "مدينة مكسيكو",
 "en": "Mexico City"
 },
 {
-"ar": "يارين",
-"en": "Yaren"
+"ar": "سوفا",
+"en": "Suva"
 },
 {
-"ar": "أندورا لا فيلا",
-"en": "Andorra la Vella"
+"ar": "كوبنهاغن",
+"en": "Copenhagen"
 }
 ],
 "source": [
@@ -14147,7 +14045,7 @@
 },
 "wrong": [
 {
-"ar": "إرتريا",
+"ar": "إريتريا",
 "en": "Eritrea"
 },
 {
@@ -14155,7 +14053,7 @@
 "en": "Marshall Islands"
 },
 {
-"ar": "لتوانيا",
+"ar": "ليتوانيا",
 "en": "Lithuania"
 }
 ],
@@ -14273,7 +14171,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة إفريقيا الوسطى؟",
+"ar": "ما عاصمة جمهورية أفريقيا الوسطى؟",
 "en": "What is the capital of Central African Republic?"
 },
 "answer": {
@@ -14311,7 +14209,7 @@
 "en": "Bangui is the capital of which country?"
 },
 "answer": {
-"ar": "إفريقيا الوسطى",
+"ar": "جمهورية أفريقيا الوسطى",
 "en": "Central African Republic"
 },
 "wrong": [
@@ -14585,11 +14483,11 @@
 },
 "wrong": [
 {
-"ar": "الكويت",
+"ar": "مدينة الكويت",
 "en": "Kuwait City"
 },
 {
-"ar": "أستانة",
+"ar": "أستانا",
 "en": "Astana"
 },
 {
@@ -14782,21 +14680,21 @@
 "en": "What is the capital of Mexico?"
 },
 "answer": {
-"ar": "مكسيكو",
+"ar": "مدينة مكسيكو",
 "en": "Mexico City"
 },
 "wrong": [
 {
-"ar": "إسلام آباد",
-"en": "Islamabad"
+"ar": "مدينة بنما",
+"en": "Panama City"
 },
 {
-"ar": "جنوب تاراوا",
-"en": "South Tarawa"
+"ar": "مدينة غواتيمالا",
+"en": "Guatemala City"
 },
 {
-"ar": "مونروفيا",
-"en": "Monrovia"
+"ar": "مدينة الكويت",
+"en": "Kuwait City"
 }
 ],
 "source": [
@@ -15047,8 +14945,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة بوروندي؟",
-"en": "What is the capital of Burundi?"
+"ar": "ما العاصمة السياسية لبوروندي؟",
+"en": "What is the political capital of Burundi?"
 },
 "answer": {
 "ar": "غيتيغا",
@@ -15517,7 +15415,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عاصمة إرتريا؟",
+"ar": "ما عاصمة إريتريا؟",
 "en": "What is the capital of Eritrea?"
 },
 "answer": {
@@ -15551,7 +15449,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "في أي قارة تقع إرتريا؟",
+"ar": "في أي قارة تقع إريتريا؟",
 "en": "On which continent is Eritrea?"
 },
 "answer": {
@@ -15588,7 +15486,7 @@
 "en": "Asmara is the capital of which country?"
 },
 "answer": {
-"ar": "إرتريا",
+"ar": "إريتريا",
 "en": "Eritrea"
 },
 "wrong": [
@@ -15627,16 +15525,16 @@
 },
 "wrong": [
 {
-"ar": "At",
-"en": "At"
+"ar": "Hg",
+"en": "Hg"
 },
 {
-"ar": "Si",
-"en": "Si"
+"ar": "He",
+"en": "He"
 },
 {
-"ar": "Rn",
-"en": "Rn"
+"ar": "Ho",
+"en": "Ho"
 }
 ],
 "source": [
@@ -15661,16 +15559,16 @@
 },
 "wrong": [
 {
-"ar": "الهولميوم",
-"en": "holmium"
+"ar": "الهيليوم",
+"en": "helium"
 },
 {
-"ar": "البولونيوم",
-"en": "polonium"
+"ar": "التكنيشيوم",
+"en": "technetium"
 },
 {
-"ar": "السيريوم",
-"en": "cerium"
+"ar": "الزرنيخ",
+"en": "arsenic"
 }
 ],
 "source": [
@@ -15730,16 +15628,16 @@
 },
 "wrong": [
 {
-"ar": "Ni",
-"en": "Ni"
+"ar": "Hf",
+"en": "Hf"
 },
 {
-"ar": "Ba",
-"en": "Ba"
+"ar": "H",
+"en": "H"
 },
 {
-"ar": "Se",
-"en": "Se"
+"ar": "Hg",
+"en": "Hg"
 }
 ],
 "source": [
@@ -15764,16 +15662,16 @@
 },
 "wrong": [
 {
-"ar": "الكادميوم",
-"en": "cadmium"
+"ar": "الهيدروجين",
+"en": "hydrogen"
 },
 {
-"ar": "الكالسيوم",
-"en": "calcium"
+"ar": "التيلوريوم",
+"en": "tellurium"
 },
 {
-"ar": "الألومنيوم",
-"en": "aluminium"
+"ar": "الزركونيوم",
+"en": "zirconium"
 }
 ],
 "source": [
@@ -15833,16 +15731,16 @@
 },
 "wrong": [
 {
-"ar": "Po",
-"en": "Po"
+"ar": "Lu",
+"en": "Lu"
 },
 {
-"ar": "Ta",
-"en": "Ta"
+"ar": "La",
+"en": "La"
 },
 {
-"ar": "Ca",
-"en": "Ca"
+"ar": "Ti",
+"en": "Ti"
 }
 ],
 "source": [
@@ -15867,16 +15765,16 @@
 },
 "wrong": [
 {
-"ar": "الإتيربيوم",
-"en": "ytterbium"
+"ar": "البلاتين",
+"en": "platinum"
 },
 {
-"ar": "السترونتيوم",
-"en": "strontium"
+"ar": "الكوبالت",
+"en": "cobalt"
 },
 {
-"ar": "الزينون",
-"en": "xenon"
+"ar": "الكالسيوم",
+"en": "calcium"
 }
 ],
 "source": [
@@ -15936,16 +15834,16 @@
 },
 "wrong": [
 {
-"ar": "Ca",
-"en": "Ca"
+"ar": "Ba",
+"en": "Ba"
 },
 {
-"ar": "Si",
-"en": "Si"
+"ar": "B",
+"en": "B"
 },
 {
-"ar": "Sr",
-"en": "Sr"
+"ar": "Br",
+"en": "Br"
 }
 ],
 "source": [
@@ -15970,16 +15868,16 @@
 },
 "wrong": [
 {
-"ar": "الروديوم",
-"en": "rhodium"
+"ar": "البلاديوم",
+"en": "palladium"
 },
 {
-"ar": "الكادميوم",
-"en": "cadmium"
+"ar": "البلاتين",
+"en": "platinum"
 },
 {
-"ar": "الغادولينيوم",
-"en": "gadolinium"
+"ar": "البورون",
+"en": "boron"
 }
 ],
 "source": [
@@ -16039,16 +15937,16 @@
 },
 "wrong": [
 {
-"ar": "Nd",
-"en": "Nd"
+"ar": "Ba",
+"en": "Ba"
 },
 {
-"ar": "Ge",
-"en": "Ge"
+"ar": "Bi",
+"en": "Bi"
 },
 {
-"ar": "Ir",
-"en": "Ir"
+"ar": "Be",
+"en": "Be"
 }
 ],
 "source": [
@@ -16073,16 +15971,16 @@
 },
 "wrong": [
 {
-"ar": "التربيوم",
-"en": "terbium"
+"ar": "البيريليوم",
+"en": "beryllium"
 },
 {
-"ar": "الجرمانيوم",
-"en": "germanium"
+"ar": "البلاتين",
+"en": "platinum"
 },
 {
-"ar": "السكانديوم",
-"en": "scandium"
+"ar": "البلاديوم",
+"en": "palladium"
 }
 ],
 "source": [
@@ -16142,16 +16040,16 @@
 },
 "wrong": [
 {
-"ar": "Ta",
-"en": "Ta"
+"ar": "Co",
+"en": "Co"
 },
 {
-"ar": "Cr",
-"en": "Cr"
+"ar": "Cu",
+"en": "Cu"
 },
 {
-"ar": "Ru",
-"en": "Ru"
+"ar": "Cl",
+"en": "Cl"
 }
 ],
 "source": [
@@ -16176,16 +16074,16 @@
 },
 "wrong": [
 {
-"ar": "الباريوم",
-"en": "barium"
+"ar": "الكوبالت",
+"en": "cobalt"
 },
 {
-"ar": "النيوديميوم",
-"en": "neodymium"
+"ar": "الكلور",
+"en": "chlorine"
 },
 {
-"ar": "السيزيوم",
-"en": "caesium"
+"ar": "الكروم",
+"en": "chromium"
 }
 ],
 "source": [
@@ -16245,16 +16143,16 @@
 },
 "wrong": [
 {
-"ar": "As",
-"en": "As"
+"ar": "Np",
+"en": "Np"
 },
 {
-"ar": "Ru",
-"en": "Ru"
+"ar": "Nd",
+"en": "Nd"
 },
 {
-"ar": "Mo",
-"en": "Mo"
+"ar": "Ne",
+"en": "Ne"
 }
 ],
 "source": [
@@ -16279,16 +16177,16 @@
 },
 "wrong": [
 {
-"ar": "الكريبتون",
-"en": "krypton"
+"ar": "النيكل",
+"en": "nickel"
 },
 {
-"ar": "الباريوم",
-"en": "barium"
+"ar": "الفاناديوم",
+"en": "vanadium"
 },
 {
-"ar": "الساماريوم",
-"en": "samarium"
+"ar": "الموليبدنوم",
+"en": "molybdenum"
 }
 ],
 "source": [
@@ -16348,16 +16246,16 @@
 },
 "wrong": [
 {
-"ar": "Sm",
-"en": "Sm"
+"ar": "Fe",
+"en": "Fe"
 },
 {
-"ar": "Al",
-"en": "Al"
+"ar": "Fr",
+"en": "Fr"
 },
 {
-"ar": "Pm",
-"en": "Pm"
+"ar": "Lu",
+"en": "Lu"
 }
 ],
 "source": [
@@ -16382,16 +16280,16 @@
 },
 "wrong": [
 {
-"ar": "الهافنيوم",
-"en": "hafnium"
+"ar": "الفاناديوم",
+"en": "vanadium"
 },
 {
-"ar": "اليود",
-"en": "iodine"
+"ar": "الفسفور",
+"en": "phosphorus"
 },
 {
-"ar": "الألومنيوم",
-"en": "aluminium"
+"ar": "الغاليوم",
+"en": "gallium"
 }
 ],
 "source": [
@@ -16442,7 +16340,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "ما الرمز الكيميائي لعنصر المغنسيوم؟",
+"ar": "ما الرمز الكيميائي لعنصر المغنيسيوم؟",
 "en": "What is the chemical symbol of magnesium?"
 },
 "answer": {
@@ -16451,16 +16349,16 @@
 },
 "wrong": [
 {
-"ar": "Ir",
-"en": "Ir"
+"ar": "Mo",
+"en": "Mo"
 },
 {
-"ar": "S",
-"en": "S"
+"ar": "Mn",
+"en": "Mn"
 },
 {
-"ar": "P",
-"en": "P"
+"ar": "Se",
+"en": "Se"
 }
 ],
 "source": [
@@ -16480,21 +16378,21 @@
 "en": "Which element has the chemical symbol Mg?"
 },
 "answer": {
-"ar": "المغنسيوم",
+"ar": "المغنيسيوم",
 "en": "magnesium"
 },
 "wrong": [
 {
-"ar": "الليثيوم",
-"en": "lithium"
+"ar": "الموليبدنوم",
+"en": "molybdenum"
 },
 {
-"ar": "الجرمانيوم",
-"en": "germanium"
+"ar": "المنغنيز",
+"en": "manganese"
 },
 {
-"ar": "الأوزميوم",
-"en": "osmium"
+"ar": "الكربون",
+"en": "carbon"
 }
 ],
 "source": [
@@ -16514,7 +16412,7 @@
 "en": "Which element has atomic number 12?"
 },
 "answer": {
-"ar": "المغنسيوم",
+"ar": "المغنيسيوم",
 "en": "magnesium"
 },
 "wrong": [
@@ -16554,16 +16452,16 @@
 },
 "wrong": [
 {
-"ar": "Li",
-"en": "Li"
+"ar": "Au",
+"en": "Au"
 },
 {
-"ar": "Rb",
-"en": "Rb"
+"ar": "Ar",
+"en": "Ar"
 },
 {
-"ar": "Lu",
-"en": "Lu"
+"ar": "Ag",
+"en": "Ag"
 }
 ],
 "source": [
@@ -16588,16 +16486,16 @@
 },
 "wrong": [
 {
-"ar": "السيليكون",
-"en": "silicon"
+"ar": "الأرغون",
+"en": "argon"
 },
 {
 "ar": "الزرنيخ",
 "en": "arsenic"
 },
 {
-"ar": "السيريوم",
-"en": "cerium"
+"ar": "الزركونيوم",
+"en": "zirconium"
 }
 ],
 "source": [
@@ -16657,16 +16555,16 @@
 },
 "wrong": [
 {
-"ar": "Li",
-"en": "Li"
+"ar": "Sm",
+"en": "Sm"
 },
 {
-"ar": "Tc",
-"en": "Tc"
+"ar": "Sn",
+"en": "Sn"
 },
 {
-"ar": "Hf",
-"en": "Hf"
+"ar": "Sb",
+"en": "Sb"
 }
 ],
 "source": [
@@ -16691,16 +16589,16 @@
 },
 "wrong": [
 {
-"ar": "الهافنيوم",
-"en": "hafnium"
+"ar": "الكبريت",
+"en": "sulfur"
 },
 {
-"ar": "الكلور",
-"en": "chlorine"
+"ar": "السيلينيوم",
+"en": "selenium"
 },
 {
-"ar": "البزموت",
-"en": "bismuth"
+"ar": "السكانديوم",
+"en": "scandium"
 }
 ],
 "source": [
@@ -16760,16 +16658,16 @@
 },
 "wrong": [
 {
-"ar": "F",
-"en": "F"
+"ar": "Pb",
+"en": "Pb"
 },
 {
-"ar": "Eu",
-"en": "Eu"
+"ar": "Pr",
+"en": "Pr"
 },
 {
-"ar": "Cr",
-"en": "Cr"
+"ar": "Pa",
+"en": "Pa"
 }
 ],
 "source": [
@@ -16794,16 +16692,16 @@
 },
 "wrong": [
 {
-"ar": "الإربيوم",
-"en": "erbium"
+"ar": "البلاتين",
+"en": "platinum"
 },
 {
-"ar": "الأرغون",
-"en": "argon"
+"ar": "الفلور",
+"en": "fluorine"
 },
 {
-"ar": "البراسوديميوم",
-"en": "praseodymium"
+"ar": "الفاناديوم",
+"en": "vanadium"
 }
 ],
 "source": [
@@ -16863,16 +16761,16 @@
 },
 "wrong": [
 {
-"ar": "Ca",
-"en": "Ca"
+"ar": "Sc",
+"en": "Sc"
 },
 {
-"ar": "Cl",
-"en": "Cl"
+"ar": "Se",
+"en": "Se"
 },
 {
-"ar": "Cd",
-"en": "Cd"
+"ar": "Si",
+"en": "Si"
 }
 ],
 "source": [
@@ -16897,16 +16795,16 @@
 },
 "wrong": [
 {
-"ar": "الزنك",
-"en": "zinc"
+"ar": "السكانديوم",
+"en": "scandium"
 },
 {
-"ar": "اللانثانوم",
-"en": "lanthanum"
+"ar": "السيلينيوم",
+"en": "selenium"
 },
 {
-"ar": "الزركونيوم",
-"en": "zirconium"
+"ar": "السيليكون",
+"en": "silicon"
 }
 ],
 "source": [
@@ -16966,16 +16864,16 @@
 },
 "wrong": [
 {
-"ar": "Pd",
-"en": "Pd"
+"ar": "Cu",
+"en": "Cu"
 },
 {
-"ar": "Cd",
-"en": "Cd"
+"ar": "Cr",
+"en": "Cr"
 },
 {
-"ar": "Ru",
-"en": "Ru"
+"ar": "Co",
+"en": "Co"
 }
 ],
 "source": [
@@ -17000,16 +16898,16 @@
 },
 "wrong": [
 {
-"ar": "الزنك",
-"en": "zinc"
+"ar": "الكريبتون",
+"en": "krypton"
 },
 {
-"ar": "الأرغون",
-"en": "argon"
+"ar": "الكروم",
+"en": "chromium"
 },
 {
-"ar": "السيليكون",
-"en": "silicon"
+"ar": "الكوبالت",
+"en": "cobalt"
 }
 ],
 "source": [
@@ -17069,12 +16967,12 @@
 },
 "wrong": [
 {
-"ar": "F",
-"en": "F"
+"ar": "Au",
+"en": "Au"
 },
 {
-"ar": "B",
-"en": "B"
+"ar": "Ac",
+"en": "Ac"
 },
 {
 "ar": "At",
@@ -17103,16 +17001,16 @@
 },
 "wrong": [
 {
-"ar": "الجرمانيوم",
-"en": "germanium"
+"ar": "الزرنيخ",
+"en": "arsenic"
 },
 {
-"ar": "الرادون",
-"en": "radon"
+"ar": "الألومنيوم",
+"en": "aluminium"
 },
 {
-"ar": "الغاليوم",
-"en": "gallium"
+"ar": "اليود",
+"en": "iodine"
 }
 ],
 "source": [
@@ -17172,16 +17070,16 @@
 },
 "wrong": [
 {
-"ar": "As",
-"en": "As"
+"ar": "Cu",
+"en": "Cu"
 },
 {
-"ar": "Tm",
-"en": "Tm"
+"ar": "Co",
+"en": "Co"
 },
 {
-"ar": "Pt",
-"en": "Pt"
+"ar": "Cl",
+"en": "Cl"
 }
 ],
 "source": [
@@ -17206,16 +17104,16 @@
 },
 "wrong": [
 {
-"ar": "الرينيوم",
-"en": "rhenium"
-},
-{
-"ar": "الغادولينيوم",
-"en": "gadolinium"
-},
-{
 "ar": "الكوبالت",
 "en": "cobalt"
+},
+{
+"ar": "الكبريت",
+"en": "sulfur"
+},
+{
+"ar": "الكلور",
+"en": "chlorine"
 }
 ],
 "source": [
@@ -17275,16 +17173,16 @@
 },
 "wrong": [
 {
-"ar": "Ho",
-"en": "Ho"
+"ar": "Se",
+"en": "Se"
 },
 {
-"ar": "F",
-"en": "F"
+"ar": "S",
+"en": "S"
 },
 {
-"ar": "Rn",
-"en": "Rn"
+"ar": "Si",
+"en": "Si"
 }
 ],
 "source": [
@@ -17309,16 +17207,16 @@
 },
 "wrong": [
 {
-"ar": "الغادولينيوم",
-"en": "gadolinium"
+"ar": "السيلينيوم",
+"en": "selenium"
 },
 {
-"ar": "الكروم",
-"en": "chromium"
+"ar": "الكبريت",
+"en": "sulfur"
 },
 {
-"ar": "البزموت",
-"en": "bismuth"
+"ar": "السيليكون",
+"en": "silicon"
 }
 ],
 "source": [
@@ -17343,16 +17241,16 @@
 },
 "wrong": [
 {
-"ar": "Ga",
-"en": "Ga"
+"ar": "Am",
+"en": "Am"
 },
 {
-"ar": "Tl",
-"en": "Tl"
+"ar": "U",
+"en": "U"
 },
 {
-"ar": "Os",
-"en": "Os"
+"ar": "Mn",
+"en": "Mn"
 }
 ],
 "source": [
@@ -17377,16 +17275,16 @@
 },
 "wrong": [
 {
-"ar": "البورون",
-"en": "boron"
+"ar": "الفسفور",
+"en": "phosphorus"
 },
 {
-"ar": "الروبيديوم",
-"en": "rubidium"
+"ar": "الفلور",
+"en": "fluorine"
 },
 {
-"ar": "الهيليوم",
-"en": "helium"
+"ar": "الأرغون",
+"en": "argon"
 }
 ],
 "source": [
@@ -17411,16 +17309,16 @@
 },
 "wrong": [
 {
-"ar": "Er",
-"en": "Er"
+"ar": "Cd",
+"en": "Cd"
 },
 {
-"ar": "Mn",
-"en": "Mn"
+"ar": "Cu",
+"en": "Cu"
 },
 {
-"ar": "Zr",
-"en": "Zr"
+"ar": "Ca",
+"en": "Ca"
 }
 ],
 "source": [
@@ -17445,16 +17343,16 @@
 },
 "wrong": [
 {
-"ar": "الفسفور",
-"en": "phosphorus"
+"ar": "الكادميوم",
+"en": "cadmium"
 },
 {
-"ar": "الألومنيوم",
-"en": "aluminium"
+"ar": "الكالسيوم",
+"en": "calcium"
 },
 {
-"ar": "الفاناديوم",
-"en": "vanadium"
+"ar": "الكريبتون",
+"en": "krypton"
 }
 ],
 "source": [
@@ -17479,16 +17377,16 @@
 },
 "wrong": [
 {
-"ar": "Bi",
-"en": "Bi"
+"ar": "Mg",
+"en": "Mg"
 },
 {
-"ar": "Yb",
-"en": "Yb"
+"ar": "Mo",
+"en": "Mo"
 },
 {
-"ar": "Ir",
-"en": "Ir"
+"ar": "N",
+"en": "N"
 }
 ],
 "source": [
@@ -17513,16 +17411,16 @@
 },
 "wrong": [
 {
-"ar": "الهيليوم",
-"en": "helium"
+"ar": "المغنيسيوم",
+"en": "magnesium"
 },
 {
-"ar": "الروبيديوم",
-"en": "rubidium"
+"ar": "الموليبدنوم",
+"en": "molybdenum"
 },
 {
-"ar": "اليوروبيوم",
-"en": "europium"
+"ar": "الكادميوم",
+"en": "cadmium"
 }
 ],
 "source": [
@@ -17547,16 +17445,16 @@
 },
 "wrong": [
 {
+"ar": "Cu",
+"en": "Cu"
+},
+{
+"ar": "Ca",
+"en": "Ca"
+},
+{
 "ar": "Cs",
 "en": "Cs"
-},
-{
-"ar": "Sm",
-"en": "Sm"
-},
-{
-"ar": "Cr",
-"en": "Cr"
 }
 ],
 "source": [
@@ -17581,16 +17479,16 @@
 },
 "wrong": [
 {
-"ar": "الفلور",
-"en": "fluorine"
+"ar": "الكريبتون",
+"en": "krypton"
 },
 {
-"ar": "اليوروبيوم",
-"en": "europium"
+"ar": "الكالسيوم",
+"en": "calcium"
 },
 {
-"ar": "النيتروجين",
-"en": "nitrogen"
+"ar": "الكلور",
+"en": "chlorine"
 }
 ],
 "source": [
@@ -17615,16 +17513,16 @@
 },
 "wrong": [
 {
-"ar": "Bi",
-"en": "Bi"
+"ar": "Nb",
+"en": "Nb"
 },
 {
-"ar": "Si",
-"en": "Si"
+"ar": "N",
+"en": "N"
 },
 {
-"ar": "Zr",
-"en": "Zr"
+"ar": "Ne",
+"en": "Ne"
 }
 ],
 "source": [
@@ -17649,16 +17547,16 @@
 },
 "wrong": [
 {
-"ar": "الباريوم",
-"en": "barium"
+"ar": "النيتروجين",
+"en": "nitrogen"
 },
 {
-"ar": "الغاليوم",
-"en": "gallium"
+"ar": "الجرمانيوم",
+"en": "germanium"
 },
 {
-"ar": "الإتريوم",
-"en": "yttrium"
+"ar": "الكربون",
+"en": "carbon"
 }
 ],
 "source": [
@@ -17683,16 +17581,16 @@
 },
 "wrong": [
 {
-"ar": "Ta",
-"en": "Ta"
+"ar": "Zr",
+"en": "Zr"
 },
 {
-"ar": "Pd",
-"en": "Pd"
+"ar": "I",
+"en": "I"
 },
 {
-"ar": "Nd",
-"en": "Nd"
+"ar": "N",
+"en": "N"
 }
 ],
 "source": [
@@ -17717,16 +17615,16 @@
 },
 "wrong": [
 {
-"ar": "الألومنيوم",
-"en": "aluminium"
+"ar": "الزرنيخ",
+"en": "arsenic"
 },
 {
-"ar": "الإربيوم",
-"en": "erbium"
+"ar": "الزينون",
+"en": "xenon"
 },
 {
-"ar": "البلاتين",
-"en": "platinum"
+"ar": "الزركونيوم",
+"en": "zirconium"
 }
 ],
 "source": [
@@ -17751,16 +17649,16 @@
 },
 "wrong": [
 {
-"ar": "Li",
-"en": "Li"
+"ar": "Ge",
+"en": "Ge"
 },
 {
-"ar": "Sm",
-"en": "Sm"
+"ar": "Gd",
+"en": "Gd"
 },
 {
-"ar": "Sr",
-"en": "Sr"
+"ar": "Ag",
+"en": "Ag"
 }
 ],
 "source": [
@@ -17785,16 +17683,16 @@
 },
 "wrong": [
 {
-"ar": "التانتالوم",
-"en": "tantalum"
+"ar": "الجرمانيوم",
+"en": "germanium"
 },
 {
-"ar": "النيكل",
-"en": "nickel"
+"ar": "الإتريوم",
+"en": "yttrium"
 },
 {
-"ar": "الباريوم",
-"en": "barium"
+"ar": "البلاتين",
+"en": "platinum"
 }
 ],
 "source": [
@@ -17819,16 +17717,16 @@
 },
 "wrong": [
 {
-"ar": "Mo",
-"en": "Mo"
+"ar": "Ga",
+"en": "Ga"
 },
 {
-"ar": "Ba",
-"en": "Ba"
+"ar": "Gd",
+"en": "Gd"
 },
 {
-"ar": "As",
-"en": "As"
+"ar": "Ne",
+"en": "Ne"
 }
 ],
 "source": [
@@ -17853,16 +17751,16 @@
 },
 "wrong": [
 {
-"ar": "الكلور",
-"en": "chlorine"
+"ar": "الغاليوم",
+"en": "gallium"
 },
 {
-"ar": "البلاتين",
-"en": "platinum"
+"ar": "الفسفور",
+"en": "phosphorus"
 },
 {
-"ar": "التكنيشيوم",
-"en": "technetium"
+"ar": "الكبريت",
+"en": "sulfur"
 }
 ],
 "source": [
@@ -17887,16 +17785,16 @@
 },
 "wrong": [
 {
-"ar": "Rh",
-"en": "Rh"
+"ar": "Ar",
+"en": "Ar"
 },
 {
-"ar": "Ce",
-"en": "Ce"
+"ar": "At",
+"en": "At"
 },
 {
-"ar": "Te",
-"en": "Te"
+"ar": "Am",
+"en": "Am"
 }
 ],
 "source": [
@@ -17921,16 +17819,16 @@
 },
 "wrong": [
 {
-"ar": "الساماريوم",
-"en": "samarium"
+"ar": "الأرغون",
+"en": "argon"
 },
 {
-"ar": "التكنيشيوم",
-"en": "technetium"
+"ar": "الزينون",
+"en": "xenon"
 },
 {
-"ar": "الهيدروجين",
-"en": "hydrogen"
+"ar": "الزنك",
+"en": "zinc"
 }
 ],
 "source": [
@@ -17955,16 +17853,16 @@
 },
 "wrong": [
 {
-"ar": "He",
-"en": "He"
+"ar": "Sr",
+"en": "Sr"
 },
 {
-"ar": "Lu",
-"en": "Lu"
+"ar": "Sn",
+"en": "Sn"
 },
 {
-"ar": "Y",
-"en": "Y"
+"ar": "Sc",
+"en": "Sc"
 }
 ],
 "source": [
@@ -17989,16 +17887,16 @@
 },
 "wrong": [
 {
-"ar": "الفلور",
-"en": "fluorine"
+"ar": "السترونتيوم",
+"en": "strontium"
 },
 {
-"ar": "البيريليوم",
-"en": "beryllium"
+"ar": "السكانديوم",
+"en": "scandium"
 },
 {
-"ar": "الإريديوم",
-"en": "iridium"
+"ar": "الكبريت",
+"en": "sulfur"
 }
 ],
 "source": [
@@ -18023,16 +17921,16 @@
 },
 "wrong": [
 {
-"ar": "He",
-"en": "He"
+"ar": "K",
+"en": "K"
 },
 {
-"ar": "Co",
-"en": "Co"
+"ar": "N",
+"en": "N"
 },
 {
-"ar": "Zn",
-"en": "Zn"
+"ar": "Pt",
+"en": "Pt"
 }
 ],
 "source": [
@@ -18057,16 +17955,16 @@
 },
 "wrong": [
 {
-"ar": "البورون",
-"en": "boron"
+"ar": "الكروم",
+"en": "chromium"
 },
 {
-"ar": "الألومنيوم",
-"en": "aluminium"
+"ar": "الكلور",
+"en": "chlorine"
 },
 {
-"ar": "الجرمانيوم",
-"en": "germanium"
+"ar": "الكبريت",
+"en": "sulfur"
 }
 ],
 "source": [
@@ -18091,16 +17989,16 @@
 },
 "wrong": [
 {
-"ar": "Kr",
-"en": "Kr"
+"ar": "Ru",
+"en": "Ru"
 },
 {
-"ar": "Ta",
-"en": "Ta"
+"ar": "Rh",
+"en": "Rh"
 },
 {
-"ar": "Pm",
-"en": "Pm"
+"ar": "Rn",
+"en": "Rn"
 }
 ],
 "source": [
@@ -18125,16 +18023,16 @@
 },
 "wrong": [
 {
-"ar": "الهافنيوم",
-"en": "hafnium"
+"ar": "الروثينيوم",
+"en": "ruthenium"
 },
 {
-"ar": "الثاليوم",
-"en": "thallium"
+"ar": "الروديوم",
+"en": "rhodium"
 },
 {
-"ar": "النيتروجين",
-"en": "nitrogen"
+"ar": "الليثيوم",
+"en": "lithium"
 }
 ],
 "source": [
@@ -18159,16 +18057,16 @@
 },
 "wrong": [
 {
-"ar": "I",
-"en": "I"
+"ar": "Sb",
+"en": "Sb"
 },
 {
-"ar": "Al",
-"en": "Al"
+"ar": "S",
+"en": "S"
 },
 {
-"ar": "Mo",
-"en": "Mo"
+"ar": "Sn",
+"en": "Sn"
 }
 ],
 "source": [
@@ -18193,16 +18091,16 @@
 },
 "wrong": [
 {
-"ar": "الفلور",
-"en": "fluorine"
+"ar": "الكبريت",
+"en": "sulfur"
 },
 {
-"ar": "الإتيربيوم",
-"en": "ytterbium"
+"ar": "السكانديوم",
+"en": "scandium"
 },
 {
-"ar": "الأوزميوم",
-"en": "osmium"
+"ar": "السيلينيوم",
+"en": "selenium"
 }
 ],
 "source": [
@@ -18227,16 +18125,16 @@
 },
 "wrong": [
 {
-"ar": "Po",
-"en": "Po"
+"ar": "Yb",
+"en": "Yb"
 },
 {
-"ar": "Rb",
-"en": "Rb"
+"ar": "I",
+"en": "I"
 },
 {
-"ar": "Sc",
-"en": "Sc"
+"ar": "U",
+"en": "U"
 }
 ],
 "source": [
@@ -18261,16 +18159,16 @@
 },
 "wrong": [
 {
-"ar": "الزرنيخ",
-"en": "arsenic"
+"ar": "التيلوريوم",
+"en": "tellurium"
 },
 {
-"ar": "الإتيربيوم",
-"en": "ytterbium"
+"ar": "الألومنيوم",
+"en": "aluminium"
 },
 {
-"ar": "الكبريت",
-"en": "sulfur"
+"ar": "الزركونيوم",
+"en": "zirconium"
 }
 ],
 "source": [
@@ -18295,16 +18193,16 @@
 },
 "wrong": [
 {
-"ar": "V",
-"en": "V"
+"ar": "Zn",
+"en": "Zn"
 },
 {
-"ar": "Ir",
-"en": "Ir"
+"ar": "Rn",
+"en": "Rn"
 },
 {
-"ar": "Er",
-"en": "Er"
+"ar": "I",
+"en": "I"
 }
 ],
 "source": [
@@ -18329,16 +18227,16 @@
 },
 "wrong": [
 {
-"ar": "النيكل",
-"en": "nickel"
+"ar": "الزرنيخ",
+"en": "arsenic"
 },
 {
-"ar": "الكالسيوم",
-"en": "calcium"
+"ar": "الزينون",
+"en": "xenon"
 },
 {
-"ar": "البراسوديميوم",
-"en": "praseodymium"
+"ar": "الزنك",
+"en": "zinc"
 }
 ],
 "source": [
@@ -18363,16 +18261,16 @@
 },
 "wrong": [
 {
-"ar": "Ca",
-"en": "Ca"
+"ar": "Mn",
+"en": "Mn"
 },
 {
-"ar": "C",
-"en": "C"
+"ar": "Mg",
+"en": "Mg"
 },
 {
-"ar": "Tb",
-"en": "Tb"
+"ar": "Ne",
+"en": "Ne"
 }
 ],
 "source": [
@@ -18397,16 +18295,16 @@
 },
 "wrong": [
 {
-"ar": "البراسوديميوم",
-"en": "praseodymium"
+"ar": "المنغنيز",
+"en": "manganese"
 },
 {
-"ar": "النيوديميوم",
-"en": "neodymium"
+"ar": "المغنيسيوم",
+"en": "magnesium"
 },
 {
-"ar": "الزينون",
-"en": "xenon"
+"ar": "السيلينيوم",
+"en": "selenium"
 }
 ],
 "source": [
@@ -18431,16 +18329,16 @@
 },
 "wrong": [
 {
-"ar": "Mo",
-"en": "Mo"
+"ar": "Th",
+"en": "Th"
 },
 {
-"ar": "F",
-"en": "F"
+"ar": "Tb",
+"en": "Tb"
 },
 {
-"ar": "Ga",
-"en": "Ga"
+"ar": "Tl",
+"en": "Tl"
 }
 ],
 "source": [
@@ -18465,16 +18363,16 @@
 },
 "wrong": [
 {
-"ar": "الروديوم",
-"en": "rhodium"
+"ar": "التيلوريوم",
+"en": "tellurium"
 },
 {
-"ar": "الزنك",
-"en": "zinc"
+"ar": "الغاليوم",
+"en": "gallium"
 },
 {
-"ar": "الكالسيوم",
-"en": "calcium"
+"ar": "الزركونيوم",
+"en": "zirconium"
 }
 ],
 "source": [
@@ -18499,16 +18397,16 @@
 },
 "wrong": [
 {
-"ar": "He",
-"en": "He"
+"ar": "Ra",
+"en": "Ra"
 },
 {
-"ar": "Tl",
-"en": "Tl"
+"ar": "Rh",
+"en": "Rh"
 },
 {
-"ar": "Re",
-"en": "Re"
+"ar": "Rb",
+"en": "Rb"
 }
 ],
 "source": [
@@ -18533,16 +18431,16 @@
 },
 "wrong": [
 {
-"ar": "البروميثيوم",
-"en": "promethium"
+"ar": "الروديوم",
+"en": "rhodium"
 },
 {
-"ar": "الفلور",
-"en": "fluorine"
+"ar": "الروبيديوم",
+"en": "rubidium"
 },
 {
-"ar": "الرادون",
-"en": "radon"
+"ar": "الكوبالت",
+"en": "cobalt"
 }
 ],
 "source": [
@@ -18567,16 +18465,16 @@
 },
 "wrong": [
 {
-"ar": "H",
-"en": "H"
+"ar": "Rn",
+"en": "Rn"
 },
 {
-"ar": "Hf",
-"en": "Hf"
+"ar": "Ru",
+"en": "Ru"
 },
 {
-"ar": "Ga",
-"en": "Ga"
+"ar": "Rb",
+"en": "Rb"
 }
 ],
 "source": [
@@ -18601,16 +18499,16 @@
 },
 "wrong": [
 {
-"ar": "التكنيشيوم",
-"en": "technetium"
+"ar": "الروثينيوم",
+"en": "ruthenium"
 },
 {
-"ar": "الجرمانيوم",
-"en": "germanium"
+"ar": "الروبيديوم",
+"en": "rubidium"
 },
 {
-"ar": "الأوزميوم",
-"en": "osmium"
+"ar": "السيلينيوم",
+"en": "selenium"
 }
 ],
 "source": [
@@ -18635,16 +18533,16 @@
 },
 "wrong": [
 {
-"ar": "Ba",
-"en": "Ba"
+"ar": "Pt",
+"en": "Pt"
 },
 {
-"ar": "Tc",
-"en": "Tc"
+"ar": "Pa",
+"en": "Pa"
 },
 {
-"ar": "Sm",
-"en": "Sm"
+"ar": "Pu",
+"en": "Pu"
 }
 ],
 "source": [
@@ -18669,16 +18567,16 @@
 },
 "wrong": [
 {
+"ar": "البلاتين",
+"en": "platinum"
+},
+{
+"ar": "البورون",
+"en": "boron"
+},
+{
 "ar": "البيريليوم",
 "en": "beryllium"
-},
-{
-"ar": "الألومنيوم",
-"en": "aluminium"
-},
-{
-"ar": "الإتيربيوم",
-"en": "ytterbium"
 }
 ],
 "source": [
@@ -18703,16 +18601,16 @@
 },
 "wrong": [
 {
-"ar": "Bi",
-"en": "Bi"
+"ar": "Cu",
+"en": "Cu"
 },
 {
-"ar": "Po",
-"en": "Po"
+"ar": "Ce",
+"en": "Ce"
 },
 {
-"ar": "Lu",
-"en": "Lu"
+"ar": "Ca",
+"en": "Ca"
 }
 ],
 "source": [
@@ -18737,16 +18635,16 @@
 },
 "wrong": [
 {
-"ar": "الإربيوم",
-"en": "erbium"
+"ar": "الكالسيوم",
+"en": "calcium"
 },
 {
-"ar": "الرينيوم",
-"en": "rhenium"
+"ar": "الكبريت",
+"en": "sulfur"
 },
 {
-"ar": "السيزيوم",
-"en": "caesium"
+"ar": "الكروم",
+"en": "chromium"
 }
 ],
 "source": [
@@ -18771,16 +18669,16 @@
 },
 "wrong": [
 {
-"ar": "Sr",
-"en": "Sr"
+"ar": "Tb",
+"en": "Tb"
 },
 {
-"ar": "Xe",
-"en": "Xe"
+"ar": "Ta",
+"en": "Ta"
 },
 {
-"ar": "F",
-"en": "F"
+"ar": "Tl",
+"en": "Tl"
 }
 ],
 "source": [
@@ -18805,16 +18703,16 @@
 },
 "wrong": [
 {
-"ar": "الرادون",
-"en": "radon"
+"ar": "التكنيشيوم",
+"en": "technetium"
 },
 {
-"ar": "السيريوم",
-"en": "cerium"
+"ar": "الفلور",
+"en": "fluorine"
 },
 {
-"ar": "الروديوم",
-"en": "rhodium"
+"ar": "البلاديوم",
+"en": "palladium"
 }
 ],
 "source": [
@@ -18839,16 +18737,16 @@
 },
 "wrong": [
 {
-"ar": "V",
-"en": "V"
-},
-{
-"ar": "B",
-"en": "B"
-},
-{
 "ar": "Ir",
 "en": "Ir"
+},
+{
+"ar": "In",
+"en": "In"
+},
+{
+"ar": "N",
+"en": "N"
 }
 ],
 "source": [
@@ -18873,16 +18771,16 @@
 },
 "wrong": [
 {
-"ar": "السيريوم",
-"en": "cerium"
+"ar": "البيريليوم",
+"en": "beryllium"
 },
 {
-"ar": "السيزيوم",
-"en": "caesium"
+"ar": "الهيليوم",
+"en": "helium"
 },
 {
-"ar": "الديسبروسيوم",
-"en": "dysprosium"
+"ar": "السيليكون",
+"en": "silicon"
 }
 ],
 "source": [
@@ -18907,16 +18805,16 @@
 },
 "wrong": [
 {
-"ar": "Yb",
-"en": "Yb"
+"ar": "O",
+"en": "O"
 },
 {
-"ar": "Ni",
-"en": "Ni"
+"ar": "N",
+"en": "N"
 },
 {
-"ar": "Lu",
-"en": "Lu"
+"ar": "Ne",
+"en": "Ne"
 }
 ],
 "source": [
@@ -18941,16 +18839,16 @@
 },
 "wrong": [
 {
-"ar": "السيريوم",
-"en": "cerium"
+"ar": "الزنك",
+"en": "zinc"
 },
 {
-"ar": "الإتريوم",
-"en": "yttrium"
+"ar": "الزركونيوم",
+"en": "zirconium"
 },
 {
-"ar": "الموليبدنوم",
-"en": "molybdenum"
+"ar": "الزرنيخ",
+"en": "arsenic"
 }
 ],
 "source": [
@@ -18975,16 +18873,16 @@
 },
 "wrong": [
 {
-"ar": "Mg",
-"en": "Mg"
+"ar": "Pd",
+"en": "Pd"
 },
 {
-"ar": "As",
-"en": "As"
+"ar": "Pb",
+"en": "Pb"
 },
 {
-"ar": "Cs",
-"en": "Cs"
+"ar": "Po",
+"en": "Po"
 }
 ],
 "source": [
@@ -19009,16 +18907,16 @@
 },
 "wrong": [
 {
-"ar": "الجرمانيوم",
-"en": "germanium"
+"ar": "البلاديوم",
+"en": "palladium"
 },
 {
-"ar": "النيتروجين",
-"en": "nitrogen"
+"ar": "البيريليوم",
+"en": "beryllium"
 },
 {
-"ar": "الديسبروسيوم",
-"en": "dysprosium"
+"ar": "البورون",
+"en": "boron"
 }
 ],
 "source": [
@@ -19034,7 +18932,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الفاتحة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الفاتحة في المصحف؟",
 "en": "Which surah comes right after Surah Al-Faatiha?"
 },
 "answer": {
@@ -19067,7 +18965,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة البقرة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة البقرة في المصحف؟",
 "en": "Which surah comes right after Surah Al-Baqara?"
 },
 "answer": {
@@ -19100,7 +18998,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة آل عمران؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة آل عمران في المصحف؟",
 "en": "Which surah comes right after Surah Aal-i-Imraan?"
 },
 "answer": {
@@ -19133,7 +19031,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة النساء؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة النساء في المصحف؟",
 "en": "Which surah comes right after Surah An-Nisaa?"
 },
 "answer": {
@@ -19166,7 +19064,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة المائدة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة المائدة في المصحف؟",
 "en": "Which surah comes right after Surah Al-Maaida?"
 },
 "answer": {
@@ -19199,7 +19097,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الأنعام؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الأنعام في المصحف؟",
 "en": "Which surah comes right after Surah Al-An'aam?"
 },
 "answer": {
@@ -19232,7 +19130,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الأعراف؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الأعراف في المصحف؟",
 "en": "Which surah comes right after Surah Al-A'raaf?"
 },
 "answer": {
@@ -19265,7 +19163,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الأنفال؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الأنفال في المصحف؟",
 "en": "Which surah comes right after Surah Al-Anfaal?"
 },
 "answer": {
@@ -19298,7 +19196,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة التوبة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة التوبة في المصحف؟",
 "en": "Which surah comes right after Surah At-Tawba?"
 },
 "answer": {
@@ -19331,7 +19229,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة يونس؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة يونس في المصحف؟",
 "en": "Which surah comes right after Surah Yunus?"
 },
 "answer": {
@@ -19364,7 +19262,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة هود؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة هود في المصحف؟",
 "en": "Which surah comes right after Surah Hud?"
 },
 "answer": {
@@ -19397,7 +19295,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة يوسف؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة يوسف في المصحف؟",
 "en": "Which surah comes right after Surah Yusuf?"
 },
 "answer": {
@@ -19430,7 +19328,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الرعد؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الرعد في المصحف؟",
 "en": "Which surah comes right after Surah Ar-Ra'd?"
 },
 "answer": {
@@ -19463,7 +19361,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة إبراهيم؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة إبراهيم في المصحف؟",
 "en": "Which surah comes right after Surah Ibrahim?"
 },
 "answer": {
@@ -19496,7 +19394,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الحجر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الحجر في المصحف؟",
 "en": "Which surah comes right after Surah Al-Hijr?"
 },
 "answer": {
@@ -19529,7 +19427,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة النحل؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة النحل في المصحف؟",
 "en": "Which surah comes right after Surah An-Nahl?"
 },
 "answer": {
@@ -19562,7 +19460,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الإسراء؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الإسراء في المصحف؟",
 "en": "Which surah comes right after Surah Al-Israa?"
 },
 "answer": {
@@ -19595,7 +19493,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الكهف؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الكهف في المصحف؟",
 "en": "Which surah comes right after Surah Al-Kahf?"
 },
 "answer": {
@@ -19628,7 +19526,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة مريم؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة مريم في المصحف؟",
 "en": "Which surah comes right after Surah Maryam?"
 },
 "answer": {
@@ -19661,7 +19559,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة طه؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة طه في المصحف؟",
 "en": "Which surah comes right after Surah Taa-Haa?"
 },
 "answer": {
@@ -19694,7 +19592,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الأنبياء؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الأنبياء في المصحف؟",
 "en": "Which surah comes right after Surah Al-Anbiyaa?"
 },
 "answer": {
@@ -19727,7 +19625,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الحج؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الحج في المصحف؟",
 "en": "Which surah comes right after Surah Al-Hajj?"
 },
 "answer": {
@@ -19760,7 +19658,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة المؤمنون؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة المؤمنون في المصحف؟",
 "en": "Which surah comes right after Surah Al-Muminoon?"
 },
 "answer": {
@@ -19793,7 +19691,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة النور؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة النور في المصحف؟",
 "en": "Which surah comes right after Surah An-Noor?"
 },
 "answer": {
@@ -19826,7 +19724,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الفرقان؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الفرقان في المصحف؟",
 "en": "Which surah comes right after Surah Al-Furqaan?"
 },
 "answer": {
@@ -19859,7 +19757,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الشعراء؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الشعراء في المصحف؟",
 "en": "Which surah comes right after Surah Ash-Shu'araa?"
 },
 "answer": {
@@ -19892,7 +19790,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة النمل؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة النمل في المصحف؟",
 "en": "Which surah comes right after Surah An-Naml?"
 },
 "answer": {
@@ -19925,7 +19823,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة القصص؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة القصص في المصحف؟",
 "en": "Which surah comes right after Surah Al-Qasas?"
 },
 "answer": {
@@ -19958,7 +19856,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة العنكبوت؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة العنكبوت في المصحف؟",
 "en": "Which surah comes right after Surah Al-Ankaboot?"
 },
 "answer": {
@@ -19991,7 +19889,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الروم؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الروم في المصحف؟",
 "en": "Which surah comes right after Surah Ar-Room?"
 },
 "answer": {
@@ -20024,7 +19922,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة لقمان؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة لقمان في المصحف؟",
 "en": "Which surah comes right after Surah Luqman?"
 },
 "answer": {
@@ -20057,7 +19955,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة السجدة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة السجدة في المصحف؟",
 "en": "Which surah comes right after Surah As-Sajda?"
 },
 "answer": {
@@ -20090,7 +19988,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الأحزاب؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الأحزاب في المصحف؟",
 "en": "Which surah comes right after Surah Al-Ahzaab?"
 },
 "answer": {
@@ -20123,7 +20021,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة سبإ؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة سبإ في المصحف؟",
 "en": "Which surah comes right after Surah Saba?"
 },
 "answer": {
@@ -20156,7 +20054,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة فاطر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة فاطر في المصحف؟",
 "en": "Which surah comes right after Surah Faatir?"
 },
 "answer": {
@@ -20189,7 +20087,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة يس؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة يس في المصحف؟",
 "en": "Which surah comes right after Surah Yaseen?"
 },
 "answer": {
@@ -20222,7 +20120,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الصافات؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الصافات في المصحف؟",
 "en": "Which surah comes right after Surah As-Saaffaat?"
 },
 "answer": {
@@ -20255,7 +20153,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة ص؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة ص في المصحف؟",
 "en": "Which surah comes right after Surah Saad?"
 },
 "answer": {
@@ -20288,7 +20186,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الزمر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الزمر في المصحف؟",
 "en": "Which surah comes right after Surah Az-Zumar?"
 },
 "answer": {
@@ -20321,7 +20219,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة غافر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة غافر في المصحف؟",
 "en": "Which surah comes right after Surah Ghafir?"
 },
 "answer": {
@@ -20354,7 +20252,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة فصلت؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة فصلت في المصحف؟",
 "en": "Which surah comes right after Surah Fussilat?"
 },
 "answer": {
@@ -20387,7 +20285,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الشورى؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الشورى في المصحف؟",
 "en": "Which surah comes right after Surah Ash-Shura?"
 },
 "answer": {
@@ -20420,7 +20318,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الزخرف؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الزخرف في المصحف؟",
 "en": "Which surah comes right after Surah Az-Zukhruf?"
 },
 "answer": {
@@ -20453,7 +20351,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الدخان؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الدخان في المصحف؟",
 "en": "Which surah comes right after Surah Ad-Dukhaan?"
 },
 "answer": {
@@ -20486,7 +20384,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الجاثية؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الجاثية في المصحف؟",
 "en": "Which surah comes right after Surah Al-Jaathiya?"
 },
 "answer": {
@@ -20519,7 +20417,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الأحقاف؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الأحقاف في المصحف؟",
 "en": "Which surah comes right after Surah Al-Ahqaf?"
 },
 "answer": {
@@ -20552,7 +20450,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة محمد؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة محمد في المصحف؟",
 "en": "Which surah comes right after Surah Muhammad?"
 },
 "answer": {
@@ -20585,7 +20483,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الفتح؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الفتح في المصحف؟",
 "en": "Which surah comes right after Surah Al-Fath?"
 },
 "answer": {
@@ -20618,7 +20516,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الحجرات؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الحجرات في المصحف؟",
 "en": "Which surah comes right after Surah Al-Hujuraat?"
 },
 "answer": {
@@ -20651,7 +20549,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة ق؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة ق في المصحف؟",
 "en": "Which surah comes right after Surah Qaaf?"
 },
 "answer": {
@@ -20684,7 +20582,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الذاريات؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الذاريات في المصحف؟",
 "en": "Which surah comes right after Surah Adh-Dhaariyat?"
 },
 "answer": {
@@ -20717,7 +20615,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الطور؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الطور في المصحف؟",
 "en": "Which surah comes right after Surah At-Tur?"
 },
 "answer": {
@@ -20750,7 +20648,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة النجم؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة النجم في المصحف؟",
 "en": "Which surah comes right after Surah An-Najm?"
 },
 "answer": {
@@ -20783,7 +20681,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة القمر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة القمر في المصحف؟",
 "en": "Which surah comes right after Surah Al-Qamar?"
 },
 "answer": {
@@ -20816,7 +20714,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الرحمن؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الرحمن في المصحف؟",
 "en": "Which surah comes right after Surah Ar-Rahmaan?"
 },
 "answer": {
@@ -20849,7 +20747,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الواقعة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الواقعة في المصحف؟",
 "en": "Which surah comes right after Surah Al-Waaqia?"
 },
 "answer": {
@@ -20882,7 +20780,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الحديد؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الحديد في المصحف؟",
 "en": "Which surah comes right after Surah Al-Hadid?"
 },
 "answer": {
@@ -20915,7 +20813,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة المجادلة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة المجادلة في المصحف؟",
 "en": "Which surah comes right after Surah Al-Mujaadila?"
 },
 "answer": {
@@ -20948,7 +20846,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الحشر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الحشر في المصحف؟",
 "en": "Which surah comes right after Surah Al-Hashr?"
 },
 "answer": {
@@ -20981,7 +20879,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الممتحنة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الممتحنة في المصحف؟",
 "en": "Which surah comes right after Surah Al-Mumtahana?"
 },
 "answer": {
@@ -21014,7 +20912,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الصف؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الصف في المصحف؟",
 "en": "Which surah comes right after Surah As-Saff?"
 },
 "answer": {
@@ -21047,7 +20945,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الجمعة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الجمعة في المصحف؟",
 "en": "Which surah comes right after Surah Al-Jumu'a?"
 },
 "answer": {
@@ -21080,7 +20978,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة المنافقون؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة المنافقون في المصحف؟",
 "en": "Which surah comes right after Surah Al-Munaafiqoon?"
 },
 "answer": {
@@ -21113,7 +21011,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة التغابن؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة التغابن في المصحف؟",
 "en": "Which surah comes right after Surah At-Taghaabun?"
 },
 "answer": {
@@ -21146,7 +21044,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الطلاق؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الطلاق في المصحف؟",
 "en": "Which surah comes right after Surah At-Talaaq?"
 },
 "answer": {
@@ -21179,7 +21077,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة التحريم؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة التحريم في المصحف؟",
 "en": "Which surah comes right after Surah At-Tahrim?"
 },
 "answer": {
@@ -21212,7 +21110,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الملك؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الملك في المصحف؟",
 "en": "Which surah comes right after Surah Al-Mulk?"
 },
 "answer": {
@@ -21245,7 +21143,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة القلم؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة القلم في المصحف؟",
 "en": "Which surah comes right after Surah Al-Qalam?"
 },
 "answer": {
@@ -21278,7 +21176,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الحاقة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الحاقة في المصحف؟",
 "en": "Which surah comes right after Surah Al-Haaqqa?"
 },
 "answer": {
@@ -21311,7 +21209,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة المعارج؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة المعارج في المصحف؟",
 "en": "Which surah comes right after Surah Al-Ma'aarij?"
 },
 "answer": {
@@ -21344,7 +21242,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة نوح؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة نوح في المصحف؟",
 "en": "Which surah comes right after Surah Nooh?"
 },
 "answer": {
@@ -21377,7 +21275,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الجن؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الجن في المصحف؟",
 "en": "Which surah comes right after Surah Al-Jinn?"
 },
 "answer": {
@@ -21410,7 +21308,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة المزمل؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة المزمل في المصحف؟",
 "en": "Which surah comes right after Surah Al-Muzzammil?"
 },
 "answer": {
@@ -21443,7 +21341,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة المدثر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة المدثر في المصحف؟",
 "en": "Which surah comes right after Surah Al-Muddaththir?"
 },
 "answer": {
@@ -21476,7 +21374,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة القيامة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة القيامة في المصحف؟",
 "en": "Which surah comes right after Surah Al-Qiyaama?"
 },
 "answer": {
@@ -21509,7 +21407,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الإنسان؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الإنسان في المصحف؟",
 "en": "Which surah comes right after Surah Al-Insaan?"
 },
 "answer": {
@@ -21542,7 +21440,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة المرسلات؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة المرسلات في المصحف؟",
 "en": "Which surah comes right after Surah Al-Mursalaat?"
 },
 "answer": {
@@ -21575,7 +21473,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة النبإ؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة النبإ في المصحف؟",
 "en": "Which surah comes right after Surah An-Naba?"
 },
 "answer": {
@@ -21608,7 +21506,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة النازعات؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة النازعات في المصحف؟",
 "en": "Which surah comes right after Surah An-Naazi'aat?"
 },
 "answer": {
@@ -21641,7 +21539,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة عبس؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة عبس في المصحف؟",
 "en": "Which surah comes right after Surah Abasa?"
 },
 "answer": {
@@ -21674,7 +21572,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة التكوير؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة التكوير في المصحف؟",
 "en": "Which surah comes right after Surah At-Takwir?"
 },
 "answer": {
@@ -21707,7 +21605,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الانفطار؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الانفطار في المصحف؟",
 "en": "Which surah comes right after Surah Al-Infitaar?"
 },
 "answer": {
@@ -21740,7 +21638,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة المطففين؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة المطففين في المصحف؟",
 "en": "Which surah comes right after Surah Al-Mutaffifin?"
 },
 "answer": {
@@ -21773,7 +21671,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الانشقاق؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الانشقاق في المصحف؟",
 "en": "Which surah comes right after Surah Al-Inshiqaaq?"
 },
 "answer": {
@@ -21806,7 +21704,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة البروج؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة البروج في المصحف؟",
 "en": "Which surah comes right after Surah Al-Burooj?"
 },
 "answer": {
@@ -21839,7 +21737,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الطارق؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الطارق في المصحف؟",
 "en": "Which surah comes right after Surah At-Taariq?"
 },
 "answer": {
@@ -21872,7 +21770,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الأعلى؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الأعلى في المصحف؟",
 "en": "Which surah comes right after Surah Al-A'laa?"
 },
 "answer": {
@@ -21905,7 +21803,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الغاشية؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الغاشية في المصحف؟",
 "en": "Which surah comes right after Surah Al-Ghaashiya?"
 },
 "answer": {
@@ -21938,7 +21836,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الفجر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الفجر في المصحف؟",
 "en": "Which surah comes right after Surah Al-Fajr?"
 },
 "answer": {
@@ -21971,7 +21869,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة البلد؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة البلد في المصحف؟",
 "en": "Which surah comes right after Surah Al-Balad?"
 },
 "answer": {
@@ -22004,7 +21902,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الشمس؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الشمس في المصحف؟",
 "en": "Which surah comes right after Surah Ash-Shams?"
 },
 "answer": {
@@ -22037,7 +21935,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الليل؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الليل في المصحف؟",
 "en": "Which surah comes right after Surah Al-Lail?"
 },
 "answer": {
@@ -22070,7 +21968,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الضحى؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الضحى في المصحف؟",
 "en": "Which surah comes right after Surah Ad-Dhuhaa?"
 },
 "answer": {
@@ -22103,7 +22001,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الشرح؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الشرح في المصحف؟",
 "en": "Which surah comes right after Surah Ash-Sharh?"
 },
 "answer": {
@@ -22136,7 +22034,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة التين؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة التين في المصحف؟",
 "en": "Which surah comes right after Surah At-Tin?"
 },
 "answer": {
@@ -22169,7 +22067,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة العلق؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة العلق في المصحف؟",
 "en": "Which surah comes right after Surah Al-Alaq?"
 },
 "answer": {
@@ -22202,7 +22100,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة القدر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة القدر في المصحف؟",
 "en": "Which surah comes right after Surah Al-Qadr?"
 },
 "answer": {
@@ -22235,7 +22133,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة البينة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة البينة في المصحف؟",
 "en": "Which surah comes right after Surah Al-Bayyina?"
 },
 "answer": {
@@ -22268,7 +22166,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الزلزلة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الزلزلة في المصحف؟",
 "en": "Which surah comes right after Surah Az-Zalzala?"
 },
 "answer": {
@@ -22301,7 +22199,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة العاديات؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة العاديات في المصحف؟",
 "en": "Which surah comes right after Surah Al-Aadiyaat?"
 },
 "answer": {
@@ -22334,7 +22232,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة القارعة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة القارعة في المصحف؟",
 "en": "Which surah comes right after Surah Al-Qaari'a?"
 },
 "answer": {
@@ -22367,7 +22265,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة التكاثر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة التكاثر في المصحف؟",
 "en": "Which surah comes right after Surah At-Takaathur?"
 },
 "answer": {
@@ -22400,7 +22298,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة العصر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة العصر في المصحف؟",
 "en": "Which surah comes right after Surah Al-Asr?"
 },
 "answer": {
@@ -22433,7 +22331,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الهمزة؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الهمزة في المصحف؟",
 "en": "Which surah comes right after Surah Al-Humaza?"
 },
 "answer": {
@@ -22466,7 +22364,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الفيل؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الفيل في المصحف؟",
 "en": "Which surah comes right after Surah Al-Fil?"
 },
 "answer": {
@@ -22499,7 +22397,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة قريش؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة قريش في المصحف؟",
 "en": "Which surah comes right after Surah Quraish?"
 },
 "answer": {
@@ -22532,7 +22430,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الماعون؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الماعون في المصحف؟",
 "en": "Which surah comes right after Surah Al-Maa'un?"
 },
 "answer": {
@@ -22565,7 +22463,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الكوثر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الكوثر في المصحف؟",
 "en": "Which surah comes right after Surah Al-Kawthar?"
 },
 "answer": {
@@ -22598,7 +22496,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الكافرون؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الكافرون في المصحف؟",
 "en": "Which surah comes right after Surah Al-Kaafiroon?"
 },
 "answer": {
@@ -22631,7 +22529,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة النصر؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة النصر في المصحف؟",
 "en": "Which surah comes right after Surah An-Nasr?"
 },
 "answer": {
@@ -22664,7 +22562,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة المسد؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة المسد في المصحف؟",
 "en": "Which surah comes right after Surah Al-Masad?"
 },
 "answer": {
@@ -22697,7 +22595,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الإخلاص؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الإخلاص في المصحف؟",
 "en": "Which surah comes right after Surah Al-Ikhlaas?"
 },
 "answer": {
@@ -22730,7 +22628,7 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "أي سورة تأتي بعد سورة الفلق؟",
+"ar": "أي سورة تأتي مباشرة بعد سورة الفلق في المصحف؟",
 "en": "Which surah comes right after Surah Al-Falaq?"
 },
 "answer": {
@@ -23432,16 +23330,16 @@
 },
 "wrong": [
 {
-"ar": "291",
-"en": "291"
+"ar": "269",
+"en": "269"
 },
 {
-"ar": "294",
-"en": "294"
+"ar": "264",
+"en": "264"
 },
 {
-"ar": "298",
-"en": "298"
+"ar": "295",
+"en": "295"
 }
 ],
 "source": [
@@ -23467,16 +23365,16 @@
 },
 "wrong": [
 {
-"ar": "184",
-"en": "184"
+"ar": "167",
+"en": "167"
 },
 {
-"ar": "182",
-"en": "182"
+"ar": "193",
+"en": "193"
 },
 {
-"ar": "173",
-"en": "173"
+"ar": "189",
+"en": "189"
 }
 ],
 "source": [
@@ -23502,16 +23400,16 @@
 },
 "wrong": [
 {
-"ar": "117",
-"en": "117"
+"ar": "98",
+"en": "98"
 },
 {
-"ar": "128",
-"en": "128"
+"ar": "107",
+"en": "107"
 },
 {
-"ar": "125",
-"en": "125"
+"ar": "137",
+"en": "137"
 }
 ],
 "source": [
@@ -23537,16 +23435,16 @@
 },
 "wrong": [
 {
-"ar": "161",
-"en": "161"
+"ar": "156",
+"en": "156"
 },
 {
-"ar": "175",
-"en": "175"
+"ar": "187",
+"en": "187"
 },
 {
-"ar": "168",
-"en": "168"
+"ar": "182",
+"en": "182"
 }
 ],
 "source": [
@@ -23572,16 +23470,16 @@
 },
 "wrong": [
 {
-"ar": "209",
-"en": "209"
+"ar": "184",
+"en": "184"
 },
 {
-"ar": "212",
-"en": "212"
+"ar": "197",
+"en": "197"
 },
 {
-"ar": "211",
-"en": "211"
+"ar": "189",
+"en": "189"
 }
 ],
 "source": [
@@ -23607,16 +23505,16 @@
 },
 "wrong": [
 {
-"ar": "126",
-"en": "126"
+"ar": "112",
+"en": "112"
 },
 {
-"ar": "135",
-"en": "135"
+"ar": "138",
+"en": "138"
 },
 {
-"ar": "125",
-"en": "125"
+"ar": "151",
+"en": "151"
 }
 ],
 "source": [
@@ -23642,16 +23540,16 @@
 },
 "wrong": [
 {
-"ar": "117",
-"en": "117"
+"ar": "100",
+"en": "100"
 },
 {
-"ar": "121",
-"en": "121"
+"ar": "96",
+"en": "96"
 },
 {
-"ar": "112",
-"en": "112"
+"ar": "131",
+"en": "131"
 }
 ],
 "source": [
@@ -23677,16 +23575,16 @@
 },
 "wrong": [
 {
-"ar": "135",
-"en": "135"
+"ar": "110",
+"en": "110"
 },
 {
-"ar": "131",
-"en": "131"
+"ar": "106",
+"en": "106"
 },
 {
-"ar": "119",
-"en": "119"
+"ar": "132",
+"en": "132"
 }
 ],
 "source": [
@@ -23712,16 +23610,16 @@
 },
 "wrong": [
 {
-"ar": "138",
-"en": "138"
+"ar": "111",
+"en": "111"
 },
 {
-"ar": "140",
-"en": "140"
+"ar": "119",
+"en": "119"
 },
 {
-"ar": "136",
-"en": "136"
+"ar": "115",
+"en": "115"
 }
 ],
 "source": [
@@ -23747,16 +23645,16 @@
 },
 "wrong": [
 {
-"ar": "121",
-"en": "121"
+"ar": "94",
+"en": "94"
 },
 {
-"ar": "114",
-"en": "114"
+"ar": "128",
+"en": "128"
 },
 {
-"ar": "107",
-"en": "107"
+"ar": "120",
+"en": "120"
 }
 ],
 "source": [
@@ -23782,16 +23680,16 @@
 },
 "wrong": [
 {
-"ar": "113",
-"en": "113"
+"ar": "123",
+"en": "123"
 },
 {
-"ar": "115",
-"en": "115"
+"ar": "119",
+"en": "119"
 },
 {
-"ar": "120",
-"en": "120"
+"ar": "127",
+"en": "127"
 }
 ],
 "source": [
@@ -23817,16 +23715,16 @@
 },
 "wrong": [
 {
-"ar": "108",
-"en": "108"
+"ar": "89",
+"en": "89"
 },
 {
-"ar": "110",
-"en": "110"
+"ar": "76",
+"en": "76"
 },
 {
-"ar": "101",
-"en": "101"
+"ar": "111",
+"en": "111"
 }
 ],
 "source": [
@@ -23852,16 +23750,16 @@
 },
 "wrong": [
 {
-"ar": "131",
-"en": "131"
+"ar": "118",
+"en": "118"
 },
 {
-"ar": "138",
-"en": "138"
+"ar": "126",
+"en": "126"
 },
 {
-"ar": "143",
-"en": "143"
+"ar": "148",
+"en": "148"
 }
 ],
 "source": [
@@ -23887,16 +23785,16 @@
 },
 "wrong": [
 {
-"ar": "124",
-"en": "124"
+"ar": "99",
+"en": "99"
 },
 {
-"ar": "115",
-"en": "115"
+"ar": "95",
+"en": "95"
 },
 {
-"ar": "122",
-"en": "122"
+"ar": "103",
+"en": "103"
 }
 ],
 "source": [
@@ -23922,16 +23820,16 @@
 },
 "wrong": [
 {
-"ar": "121",
-"en": "121"
+"ar": "131",
+"en": "131"
 },
 {
-"ar": "115",
-"en": "115"
+"ar": "140",
+"en": "140"
 },
 {
-"ar": "130",
-"en": "130"
+"ar": "135",
+"en": "135"
 }
 ],
 "source": [
@@ -23957,16 +23855,16 @@
 },
 "wrong": [
 {
-"ar": "235",
-"en": "235"
+"ar": "214",
+"en": "214"
 },
 {
-"ar": "223",
-"en": "223"
+"ar": "205",
+"en": "205"
 },
 {
-"ar": "230",
-"en": "230"
+"ar": "218",
+"en": "218"
 }
 ],
 "source": [
@@ -23992,16 +23890,16 @@
 },
 "wrong": [
 {
-"ar": "178",
-"en": "178"
+"ar": "173",
+"en": "173"
 },
 {
-"ar": "187",
-"en": "187"
+"ar": "165",
+"en": "165"
 },
 {
-"ar": "192",
-"en": "192"
+"ar": "160",
+"en": "160"
 }
 ],
 "source": [
@@ -24027,16 +23925,16 @@
 },
 "wrong": [
 {
-"ar": "75",
-"en": "75"
+"ar": "95",
+"en": "95"
 },
 {
-"ar": "83",
-"en": "83"
+"ar": "100",
+"en": "100"
 },
 {
-"ar": "84",
-"en": "84"
+"ar": "87",
+"en": "87"
 }
 ],
 "source": [
@@ -24062,16 +23960,16 @@
 },
 "wrong": [
 {
-"ar": "16",
-"en": "16"
+"ar": "5",
+"en": "5"
 },
 {
-"ar": "17",
-"en": "17"
+"ar": "7",
+"en": "7"
 },
 {
-"ar": "19",
-"en": "19"
+"ar": "15",
+"en": "15"
 }
 ],
 "source": [
@@ -24097,16 +23995,16 @@
 },
 "wrong": [
 {
-"ar": "8",
-"en": "8"
+"ar": "14",
+"en": "14"
 },
 {
 "ar": "17",
 "en": "17"
 },
 {
-"ar": "23",
-"en": "23"
+"ar": "15",
+"en": "15"
 }
 ],
 "source": [
@@ -24132,16 +24030,16 @@
 },
 "wrong": [
 {
-"ar": "17",
-"en": "17"
-},
-{
 "ar": "5",
 "en": "5"
 },
 {
-"ar": "19",
-"en": "19"
+"ar": "6",
+"en": "6"
+},
+{
+"ar": "3",
+"en": "3"
 }
 ],
 "source": [
@@ -24167,16 +24065,16 @@
 },
 "wrong": [
 {
-"ar": "15",
-"en": "15"
-},
-{
 "ar": "8",
 "en": "8"
 },
 {
-"ar": "17",
-"en": "17"
+"ar": "9",
+"en": "9"
+},
+{
+"ar": "11",
+"en": "11"
 }
 ],
 "source": [
@@ -24202,16 +24100,16 @@
 },
 "wrong": [
 {
-"ar": "4",
-"en": "4"
-},
-{
 "ar": "3",
 "en": "3"
 },
 {
-"ar": "12",
-"en": "12"
+"ar": "4",
+"en": "4"
+},
+{
+"ar": "15",
+"en": "15"
 }
 ],
 "source": [
@@ -24237,16 +24135,16 @@
 },
 "wrong": [
 {
-"ar": "9",
-"en": "9"
+"ar": "8",
+"en": "8"
 },
 {
-"ar": "3",
-"en": "3"
+"ar": "10",
+"en": "10"
 },
 {
-"ar": "14",
-"en": "14"
+"ar": "12",
+"en": "12"
 }
 ],
 "source": [
@@ -24272,16 +24170,16 @@
 },
 "wrong": [
 {
-"ar": "3",
-"en": "3"
+"ar": "2",
+"en": "2"
 },
 {
-"ar": "13",
-"en": "13"
+"ar": "11",
+"en": "11"
 },
 {
-"ar": "15",
-"en": "15"
+"ar": "9",
+"en": "9"
 }
 ],
 "source": [
@@ -24311,12 +24209,12 @@
 "en": "3"
 },
 {
-"ar": "12",
-"en": "12"
+"ar": "2",
+"en": "2"
 },
 {
-"ar": "16",
-"en": "16"
+"ar": "10",
+"en": "10"
 }
 ],
 "source": [
@@ -24716,12 +24614,12 @@
 "en": "Cave of Thawr"
 },
 {
-"ar": "جبل أحد",
-"en": "Mount Uhud"
+"ar": "كهف الرقيم",
+"en": "Cave of Ar-Raqim"
 },
 {
-"ar": "جبل عرفات",
-"en": "Mount Arafat"
+"ar": "غار المرسلات",
+"en": "Cave of Al-Mursalat"
 }
 ],
 "source": [
@@ -25138,8 +25036,8 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "ما اسم الظبي الأبيض ذي القرنين الطويلين المنتشر في صحاري الجزيرة العربية؟",
-"en": "Which pale antelope with long straight horns lives in Arabian deserts?"
+"ar": "ما اسم الظبي الأبيض ذي القرنين الطويلين الذي عاد إلى صحاري الجزيرة العربية؟",
+"en": "Which pale antelope with long straight horns was brought back to the Arabian deserts?"
 },
 "answer": {
 "ar": "المها العربي",
@@ -25392,25 +25290,25 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "الصقارة هي الصيد بواسطة أي نوع من الطيور؟",
-"en": "Falconry is hunting with which kind of bird?"
+"ar": "أي طائر يُدرَّب للصيد في الصقارة؟",
+"en": "Which bird is trained to hunt in falconry?"
 },
 "answer": {
-"ar": "طائر جارح مدرّب",
-"en": "A trained bird of prey"
+"ar": "الصقر",
+"en": "Falcon"
 },
 "wrong": [
 {
-"ar": "حمامة",
-"en": "A pigeon"
+"ar": "الحمامة",
+"en": "Pigeon"
 },
 {
-"ar": "ببغاء",
-"en": "A parrot"
+"ar": "الببغاء",
+"en": "Parrot"
 },
 {
-"ar": "بطة",
-"en": "A duck"
+"ar": "البطة",
+"en": "Duck"
 }
 ],
 "source": [
@@ -25680,7 +25578,7 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "ما أطول حيوان بري حي؟",
+"ar": "ما أعلى الحيوانات البرية الحية قامةً؟",
 "en": "What is the tallest living land animal?"
 },
 "answer": {
@@ -26151,8 +26049,8 @@
 "difficulty": 2,
 "age": "all",
 "question": {
-"ar": "من الأخوان اللذان صنعا وطيّرا أول طائرة ناجحة؟",
-"en": "Which brothers built and flew the first successful airplane?"
+"ar": "من الأخوان اللذان صنعا وطيّرا أول طائرة ناجحة بمحرك؟",
+"en": "Which brothers built and flew the first successful powered airplane?"
 },
 "answer": {
 "ar": "الأخوان رايت",
@@ -26168,7 +26066,7 @@
 "en": "Brothers Grimm"
 },
 {
-"ar": "الأخوان مونتغولفيه",
+"ar": "الأخوان مونغولفييه",
 "en": "Montgolfier brothers"
 }
 ],
@@ -26223,7 +26121,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما اسم أكبر محافظات سلطنة عمان مساحة؟",
+"ar": "ما اسم أكبر محافظات سلطنة عُمان مساحةً؟",
 "en": "What is the largest governorate of Oman by area?"
 },
 "answer": {
@@ -29456,16 +29354,16 @@
 },
 "wrong": [
 {
-"ar": "١١",
-"en": "11"
+"ar": "١٣",
+"en": "13"
 },
 {
 "ar": "١٥",
 "en": "15"
 },
 {
-"ar": "٢٠",
-"en": "20"
+"ar": "١٧",
+"en": "17"
 }
 ],
 "source": [
@@ -29489,16 +29387,16 @@
 },
 "wrong": [
 {
-"ar": "٢٣",
-"en": "23"
+"ar": "٢٤",
+"en": "24"
 },
 {
-"ar": "٢٨",
-"en": "28"
+"ar": "٣٠",
+"en": "30"
 },
 {
-"ar": "٢٩",
-"en": "29"
+"ar": "٣٥",
+"en": "35"
 }
 ],
 "source": [
@@ -29588,16 +29486,16 @@
 },
 "wrong": [
 {
+"ar": "٣٥",
+"en": "35"
+},
+{
 "ar": "٣٦",
 "en": "36"
 },
 {
-"ar": "٤١",
-"en": "41"
-},
-{
-"ar": "٤٣",
-"en": "43"
+"ar": "٣٩",
+"en": "39"
 }
 ],
 "source": [
@@ -29687,16 +29585,16 @@
 },
 "wrong": [
 {
-"ar": "٥٣",
-"en": "53"
+"ar": "٤٩",
+"en": "49"
 },
 {
-"ar": "٥٤",
-"en": "54"
+"ar": "٥٠",
+"en": "50"
 },
 {
-"ar": "٥٧",
-"en": "57"
+"ar": "٥٢",
+"en": "52"
 }
 ],
 "source": [
@@ -29786,16 +29684,16 @@
 },
 "wrong": [
 {
-"ar": "١٦٣",
-"en": "163"
+"ar": "١٠٨",
+"en": "108"
 },
 {
-"ar": "١٦٤",
-"en": "164"
+"ar": "١٢٦",
+"en": "126"
 },
 {
-"ar": "١٦٨",
-"en": "168"
+"ar": "١٨٠",
+"en": "180"
 }
 ],
 "source": [
@@ -29819,16 +29717,16 @@
 },
 "wrong": [
 {
-"ar": "٧٦",
-"en": "76"
+"ar": "٦٠",
+"en": "60"
 },
 {
-"ar": "٧٨",
-"en": "78"
+"ar": "٧٠",
+"en": "70"
 },
 {
-"ar": "٧٩",
-"en": "79"
+"ar": "١٠٠",
+"en": "100"
 }
 ],
 "source": [
@@ -29852,16 +29750,16 @@
 },
 "wrong": [
 {
-"ar": "٨٣",
-"en": "83"
+"ar": "٥٤",
+"en": "54"
 },
 {
-"ar": "٨٥",
-"en": "85"
+"ar": "٦٣",
+"en": "63"
 },
 {
-"ar": "٨٧",
-"en": "87"
+"ar": "٩٠",
+"en": "90"
 }
 ],
 "source": [
@@ -29885,16 +29783,16 @@
 },
 "wrong": [
 {
-"ar": "٢١",
-"en": "21"
+"ar": "٢٠",
+"en": "20"
 },
 {
-"ar": "٢٣",
-"en": "23"
+"ar": "٢٤",
+"en": "24"
 },
 {
-"ar": "٢٩",
-"en": "29"
+"ar": "٣٦",
+"en": "36"
 }
 ],
 "source": [
@@ -29918,16 +29816,16 @@
 },
 "wrong": [
 {
-"ar": "١٢٤",
-"en": "124"
+"ar": "١٠٠",
+"en": "100"
+},
+{
+"ar": "٩٦",
+"en": "96"
 },
 {
 "ar": "١٢٨",
 "en": "128"
-},
-{
-"ar": "١٣١",
-"en": "131"
 }
 ],
 "source": [
@@ -29951,12 +29849,12 @@
 },
 "wrong": [
 {
-"ar": "٩",
-"en": "9"
+"ar": "١١",
+"en": "11"
 },
 {
-"ar": "١٥",
-"en": "15"
+"ar": "١٢",
+"en": "12"
 },
 {
 "ar": "١٦",
@@ -29984,16 +29882,16 @@
 },
 "wrong": [
 {
-"ar": "١٧",
-"en": "17"
-},
-{
-"ar": "١٩",
-"en": "19"
-},
-{
 "ar": "٢٠",
 "en": "20"
+},
+{
+"ar": "١٨",
+"en": "18"
+},
+{
+"ar": "٢٥",
+"en": "25"
 }
 ],
 "source": [
@@ -30017,16 +29915,16 @@
 },
 "wrong": [
 {
-"ar": "١٠٠٠١",
-"en": "10001"
+"ar": "٢٠٠٠",
+"en": "2000"
 },
 {
-"ar": "١٠٠٠٤",
-"en": "10004"
+"ar": "٥٠٠٠",
+"en": "5000"
 },
 {
-"ar": "١٠٠٠٦",
-"en": "10006"
+"ar": "١٠٠٠٠٠",
+"en": "100000"
 }
 ],
 "source": [
@@ -30206,8 +30104,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "ما محيط مربع طول ضلعه ٥ سم؟",
-"en": "What is the perimeter of a square with side 5 cm?"
+"ar": "كم سنتيمترًا محيط مربع طول ضلعه ٥ سم؟",
+"en": "What is the perimeter in cm of a square with side 5 cm?"
 },
 "answer": {
 "ar": "٢٠",
@@ -30272,8 +30170,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "ما محيط مربع طول ضلعه ٧ سم؟",
-"en": "What is the perimeter of a square with side 7 cm?"
+"ar": "كم سنتيمترًا محيط مربع طول ضلعه ٧ سم؟",
+"en": "What is the perimeter in cm of a square with side 7 cm?"
 },
 "answer": {
 "ar": "٢٨",
@@ -30338,8 +30236,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "ما محيط مربع طول ضلعه ٩ سم؟",
-"en": "What is the perimeter of a square with side 9 cm?"
+"ar": "كم سنتيمترًا محيط مربع طول ضلعه ٩ سم؟",
+"en": "What is the perimeter in cm of a square with side 9 cm?"
 },
 "answer": {
 "ar": "٣٦",
@@ -30404,8 +30302,8 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "ما محيط مربع طول ضلعه ١٢ سم؟",
-"en": "What is the perimeter of a square with side 12 cm?"
+"ar": "كم سنتيمترًا محيط مربع طول ضلعه ١٢ سم؟",
+"en": "What is the perimeter in cm of a square with side 12 cm?"
 },
 "answer": {
 "ar": "٤٨",
@@ -30520,8 +30418,8 @@
 "en": "100"
 },
 {
-"ar": "١١٠",
-"en": "110"
+"ar": "٥٠",
+"en": "50"
 }
 ],
 "source": [
@@ -30545,16 +30443,16 @@
 },
 "wrong": [
 {
-"ar": "١٤",
-"en": "14"
+"ar": "١٢",
+"en": "12"
 },
 {
-"ar": "٥٤",
-"en": "54"
+"ar": "٢٠",
+"en": "20"
 },
 {
-"ar": "٦٤",
-"en": "64"
+"ar": "٣٦",
+"en": "36"
 }
 ],
 "source": [
@@ -30578,16 +30476,16 @@
 },
 "wrong": [
 {
+"ar": "٥",
+"en": "5"
+},
+{
 "ar": "٦",
 "en": "6"
 },
 {
-"ar": "٤٧",
-"en": "47"
-},
-{
-"ar": "٥٧",
-"en": "57"
+"ar": "٨",
+"en": "8"
 }
 ],
 "source": [
@@ -30602,7 +30500,7 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "كم متر في الكيلومتر؟",
+"ar": "كم مترًا في الكيلومتر؟",
 "en": "How many metres are in a kilometre?"
 },
 "answer": {
@@ -30611,16 +30509,16 @@
 },
 "wrong": [
 {
-"ar": "٩٦٠",
-"en": "960"
+"ar": "١٠٠",
+"en": "100"
 },
 {
-"ar": "٩٩٧",
-"en": "997"
+"ar": "٥٠٠",
+"en": "500"
 },
 {
-"ar": "١٠١٠",
-"en": "1010"
+"ar": "١٠٠٠٠",
+"en": "10000"
 }
 ],
 "source": [
@@ -30635,7 +30533,7 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "كم سنتيمتر في المتر؟",
+"ar": "كم سنتيمترًا في المتر؟",
 "en": "How many centimetres are in a metre?"
 },
 "answer": {
@@ -30644,16 +30542,16 @@
 },
 "wrong": [
 {
-"ar": "٩٠",
-"en": "90"
+"ar": "١٠",
+"en": "10"
 },
 {
-"ar": "١١٠",
-"en": "110"
+"ar": "٥٠",
+"en": "50"
 },
 {
-"ar": "١٥٠",
-"en": "150"
+"ar": "١٠٠٠",
+"en": "1000"
 }
 ],
 "source": [
@@ -30668,7 +30566,7 @@
 "difficulty": 1,
 "age": "kids",
 "question": {
-"ar": "كم جرام في الكيلوجرام؟",
+"ar": "كم جرامًا في الكيلوجرام؟",
 "en": "How many grams are in a kilogram?"
 },
 "answer": {
@@ -30677,16 +30575,16 @@
 },
 "wrong": [
 {
-"ar": "٩٥٠",
-"en": "950"
+"ar": "١٠٠",
+"en": "100"
 },
 {
-"ar": "١٠١٠",
-"en": "1010"
+"ar": "٥٠٠",
+"en": "500"
 },
 {
-"ar": "١٠٤٠",
-"en": "1040"
+"ar": "١٠٠٠٠",
+"en": "10000"
 }
 ],
 "source": [
@@ -30710,16 +30608,16 @@
 },
 "wrong": [
 {
-"ar": "٢",
-"en": "2"
+"ar": "٤٨",
+"en": "48"
 },
 {
-"ar": "٢٢",
-"en": "22"
+"ar": "٥٠",
+"en": "50"
 },
 {
-"ar": "٧٢",
-"en": "72"
+"ar": "٥٤",
+"en": "54"
 }
 ],
 "source": [
@@ -31278,7 +31176,7 @@
 },
 "wrong": [
 {
-"ar": "اللتوانية",
+"ar": "الليتوانية",
 "en": "Lithuanian"
 },
 {
@@ -31303,7 +31201,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما اللغة الرسمية في ساو تومي وبرينسيب؟",
+"ar": "ما اللغة الرسمية في ساو تومي وبرينسيبي؟",
 "en": "What is the official language of São Tomé and Príncipe?"
 },
 "answer": {
@@ -31486,7 +31384,7 @@
 "en": "Persian"
 },
 {
-"ar": "القرغيزية",
+"ar": "القيرغيزية",
 "en": "Kyrgyz"
 },
 {
@@ -31554,7 +31452,7 @@
 "en": "Turkish"
 },
 {
-"ar": "القرغيزية",
+"ar": "القيرغيزية",
 "en": "Kyrgyz"
 },
 {
@@ -31622,7 +31520,7 @@
 "en": "Nepali"
 },
 {
-"ar": "القرغيزية",
+"ar": "القيرغيزية",
 "en": "Kyrgyz"
 },
 {
@@ -31720,7 +31618,7 @@
 },
 "wrong": [
 {
-"ar": "ديفهي",
+"ar": "الديفهية",
 "en": "Maldivian"
 },
 {
@@ -32098,11 +31996,11 @@
 "en": "Swedish"
 },
 {
-"ar": "اللتوانية",
+"ar": "الليتوانية",
 "en": "Lithuanian"
 },
 {
-"ar": "لغة دزونكا",
+"ar": "الدزونكا",
 "en": "Dzongkha"
 }
 ],
@@ -32128,7 +32026,7 @@
 },
 "wrong": [
 {
-"ar": "القرغيزية",
+"ar": "القيرغيزية",
 "en": "Kyrgyz"
 },
 {
@@ -32302,7 +32200,7 @@
 "en": "Nepali"
 },
 {
-"ar": "لغة دزونكا",
+"ar": "الدزونكا",
 "en": "Dzongkha"
 },
 {
@@ -32400,7 +32298,7 @@
 },
 "wrong": [
 {
-"ar": "ديفهي",
+"ar": "الديفهية",
 "en": "Maldivian"
 },
 {
@@ -32425,11 +32323,11 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما اللغة الرسمية في لتوانيا؟",
+"ar": "ما اللغة الرسمية في ليتوانيا؟",
 "en": "What is the official language of Lithuania?"
 },
 "answer": {
-"ar": "اللتوانية",
+"ar": "الليتوانية",
 "en": "Lithuanian"
 },
 "wrong": [
@@ -32472,7 +32370,7 @@
 "en": "Russian"
 },
 {
-"ar": "ديفهي",
+"ar": "الديفهية",
 "en": "Maldivian"
 },
 {
@@ -32544,7 +32442,7 @@
 "en": "Thai"
 },
 {
-"ar": "ديفهي",
+"ar": "الديفهية",
 "en": "Maldivian"
 }
 ],
@@ -32710,7 +32608,7 @@
 "en": "Albanian"
 },
 {
-"ar": "اللتوانية",
+"ar": "الليتوانية",
 "en": "Lithuanian"
 },
 {
@@ -32816,7 +32714,7 @@
 "en": "Japanese"
 },
 {
-"ar": "القرغيزية",
+"ar": "القيرغيزية",
 "en": "Kyrgyz"
 }
 ],
@@ -32935,7 +32833,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما اللغة الرسمية في الدومينيكان؟",
+"ar": "ما اللغة الرسمية في جمهورية الدومينيكان؟",
 "en": "What is the official language of Dominican Republic?"
 },
 "answer": {
@@ -33020,7 +32918,7 @@
 "en": "Slovene"
 },
 {
-"ar": "لغة دزونكا",
+"ar": "الدزونكا",
 "en": "Dzongkha"
 }
 ],
@@ -33071,11 +32969,11 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما لغة الدولة في قرغيزستان؟",
+"ar": "ما لغة الدولة في قيرغيزستان؟",
 "en": "What is the state language of Kyrgyzstan?"
 },
 "answer": {
-"ar": "القرغيزية",
+"ar": "القيرغيزية",
 "en": "Kyrgyz"
 },
 "wrong": [
@@ -33189,7 +33087,7 @@
 "en": "Icelandic"
 },
 {
-"ar": "ديفهي",
+"ar": "الديفهية",
 "en": "Maldivian"
 }
 ],
@@ -33210,7 +33108,7 @@
 "en": "What is the official language of Maldives?"
 },
 "answer": {
-"ar": "ديفهي",
+"ar": "الديفهية",
 "en": "Maldivian"
 },
 "wrong": [
@@ -33249,7 +33147,7 @@
 },
 "wrong": [
 {
-"ar": "لغة دزونكا",
+"ar": "الدزونكا",
 "en": "Dzongkha"
 },
 {
@@ -33317,7 +33215,7 @@
 },
 "wrong": [
 {
-"ar": "ديفهي",
+"ar": "الديفهية",
 "en": "Maldivian"
 },
 {
@@ -33457,7 +33355,7 @@
 "en": "Czech"
 },
 {
-"ar": "ديفهي",
+"ar": "الديفهية",
 "en": "Maldivian"
 },
 {
@@ -33618,7 +33516,7 @@
 "en": "What is the official language of Bhutan?"
 },
 "answer": {
-"ar": "لغة دزونكا",
+"ar": "الدزونكا",
 "en": "Dzongkha"
 },
 "wrong": [
@@ -33661,7 +33559,7 @@
 "en": "Catalan"
 },
 {
-"ar": "لغة دزونكا",
+"ar": "الدزونكا",
 "en": "Dzongkha"
 },
 {
@@ -33754,21 +33652,21 @@
 "en": "What is the currency of Gabon?"
 },
 "answer": {
-"ar": "فرنك وسط إفريقي",
-"en": "Central African CFA franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "دولار نيوزيلندي",
-"en": "New Zealand dollar"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "تاكا بنغلاديشي",
-"en": "Bangladeshi taka"
+"ar": "شلن",
+"en": "shilling"
 },
 {
-"ar": "دونغ فيتنامي",
-"en": "Vietnamese đồng"
+"ar": "كوانزا",
+"en": "kwanza"
 }
 ],
 "source": [
@@ -33788,21 +33686,21 @@
 "en": "What is the currency of The Gambia?"
 },
 "answer": {
-"ar": "دالاسي غامبي",
+"ar": "دالاسي",
 "en": "dalasi"
 },
 "wrong": [
 {
-"ar": "فرنك بوروندي",
-"en": "Burundian franc"
+"ar": "بولا",
+"en": "pula"
 },
 {
-"ar": "كولون كوستاريكي",
-"en": "Costa Rican colón"
+"ar": "سيدي",
+"en": "cedi"
 },
 {
-"ar": "دولار فيجي",
-"en": "Fijian dollar"
+"ar": "أرياري",
+"en": "ariary"
 }
 ],
 "source": [
@@ -33822,21 +33720,21 @@
 "en": "What is the currency of Guinea?"
 },
 "answer": {
-"ar": "فرنك غيني",
-"en": "Guinean franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "ريال قطري",
-"en": "Qatari riyal"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "بيزو أوروغواني",
-"en": "Uruguayan peso"
+"ar": "كواشا",
+"en": "kwacha"
 },
 {
-"ar": "دولار شرق الكاريبي",
-"en": "Eastern Caribbean dollar"
+"ar": "سيدي",
+"en": "cedi"
 }
 ],
 "source": [
@@ -33856,21 +33754,21 @@
 "en": "What is the currency of Guinea-Bissau?"
 },
 "answer": {
-"ar": "فرنك غرب إفريقي",
-"en": "West African CFA franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "دينار كويتي",
-"en": "Kuwaiti dinar"
+"ar": "سيدي",
+"en": "cedi"
 },
 {
-"ar": "دينار عراقي",
-"en": "Iraqi dinar"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "دينار تونسي",
-"en": "Tunisian dinar"
+"ar": "أرياري",
+"en": "ariary"
 }
 ],
 "source": [
@@ -33890,21 +33788,21 @@
 "en": "What is the currency of Cameroon?"
 },
 "answer": {
-"ar": "فرنك وسط إفريقي",
-"en": "Central African CFA franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "دينار صربي",
-"en": "Serbian dinar"
+"ar": "أرياري",
+"en": "ariary"
 },
 {
-"ar": "دولار جزر سليمان",
-"en": "Solomon Islands dollar"
+"ar": "بولا",
+"en": "pula"
 },
 {
-"ar": "ليرة سورية",
-"en": "Syrian pound"
+"ar": "كواشا",
+"en": "kwacha"
 }
 ],
 "source": [
@@ -33925,20 +33823,20 @@
 },
 "answer": {
 "ar": "إسكودو",
-"en": "Cape Verdean escudo"
+"en": "escudo"
 },
 "wrong": [
 {
-"ar": "أرياري مدغشقري",
-"en": "ariary"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "درام أرميني",
-"en": "Armenian dram"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "دولار جزر سليمان",
-"en": "Solomon Islands dollar"
+"ar": "فرنك",
+"en": "franc"
 }
 ],
 "source": [
@@ -33958,21 +33856,21 @@
 "en": "What is the currency of Liberia?"
 },
 "answer": {
-"ar": "دولار ليبيري",
-"en": "Liberian dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "دينار تونسي",
-"en": "Tunisian dinar"
+"ar": "نيرة",
+"en": "naira"
 },
 {
-"ar": "دينار عراقي",
-"en": "Iraqi dinar"
+"ar": "أرياري",
+"en": "ariary"
 },
 {
-"ar": "روبية سيشلية",
-"en": "Seychellois rupee"
+"ar": "سيدي",
+"en": "cedi"
 }
 ],
 "source": [
@@ -33992,21 +33890,21 @@
 "en": "What is the currency of Libya?"
 },
 "answer": {
-"ar": "دينار ليبي",
-"en": "Libyan dinar"
+"ar": "دينار",
+"en": "dinar"
 },
 "wrong": [
 {
-"ar": "دولار فيجي",
-"en": "Fijian dollar"
+"ar": "جنيه",
+"en": "pound"
 },
 {
-"ar": "ريال عُماني",
-"en": "Omani rial"
+"ar": "درهم",
+"en": "dirham"
 },
 {
-"ar": "دينار عراقي",
-"en": "Iraqi dinar"
+"ar": "ريال",
+"en": "riyal"
 }
 ],
 "source": [
@@ -34026,21 +33924,21 @@
 "en": "What is the currency of Madagascar?"
 },
 "answer": {
-"ar": "أرياري مدغشقري",
+"ar": "أرياري",
 "en": "ariary"
 },
 "wrong": [
 {
-"ar": "شلن كيني",
-"en": "Kenyan shilling"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "فرنك كونغولي",
-"en": "Congolese franc"
+"ar": "بير",
+"en": "birr"
 },
 {
-"ar": "روبل بيلاروسي",
-"en": "Belarusian ruble"
+"ar": "شلن",
+"en": "shilling"
 }
 ],
 "source": [
@@ -34060,21 +33958,21 @@
 "en": "What is the currency of Malawi?"
 },
 "answer": {
-"ar": "كواشا ملاوية",
-"en": "Malawian kwacha"
+"ar": "كواشا",
+"en": "kwacha"
 },
 "wrong": [
 {
-"ar": "ليو روماني",
-"en": "Romanian leu"
+"ar": "فرنك",
+"en": "franc"
 },
 {
-"ar": "كتزال غواتيمالي",
-"en": "quetzal"
+"ar": "بير",
+"en": "birr"
 },
 {
-"ar": "أرياري مدغشقري",
-"en": "ariary"
+"ar": "سيدي",
+"en": "cedi"
 }
 ],
 "source": [
@@ -34094,21 +33992,21 @@
 "en": "What is the currency of Mauritania?"
 },
 "answer": {
-"ar": "أوقية موريتانية",
-"en": "Mauritanian ouguiya"
+"ar": "أوقية",
+"en": "ouguiya"
 },
 "wrong": [
 {
-"ar": "فرنك وسط إفريقي",
-"en": "Central African CFA franc"
+"ar": "درهم",
+"en": "dirham"
 },
 {
-"ar": "بيزو دومنيكاني",
-"en": "Dominican peso"
+"ar": "ليرة",
+"en": "lira"
 },
 {
-"ar": "كولون كوستاريكي",
-"en": "Costa Rican colón"
+"ar": "جنيه",
+"en": "pound"
 }
 ],
 "source": [
@@ -34128,21 +34026,21 @@
 "en": "What is the currency of Mauritius?"
 },
 "answer": {
-"ar": "روبي موريشي",
-"en": "Mauritian rupee"
+"ar": "روبية",
+"en": "rupee"
 },
 "wrong": [
 {
-"ar": "شلن أوغندي",
-"en": "Ugandan shilling"
+"ar": "كواشا",
+"en": "kwacha"
 },
 {
-"ar": "أوقية موريتانية",
-"en": "Mauritanian ouguiya"
+"ar": "بولا",
+"en": "pula"
 },
 {
-"ar": "دولار بربادوسي",
-"en": "Barbadian dollar"
+"ar": "نيرة",
+"en": "naira"
 }
 ],
 "source": [
@@ -34162,21 +34060,21 @@
 "en": "What is the currency of Morocco?"
 },
 "answer": {
-"ar": "درهم مغربي",
-"en": "Moroccan dirham"
+"ar": "درهم",
+"en": "dirham"
 },
 "wrong": [
 {
-"ar": "هريفنا أوكرانية",
-"en": "hryvnia"
+"ar": "ريال",
+"en": "riyal"
 },
 {
-"ar": "سيدي غاني",
-"en": "Ghana cedi"
+"ar": "جنيه",
+"en": "pound"
 },
 {
-"ar": "دولار بروني",
-"en": "Brunei dollar"
+"ar": "دينار",
+"en": "dinar"
 }
 ],
 "source": [
@@ -34196,21 +34094,21 @@
 "en": "What is the currency of Mozambique?"
 },
 "answer": {
-"ar": "مثقال موزمبيقي",
-"en": "Mozambican metical"
+"ar": "متكال",
+"en": "metical"
 },
 "wrong": [
 {
-"ar": "غواراني باراغواي",
-"en": "Paraguayan guaraní"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "دولار بهامي",
-"en": "Bahamian dollar"
+"ar": "سيدي",
+"en": "cedi"
 },
 {
-"ar": "رنمينبي",
-"en": "renminbi"
+"ar": "شلن",
+"en": "shilling"
 }
 ],
 "source": [
@@ -34230,21 +34128,21 @@
 "en": "What is the currency of Niger?"
 },
 "answer": {
-"ar": "فرنك غرب إفريقي",
-"en": "West African CFA franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "وون كوري شمالي",
-"en": "North Korean won"
+"ar": "بير",
+"en": "birr"
 },
 {
-"ar": "رنمينبي",
-"en": "renminbi"
+"ar": "أرياري",
+"en": "ariary"
 },
 {
-"ar": "كتزال غواتيمالي",
-"en": "quetzal"
+"ar": "كواشا",
+"en": "kwacha"
 }
 ],
 "source": [
@@ -34264,21 +34162,21 @@
 "en": "What is the currency of Nigeria?"
 },
 "answer": {
-"ar": "نيرة نيجيرية",
+"ar": "نيرة",
 "en": "naira"
 },
 "wrong": [
 {
-"ar": "بات تايلاندي",
-"en": "baht"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "ليو روماني",
-"en": "Romanian leu"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "بولا بوتسواني",
-"en": "Botswana pula"
+"ar": "كواشا",
+"en": "kwacha"
 }
 ],
 "source": [
@@ -34298,21 +34196,21 @@
 "en": "What is the currency of Uganda?"
 },
 "answer": {
-"ar": "شلن أوغندي",
-"en": "Ugandan shilling"
+"ar": "شلن",
+"en": "shilling"
 },
 "wrong": [
 {
-"ar": "كرونة سويدية",
-"en": "Swedish krona"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "دولار بروني",
-"en": "Brunei dollar"
+"ar": "أرياري",
+"en": "ariary"
 },
 {
-"ar": "دولار جامايكي",
-"en": "Jamaican dollar"
+"ar": "فرنك",
+"en": "franc"
 }
 ],
 "source": [
@@ -34332,21 +34230,21 @@
 "en": "What is the currency of Rwanda?"
 },
 "answer": {
-"ar": "فرنك روندي",
-"en": "Rwandan franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "بيزو دومنيكاني",
-"en": "Dominican peso"
+"ar": "نيرة",
+"en": "naira"
 },
 {
-"ar": "بيزو كوبي",
-"en": "Cuban peso"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "كولون كوستاريكي",
-"en": "Costa Rican colón"
+"ar": "كواشا",
+"en": "kwacha"
 }
 ],
 "source": [
@@ -34362,25 +34260,25 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عملة ساو تومي وبرينسيب؟",
+"ar": "ما عملة ساو تومي وبرينسيبي؟",
 "en": "What is the currency of São Tomé and Príncipe?"
 },
 "answer": {
 "ar": "دوبرا",
-"en": "São Tomé and Príncipe dobra"
+"en": "dobra"
 },
 "wrong": [
 {
-"ar": "ليو روماني",
-"en": "Romanian leu"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "ساماني طاجيكي",
-"en": "Tajikistani somoni"
+"ar": "بولا",
+"en": "pula"
 },
 {
-"ar": "دولار بهامي",
-"en": "Bahamian dollar"
+"ar": "فرنك",
+"en": "franc"
 }
 ],
 "source": [
@@ -34400,21 +34298,21 @@
 "en": "What is the currency of Senegal?"
 },
 "answer": {
-"ar": "فرنك غرب إفريقي",
-"en": "West African CFA franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "ليو مولدوفي",
-"en": "Moldovan leu"
+"ar": "كواشا",
+"en": "kwacha"
 },
 {
-"ar": "وون كوري شمالي",
-"en": "North Korean won"
+"ar": "أرياري",
+"en": "ariary"
 },
 {
-"ar": "فاتو فانواتي",
-"en": "Vanuatu vatu"
+"ar": "شلن",
+"en": "shilling"
 }
 ],
 "source": [
@@ -34434,21 +34332,21 @@
 "en": "What is the currency of Seychelles?"
 },
 "answer": {
-"ar": "روبية سيشلية",
-"en": "Seychellois rupee"
+"ar": "روبية",
+"en": "rupee"
 },
 "wrong": [
 {
-"ar": "ريال عُماني",
-"en": "Omani rial"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "شلن كيني",
-"en": "Kenyan shilling"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "غواراني باراغواي",
-"en": "Paraguayan guaraní"
+"ar": "كواشا",
+"en": "kwacha"
 }
 ],
 "source": [
@@ -34468,21 +34366,21 @@
 "en": "What is the currency of Sierra Leone?"
 },
 "answer": {
-"ar": "ليون سيراليوني",
+"ar": "ليون",
 "en": "leone"
 },
 "wrong": [
 {
-"ar": "غواراني باراغواي",
-"en": "Paraguayan guaraní"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "أرياري مدغشقري",
-"en": "ariary"
+"ar": "شلن",
+"en": "shilling"
 },
 {
-"ar": "جنيه سوداني",
-"en": "Sudanese pound"
+"ar": "بولا",
+"en": "pula"
 }
 ],
 "source": [
@@ -34502,21 +34400,21 @@
 "en": "What is the currency of Somalia?"
 },
 "answer": {
-"ar": "شلن صومالي",
-"en": "Somali shilling"
+"ar": "شلن",
+"en": "shilling"
 },
 "wrong": [
 {
-"ar": "دولار غوياني",
-"en": "Guyanese dollar"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "دولار ليبيري",
-"en": "Liberian dollar"
+"ar": "كواشا",
+"en": "kwacha"
 },
 {
-"ar": "درهم إماراتي",
-"en": "United Arab Emirates dirham"
+"ar": "أرياري",
+"en": "ariary"
 }
 ],
 "source": [
@@ -34536,21 +34434,21 @@
 "en": "What is the currency of Sudan?"
 },
 "answer": {
-"ar": "جنيه سوداني",
-"en": "Sudanese pound"
+"ar": "جنيه",
+"en": "pound"
 },
 "wrong": [
 {
-"ar": "نيرة نيجيرية",
-"en": "naira"
+"ar": "دينار",
+"en": "dinar"
 },
 {
-"ar": "كينا",
-"en": "kina"
+"ar": "ليرة",
+"en": "lira"
 },
 {
-"ar": "دولار نيوزيلندي",
-"en": "New Zealand dollar"
+"ar": "ريال",
+"en": "riyal"
 }
 ],
 "source": [
@@ -34570,21 +34468,21 @@
 "en": "What is the currency of Kenya?"
 },
 "answer": {
-"ar": "شلن كيني",
-"en": "Kenyan shilling"
+"ar": "شلن",
+"en": "shilling"
 },
 "wrong": [
 {
-"ar": "روبية نيبالية",
-"en": "Nepalese rupee"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "رنمينبي",
-"en": "renminbi"
+"ar": "بير",
+"en": "birr"
 },
 {
-"ar": "دينار بحريني",
-"en": "Bahraini dinar"
+"ar": "فرنك",
+"en": "franc"
 }
 ],
 "source": [
@@ -34604,21 +34502,21 @@
 "en": "What is the currency of Ethiopia?"
 },
 "answer": {
-"ar": "بير إثيوبي",
+"ar": "بير",
 "en": "birr"
 },
 "wrong": [
 {
-"ar": "منات تركمانستاني",
-"en": "Turkmenistan manat"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "كواشا زامبي",
-"en": "Zambian Kwacha"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "كتزال غواتيمالي",
-"en": "quetzal"
+"ar": "بولا",
+"en": "pula"
 }
 ],
 "source": [
@@ -34638,21 +34536,21 @@
 "en": "What is the currency of Ghana?"
 },
 "answer": {
-"ar": "سيدي غاني",
-"en": "Ghana cedi"
+"ar": "سيدي",
+"en": "cedi"
 },
 "wrong": [
 {
-"ar": "بيزو دومنيكاني",
-"en": "Dominican peso"
+"ar": "أرياري",
+"en": "ariary"
 },
 {
-"ar": "دينار تونسي",
-"en": "Tunisian dinar"
+"ar": "كواشا",
+"en": "kwacha"
 },
 {
-"ar": "ين ياباني",
-"en": "yen"
+"ar": "نيرة",
+"en": "naira"
 }
 ],
 "source": [
@@ -34672,21 +34570,21 @@
 "en": "What is the currency of United Kingdom?"
 },
 "answer": {
-"ar": "جنيه إسترليني",
-"en": "pound sterling"
+"ar": "جنيه",
+"en": "pound"
 },
 "wrong": [
 {
-"ar": "كوردوبا نيكاراغوي",
-"en": "Nicaraguan córdoba"
+"ar": "زلوتي",
+"en": "złoty"
 },
 {
-"ar": "روبية إندونيسية",
-"en": "rupiah"
+"ar": "فورنت",
+"en": "forint"
 },
 {
-"ar": "بيسو فلبيني",
-"en": "Philippine peso"
+"ar": "ليو",
+"en": "leu"
 }
 ],
 "source": [
@@ -34706,21 +34604,21 @@
 "en": "What is the currency of China?"
 },
 "answer": {
-"ar": "رنمينبي",
-"en": "renminbi"
+"ar": "يوان",
+"en": "yuan"
 },
 "wrong": [
 {
-"ar": "دونغ فيتنامي",
-"en": "Vietnamese đồng"
+"ar": "تاكا",
+"en": "taka"
 },
 {
-"ar": "كرونة تشيكية",
-"en": "Czech koruna"
-},
-{
-"ar": "كيات ميانماري",
+"ar": "كيات",
 "en": "kyat"
+},
+{
+"ar": "وون",
+"en": "won"
 }
 ],
 "source": [
@@ -34740,21 +34638,21 @@
 "en": "What is the currency of Brazil?"
 },
 "answer": {
-"ar": "ريال برازيلي",
-"en": "Brazilian real"
+"ar": "ريال",
+"en": "real"
 },
 "wrong": [
 {
-"ar": "دولار بربادوسي",
-"en": "Barbadian dollar"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "دولار جامايكي",
-"en": "Jamaican dollar"
+"ar": "كولون",
+"en": "colón"
 },
 {
-"ar": "دينار بحريني",
-"en": "Bahraini dinar"
+"ar": "بوليفار",
+"en": "bolívar"
 }
 ],
 "source": [
@@ -34774,21 +34672,21 @@
 "en": "What is the currency of Russia?"
 },
 "answer": {
-"ar": "روبل روسي",
-"en": "Russian ruble"
+"ar": "روبل",
+"en": "ruble"
 },
 "wrong": [
 {
-"ar": "دولار أسترالي",
-"en": "Australian dollar"
+"ar": "كرونة",
+"en": "krone"
 },
 {
-"ar": "دولار فيجي",
-"en": "Fijian dollar"
+"ar": "فورنت",
+"en": "forint"
 },
 {
-"ar": "أرياري مدغشقري",
-"en": "ariary"
+"ar": "ليك",
+"en": "lek"
 }
 ],
 "source": [
@@ -34808,21 +34706,21 @@
 "en": "What is the currency of Canada?"
 },
 "answer": {
-"ar": "دولار كندي",
-"en": "Canadian dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "كرونة تشيكية",
-"en": "Czech koruna"
+"ar": "كوردوبا",
+"en": "córdoba"
 },
 {
-"ar": "روبية باكستانية",
-"en": "Pakistani rupee"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "كوردوبا نيكاراغوي",
-"en": "Nicaraguan córdoba"
+"ar": "كتزال",
+"en": "quetzal"
 }
 ],
 "source": [
@@ -34842,21 +34740,21 @@
 "en": "What is the currency of Japan?"
 },
 "answer": {
-"ar": "ين ياباني",
+"ar": "ين",
 "en": "yen"
 },
 "wrong": [
 {
-"ar": "دينار عراقي",
-"en": "Iraqi dinar"
+"ar": "تينغ",
+"en": "tenge"
 },
 {
-"ar": "فاتو فانواتي",
-"en": "Vanuatu vatu"
+"ar": "تاكا",
+"en": "taka"
 },
 {
-"ar": "فرنك روندي",
-"en": "Rwandan franc"
+"ar": "دونغ",
+"en": "dong"
 }
 ],
 "source": [
@@ -34881,16 +34779,16 @@
 },
 "wrong": [
 {
-"ar": "دينار ليبي",
-"en": "Libyan dinar"
+"ar": "هريفنا",
+"en": "hryvnia"
 },
 {
-"ar": "ريال عُماني",
-"en": "Omani rial"
+"ar": "زلوتي",
+"en": "złoty"
 },
 {
-"ar": "ين ياباني",
-"en": "yen"
+"ar": "كرونة",
+"en": "krone"
 }
 ],
 "source": [
@@ -34910,21 +34808,21 @@
 "en": "What is the currency of Belarus?"
 },
 "answer": {
-"ar": "روبل بيلاروسي",
-"en": "Belarusian ruble"
+"ar": "روبل",
+"en": "ruble"
 },
 "wrong": [
 {
-"ar": "فرنك سويسري",
-"en": "Swiss franc"
+"ar": "كرونة",
+"en": "krone"
 },
 {
-"ar": "بيزو أوروغواني",
-"en": "Uruguayan peso"
+"ar": "فورنت",
+"en": "forint"
 },
 {
-"ar": "بيزو تشيلي",
-"en": "Chilean peso"
+"ar": "ليو",
+"en": "leu"
 }
 ],
 "source": [
@@ -34944,21 +34842,21 @@
 "en": "What is the currency of Iceland?"
 },
 "answer": {
-"ar": "كرونة آيسلندية",
-"en": "Icelandic króna"
+"ar": "كرونة",
+"en": "króna"
 },
 "wrong": [
 {
-"ar": "فرنك روندي",
-"en": "Rwandan franc"
+"ar": "هريفنا",
+"en": "hryvnia"
 },
 {
-"ar": "دولار بربادوسي",
-"en": "Barbadian dollar"
+"ar": "زلوتي",
+"en": "złoty"
 },
 {
-"ar": "روبية سيشلية",
-"en": "Seychellois rupee"
+"ar": "ليك",
+"en": "lek"
 }
 ],
 "source": [
@@ -34983,16 +34881,16 @@
 },
 "wrong": [
 {
-"ar": "كيب لاوي",
-"en": "Lao kip"
+"ar": "هريفنا",
+"en": "hryvnia"
 },
 {
-"ar": "بير إثيوبي",
-"en": "birr"
+"ar": "زلوتي",
+"en": "złoty"
 },
 {
-"ar": "ليو مولدوفي",
-"en": "Moldovan leu"
+"ar": "روبل",
+"en": "ruble"
 }
 ],
 "source": [
@@ -35012,21 +34910,21 @@
 "en": "What is the currency of Norway?"
 },
 "answer": {
-"ar": "كرونة نروجية",
-"en": "Norwegian krone"
+"ar": "كرونة",
+"en": "krone"
 },
 "wrong": [
 {
-"ar": "دولار غوياني",
-"en": "Guyanese dollar"
+"ar": "هريفنا",
+"en": "hryvnia"
 },
 {
-"ar": "كيب لاوي",
-"en": "Lao kip"
+"ar": "فورنت",
+"en": "forint"
 },
 {
-"ar": "روبية باكستانية",
-"en": "Pakistani rupee"
+"ar": "ليك",
+"en": "lek"
 }
 ],
 "source": [
@@ -35051,16 +34949,16 @@
 },
 "wrong": [
 {
-"ar": "سول بيروفي",
-"en": "Peruvian sol"
+"ar": "فورنت",
+"en": "forint"
 },
 {
-"ar": "دولار كندي",
-"en": "Canadian dollar"
+"ar": "كرونة",
+"en": "krone"
 },
 {
-"ar": "كوانزا أنغولي",
-"en": "kwanza"
+"ar": "ليك",
+"en": "lek"
 }
 ],
 "source": [
@@ -35080,21 +34978,21 @@
 "en": "What is the currency of Ukraine?"
 },
 "answer": {
-"ar": "هريفنا أوكرانية",
+"ar": "هريفنا",
 "en": "hryvnia"
 },
 "wrong": [
 {
-"ar": "فرنك غرب إفريقي",
-"en": "West African CFA franc"
+"ar": "ليو",
+"en": "leu"
 },
 {
-"ar": "ين ياباني",
-"en": "yen"
+"ar": "يورو",
+"en": "euro"
 },
 {
-"ar": "وون كوري شمالي",
-"en": "North Korean won"
+"ar": "زلوتي",
+"en": "złoty"
 }
 ],
 "source": [
@@ -35114,21 +35012,21 @@
 "en": "What is the currency of Czech Republic?"
 },
 "answer": {
-"ar": "كرونة تشيكية",
-"en": "Czech koruna"
+"ar": "كرونة",
+"en": "koruna"
 },
 "wrong": [
 {
-"ar": "دولار ترينيداد",
-"en": "Trinidad and Tobago dollar"
+"ar": "هريفنا",
+"en": "hryvnia"
 },
 {
-"ar": "غورد هايتي",
-"en": "gourde"
+"ar": "زلوتي",
+"en": "złoty"
 },
 {
-"ar": "سيدي غاني",
-"en": "Ghana cedi"
+"ar": "فورنت",
+"en": "forint"
 }
 ],
 "source": [
@@ -35153,16 +35051,16 @@
 },
 "wrong": [
 {
-"ar": "فرنك غرب إفريقي",
-"en": "West African CFA franc"
+"ar": "روبل",
+"en": "ruble"
 },
 {
-"ar": "بير إثيوبي",
-"en": "birr"
+"ar": "هريفنا",
+"en": "hryvnia"
 },
 {
-"ar": "بيسو فلبيني",
-"en": "Philippine peso"
+"ar": "فورنت",
+"en": "forint"
 }
 ],
 "source": [
@@ -35187,16 +35085,16 @@
 },
 "wrong": [
 {
-"ar": "كوردوبا نيكاراغوي",
-"en": "Nicaraguan córdoba"
+"ar": "هريفنا",
+"en": "hryvnia"
 },
 {
-"ar": "دوبرا",
-"en": "São Tomé and Príncipe dobra"
+"ar": "فورنت",
+"en": "forint"
 },
 {
-"ar": "دالاسي غامبي",
-"en": "dalasi"
+"ar": "ليو",
+"en": "leu"
 }
 ],
 "source": [
@@ -35216,21 +35114,21 @@
 "en": "What is the currency of Moldova?"
 },
 "answer": {
-"ar": "ليو مولدوفي",
-"en": "Moldovan leu"
+"ar": "ليو",
+"en": "leu"
 },
 "wrong": [
 {
-"ar": "ريال عُماني",
-"en": "Omani rial"
+"ar": "فورنت",
+"en": "forint"
 },
 {
-"ar": "ين ياباني",
-"en": "yen"
+"ar": "كرونة",
+"en": "krone"
 },
 {
-"ar": "بيزو أوروغواني",
-"en": "Uruguayan peso"
+"ar": "روبل",
+"en": "ruble"
 }
 ],
 "source": [
@@ -35250,21 +35148,21 @@
 "en": "What is the currency of Romania?"
 },
 "answer": {
-"ar": "ليو روماني",
-"en": "Romanian leu"
+"ar": "ليو",
+"en": "leu"
 },
 "wrong": [
 {
-"ar": "دينار تونسي",
-"en": "Tunisian dinar"
+"ar": "ليك",
+"en": "lek"
 },
 {
-"ar": "درهم مغربي",
-"en": "Moroccan dirham"
+"ar": "يورو",
+"en": "euro"
 },
 {
-"ar": "نغولترم بوتاني",
-"en": "ngultrum"
+"ar": "فورنت",
+"en": "forint"
 }
 ],
 "source": [
@@ -35289,16 +35187,16 @@
 },
 "wrong": [
 {
-"ar": "دولار ترينيداد",
-"en": "Trinidad and Tobago dollar"
+"ar": "ليك",
+"en": "lek"
 },
 {
-"ar": "كواشا زامبي",
-"en": "Zambian Kwacha"
+"ar": "ليو",
+"en": "leu"
 },
 {
-"ar": "فاتو فانواتي",
-"en": "Vanuatu vatu"
+"ar": "روبل",
+"en": "ruble"
 }
 ],
 "source": [
@@ -35318,21 +35216,21 @@
 "en": "What is the currency of North Macedonia?"
 },
 "answer": {
-"ar": "دينار مقدوني",
-"en": "Macedonian denar"
+"ar": "دينار",
+"en": "denar"
 },
 "wrong": [
 {
-"ar": "دولار نيوزيلندي",
-"en": "New Zealand dollar"
+"ar": "ليك",
+"en": "lek"
 },
 {
-"ar": "توغروغ منغولي",
-"en": "Mongolian tögrög"
+"ar": "زلوتي",
+"en": "złoty"
 },
 {
-"ar": "دولار ترينيداد",
-"en": "Trinidad and Tobago dollar"
+"ar": "يورو",
+"en": "euro"
 }
 ],
 "source": [
@@ -35352,21 +35250,21 @@
 "en": "What is the currency of Albania?"
 },
 "answer": {
-"ar": "ليك ألباني",
-"en": "Albanian lek"
+"ar": "ليك",
+"en": "lek"
 },
 "wrong": [
 {
-"ar": "دولار بروني",
-"en": "Brunei dollar"
+"ar": "فورنت",
+"en": "forint"
 },
 {
-"ar": "لمبيرة هندوراسية",
-"en": "Honduran lempira"
+"ar": "يورو",
+"en": "euro"
 },
 {
-"ar": "دينار جزائري",
-"en": "Algerian dinar"
+"ar": "ليو",
+"en": "leu"
 }
 ],
 "source": [
@@ -35391,16 +35289,16 @@
 },
 "wrong": [
 {
-"ar": "بوليفار فنزويلي",
-"en": "Venezuelan bolívar"
+"ar": "ليو",
+"en": "leu"
 },
 {
-"ar": "روبل روسي",
-"en": "Russian ruble"
+"ar": "فورنت",
+"en": "forint"
 },
 {
-"ar": "ليون سيراليوني",
-"en": "leone"
+"ar": "كرونة",
+"en": "krone"
 }
 ],
 "source": [
@@ -35420,21 +35318,21 @@
 "en": "What is the currency of Azerbaijan?"
 },
 "answer": {
-"ar": "مانات أذربيجاني",
-"en": "Azerbaijani manat"
+"ar": "مانات",
+"en": "manat"
 },
 "wrong": [
 {
-"ar": "ليرة لبنانية",
-"en": "Lebanese pound"
+"ar": "ين",
+"en": "yen"
 },
 {
-"ar": "دينار عراقي",
-"en": "Iraqi dinar"
+"ar": "تاكا",
+"en": "taka"
 },
 {
-"ar": "كولون كوستاريكي",
-"en": "Costa Rican colón"
+"ar": "بات",
+"en": "baht"
 }
 ],
 "source": [
@@ -35459,16 +35357,16 @@
 },
 "wrong": [
 {
-"ar": "بوليفار فنزويلي",
-"en": "Venezuelan bolívar"
+"ar": "هريفنا",
+"en": "hryvnia"
 },
 {
-"ar": "رنمينبي",
-"en": "renminbi"
+"ar": "فورنت",
+"en": "forint"
 },
 {
-"ar": "جنيه جنوب سوداني",
-"en": "South Sudanese pound"
+"ar": "ليو",
+"en": "leu"
 }
 ],
 "source": [
@@ -35488,21 +35386,21 @@
 "en": "What is the currency of Kazakhstan?"
 },
 "answer": {
-"ar": "تينغ كازاخستاني",
-"en": "Kazakhstani tenge"
+"ar": "تينغ",
+"en": "tenge"
 },
 "wrong": [
 {
-"ar": "بيزو كولومبي",
-"en": "Colombian peso"
+"ar": "ين",
+"en": "yen"
 },
 {
-"ar": "كينا",
-"en": "kina"
+"ar": "دونغ",
+"en": "dong"
 },
 {
-"ar": "دولار بهامي",
-"en": "Bahamian dollar"
+"ar": "كيات",
+"en": "kyat"
 }
 ],
 "source": [
@@ -35522,21 +35420,21 @@
 "en": "What is the currency of Cuba?"
 },
 "answer": {
-"ar": "بيزو كوبي",
-"en": "Cuban peso"
+"ar": "بيزو",
+"en": "peso"
 },
 "wrong": [
 {
-"ar": "درهم إماراتي",
-"en": "United Arab Emirates dirham"
+"ar": "كولون",
+"en": "colón"
 },
 {
-"ar": "كرونة نروجية",
-"en": "Norwegian krone"
+"ar": "غورد",
+"en": "gourde"
 },
 {
-"ar": "كواشا زامبي",
-"en": "Zambian Kwacha"
+"ar": "لمبيرة",
+"en": "lempira"
 }
 ],
 "source": [
@@ -35556,21 +35454,21 @@
 "en": "What is the currency of Belize?"
 },
 "answer": {
-"ar": "دولار بليزي",
-"en": "Belize dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "سوم قيرغيزستاني",
-"en": "Kyrgyz som"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "دينار بحريني",
-"en": "Bahraini dinar"
+"ar": "كولون",
+"en": "colón"
 },
 {
-"ar": "دينار تونسي",
-"en": "Tunisian dinar"
+"ar": "لمبيرة",
+"en": "lempira"
 }
 ],
 "source": [
@@ -35590,21 +35488,21 @@
 "en": "What is the currency of Barbados?"
 },
 "answer": {
-"ar": "دولار بربادوسي",
-"en": "Barbadian dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "بات تايلاندي",
-"en": "baht"
+"ar": "غورد",
+"en": "gourde"
 },
 {
-"ar": "ليك ألباني",
-"en": "Albanian lek"
+"ar": "لمبيرة",
+"en": "lempira"
 },
 {
-"ar": "كواشا زامبي",
-"en": "Zambian Kwacha"
+"ar": "كولون",
+"en": "colón"
 }
 ],
 "source": [
@@ -35624,21 +35522,21 @@
 "en": "What is the currency of Indonesia?"
 },
 "answer": {
-"ar": "روبية إندونيسية",
+"ar": "روبية",
 "en": "rupiah"
 },
 "wrong": [
 {
-"ar": "بيزو كولومبي",
-"en": "Colombian peso"
+"ar": "تاكا",
+"en": "taka"
 },
 {
-"ar": "ريال إيراني",
-"en": "Iranian rial"
+"ar": "دونغ",
+"en": "dong"
 },
 {
-"ar": "إسكودو",
-"en": "Cape Verdean escudo"
+"ar": "وون",
+"en": "won"
 }
 ],
 "source": [
@@ -35658,21 +35556,21 @@
 "en": "What is the currency of Algeria?"
 },
 "answer": {
-"ar": "دينار جزائري",
-"en": "Algerian dinar"
+"ar": "دينار",
+"en": "dinar"
 },
 "wrong": [
 {
-"ar": "كينا",
-"en": "kina"
+"ar": "ريال",
+"en": "riyal"
 },
 {
-"ar": "بولا بوتسواني",
-"en": "Botswana pula"
+"ar": "ليرة",
+"en": "lira"
 },
 {
-"ar": "بيزو أوروغواني",
-"en": "Uruguayan peso"
+"ar": "جنيه",
+"en": "pound"
 }
 ],
 "source": [
@@ -35692,21 +35590,21 @@
 "en": "What is the currency of Uzbekistan?"
 },
 "answer": {
-"ar": "سوم أوزبكستاني",
-"en": "Uzbek som"
+"ar": "سوم",
+"en": "som"
 },
 "wrong": [
 {
-"ar": "سول بيروفي",
-"en": "Peruvian sol"
+"ar": "يوان",
+"en": "yuan"
 },
 {
-"ar": "غورد هايتي",
-"en": "gourde"
+"ar": "تاكا",
+"en": "taka"
 },
 {
-"ar": "أوقية موريتانية",
-"en": "Mauritanian ouguiya"
+"ar": "مانات",
+"en": "manat"
 }
 ],
 "source": [
@@ -35726,21 +35624,21 @@
 "en": "What is the currency of Hungary?"
 },
 "answer": {
-"ar": "فورنت مجري",
+"ar": "فورنت",
 "en": "forint"
 },
 "wrong": [
 {
-"ar": "أفغاني",
-"en": "afghani"
+"ar": "ليك",
+"en": "lek"
 },
 {
-"ar": "غواراني باراغواي",
-"en": "Paraguayan guaraní"
+"ar": "زلوتي",
+"en": "złoty"
 },
 {
-"ar": "كوردوبا نيكاراغوي",
-"en": "Nicaraguan córdoba"
+"ar": "ليو",
+"en": "leu"
 }
 ],
 "source": [
@@ -35760,21 +35658,21 @@
 "en": "What is the currency of Chile?"
 },
 "answer": {
-"ar": "بيزو تشيلي",
-"en": "Chilean peso"
+"ar": "بيزو",
+"en": "peso"
 },
 "wrong": [
 {
-"ar": "جنيه جنوب سوداني",
-"en": "South Sudanese pound"
+"ar": "كولون",
+"en": "colón"
 },
 {
-"ar": "غواراني باراغواي",
-"en": "Paraguayan guaraní"
+"ar": "ريال",
+"en": "real"
 },
 {
-"ar": "كوانزا أنغولي",
-"en": "kwanza"
+"ar": "سول",
+"en": "sol"
 }
 ],
 "source": [
@@ -35799,16 +35697,16 @@
 },
 "wrong": [
 {
-"ar": "أرياري مدغشقري",
-"en": "ariary"
+"ar": "الدولار الأسترالي",
+"en": "Australian dollar"
 },
 {
-"ar": "دولار سورينامي",
-"en": "Surinamese dollar"
+"ar": "الدولار الكندي",
+"en": "Canadian dollar"
 },
 {
-"ar": "دولار بروني",
-"en": "Brunei dollar"
+"ar": "الدولار النيوزيلندي",
+"en": "New Zealand dollar"
 }
 ],
 "source": [
@@ -35828,21 +35726,21 @@
 "en": "What is the currency of Singapore?"
 },
 "answer": {
-"ar": "دولار سنغافوري",
-"en": "Singapore dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "ريال إيراني",
-"en": "Iranian rial"
+"ar": "سوم",
+"en": "som"
 },
 {
-"ar": "ليو مولدوفي",
-"en": "Moldovan leu"
+"ar": "تينغ",
+"en": "tenge"
 },
 {
-"ar": "ريال قطري",
-"en": "Qatari riyal"
+"ar": "تاكا",
+"en": "taka"
 }
 ],
 "source": [
@@ -35862,21 +35760,21 @@
 "en": "What is the currency of Sweden?"
 },
 "answer": {
-"ar": "كرونة سويدية",
-"en": "Swedish krona"
+"ar": "كرونة",
+"en": "krona"
 },
 "wrong": [
 {
-"ar": "أرياري مدغشقري",
-"en": "ariary"
+"ar": "زلوتي",
+"en": "złoty"
 },
 {
-"ar": "تاكا بنغلاديشي",
-"en": "Bangladeshi taka"
+"ar": "فورنت",
+"en": "forint"
 },
 {
-"ar": "فرنك قمري",
-"en": "Comorian franc"
+"ar": "هريفنا",
+"en": "hryvnia"
 }
 ],
 "source": [
@@ -35896,21 +35794,21 @@
 "en": "What is the currency of Liechtenstein?"
 },
 "answer": {
-"ar": "فرنك سويسري",
+"ar": "الفرنك السويسري",
 "en": "Swiss franc"
 },
 "wrong": [
 {
-"ar": "ريال إيراني",
-"en": "Iranian rial"
+"ar": "اليورو",
+"en": "Euro"
 },
 {
-"ar": "ليو روماني",
-"en": "Romanian leu"
+"ar": "الكرونة التشيكية",
+"en": "Czech koruna"
 },
 {
-"ar": "دينار كويتي",
-"en": "Kuwaiti dinar"
+"ar": "الجنيه الإسترليني",
+"en": "Pound sterling"
 }
 ],
 "source": [
@@ -35930,21 +35828,21 @@
 "en": "What is the currency of Poland?"
 },
 "answer": {
-"ar": "زواتي بولندي",
+"ar": "زلوتي",
 "en": "złoty"
 },
 "wrong": [
 {
-"ar": "فرنك بوروندي",
-"en": "Burundian franc"
+"ar": "هريفنا",
+"en": "hryvnia"
 },
 {
-"ar": "دوبرا",
-"en": "São Tomé and Príncipe dobra"
+"ar": "روبل",
+"en": "ruble"
 },
 {
-"ar": "روبية سيشلية",
-"en": "Seychellois rupee"
+"ar": "فورنت",
+"en": "forint"
 }
 ],
 "source": [
@@ -35964,21 +35862,21 @@
 "en": "What is the currency of Bahrain?"
 },
 "answer": {
-"ar": "دينار بحريني",
-"en": "Bahraini dinar"
+"ar": "دينار",
+"en": "dinar"
 },
 "wrong": [
 {
-"ar": "دينار مقدوني",
-"en": "Macedonian denar"
+"ar": "درهم",
+"en": "dirham"
 },
 {
-"ar": "كتزال غواتيمالي",
-"en": "quetzal"
+"ar": "جنيه",
+"en": "pound"
 },
 {
-"ar": "منات تركمانستاني",
-"en": "Turkmenistan manat"
+"ar": "ريال",
+"en": "riyal"
 }
 ],
 "source": [
@@ -35998,21 +35896,21 @@
 "en": "What is the currency of Armenia?"
 },
 "answer": {
-"ar": "درام أرميني",
-"en": "Armenian dram"
+"ar": "درام",
+"en": "dram"
 },
 "wrong": [
 {
-"ar": "دولار جزر سليمان",
-"en": "Solomon Islands dollar"
+"ar": "وون",
+"en": "won"
 },
 {
-"ar": "ساماني طاجيكي",
-"en": "Tajikistani somoni"
+"ar": "سوم",
+"en": "som"
 },
 {
-"ar": "روبية هندية",
-"en": "Indian rupee"
+"ar": "روبية",
+"en": "rupee"
 }
 ],
 "source": [
@@ -36032,21 +35930,21 @@
 "en": "What is the currency of Serbia?"
 },
 "answer": {
-"ar": "دينار صربي",
-"en": "Serbian dinar"
+"ar": "دينار",
+"en": "dinar"
 },
 "wrong": [
 {
-"ar": "روبي موريشي",
-"en": "Mauritian rupee"
+"ar": "يورو",
+"en": "euro"
 },
 {
-"ar": "جنيه إسترليني",
-"en": "pound sterling"
+"ar": "ليك",
+"en": "lek"
 },
 {
-"ar": "كيات ميانماري",
-"en": "kyat"
+"ar": "زلوتي",
+"en": "złoty"
 }
 ],
 "source": [
@@ -36066,21 +35964,21 @@
 "en": "What is the currency of Australia?"
 },
 "answer": {
-"ar": "دولار أسترالي",
-"en": "Australian dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "سول بيروفي",
-"en": "Peruvian sol"
+"ar": "كينا",
+"en": "kina"
 },
 {
-"ar": "شلن كيني",
-"en": "Kenyan shilling"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "الدولار الأمريكي",
-"en": "United States dollar"
+"ar": "بانغا",
+"en": "paʻanga"
 }
 ],
 "source": [
@@ -36100,21 +35998,21 @@
 "en": "What is the currency of Argentina?"
 },
 "answer": {
-"ar": "بيزو أرجنتيني",
-"en": "Argentine peso"
+"ar": "بيزو",
+"en": "peso"
 },
 "wrong": [
 {
-"ar": "ليرة لبنانية",
-"en": "Lebanese pound"
+"ar": "بوليفار",
+"en": "bolívar"
 },
 {
-"ar": "روبية نيبالية",
-"en": "Nepalese rupee"
+"ar": "ريال",
+"en": "real"
 },
 {
-"ar": "فرنك غيني",
-"en": "Guinean franc"
+"ar": "كولون",
+"en": "colón"
 }
 ],
 "source": [
@@ -36134,21 +36032,21 @@
 "en": "What is the currency of Peru?"
 },
 "answer": {
-"ar": "سول بيروفي",
-"en": "Peruvian sol"
+"ar": "سول",
+"en": "sol"
 },
 "wrong": [
 {
-"ar": "ليك ألباني",
-"en": "Albanian lek"
+"ar": "غواراني",
+"en": "guaraní"
 },
 {
-"ar": "ليرة سورية",
-"en": "Syrian pound"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "روفية مالديفية",
-"en": "Maldivian rufiyaa"
+"ar": "ريال",
+"en": "real"
 }
 ],
 "source": [
@@ -36168,21 +36066,21 @@
 "en": "What is the currency of North Korea?"
 },
 "answer": {
-"ar": "وون كوري شمالي",
-"en": "North Korean won"
+"ar": "وون",
+"en": "won"
 },
 "wrong": [
 {
-"ar": "درهم إماراتي",
-"en": "United Arab Emirates dirham"
+"ar": "كيات",
+"en": "kyat"
 },
 {
-"ar": "غورد هايتي",
-"en": "gourde"
+"ar": "تينغ",
+"en": "tenge"
 },
 {
-"ar": "بيزو تشيلي",
-"en": "Chilean peso"
+"ar": "تاكا",
+"en": "taka"
 }
 ],
 "source": [
@@ -36202,21 +36100,21 @@
 "en": "What is the currency of Cambodia?"
 },
 "answer": {
-"ar": "ريال كمبودي",
+"ar": "ريال",
 "en": "riel"
 },
 "wrong": [
 {
-"ar": "مانات أذربيجاني",
-"en": "Azerbaijani manat"
+"ar": "وون",
+"en": "won"
 },
 {
-"ar": "دولار جزر سليمان",
-"en": "Solomon Islands dollar"
+"ar": "دونغ",
+"en": "dong"
 },
 {
-"ar": "ريال سعودي",
-"en": "Saudi riyal"
+"ar": "بات",
+"en": "baht"
 }
 ],
 "source": [
@@ -36236,21 +36134,21 @@
 "en": "What is the currency of Turkey?"
 },
 "answer": {
-"ar": "ليرة تركية",
-"en": "Turkish lira"
+"ar": "ليرة",
+"en": "lira"
 },
 "wrong": [
 {
-"ar": "ساماني طاجيكي",
-"en": "Tajikistani somoni"
+"ar": "زلوتي",
+"en": "złoty"
 },
 {
-"ar": "دينار ليبي",
-"en": "Libyan dinar"
+"ar": "كرونة",
+"en": "krone"
 },
 {
-"ar": "بيزو كولومبي",
-"en": "Colombian peso"
+"ar": "يورو",
+"en": "euro"
 }
 ],
 "source": [
@@ -36270,21 +36168,21 @@
 "en": "What is the currency of Chad?"
 },
 "answer": {
-"ar": "فرنك وسط إفريقي",
-"en": "Central African CFA franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "ليرة تركية",
-"en": "Turkish lira"
+"ar": "بير",
+"en": "birr"
 },
 {
-"ar": "دولار ترينيداد",
-"en": "Trinidad and Tobago dollar"
+"ar": "أرياري",
+"en": "ariary"
 },
 {
-"ar": "دينار بحريني",
-"en": "Bahraini dinar"
+"ar": "كواشا",
+"en": "kwacha"
 }
 ],
 "source": [
@@ -36304,21 +36202,21 @@
 "en": "What is the currency of New Zealand?"
 },
 "answer": {
-"ar": "دولار نيوزيلندي",
-"en": "New Zealand dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "ريال كمبودي",
-"en": "riel"
+"ar": "بانغا",
+"en": "paʻanga"
 },
 {
-"ar": "دينار أردني",
-"en": "Jordanian dinar"
+"ar": "تالا",
+"en": "tālā"
 },
 {
-"ar": "بيزو كوبي",
-"en": "Cuban peso"
+"ar": "فاتو",
+"en": "vatu"
 }
 ],
 "source": [
@@ -36338,21 +36236,21 @@
 "en": "What is the currency of India?"
 },
 "answer": {
-"ar": "روبية هندية",
-"en": "Indian rupee"
+"ar": "روبية",
+"en": "rupee"
 },
 "wrong": [
 {
-"ar": "نغولترم بوتاني",
-"en": "ngultrum"
+"ar": "وون",
+"en": "won"
 },
 {
-"ar": "كرونة نروجية",
-"en": "Norwegian krone"
+"ar": "بات",
+"en": "baht"
 },
 {
-"ar": "كيب لاوي",
-"en": "Lao kip"
+"ar": "سوم",
+"en": "som"
 }
 ],
 "source": [
@@ -36372,21 +36270,21 @@
 "en": "What is the currency of Tonga?"
 },
 "answer": {
-"ar": "بانغا تونغي",
-"en": "Tongan paʻanga"
+"ar": "بانغا",
+"en": "paʻanga"
 },
 "wrong": [
 {
-"ar": "جنيه سوداني",
-"en": "Sudanese pound"
+"ar": "تالا",
+"en": "tālā"
 },
 {
-"ar": "بوليفار فنزويلي",
-"en": "Venezuelan bolívar"
+"ar": "دولار",
+"en": "dollar"
 },
 {
-"ar": "درهم مغربي",
-"en": "Moroccan dirham"
+"ar": "كينا",
+"en": "kina"
 }
 ],
 "source": [
@@ -36406,21 +36304,21 @@
 "en": "What is the currency of Samoa?"
 },
 "answer": {
-"ar": "تالا ساموي",
-"en": "Samoan tālā"
+"ar": "تالا",
+"en": "tālā"
 },
 "wrong": [
 {
-"ar": "غورد هايتي",
-"en": "gourde"
+"ar": "دولار",
+"en": "dollar"
 },
 {
-"ar": "شلن أوغندي",
-"en": "Ugandan shilling"
+"ar": "كينا",
+"en": "kina"
 },
 {
-"ar": "زواتي بولندي",
-"en": "złoty"
+"ar": "بانغا",
+"en": "paʻanga"
 }
 ],
 "source": [
@@ -36440,21 +36338,21 @@
 "en": "What is the currency of Solomon Islands?"
 },
 "answer": {
-"ar": "دولار جزر سليمان",
-"en": "Solomon Islands dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "كتزال غواتيمالي",
-"en": "quetzal"
+"ar": "تالا",
+"en": "tālā"
 },
 {
-"ar": "دولار سورينامي",
-"en": "Surinamese dollar"
+"ar": "فاتو",
+"en": "vatu"
 },
 {
-"ar": "دينار تونسي",
-"en": "Tunisian dinar"
+"ar": "بيزو",
+"en": "peso"
 }
 ],
 "source": [
@@ -36474,21 +36372,21 @@
 "en": "What is the currency of Vanuatu?"
 },
 "answer": {
-"ar": "فاتو فانواتي",
-"en": "Vanuatu vatu"
+"ar": "فاتو",
+"en": "vatu"
 },
 "wrong": [
 {
-"ar": "دولار جزر سليمان",
-"en": "Solomon Islands dollar"
+"ar": "كينا",
+"en": "kina"
 },
 {
-"ar": "نيرة نيجيرية",
-"en": "naira"
+"ar": "بانغا",
+"en": "paʻanga"
 },
 {
-"ar": "روبل روسي",
-"en": "Russian ruble"
+"ar": "دولار",
+"en": "dollar"
 }
 ],
 "source": [
@@ -36513,16 +36411,16 @@
 },
 "wrong": [
 {
-"ar": "روبية إندونيسية",
-"en": "rupiah"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "بيزو أوروغواني",
-"en": "Uruguayan peso"
+"ar": "فاتو",
+"en": "vatu"
 },
 {
-"ar": "نيرة نيجيرية",
-"en": "naira"
+"ar": "دولار",
+"en": "dollar"
 }
 ],
 "source": [
@@ -36547,16 +36445,16 @@
 },
 "wrong": [
 {
-"ar": "دولار جامايكي",
-"en": "Jamaican dollar"
+"ar": "الدولار الأسترالي",
+"en": "Australian dollar"
 },
 {
-"ar": "جنيه سوداني",
-"en": "Sudanese pound"
+"ar": "الدولار الكندي",
+"en": "Canadian dollar"
 },
 {
-"ar": "كيات ميانماري",
-"en": "kyat"
+"ar": "الدولار النيوزيلندي",
+"en": "New Zealand dollar"
 }
 ],
 "source": [
@@ -36576,21 +36474,21 @@
 "en": "What is the currency of Nauru?"
 },
 "answer": {
-"ar": "دولار أسترالي",
+"ar": "الدولار الأسترالي",
 "en": "Australian dollar"
 },
 "wrong": [
 {
-"ar": "فرنك غيني",
-"en": "Guinean franc"
+"ar": "الدولار الكندي",
+"en": "Canadian dollar"
 },
 {
-"ar": "روبية نيبالية",
-"en": "Nepalese rupee"
+"ar": "الدولار الأمريكي",
+"en": "United States dollar"
 },
 {
-"ar": "ليرة تركية",
-"en": "Turkish lira"
+"ar": "الدولار النيوزيلندي",
+"en": "New Zealand dollar"
 }
 ],
 "source": [
@@ -36606,7 +36504,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عملة ميكرونيسيا؟",
+"ar": "ما عملة ولايات ميكرونيسيا المتحدة؟",
 "en": "What is the currency of Federated States of Micronesia?"
 },
 "answer": {
@@ -36615,16 +36513,16 @@
 },
 "wrong": [
 {
-"ar": "وون كوري شمالي",
-"en": "North Korean won"
+"ar": "الدولار الأسترالي",
+"en": "Australian dollar"
 },
 {
-"ar": "دولار سنغافوري",
-"en": "Singapore dollar"
+"ar": "الدولار الكندي",
+"en": "Canadian dollar"
 },
 {
-"ar": "كينا",
-"en": "kina"
+"ar": "الدولار النيوزيلندي",
+"en": "New Zealand dollar"
 }
 ],
 "source": [
@@ -36649,16 +36547,16 @@
 },
 "wrong": [
 {
-"ar": "دولار جزر سليمان",
-"en": "Solomon Islands dollar"
+"ar": "الدولار الأسترالي",
+"en": "Australian dollar"
 },
 {
-"ar": "درهم مغربي",
-"en": "Moroccan dirham"
+"ar": "الدولار الكندي",
+"en": "Canadian dollar"
 },
 {
-"ar": "لمبيرة هندوراسية",
-"en": "Honduran lempira"
+"ar": "الدولار النيوزيلندي",
+"en": "New Zealand dollar"
 }
 ],
 "source": [
@@ -36678,21 +36576,21 @@
 "en": "What is the currency of Mongolia?"
 },
 "answer": {
-"ar": "توغروغ منغولي",
-"en": "Mongolian tögrög"
+"ar": "توغروغ",
+"en": "tögrög"
 },
 "wrong": [
 {
-"ar": "ساماني طاجيكي",
-"en": "Tajikistani somoni"
+"ar": "مانات",
+"en": "manat"
 },
 {
-"ar": "دوبرا",
-"en": "São Tomé and Príncipe dobra"
+"ar": "سوم",
+"en": "som"
 },
 {
-"ar": "درهم إماراتي",
-"en": "United Arab Emirates dirham"
+"ar": "تينغ",
+"en": "tenge"
 }
 ],
 "source": [
@@ -36712,21 +36610,21 @@
 "en": "What is the currency of Fiji?"
 },
 "answer": {
-"ar": "دولار فيجي",
-"en": "Fijian dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "شلن أوغندي",
-"en": "Ugandan shilling"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "توغروغ منغولي",
-"en": "Mongolian tögrög"
+"ar": "كينا",
+"en": "kina"
 },
 {
-"ar": "بيزو أوروغواني",
-"en": "Uruguayan peso"
+"ar": "فاتو",
+"en": "vatu"
 }
 ],
 "source": [
@@ -36746,21 +36644,21 @@
 "en": "What is the currency of Venezuela?"
 },
 "answer": {
-"ar": "بوليفار فنزويلي",
-"en": "Venezuelan bolívar"
+"ar": "بوليفار",
+"en": "bolívar"
 },
 "wrong": [
 {
-"ar": "نغولترم بوتاني",
-"en": "ngultrum"
+"ar": "ريال",
+"en": "real"
 },
 {
-"ar": "فرنك جيبوتي",
-"en": "Djiboutian franc"
+"ar": "سول",
+"en": "sol"
 },
 {
-"ar": "ريال عُماني",
-"en": "Omani rial"
+"ar": "غواراني",
+"en": "guaraní"
 }
 ],
 "source": [
@@ -36780,21 +36678,21 @@
 "en": "What is the currency of Suriname?"
 },
 "answer": {
-"ar": "دولار سورينامي",
-"en": "Surinamese dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "دولار سنغافوري",
-"en": "Singapore dollar"
+"ar": "بوليفار",
+"en": "bolívar"
 },
 {
-"ar": "دوبرا",
-"en": "São Tomé and Príncipe dobra"
+"ar": "ريال",
+"en": "real"
 },
 {
-"ar": "دولار شرق الكاريبي",
-"en": "Eastern Caribbean dollar"
+"ar": "سول",
+"en": "sol"
 }
 ],
 "source": [
@@ -36814,21 +36712,21 @@
 "en": "What is the currency of Paraguay?"
 },
 "answer": {
-"ar": "غواراني باراغواي",
-"en": "Paraguayan guaraní"
+"ar": "غواراني",
+"en": "guaraní"
 },
 "wrong": [
 {
-"ar": "نقفة",
-"en": "nakfa"
+"ar": "كولون",
+"en": "colón"
 },
 {
-"ar": "كرونة آيسلندية",
-"en": "Icelandic króna"
+"ar": "بوليفار",
+"en": "bolívar"
 },
 {
-"ar": "ليرة تركية",
-"en": "Turkish lira"
+"ar": "ريال",
+"en": "real"
 }
 ],
 "source": [
@@ -36848,21 +36746,21 @@
 "en": "What is the currency of Guyana?"
 },
 "answer": {
-"ar": "دولار غوياني",
-"en": "Guyanese dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "ريال قطري",
-"en": "Qatari riyal"
+"ar": "كولون",
+"en": "colón"
 },
 {
-"ar": "ليرة تركية",
-"en": "Turkish lira"
+"ar": "غواراني",
+"en": "guaraní"
 },
 {
-"ar": "ليو مولدوفي",
-"en": "Moldovan leu"
+"ar": "سول",
+"en": "sol"
 }
 ],
 "source": [
@@ -36887,16 +36785,16 @@
 },
 "wrong": [
 {
-"ar": "فرنك جيبوتي",
-"en": "Djiboutian franc"
+"ar": "الدولار الأسترالي",
+"en": "Australian dollar"
 },
 {
-"ar": "بات تايلاندي",
-"en": "baht"
+"ar": "الدولار الكندي",
+"en": "Canadian dollar"
 },
 {
-"ar": "فرنك غيني",
-"en": "Guinean franc"
+"ar": "الدولار النيوزيلندي",
+"en": "New Zealand dollar"
 }
 ],
 "source": [
@@ -36916,21 +36814,21 @@
 "en": "What is the currency of Colombia?"
 },
 "answer": {
-"ar": "بيزو كولومبي",
-"en": "Colombian peso"
+"ar": "بيزو",
+"en": "peso"
 },
 "wrong": [
 {
-"ar": "روفية مالديفية",
-"en": "Maldivian rufiyaa"
+"ar": "ريال",
+"en": "real"
 },
 {
-"ar": "دالاسي غامبي",
-"en": "dalasi"
+"ar": "كولون",
+"en": "colón"
 },
 {
-"ar": "توغروغ منغولي",
-"en": "Mongolian tögrög"
+"ar": "غواراني",
+"en": "guaraní"
 }
 ],
 "source": [
@@ -36950,21 +36848,21 @@
 "en": "What is the currency of Trinidad and Tobago?"
 },
 "answer": {
-"ar": "دولار ترينيداد",
-"en": "Trinidad and Tobago dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "ريال سعودي",
-"en": "Saudi riyal"
+"ar": "كتزال",
+"en": "quetzal"
 },
 {
-"ar": "دولار فيجي",
-"en": "Fijian dollar"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "دولار سنغافوري",
-"en": "Singapore dollar"
+"ar": "كوردوبا",
+"en": "córdoba"
 }
 ],
 "source": [
@@ -36984,21 +36882,21 @@
 "en": "What is the currency of Saint Vincent and the Grenadines?"
 },
 "answer": {
-"ar": "دولار شرق الكاريبي",
-"en": "Eastern Caribbean dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "تالا ساموي",
-"en": "Samoan tālā"
+"ar": "كوردوبا",
+"en": "córdoba"
 },
 {
-"ar": "ليرة تركية",
-"en": "Turkish lira"
+"ar": "كتزال",
+"en": "quetzal"
 },
 {
-"ar": "بيزو أرجنتيني",
-"en": "Argentine peso"
+"ar": "غورد",
+"en": "gourde"
 }
 ],
 "source": [
@@ -37018,21 +36916,21 @@
 "en": "What is the currency of Saint Lucia?"
 },
 "answer": {
-"ar": "دولار شرق الكاريبي",
-"en": "Eastern Caribbean dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "دينار بحريني",
-"en": "Bahraini dinar"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "كرونة سويدية",
-"en": "Swedish krona"
+"ar": "كتزال",
+"en": "quetzal"
 },
 {
-"ar": "كوردوبا نيكاراغوي",
-"en": "Nicaraguan córdoba"
+"ar": "كوردوبا",
+"en": "córdoba"
 }
 ],
 "source": [
@@ -37052,21 +36950,21 @@
 "en": "What is the currency of Saint Kitts and Nevis?"
 },
 "answer": {
-"ar": "دولار شرق الكاريبي",
-"en": "Eastern Caribbean dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "أرياري مدغشقري",
-"en": "ariary"
+"ar": "لمبيرة",
+"en": "lempira"
 },
 {
-"ar": "فرنك جيبوتي",
-"en": "Djiboutian franc"
+"ar": "غورد",
+"en": "gourde"
 },
 {
-"ar": "كواشا ملاوية",
-"en": "Malawian kwacha"
+"ar": "بيزو",
+"en": "peso"
 }
 ],
 "source": [
@@ -37086,21 +36984,21 @@
 "en": "What is the currency of Jamaica?"
 },
 "answer": {
-"ar": "دولار جامايكي",
-"en": "Jamaican dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "دينار أردني",
-"en": "Jordanian dinar"
+"ar": "لمبيرة",
+"en": "lempira"
 },
 {
-"ar": "جنيه مصري",
-"en": "Egyptian pound"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "دينار ليبي",
-"en": "Libyan dinar"
+"ar": "غورد",
+"en": "gourde"
 }
 ],
 "source": [
@@ -37116,25 +37014,25 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عملة غرنادة؟",
+"ar": "ما عملة غرينادا؟",
 "en": "What is the currency of Grenada?"
 },
 "answer": {
-"ar": "دولار شرق الكاريبي",
-"en": "Eastern Caribbean dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "ليو مولدوفي",
-"en": "Moldovan leu"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "ريال برازيلي",
-"en": "Brazilian real"
+"ar": "كولون",
+"en": "colón"
 },
 {
-"ar": "فرنك بوروندي",
-"en": "Burundian franc"
+"ar": "غورد",
+"en": "gourde"
 }
 ],
 "source": [
@@ -37154,21 +37052,21 @@
 "en": "What is the currency of Uruguay?"
 },
 "answer": {
-"ar": "بيزو أوروغواني",
-"en": "Uruguayan peso"
+"ar": "بيزو",
+"en": "peso"
 },
 "wrong": [
 {
-"ar": "بوليفار فنزويلي",
-"en": "Venezuelan bolívar"
+"ar": "ريال",
+"en": "real"
 },
 {
-"ar": "هريفنا أوكرانية",
-"en": "hryvnia"
+"ar": "سول",
+"en": "sol"
 },
 {
-"ar": "أفغاني",
-"en": "afghani"
+"ar": "بوليفار",
+"en": "bolívar"
 }
 ],
 "source": [
@@ -37188,21 +37086,21 @@
 "en": "What is the currency of Guatemala?"
 },
 "answer": {
-"ar": "كتزال غواتيمالي",
+"ar": "كتزال",
 "en": "quetzal"
 },
 "wrong": [
 {
-"ar": "ليون سيراليوني",
-"en": "leone"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "غورد هايتي",
-"en": "gourde"
+"ar": "كولون",
+"en": "colón"
 },
 {
-"ar": "دينار ليبي",
-"en": "Libyan dinar"
+"ar": "كوردوبا",
+"en": "córdoba"
 }
 ],
 "source": [
@@ -37222,21 +37120,21 @@
 "en": "What is the currency of Bahamas?"
 },
 "answer": {
-"ar": "دولار بهامي",
-"en": "Bahamian dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "ليرة تركية",
-"en": "Turkish lira"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "روبل بيلاروسي",
-"en": "Belarusian ruble"
+"ar": "غورد",
+"en": "gourde"
 },
 {
-"ar": "درام أرميني",
-"en": "Armenian dram"
+"ar": "لمبيرة",
+"en": "lempira"
 }
 ],
 "source": [
@@ -37256,21 +37154,21 @@
 "en": "What is the currency of Honduras?"
 },
 "answer": {
-"ar": "لمبيرة هندوراسية",
-"en": "Honduran lempira"
+"ar": "لمبيرة",
+"en": "lempira"
 },
 "wrong": [
 {
-"ar": "بيسو فلبيني",
-"en": "Philippine peso"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "بيزو أرجنتيني",
-"en": "Argentine peso"
+"ar": "كوردوبا",
+"en": "córdoba"
 },
 {
-"ar": "بولا بوتسواني",
-"en": "Botswana pula"
+"ar": "كولون",
+"en": "colón"
 }
 ],
 "source": [
@@ -37290,21 +37188,21 @@
 "en": "What is the currency of Dominica?"
 },
 "answer": {
-"ar": "دولار شرق الكاريبي",
-"en": "Eastern Caribbean dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "ريال برازيلي",
-"en": "Brazilian real"
+"ar": "لمبيرة",
+"en": "lempira"
 },
 {
-"ar": "إسكودو",
-"en": "Cape Verdean escudo"
+"ar": "كوردوبا",
+"en": "córdoba"
 },
 {
-"ar": "دولار أسترالي",
-"en": "Australian dollar"
+"ar": "كولون",
+"en": "colón"
 }
 ],
 "source": [
@@ -37320,25 +37218,25 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عملة الدومينيكان؟",
+"ar": "ما عملة جمهورية الدومينيكان؟",
 "en": "What is the currency of Dominican Republic?"
 },
 "answer": {
-"ar": "بيزو دومنيكاني",
-"en": "Dominican peso"
+"ar": "بيزو",
+"en": "peso"
 },
 "wrong": [
 {
-"ar": "دينار تونسي",
-"en": "Tunisian dinar"
+"ar": "كولون",
+"en": "colón"
 },
 {
-"ar": "وون كوري شمالي",
-"en": "North Korean won"
+"ar": "لمبيرة",
+"en": "lempira"
 },
 {
-"ar": "كتزال غواتيمالي",
-"en": "quetzal"
+"ar": "كوردوبا",
+"en": "córdoba"
 }
 ],
 "source": [
@@ -37358,21 +37256,21 @@
 "en": "What is the currency of Egypt?"
 },
 "answer": {
-"ar": "جنيه مصري",
-"en": "Egyptian pound"
+"ar": "جنيه",
+"en": "pound"
 },
 "wrong": [
 {
-"ar": "رنمينبي",
-"en": "renminbi"
+"ar": "دينار",
+"en": "dinar"
 },
 {
-"ar": "يورو",
-"en": "euro"
+"ar": "درهم",
+"en": "dirham"
 },
 {
-"ar": "كينا",
-"en": "kina"
+"ar": "ريال",
+"en": "riyal"
 }
 ],
 "source": [
@@ -37392,21 +37290,21 @@
 "en": "What is the currency of Haiti?"
 },
 "answer": {
-"ar": "غورد هايتي",
+"ar": "غورد",
 "en": "gourde"
 },
 "wrong": [
 {
-"ar": "كرونة تشيكية",
-"en": "Czech koruna"
+"ar": "كولون",
+"en": "colón"
 },
 {
-"ar": "هريفنا أوكرانية",
-"en": "hryvnia"
+"ar": "كوردوبا",
+"en": "córdoba"
 },
 {
-"ar": "فرنك وسط إفريقي",
-"en": "Central African CFA franc"
+"ar": "لمبيرة",
+"en": "lempira"
 }
 ],
 "source": [
@@ -37426,21 +37324,21 @@
 "en": "What is the currency of Iran?"
 },
 "answer": {
-"ar": "ريال إيراني",
-"en": "Iranian rial"
+"ar": "ريال",
+"en": "rial"
 },
 "wrong": [
 {
-"ar": "دولار أسترالي",
-"en": "Australian dollar"
+"ar": "بات",
+"en": "baht"
 },
 {
-"ar": "أوقية موريتانية",
-"en": "Mauritanian ouguiya"
+"ar": "وون",
+"en": "won"
 },
 {
-"ar": "جنيه مصري",
-"en": "Egyptian pound"
+"ar": "دونغ",
+"en": "dong"
 }
 ],
 "source": [
@@ -37460,21 +37358,21 @@
 "en": "What is the currency of Iraq?"
 },
 "answer": {
-"ar": "دينار عراقي",
-"en": "Iraqi dinar"
+"ar": "دينار",
+"en": "dinar"
 },
 "wrong": [
 {
-"ar": "كواشا زامبي",
-"en": "Zambian Kwacha"
+"ar": "درهم",
+"en": "dirham"
 },
 {
-"ar": "كتزال غواتيمالي",
-"en": "quetzal"
+"ar": "ريال",
+"en": "riyal"
 },
 {
-"ar": "كرونة تشيكية",
-"en": "Czech koruna"
+"ar": "جنيه",
+"en": "pound"
 }
 ],
 "source": [
@@ -37494,21 +37392,21 @@
 "en": "What is the currency of Costa Rica?"
 },
 "answer": {
-"ar": "كولون كوستاريكي",
-"en": "Costa Rican colón"
+"ar": "كولون",
+"en": "colón"
 },
 "wrong": [
 {
-"ar": "كتزال غواتيمالي",
+"ar": "غورد",
+"en": "gourde"
+},
+{
+"ar": "كتزال",
 "en": "quetzal"
 },
 {
-"ar": "دولار جامايكي",
-"en": "Jamaican dollar"
-},
-{
-"ar": "ريال سعودي",
-"en": "Saudi riyal"
+"ar": "لمبيرة",
+"en": "lempira"
 }
 ],
 "source": [
@@ -37528,21 +37426,21 @@
 "en": "What is the currency of Jordan?"
 },
 "answer": {
-"ar": "دينار أردني",
-"en": "Jordanian dinar"
+"ar": "دينار",
+"en": "dinar"
 },
 "wrong": [
 {
-"ar": "بانغا تونغي",
-"en": "Tongan paʻanga"
+"ar": "ليرة",
+"en": "lira"
 },
 {
-"ar": "كوردوبا نيكاراغوي",
-"en": "Nicaraguan córdoba"
+"ar": "ريال",
+"en": "riyal"
 },
 {
-"ar": "زواتي بولندي",
-"en": "złoty"
+"ar": "درهم",
+"en": "dirham"
 }
 ],
 "source": [
@@ -37562,21 +37460,21 @@
 "en": "What is the currency of Nicaragua?"
 },
 "answer": {
-"ar": "كوردوبا نيكاراغوي",
-"en": "Nicaraguan córdoba"
+"ar": "كوردوبا",
+"en": "córdoba"
 },
 "wrong": [
 {
-"ar": "دولار كندي",
-"en": "Canadian dollar"
+"ar": "كتزال",
+"en": "quetzal"
 },
 {
-"ar": "بيزو تشيلي",
-"en": "Chilean peso"
+"ar": "بيزو",
+"en": "peso"
 },
 {
-"ar": "ساماني طاجيكي",
-"en": "Tajikistani somoni"
+"ar": "كولون",
+"en": "colón"
 }
 ],
 "source": [
@@ -37592,25 +37490,25 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عملة قرغيزستان؟",
+"ar": "ما عملة قيرغيزستان؟",
 "en": "What is the currency of Kyrgyzstan?"
 },
 "answer": {
-"ar": "سوم قيرغيزستاني",
-"en": "Kyrgyz som"
+"ar": "سوم",
+"en": "som"
 },
 "wrong": [
 {
-"ar": "بيزو مكسيكي",
-"en": "Mexican peso"
+"ar": "وون",
+"en": "won"
 },
 {
-"ar": "تينغ كازاخستاني",
-"en": "Kazakhstani tenge"
+"ar": "روبية",
+"en": "rupee"
 },
 {
-"ar": "منات تركمانستاني",
-"en": "Turkmenistan manat"
+"ar": "يوان",
+"en": "yuan"
 }
 ],
 "source": [
@@ -37630,21 +37528,21 @@
 "en": "What is the currency of Kuwait?"
 },
 "answer": {
-"ar": "دينار كويتي",
-"en": "Kuwaiti dinar"
+"ar": "دينار",
+"en": "dinar"
 },
 "wrong": [
 {
-"ar": "غورد هايتي",
-"en": "gourde"
+"ar": "ريال",
+"en": "riyal"
 },
 {
-"ar": "فرنك جيبوتي",
-"en": "Djiboutian franc"
+"ar": "ليرة",
+"en": "lira"
 },
 {
-"ar": "سول بيروفي",
-"en": "Peruvian sol"
+"ar": "درهم",
+"en": "dirham"
 }
 ],
 "source": [
@@ -37664,21 +37562,21 @@
 "en": "What is the currency of Laos?"
 },
 "answer": {
-"ar": "كيب لاوي",
-"en": "Lao kip"
+"ar": "كيب",
+"en": "kip"
 },
 "wrong": [
 {
-"ar": "كواشا ملاوية",
-"en": "Malawian kwacha"
+"ar": "وون",
+"en": "won"
 },
 {
-"ar": "بانغا تونغي",
-"en": "Tongan paʻanga"
+"ar": "يوان",
+"en": "yuan"
 },
 {
-"ar": "بات تايلاندي",
-"en": "baht"
+"ar": "مانات",
+"en": "manat"
 }
 ],
 "source": [
@@ -37698,21 +37596,21 @@
 "en": "What is the currency of Lebanon?"
 },
 "answer": {
-"ar": "ليرة لبنانية",
-"en": "Lebanese pound"
+"ar": "ليرة",
+"en": "pound"
 },
 "wrong": [
 {
-"ar": "كيب لاوي",
-"en": "Lao kip"
+"ar": "دينار",
+"en": "dinar"
 },
 {
-"ar": "درهم مغربي",
-"en": "Moroccan dirham"
+"ar": "ريال",
+"en": "riyal"
 },
 {
-"ar": "دينار صربي",
-"en": "Serbian dinar"
+"ar": "درهم",
+"en": "dirham"
 }
 ],
 "source": [
@@ -37732,21 +37630,21 @@
 "en": "What is the currency of Maldives?"
 },
 "answer": {
-"ar": "روفية مالديفية",
-"en": "Maldivian rufiyaa"
+"ar": "روفية",
+"en": "rufiyaa"
 },
 "wrong": [
 {
-"ar": "فرنك وسط إفريقي",
-"en": "Central African CFA franc"
+"ar": "تاكا",
+"en": "taka"
 },
 {
-"ar": "كوانزا أنغولي",
-"en": "kwanza"
+"ar": "روبية",
+"en": "rupee"
 },
 {
-"ar": "روبية نيبالية",
-"en": "Nepalese rupee"
+"ar": "سوم",
+"en": "som"
 }
 ],
 "source": [
@@ -37766,21 +37664,21 @@
 "en": "What is the currency of Myanmar?"
 },
 "answer": {
-"ar": "كيات ميانماري",
+"ar": "كيات",
 "en": "kyat"
 },
 "wrong": [
 {
-"ar": "درام أرميني",
-"en": "Armenian dram"
+"ar": "ين",
+"en": "yen"
 },
 {
-"ar": "نقفة",
-"en": "nakfa"
+"ar": "يوان",
+"en": "yuan"
 },
 {
-"ar": "دوبرا",
-"en": "São Tomé and Príncipe dobra"
+"ar": "دونغ",
+"en": "dong"
 }
 ],
 "source": [
@@ -37800,21 +37698,21 @@
 "en": "What is the currency of Nepal?"
 },
 "answer": {
-"ar": "روبية نيبالية",
-"en": "Nepalese rupee"
+"ar": "روبية",
+"en": "rupee"
 },
 "wrong": [
 {
-"ar": "ليو روماني",
-"en": "Romanian leu"
+"ar": "ين",
+"en": "yen"
 },
 {
-"ar": "إسكودو",
-"en": "Cape Verdean escudo"
+"ar": "سوم",
+"en": "som"
 },
 {
-"ar": "دولار غوياني",
-"en": "Guyanese dollar"
+"ar": "كيات",
+"en": "kyat"
 }
 ],
 "source": [
@@ -37834,21 +37732,21 @@
 "en": "What is the currency of Oman?"
 },
 "answer": {
-"ar": "ريال عُماني",
-"en": "Omani rial"
+"ar": "ريال",
+"en": "rial"
 },
 "wrong": [
 {
-"ar": "مثقال موزمبيقي",
-"en": "Mozambican metical"
+"ar": "جنيه",
+"en": "pound"
 },
 {
-"ar": "فرنك وسط إفريقي",
-"en": "Central African CFA franc"
+"ar": "درهم",
+"en": "dirham"
 },
 {
-"ar": "دولار شرق الكاريبي",
-"en": "Eastern Caribbean dollar"
+"ar": "دينار",
+"en": "dinar"
 }
 ],
 "source": [
@@ -37868,21 +37766,21 @@
 "en": "What is the currency of Pakistan?"
 },
 "answer": {
-"ar": "روبية باكستانية",
-"en": "Pakistani rupee"
+"ar": "روبية",
+"en": "rupee"
 },
 "wrong": [
 {
-"ar": "كولون كوستاريكي",
-"en": "Costa Rican colón"
+"ar": "ين",
+"en": "yen"
 },
 {
-"ar": "فرنك بوروندي",
-"en": "Burundian franc"
+"ar": "كيات",
+"en": "kyat"
 },
 {
-"ar": "كوانزا أنغولي",
-"en": "kwanza"
+"ar": "تاكا",
+"en": "taka"
 }
 ],
 "source": [
@@ -37902,21 +37800,21 @@
 "en": "What is the currency of Qatar?"
 },
 "answer": {
-"ar": "ريال قطري",
-"en": "Qatari riyal"
+"ar": "ريال",
+"en": "riyal"
 },
 "wrong": [
 {
-"ar": "فرنك سويسري",
-"en": "Swiss franc"
+"ar": "درهم",
+"en": "dirham"
 },
 {
-"ar": "دولار بليزي",
-"en": "Belize dollar"
+"ar": "جنيه",
+"en": "pound"
 },
 {
-"ar": "ساماني طاجيكي",
-"en": "Tajikistani somoni"
+"ar": "دينار",
+"en": "dinar"
 }
 ],
 "source": [
@@ -37936,21 +37834,21 @@
 "en": "What is the currency of Saudi Arabia?"
 },
 "answer": {
-"ar": "ريال سعودي",
-"en": "Saudi riyal"
+"ar": "ريال",
+"en": "riyal"
 },
 "wrong": [
 {
-"ar": "رنمينبي",
-"en": "renminbi"
+"ar": "دينار",
+"en": "dinar"
 },
 {
-"ar": "ساماني طاجيكي",
-"en": "Tajikistani somoni"
+"ar": "ليرة",
+"en": "lira"
 },
 {
-"ar": "دولار جزر سليمان",
-"en": "Solomon Islands dollar"
+"ar": "درهم",
+"en": "dirham"
 }
 ],
 "source": [
@@ -37970,21 +37868,21 @@
 "en": "What is the currency of Syria?"
 },
 "answer": {
-"ar": "ليرة سورية",
-"en": "Syrian pound"
+"ar": "ليرة",
+"en": "pound"
 },
 "wrong": [
 {
-"ar": "دولار كندي",
-"en": "Canadian dollar"
+"ar": "دينار",
+"en": "dinar"
 },
 {
-"ar": "جنيه سوداني",
-"en": "Sudanese pound"
+"ar": "درهم",
+"en": "dirham"
 },
 {
-"ar": "روفية مالديفية",
-"en": "Maldivian rufiyaa"
+"ar": "ريال",
+"en": "riyal"
 }
 ],
 "source": [
@@ -38004,21 +37902,21 @@
 "en": "What is the currency of Tajikistan?"
 },
 "answer": {
-"ar": "ساماني طاجيكي",
-"en": "Tajikistani somoni"
+"ar": "ساماني",
+"en": "somoni"
 },
 "wrong": [
 {
-"ar": "نغولترم بوتاني",
-"en": "ngultrum"
+"ar": "وون",
+"en": "won"
 },
 {
-"ar": "تالا ساموي",
-"en": "Samoan tālā"
+"ar": "سوم",
+"en": "som"
 },
 {
-"ar": "درهم مغربي",
-"en": "Moroccan dirham"
+"ar": "تينغ",
+"en": "tenge"
 }
 ],
 "source": [
@@ -38038,21 +37936,21 @@
 "en": "What is the currency of Thailand?"
 },
 "answer": {
-"ar": "بات تايلاندي",
+"ar": "بات",
 "en": "baht"
 },
 "wrong": [
 {
-"ar": "دينار بحريني",
-"en": "Bahraini dinar"
+"ar": "ين",
+"en": "yen"
 },
 {
-"ar": "بيزو مكسيكي",
-"en": "Mexican peso"
+"ar": "وون",
+"en": "won"
 },
 {
-"ar": "فورنت مجري",
-"en": "forint"
+"ar": "يوان",
+"en": "yuan"
 }
 ],
 "source": [
@@ -38072,21 +37970,21 @@
 "en": "What is the currency of Turkmenistan?"
 },
 "answer": {
-"ar": "منات تركمانستاني",
-"en": "Turkmenistan manat"
+"ar": "مانات",
+"en": "manat"
 },
 "wrong": [
 {
-"ar": "روبية سيشلية",
-"en": "Seychellois rupee"
+"ar": "تينغ",
+"en": "tenge"
 },
 {
-"ar": "أرياري مدغشقري",
-"en": "ariary"
+"ar": "وون",
+"en": "won"
 },
 {
-"ar": "بيزو تشيلي",
-"en": "Chilean peso"
+"ar": "بات",
+"en": "baht"
 }
 ],
 "source": [
@@ -38106,21 +38004,21 @@
 "en": "What is the currency of United Arab Emirates?"
 },
 "answer": {
-"ar": "درهم إماراتي",
-"en": "United Arab Emirates dirham"
+"ar": "درهم",
+"en": "dirham"
 },
 "wrong": [
 {
-"ar": "ليو مولدوفي",
-"en": "Moldovan leu"
+"ar": "دينار",
+"en": "dinar"
 },
 {
-"ar": "دولار ترينيداد",
-"en": "Trinidad and Tobago dollar"
+"ar": "جنيه",
+"en": "pound"
 },
 {
-"ar": "دينار ليبي",
-"en": "Libyan dinar"
+"ar": "ريال",
+"en": "riyal"
 }
 ],
 "source": [
@@ -38140,60 +38038,26 @@
 "en": "What is the currency of Vietnam?"
 },
 "answer": {
-"ar": "دونغ فيتنامي",
-"en": "Vietnamese đồng"
+"ar": "دونغ",
+"en": "dong"
 },
 "wrong": [
 {
-"ar": "فرنك روندي",
-"en": "Rwandan franc"
+"ar": "روبية",
+"en": "rupee"
 },
 {
-"ar": "كرونة تشيكية",
-"en": "Czech koruna"
+"ar": "يوان",
+"en": "yuan"
 },
 {
-"ar": "لمبيرة هندوراسية",
-"en": "Honduran lempira"
+"ar": "تاكا",
+"en": "taka"
 }
 ],
 "source": [
 "https://www.wikidata.org/wiki/Q881",
 "https://www.wikidata.org/wiki/Q192090"
-],
-"verified": true
-},
-{
-"id": "geo-cur-Q889",
-"type": "quiz",
-"category": "geography",
-"difficulty": 3,
-"age": "all",
-"question": {
-"ar": "ما عملة أفغانستان؟",
-"en": "What is the currency of Afghanistan?"
-},
-"answer": {
-"ar": "أفغاني",
-"en": "afghani"
-},
-"wrong": [
-{
-"ar": "دينار جزائري",
-"en": "Algerian dinar"
-},
-{
-"ar": "درهم مغربي",
-"en": "Moroccan dirham"
-},
-{
-"ar": "بوليفار فنزويلي",
-"en": "Venezuelan bolívar"
-}
-],
-"source": [
-"https://www.wikidata.org/wiki/Q889",
-"https://www.wikidata.org/wiki/Q199471"
 ],
 "verified": true
 },
@@ -38208,21 +38072,21 @@
 "en": "What is the currency of Bangladesh?"
 },
 "answer": {
-"ar": "تاكا بنغلاديشي",
-"en": "Bangladeshi taka"
+"ar": "تاكا",
+"en": "taka"
 },
 "wrong": [
 {
-"ar": "دينار تونسي",
-"en": "Tunisian dinar"
+"ar": "يوان",
+"en": "yuan"
 },
 {
-"ar": "جنيه جنوب سوداني",
-"en": "South Sudanese pound"
+"ar": "كيات",
+"en": "kyat"
 },
 {
-"ar": "ريال برازيلي",
-"en": "Brazilian real"
+"ar": "تينغ",
+"en": "tenge"
 }
 ],
 "source": [
@@ -38242,21 +38106,21 @@
 "en": "What is the currency of Mali?"
 },
 "answer": {
-"ar": "فرنك غرب إفريقي",
-"en": "West African CFA franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "دونغ فيتنامي",
-"en": "Vietnamese đồng"
+"ar": "كواشا",
+"en": "kwacha"
 },
 {
-"ar": "كرونة سويدية",
-"en": "Swedish krona"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "تالا ساموي",
-"en": "Samoan tālā"
+"ar": "أرياري",
+"en": "ariary"
 }
 ],
 "source": [
@@ -38276,21 +38140,21 @@
 "en": "What is the currency of Angola?"
 },
 "answer": {
-"ar": "كوانزا أنغولي",
+"ar": "كوانزا",
 "en": "kwanza"
 },
 "wrong": [
 {
-"ar": "دولار سورينامي",
-"en": "Surinamese dollar"
+"ar": "بير",
+"en": "birr"
 },
 {
-"ar": "جنيه مصري",
-"en": "Egyptian pound"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "ليو مولدوفي",
-"en": "Moldovan leu"
+"ar": "نيرة",
+"en": "naira"
 }
 ],
 "source": [
@@ -38310,21 +38174,21 @@
 "en": "What is the currency of Bhutan?"
 },
 "answer": {
-"ar": "نغولترم بوتاني",
+"ar": "نغولترم",
 "en": "ngultrum"
 },
 "wrong": [
 {
-"ar": "فرنك وسط إفريقي",
-"en": "Central African CFA franc"
+"ar": "تينغ",
+"en": "tenge"
 },
 {
-"ar": "روبية سيشلية",
-"en": "Seychellois rupee"
+"ar": "ين",
+"en": "yen"
 },
 {
-"ar": "جنيه جنوب سوداني",
-"en": "South Sudanese pound"
+"ar": "وون",
+"en": "won"
 }
 ],
 "source": [
@@ -38344,21 +38208,21 @@
 "en": "What is the currency of Brunei?"
 },
 "answer": {
-"ar": "دولار بروني",
-"en": "Brunei dollar"
+"ar": "دولار",
+"en": "dollar"
 },
 "wrong": [
 {
-"ar": "روبل روسي",
-"en": "Russian ruble"
+"ar": "مانات",
+"en": "manat"
 },
 {
-"ar": "درهم إماراتي",
-"en": "United Arab Emirates dirham"
+"ar": "كيات",
+"en": "kyat"
 },
 {
-"ar": "وون كوري شمالي",
-"en": "North Korean won"
+"ar": "روبية",
+"en": "rupee"
 }
 ],
 "source": [
@@ -38378,21 +38242,21 @@
 "en": "What is the currency of Philippines?"
 },
 "answer": {
-"ar": "بيسو فلبيني",
-"en": "Philippine peso"
+"ar": "بيزو",
+"en": "peso"
 },
 "wrong": [
 {
-"ar": "دينار مقدوني",
-"en": "Macedonian denar"
+"ar": "وون",
+"en": "won"
 },
 {
-"ar": "روبية نيبالية",
-"en": "Nepalese rupee"
+"ar": "كيات",
+"en": "kyat"
 },
 {
-"ar": "دولار نيوزيلندي",
-"en": "New Zealand dollar"
+"ar": "سوم",
+"en": "som"
 }
 ],
 "source": [
@@ -38408,25 +38272,25 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عملة إفريقيا الوسطى؟",
+"ar": "ما عملة جمهورية أفريقيا الوسطى؟",
 "en": "What is the currency of Central African Republic?"
 },
 "answer": {
-"ar": "فرنك وسط إفريقي",
-"en": "Central African CFA franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "وون كوري شمالي",
-"en": "North Korean won"
+"ar": "كواشا",
+"en": "kwacha"
 },
 {
-"ar": "دولار بروني",
-"en": "Brunei dollar"
+"ar": "بير",
+"en": "birr"
 },
 {
-"ar": "ليون سيراليوني",
-"en": "leone"
+"ar": "نيرة",
+"en": "naira"
 }
 ],
 "source": [
@@ -38446,21 +38310,21 @@
 "en": "What is the currency of Togo?"
 },
 "answer": {
-"ar": "فرنك غرب إفريقي",
-"en": "West African CFA franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "فرنك وسط إفريقي",
-"en": "Central African CFA franc"
+"ar": "أرياري",
+"en": "ariary"
 },
 {
-"ar": "دولار غوياني",
-"en": "Guyanese dollar"
+"ar": "سيدي",
+"en": "cedi"
 },
 {
-"ar": "ليرة لبنانية",
-"en": "Lebanese pound"
+"ar": "كواشا",
+"en": "kwacha"
 }
 ],
 "source": [
@@ -38480,21 +38344,21 @@
 "en": "What is the currency of Tunisia?"
 },
 "answer": {
-"ar": "دينار تونسي",
-"en": "Tunisian dinar"
+"ar": "دينار",
+"en": "dinar"
 },
 "wrong": [
 {
-"ar": "فرنك جيبوتي",
-"en": "Djiboutian franc"
+"ar": "درهم",
+"en": "dirham"
 },
 {
-"ar": "رنمينبي",
-"en": "renminbi"
+"ar": "ليرة",
+"en": "lira"
 },
 {
-"ar": "الدولار الأمريكي",
-"en": "United States dollar"
+"ar": "ريال",
+"en": "riyal"
 }
 ],
 "source": [
@@ -38514,21 +38378,21 @@
 "en": "What is the currency of Zambia?"
 },
 "answer": {
-"ar": "كواشا زامبي",
-"en": "Zambian Kwacha"
+"ar": "كواشا",
+"en": "kwacha"
 },
 "wrong": [
 {
-"ar": "دولار بربادوسي",
-"en": "Barbadian dollar"
+"ar": "بير",
+"en": "birr"
 },
 {
-"ar": "دينار مقدوني",
-"en": "Macedonian denar"
+"ar": "شلن",
+"en": "shilling"
 },
 {
-"ar": "بيزو تشيلي",
-"en": "Chilean peso"
+"ar": "نيرة",
+"en": "naira"
 }
 ],
 "source": [
@@ -38548,21 +38412,21 @@
 "en": "What is the currency of South Sudan?"
 },
 "answer": {
-"ar": "جنيه جنوب سوداني",
-"en": "South Sudanese pound"
+"ar": "جنيه",
+"en": "pound"
 },
 "wrong": [
 {
-"ar": "كيات ميانماري",
-"en": "kyat"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "فاتو فانواتي",
-"en": "Vanuatu vatu"
+"ar": "بير",
+"en": "birr"
 },
 {
-"ar": "دولار سورينامي",
-"en": "Surinamese dollar"
+"ar": "نيرة",
+"en": "naira"
 }
 ],
 "source": [
@@ -38582,21 +38446,21 @@
 "en": "What is the currency of Mexico?"
 },
 "answer": {
-"ar": "بيزو مكسيكي",
-"en": "Mexican peso"
+"ar": "بيزو",
+"en": "peso"
 },
 "wrong": [
 {
-"ar": "كتزال غواتيمالي",
+"ar": "كتزال",
 "en": "quetzal"
 },
 {
-"ar": "بيزو دومنيكاني",
-"en": "Dominican peso"
+"ar": "غورد",
+"en": "gourde"
 },
 {
-"ar": "درهم مغربي",
-"en": "Moroccan dirham"
+"ar": "لمبيرة",
+"en": "lempira"
 }
 ],
 "source": [
@@ -38616,21 +38480,21 @@
 "en": "What is the currency of Botswana?"
 },
 "answer": {
-"ar": "بولا بوتسواني",
-"en": "Botswana pula"
+"ar": "بولا",
+"en": "pula"
 },
 "wrong": [
 {
-"ar": "أفغاني",
-"en": "afghani"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "ريال قطري",
-"en": "Qatari riyal"
+"ar": "أرياري",
+"en": "ariary"
 },
 {
-"ar": "إسكودو",
-"en": "Cape Verdean escudo"
+"ar": "فرنك",
+"en": "franc"
 }
 ],
 "source": [
@@ -38650,21 +38514,21 @@
 "en": "What is the currency of Burkina Faso?"
 },
 "answer": {
-"ar": "فرنك غرب إفريقي",
-"en": "West African CFA franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "كرونة تشيكية",
-"en": "Czech koruna"
+"ar": "بولا",
+"en": "pula"
 },
 {
-"ar": "دينار مقدوني",
-"en": "Macedonian denar"
+"ar": "بير",
+"en": "birr"
 },
 {
-"ar": "كيات ميانماري",
-"en": "kyat"
+"ar": "نيرة",
+"en": "naira"
 }
 ],
 "source": [
@@ -38684,21 +38548,21 @@
 "en": "What is the currency of Burundi?"
 },
 "answer": {
-"ar": "فرنك بوروندي",
-"en": "Burundian franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "إسكودو",
-"en": "Cape Verdean escudo"
+"ar": "شلن",
+"en": "shilling"
 },
 {
-"ar": "ليك ألباني",
-"en": "Albanian lek"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "بيزو كولومبي",
-"en": "Colombian peso"
+"ar": "نيرة",
+"en": "naira"
 }
 ],
 "source": [
@@ -38718,21 +38582,21 @@
 "en": "What is the currency of Comoros?"
 },
 "answer": {
-"ar": "فرنك قمري",
-"en": "Comorian franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "دولار ليبيري",
-"en": "Liberian dollar"
+"ar": "سيدي",
+"en": "cedi"
 },
 {
-"ar": "روبية سيشلية",
-"en": "Seychellois rupee"
+"ar": "كواشا",
+"en": "kwacha"
 },
 {
-"ar": "دولار غوياني",
-"en": "Guyanese dollar"
+"ar": "نيرة",
+"en": "naira"
 }
 ],
 "source": [
@@ -38752,21 +38616,21 @@
 "en": "What is the currency of the Republic of the Congo?"
 },
 "answer": {
-"ar": "فرنك وسط إفريقي",
-"en": "Central African CFA franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "دينار مقدوني",
-"en": "Macedonian denar"
+"ar": "شلن",
+"en": "shilling"
 },
 {
-"ar": "فرنك روندي",
-"en": "Rwandan franc"
+"ar": "كواشا",
+"en": "kwacha"
 },
 {
-"ar": "ين ياباني",
-"en": "yen"
+"ar": "نيرة",
+"en": "naira"
 }
 ],
 "source": [
@@ -38786,21 +38650,21 @@
 "en": "What is the currency of DR Congo?"
 },
 "answer": {
-"ar": "فرنك كونغولي",
-"en": "Congolese franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "دولار فيجي",
-"en": "Fijian dollar"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "دينار صربي",
-"en": "Serbian dinar"
+"ar": "أرياري",
+"en": "ariary"
 },
 {
-"ar": "وون كوري شمالي",
-"en": "North Korean won"
+"ar": "كواشا",
+"en": "kwacha"
 }
 ],
 "source": [
@@ -38820,21 +38684,21 @@
 "en": "What is the currency of Djibouti?"
 },
 "answer": {
-"ar": "فرنك جيبوتي",
-"en": "Djiboutian franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "روبي موريشي",
-"en": "Mauritian rupee"
+"ar": "نيرة",
+"en": "naira"
 },
 {
-"ar": "فرنك روندي",
-"en": "Rwandan franc"
+"ar": "كوانزا",
+"en": "kwanza"
 },
 {
-"ar": "ليو مولدوفي",
-"en": "Moldovan leu"
+"ar": "بير",
+"en": "birr"
 }
 ],
 "source": [
@@ -38854,21 +38718,21 @@
 "en": "What is the currency of Equatorial Guinea?"
 },
 "answer": {
-"ar": "فرنك وسط إفريقي",
-"en": "Central African CFA franc"
+"ar": "فرنك",
+"en": "franc"
 },
 "wrong": [
 {
-"ar": "دولار جزر سليمان",
-"en": "Solomon Islands dollar"
+"ar": "دالاسي",
+"en": "dalasi"
 },
 {
-"ar": "يورو",
-"en": "euro"
+"ar": "كواشا",
+"en": "kwacha"
 },
 {
-"ar": "دينار كويتي",
-"en": "Kuwaiti dinar"
+"ar": "شلن",
+"en": "shilling"
 }
 ],
 "source": [
@@ -38884,7 +38748,7 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "ما عملة إرتريا؟",
+"ar": "ما عملة إريتريا؟",
 "en": "What is the currency of Eritrea?"
 },
 "answer": {
@@ -38893,16 +38757,16 @@
 },
 "wrong": [
 {
-"ar": "ريال إيراني",
-"en": "Iranian rial"
+"ar": "كواشا",
+"en": "kwacha"
 },
 {
-"ar": "روبل روسي",
-"en": "Russian ruble"
+"ar": "نيرة",
+"en": "naira"
 },
 {
-"ar": "دولار بهامي",
-"en": "Bahamian dollar"
+"ar": "أرياري",
+"en": "ariary"
 }
 ],
 "source": [

@@ -23,7 +23,7 @@ def check(name, ok, detail=""):
 fit = main[main.index("    private void fitTray() {"):]
 fit = fit[:fit.index("\n    }\n") + 6]
 check("(a) in «بطاقات» the bar is as wide as its tiles and its own padding, placed where the apps are; wider than the screen it keeps the full width",
-      "if (FavBar.TILES.equals(appsLook) && parent.getWidth() > 0) {" in fit and "w += c.getMeasuredWidth() + m.leftMargin + m.rightMargin;" in fit
+      "if ((FavBar.TILES.equals(appsLook) || tv != null) && parent.getWidth() > 0) {" in fit and "w += c.getMeasuredWidth() + m.leftMargin + m.rightMargin;" in fit
       and "if (w > dockRow.getPaddingLeft() + dockRow.getPaddingRight() && w < room) want = w;" in fit
       and "int g = FavBar.alignGravity(appsAlignNow) & Gravity.HORIZONTAL_GRAVITY_MASK;" in fit, fit[:300])
 check("(a) «كمّل المشاهدة» under it moves with it: the same frame (the bar's box and the row both have FavBar.SIDE at each side), the bar's own start and end",

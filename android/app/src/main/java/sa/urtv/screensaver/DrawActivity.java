@@ -66,7 +66,7 @@ public class DrawActivity extends PartyActivity {
     }
     private String word() { return en && !game.alt.isEmpty() ? game.alt : game.word; }
     private void toReveal() {
-        ink = phones.room.strokes(game.drawer()); game.endRound(); keep();
+        read(); ink = phones.room.strokes(game.drawer()); game.endRound(); keep();
         for (int i = 0; i < game.players; i++) { score.points[i] = game.score[i]; score.last[i] = game.gained[i]; }
         if (game.correct > 0) play(QuizSound.CHIME);
         for (int i = 0; i < game.players; i++) { int got = game.gained[i]; phoneSay(i, S.p("الكلمة: %s", word()), S.both(() -> pointsWord(got)), "", null, null, game.drawer(), game.correct > 0 ? GamePeople.WON : GamePeople.LOST); }
@@ -76,17 +76,22 @@ public class DrawActivity extends PartyActivity {
     private void toEnd() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END); }
     @Override protected void onEndRound() { if (game != null) { game.finish(); toEnd(); } }
 
+    /** what the phones have sent so far: also read once more before an answer is shown, or what came in the last moment would be lost (R-1607) */
+    private boolean read() {
+        boolean more = false; if (!onPhones()) return false;
+        for (int p = 0; p < game.players; p++) {
+            if (p == game.drawer() || game.isRight(p)) continue;
+            String[] t = phones.room.typed(p); if (t == null) continue;
+            if (game.guess(p, t[0])) { phones.room.hold(p, S.p("صح! %s", word())); play(QuizSound.CHIME); more = true; } else guessCard(p, S.p("مو هذي، جرّب غيرها"));
+        }
+        return more;
+    }
+
     @Override protected void onTick(long now) {
         if (game == null || !onPhones()) return; long age = age();
         if (screen == Screen.DRAW) {
-            int d = game.drawer(); boolean all = true, more = false;
-            for (int p = 0; p < game.players; p++) {
-                if (p == d || game.isRight(p)) continue;
-                String[] t = phones.room.typed(p);
-                if (t != null && game.guess(p, t[0])) { phones.room.hold(p, S.p("صح! %s", word())); play(QuizSound.CHIME); more = true; continue; }
-                if (t != null) guessCard(p, S.p("مو هذي، جرّب غيرها"));
-                all &= away(p);
-            }
+            int d = game.drawer(); boolean all = true, more = read();
+            for (int p = 0; p < game.players; p++) if (p != d && !game.isRight(p)) all &= away(p);
             int rev = phones.room.drawRev(d);
             if (rev != shownRev) { shownRev = rev; ink = phones.room.strokes(d); if (board != null) board.set(ink); }
             if (all || away(d) || roundMs > 0 && age >= roundMs) { toReveal(); return; }   // the drawer's phone left, or nobody is left to guess: the round is over

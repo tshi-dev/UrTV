@@ -58,9 +58,16 @@ final class RoomChoices {
                     out.add(new Choice(Prefs.PRESET_NAMES[i], p.presetAbout(key)).now(key.equals(p.preset())).pic("presets/" + key + ".jpg").pick(() -> a.pickLook(key)));
                 }
                 break;
-            case "home/bg": part(out, a, p, "bg", Prefs.HOME_BGS, BG_NAMES, BG_LINES, p.homeBg(), ""); break;
-            case "home/clock": part(out, a, p, "clock", Prefs.HOME_CLOCKS, Prefs.HOME_CLOCK_NAMES, CLOCK_LINES, p.homeClock(), a.couchFixed()); break;
-            case "home/apps": part(out, a, p, "apps", Prefs.HOME_APPS, Prefs.HOME_APPS_NAMES, APPS_LINES, Prefs.appsWay(p.appsStyle()), a.couchFixed()); break;
+            case "home/bg": part(out, a, p, "bg", Prefs.HOME_BGS, BG_NAMES, BG_LINES, p.homeBg()); break;
+            case "home/room":
+                for (int i = 0; i < OneLook.ROWS.length; i++) {
+                    final String key = OneLook.ROWS[i];
+                    out.add(new Choice(OneLook.NAMES[i], a.roomLine(i)).word(SettingsActivity.conv(p.roomSaid(key))).pick(() -> { p.setRoom(key, OneLook.after(OneLook.number(key), p.roomSeen(key))); a.redraw(); }));
+                }
+                out.add(new Choice("رجّع الأصل", "كل الخيارات مثل ما جا الشكل").icon(R.drawable.ic_sync).pick(() -> { p.setRoom(OneLook.RESET, ""); a.redraw(); }));
+                break;
+            case "home/clock": if (OneLook.KEY.equals(p.homeLayout())) own(out, a, p, "clock"); else part(out, a, p, "clock", Prefs.HOME_CLOCKS, Prefs.HOME_CLOCK_NAMES, CLOCK_LINES, p.homeClock()); break;
+            case "home/apps": if (OneLook.KEY.equals(p.homeLayout())) own(out, a, p, "icons"); else part(out, a, p, "apps", Prefs.HOME_APPS, Prefs.HOME_APPS_NAMES, APPS_LINES, Prefs.appsWay(p.appsStyle())); break;
             case "home/colors":
                 for (int i = 0; i < Prefs.APPEARANCES.length; i++) {
                     final String v = Prefs.APPEARANCES[i];
@@ -150,13 +157,24 @@ final class RoomChoices {
     private static final int[] PHOTO_ICONS = {R.drawable.ic_eye, R.drawable.ic_star, R.drawable.ic_phone, R.drawable.ic_play, R.drawable.ic_sync, R.drawable.ic_trash};
     private static final int[] AROUND_ICONS = {R.drawable.ic_category, R.drawable.ic_info, R.drawable.ic_clock, R.drawable.ic_place};
 
-    /** a part of the look (Prefs.setLookPart); {@code fixed}: «، ثابت في شكل كنبة», said in place of what a choice would do there */
-    private static void part(List<Choice> out, SettingsActivity a, Prefs p, String field, String[] values, String[] names, String[] lines, String now, String fixed) {
+    /** a row of «شكل الشاشة» in the place of a part that is another thing in «رَحب»: its clock, its icons */
+    private static void own(List<Choice> out, SettingsActivity a, Prefs p, String row) {
+        int r = OneLook.number(row);
+        for (int i = 0; i < OneLook.VALUES[r].length; i++) {
+            final String v = OneLook.VALUES[r][i];
+            ScreenSketch.Spec s = spec(a, p);
+            if ("clock".equals(row)) s.natural = "natural".equals(v); else s.wide = "wide".equals(v);
+            out.add(new Choice(OneLook.SAID[r][i], OneLook.LINES[r][i]).now(v.equals(p.room(row))).sketch(s).pick(() -> { p.setRoom(row, v); a.redraw(); }));
+        }
+    }
+
+    /** a part of the look (Prefs.setLookPart) */
+    private static void part(List<Choice> out, SettingsActivity a, Prefs p, String field, String[] values, String[] names, String[] lines, String now) {
         for (int i = 0; i < values.length; i++) {
             final String v = values[i];
             ScreenSketch.Spec s = spec(a, p);
             if ("bg".equals(field)) s.bg = v; else if ("clock".equals(field)) { s.clock = v; s.layout = "classic"; } else { s.apps = v; s.layout = "classic"; }
-            out.add(new Choice(names[i], fixed.isEmpty() ? lines[i] : fixed.substring(2)).now(v.equals(now)).sketch(s).pick(() -> { p.setLookPart(field, v); a.redraw(); }));
+            out.add(new Choice(names[i], lines[i]).now(v.equals(now)).sketch(s).pick(() -> { p.setLookPart(field, v); a.redraw(); }));
         }
     }
 
@@ -166,6 +184,10 @@ final class RoomChoices {
         s.layout = p.homeLayout(); s.bg = p.homeBg(); s.clock = p.homeClock(); s.apps = Prefs.appsWay(p.appsStyle()); s.light = p.appearance();
         List<String> cards = new ArrayList<>();
         for (int i = 0; i < Prefs.HOME_CARDS; i++) { String v = p.homePanelAt(i); if (!"none".equals(v)) cards.add(SettingsActivity.conv(Prefs.panelName(v))); }
+        if (OneLook.KEY.equals(s.layout)) {
+            s.natural = "natural".equals(p.room("clock")); s.wide = "wide".equals(p.room("icons")); s.fit = "fit".equals(p.roomSeen("bar"));
+            if ("hidden".equals(p.room("cards"))) cards.clear();
+        }
         s.cards = cards.toArray(new String[0]);
         s.glass = GlassStyle.cardGlass(p.cardGlass());
         if (s.glass < 0 && "football".equals(s.layout)) s.glass = LiquidGlass.CLEAR;

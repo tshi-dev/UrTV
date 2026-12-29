@@ -52,7 +52,7 @@ check("...the line gets the focus's ink on the focus's ground after its own colo
 said = part(page, "    private boolean name(String s) {", "\n    }\n")
 check("a name that cannot be kept leaves the box open and says why; a kept one is told to the home and the phone", said.index("return false;") < said.index("Dock.CHANGED") and "الاسم حتى %s حرفاً في سطر واحد" in said)
 check("the screen reader hears it on the page", 'nameRow.setContentDescription(S.t("اسم التطبيق: %s", now));' in page)
-check("«tvOS» says the person's name under a banner that says the app's", "isBanner && !((App) f.getTag()).named) inBar = false;" in main and "a.named = given.containsKey(a.pkg);" in of)
+check("«tvOS» says every app's name under its square, the person's own where they gave one (R-1494: no banner says it any more)", "isBanner && !((App) f.getTag()).named" not in main and "a.label = AppNames.label(this, ri, given);" in of)
 check("a long name: whole on the screen under a tile at the edge, «…» in the grid", "Math.max(words, Math.min(hero.getWidth() - words, centre - h[0]))" in main
       and "label.setEllipsize(android.text.TextUtils.TruncateAt.END);" in part(main, "    private View tile(App app, boolean inDock) {", "    /** Explicit D-pad targets"))
 check("R-1089: the name under a tile is placed from the screen's left, so it is right before it is laid out (Arabic, the first focus)", "hero.addView(zoomName, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP));" in main)

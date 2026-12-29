@@ -34,7 +34,7 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/live"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -48,7 +48,7 @@
             android:textSize="14sp"
             android:visibility="gone" />
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/kind"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -58,7 +58,7 @@
             android:textColor="@color/gold"
             android:textSize="15sp" />
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -69,7 +69,7 @@
             android:textColor="@color/sand"
             android:textSize="46sp" />
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/artist"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -105,7 +105,7 @@
                 android:layout_marginTop="7dp"
                 android:orientation="horizontal">
 
-                <TextView
+                <sa.urtv.home.WordsText
                     android:id="@+id/pos"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -117,7 +117,7 @@
                     android:layout_height="1dp"
                     android:layout_weight="1" />
 
-                <TextView
+                <sa.urtv.home.WordsText
                     android:id="@+id/dur"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -170,7 +170,7 @@
                 android:tint="@color/sand" />
         </LinearLayout>
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/sleepInfo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -185,7 +185,7 @@
             android:textColor="@color/gold"
             android:textSize="14sp" />
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

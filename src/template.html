@@ -1935,9 +1935,17 @@ function oldSheet(css, noClamp){
   });
 }
 const CLAMP_OK = !!(window.CSS && CSS.supports && CSS.supports('width','clamp(1px,1px,1px)'));
+let SIT = 0;   // «مكان جلوسك» (addCardStyle)
+function sitSheet(sh){
+  sh.ownerNode.sat = 1;
+  for(const r of sh.cssRules){
+    const v = r.style && r.style.fontSize;
+    if(v && /v[hw]/.test(v) && !/week|clock|couch|hero|widget|html\.row|ck-/.test(r.selectorText)) r.style.setProperty('font-size', 'calc(' + v + '*' + SIT + ')', r.style.getPropertyPriority('font-size'));
+  }
+}
 function oldStyle(st){
   if(!OLD_CSS) return;
-  const src = st.textContent, put = () => { st.textContent = oldSheet(src, !CLAMP_OK); };
+  const src = st.textContent, put = () => { st.textContent = oldSheet(src, !CLAMP_OK); if(st.sat) sitSheet(st.sheet); };   // written anew for each window: the person's size goes on again
   put();
   if(!CLAMP_OK) addEventListener('resize', put);
 }
@@ -7983,9 +7991,7 @@ function addCardStyle(){
   // (csize) and the clock is large already. Absent: no rule is touched.
   { const f = {near: .9, far: 1.12, farther: 1.25}[_Q.get('sit')];
     if(f > 1){ CONFIG.sitBig = f; document.documentElement.classList.add('sit-b'); }
-    if(f) for(const sh of document.styleSheets) for(const r of sh.cssRules){
-      const v = r.style && r.style.fontSize;
-      if(v && /v[hw]/.test(v) && !/week|clock|couch|hero|widget|html\.row|ck-/.test(r.selectorText)) r.style.setProperty('font-size', 'calc(' + v + '*' + f + ')', r.style.getPropertyPriority('font-size')); } }
+    if(f){ SIT = f; for(const sh of document.styleSheets) sitSheet(sh); } }
 }
 
 // The launcher's cards: the chosen ones only

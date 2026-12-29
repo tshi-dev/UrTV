@@ -12,6 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import sa.urtv.home.WordsText;
 import sa.urtv.home.Digits;
 import sa.urtv.home.Dir;
 import sa.urtv.home.S;
@@ -842,6 +843,8 @@ public class SetupActivity extends Activity {
         S.n("اضغط زر الرئيسية في الريموت للتأكد."),
         S.n("انتظر 5 دقائق ثم اضغط زر الرئيسية في الريموت."),
         S.n("إذا انقطع الواي فاي اتصل به من إعدادات التلفزيون ← الشبكة."),
+        S.n("زر الرئيسية ما زال يفتح الشاشة الأصلية، فما عطّلناها."),   // R-1528: the factory step
+        S.n("شغّل إضافات تلفزيونك من إعداد تلفزيوني أول، وبعدها ارجع هنا."),
     };
 
     /** Why it stopped before any change (SetupEngine.precheck, SetupPrep.backup), shown on that page (R-703). */
@@ -1356,7 +1359,7 @@ public class SetupActivity extends Activity {
     }
 
     private TextView text(String s, float sp, String weight, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

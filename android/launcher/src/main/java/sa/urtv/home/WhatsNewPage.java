@@ -79,7 +79,7 @@ final class WhatsNewPage {
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         top.addView(hint, new LinearLayout.LayoutParams(-2, -2));
-        put(root, top, 1920 - 2 * SIDE, TOP - 54, SIDE, 40);
+        put(root, top, 1920 - 2 * SIDE, TOP - 54 + 28, SIDE, 40 - 14);   // R-1572: 14 more above and under it: with very large letters the row was lower than its words, and «في» lost its dots
 
         big = text("", 70, display, look.text);
         about = text("", 36, regular, look.sub);
@@ -293,7 +293,7 @@ final class WhatsNewPage {
     }
 
     private TextView text(String s, float size, Typeface face, int color) {
-        TextView t = new TextView(a);
+        TextView t = new WordsText(a);
         t.setText(s);
         t.setTextColor(color);
         t.setTypeface(face);

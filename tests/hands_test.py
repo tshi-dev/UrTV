@@ -78,7 +78,7 @@ clock, stage, main, bar, mini = (read(HOME / f) for f in ("CouchClock.java", "Co
 hands = clock[clock.index("private static Art hands("):clock.index("private static void hand(")]
 check("«كنبة» draws it as its digits are: one finished picture a minute, off the UI thread, no scenery cut out of it and no blur", "if (HandsPlan.is(time)) return hands(" in clock and "cut" not in hands and "BlurMaskFilter" not in hands and "invalidate" not in hands)
 check("the home, its small pictures and the simple mode take the clock from one place; a screen reader still hears the time", "couch.stage.setTime(couchFace = AdhanBar.clock(this, cfg, clockNow));" in main and "couch.tick(clock.getText(), couchFace, day," in main
-      and "String time = AdhanBar.clock(c, cfg, now);" in mini and 'date.setContentDescription(time + "، " + day + after);' in read(HOME / "CouchHome.java"))
+      and "String time = AdhanBar.clock(c, cfg, now);" in mini and 'date.setContentDescription(time + "، " + line());' in read(HOME / "CouchHome.java"))
 check("digits unless the settings say hands", "if (!snap.hands()) return ClockText.face(h, mi, snap.clock24(), Digits.latin());" in bar and 'fragment.contains("&clockface=hands")' in read(HOME / "ConfigSnapshot.java"))
 prefs, act, hub, rec, sh = read(APP / "Prefs.java"), read(APP / "SettingsActivity.java"), read(APP / "SettingsHub.java"), read(APP / "SaverReceiver.java"), read(ROOT / "optimize/saver.sh")
 check("off by default, and the link says it only when chosen", 'sp.getString("clockFace", "digits")' in prefs and '("hands".equals(clockFace()) ? "&clockface=hands" : "")' in prefs)

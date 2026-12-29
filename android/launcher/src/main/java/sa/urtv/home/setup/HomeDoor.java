@@ -118,8 +118,9 @@ public final class HomeDoor {
         } }, "home-rescue").start();
     }
 
+    /** R-1498: never with the HOME category: from Android 11 on it is then taken for the home, and one that dies at its start is started again without end */
     static Intent intent(ComponentName stock) {
-        return new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(stock).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        return new Intent(Intent.ACTION_MAIN).setComponent(stock).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
     }
 
     /** the TV's own home that is on: the one the switch wrote down, else the first real one (never ours, the setup wizard or a settings stand-in) */

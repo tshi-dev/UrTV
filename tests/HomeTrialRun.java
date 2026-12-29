@@ -272,7 +272,7 @@ public final class HomeTrialRun {
             return cmd -> {
                 if (giving() && cutNow) throw new IOException("Connection reset");
                 if (giving() && cmd.equals("pm enable " + tv.stockPkg) && !tv.off.contains(tv.stockPkg)) ended++;   // Android ends the TV's own home, which is in front
-                if (giving() && cmd.startsWith("am start -a android.intent.action.MAIN -c android.intent.category.HOME")) starts++;
+                if (giving() && cmd.startsWith("am start -a android.intent.action.MAIN ")) starts++;
                 if (giving() && cmd.startsWith("dumpsys activity activities")) {
                     askedBack |= runner.takeReopen(store);   // our home was in front for a moment: does it open the setup's page again?
                     if (askedBack || trial.live() || covers-- > 0) return new AdbClient.Result("  mResumedActivity: ActivityRecord{abc u0 sa.urtv.home/.setup.TrialActivity t5}\n", 0);

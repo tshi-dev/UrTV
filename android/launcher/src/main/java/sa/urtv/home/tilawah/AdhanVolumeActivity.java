@@ -75,7 +75,7 @@ public class AdhanVolumeActivity extends RowScreen {
 
     /** two seconds of the prayer's adhan (or the general one) at its level */
     private void hear(int prayer) {
-        int voice = prayer < 0 ? prefs.playVoiceFor(this, false) : prefs.playFor(this, prayer);
+        int voice = prayer < 0 ? prefs.playVoiceFor(this, false) : prefs.playSeen(this, prayer);
         if (voice == PrayerSound.SILENT) voice = prefs.playVoiceFor(this, prayer == PrayerTimes.FAJR);   // a silent prayer: its general voice, to hear the level
         MusicService.adhan(this, voice, Adhan.name(this, voice), 2, prayer);
     }

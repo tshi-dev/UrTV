@@ -6,9 +6,10 @@ public final class PerfFirstBuildRun {
         boolean simple;   // «الوضع البسيط» off: its own test is clean_mode_test.py
         String homeLayout, glassSize, glassRows, appsStyle, fragment; boolean light;
         static ConfigSnapshot kept;
-        ConfigSnapshot(String s) { String[] p = s.split(","); appsStyle = p[0]; homeLayout = p[1]; glassSize = p[2]; glassRows = p[3]; light = "l".equals(p[4]); fragment = p.length > 5 ? "lang=ar&icons=" + p[5] : "lang=ar"; }
+        ConfigSnapshot(String s) { String[] p = s.split(","); appsStyle = p[0]; homeLayout = p[1]; glassSize = p[2]; glassRows = p[3]; light = "l".equals(p[4]); fragment = p.length > 5 && !p[5].isEmpty() ? "lang=ar&icons=" + p[5] : "lang=ar"; if (p.length > 6) room = p[6]; }
         static ConfigSnapshot known() { return null; }
         static ConfigSnapshot ui(Object c) { return kept; }
+        String room = ""; RoomPlan room() { return RoomPlan.of(room); }   // R-1561: the choices of the one look
         String look() { return "glass"; }
     }
     static final class CleanMode { static int apps(Object c) { return 5; } static boolean on(Object c) { return false; } static boolean shown(Object c) { return false; } }
@@ -34,7 +35,8 @@ public final class PerfFirstBuildRun {
     void light(boolean l) { if (l != lightNow) buildApps(); lightNow = l; }
 @FIRSTLOOK@
     /** couchTick: «كنبة» comes or goes with the layout; true when it turned */
-    static final class Couch { void light(boolean l) { } }
+    static final class Couch { RoomPlan room = RoomPlan.WAS; void light(boolean l) { } void bar(RoomPlan r) { room = r; } }
+    void relayDock() { }
     Couch couch, tv;   // «tvOS» the same way
 @OWNWAY@
     void ownLight(boolean l) { }
@@ -42,6 +44,7 @@ public final class PerfFirstBuildRun {
         boolean want = "couch".equals(k.homeLayout), wantTv = "tvos".equals(k.homeLayout);
         if (want == (couch != null) && wantTv == (tv != null)) return false;
         couch = want ? new Couch() : null;
+        if (want) couch.bar(k.room());
         tv = wantTv ? new Couch() : null;
         return true;
     }
