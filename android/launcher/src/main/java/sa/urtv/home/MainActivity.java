@@ -4434,7 +4434,7 @@ public class MainActivity extends Activity {
             try {
                 android.content.SharedPreferences np = app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
                 int d = WhatsNewRule.decide(np.getInt(WhatsNewRule.KEY, 0), BuildConfig.VERSION_CODE, DoctorOfferStore.updated(app), WhatsNewActivity.page(app, false) != null);
-                if (WhatsNewTiles.justNow(np.getLong(WhatsNewTiles.OPENED_AT, 0), System.currentTimeMillis())) whatsNewVisit = visits - 1;   // the TV ended the home behind the page: this is the way back from it
+                if (WhatsNewTiles.justNow(np.getLong(WhatsNewTiles.OPENED_AT, 0), System.currentTimeMillis())) whatsNewVisit = Math.max(visits, 1) - 1;   // the TV ended the home behind the page: this is the way back from it, also when this answer is there before the visit is counted (R-1490)
                 whatsNewPage = d == WhatsNewRule.SHOW && WhatsNewTiles.opens(np.getString(WhatsNewTiles.OPENED, ""), WhatsNewActivity.page(app, false).version) ? WhatsNewTiles.VERSION : null;
                 whatsNewChecked = true;
                 if (d != WhatsNewRule.SHOW) runOnUiThread(() -> { if (resumed && !isDestroyed() && lastCfg != null && !whatsNewFirst()) askStart(lastCfg); });   // it waited for this answer

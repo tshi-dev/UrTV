@@ -101,7 +101,7 @@ check("R-1145: that it was opened is on disk before it is there; what came first
       opener.index("putString(WhatsNewTiles.OPENED, version)") < opener.index(".commit()") < opener.index("launch(new Intent(this, WhatsNewActivity.class))") < opener.index("updateHomeNudge(false);") and "if (kept && whatsNewCalm())" in opener
       and "if (whatsNewPage != null) { whatsNewSoon(); return false; }" in fn(main, "private boolean whatsNewAsk("))
 check("R-1145: «ابدأ بـ» waits for it, on the visit that opened it and on the way back from it too; the page once seen (from the settings too) is never opened or asked about",
-      "if (!whatsNewFirst()) askStart(cfg);" in main and "return !whatsNewChecked || whatsNewPage != null || visits <= whatsNewVisit + 1;" in main and "whatsNewVisit = visits - 1;" in fn(main, "private void checkWhatsNew()")
+      "if (!whatsNewFirst()) askStart(cfg);" in main and "return !whatsNewChecked || whatsNewPage != null || visits <= whatsNewVisit + 1;" in main and "whatsNewVisit = Math.max(visits, 1) - 1;" in fn(main, "private void checkWhatsNew()")
       and "putInt(WhatsNewRule.KEY, BuildConfig.VERSION_CODE).putString(WhatsNewTiles.OPENED, version)" in fn(page, "private static void seen(") and ".remove(WhatsNewTiles.OPENED)" in read(HOME / "DockReceiver.java"))
 check("OK goes through the same lock as every way to the thing; the last tile is the page of lines; the looks page opens on «الملعب» for the football tile",
       "Parental.guard(this, Parental.adhanFirst(this), name, ParentalPolicy.targets(path, null)" in page and "putExtra(LIST, true)" in page and 'WhatsNewTiles.SPORT.equals(key) ? "sport" : ""' in page
