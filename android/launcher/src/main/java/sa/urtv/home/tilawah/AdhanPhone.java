@@ -44,8 +44,11 @@ public final class AdhanPhone {
 
     static String may(Context c, String who) { return AdhanPhoneRule.may(sp(c).getString("may", ""), who); }
 
+    /** counts from this moment; written to the disk at once on a thread of its own, so a «no» is still one after the power goes, and the remote does not wait for it (R-1628) */
     static synchronized void allow(Context c, String who, Boolean may) {
-        sp(c).edit().putString("may", AdhanPhoneRule.with(sp(c).getString("may", ""), who, may)).commit();
+        final SharedPreferences all = sp(c);
+        all.edit().putString("may", AdhanPhoneRule.with(all.getString("may", ""), who, may)).apply();
+        new Thread(() -> all.edit().commit(), "adhan-phone-keep").start();   // an empty commit writes what apply() put in line, now
         if (who.equals(askWho)) askWho = null;
     }
 
@@ -82,7 +85,7 @@ public final class AdhanPhone {
                 if (it == null) return fail("not_found");
                 AudioUse.forget(c, it.id);
                 AudioStore.remove(c, it.id);
-                changed(c, who, front);
+                say(c, S.t("انحذفت: %s", it.name), front);   // R-1629: a deleted recording does not come back, so nothing here says it can
                 return state(c, prefs, linked);
             }
             case "reciters": return reciters(c);

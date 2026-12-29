@@ -172,9 +172,12 @@ final class Prefs {
     }
 
     /** 4.4: what plays at this prayer now: a voice (Prefs.OWN…, 1..COUNT) or PrayerSound.SILENT */
-    int playFor(Context c, int prayer) {
-        boolean friday = fridayDhuhr()
-                && java.util.Calendar.getInstance(sa.urtv.home.ZoneFix.zone(Place.get(c).tz), java.util.Locale.US).get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
+    int playFor(Context c, int prayer) { return playFor(c, prayer, fridayDhuhr() && Place.get(c).friday()); }
+
+    /** the same for a screen (R-1625): Friday by the place that is known already (Place.seen), the screensaver is not asked */
+    int playSeen(Context c, int prayer) { return playFor(c, prayer, prayer == PrayerTimes.DHUHR && fridayDhuhr() && Place.seen(c).friday()); }
+
+    private int playFor(Context c, int prayer, boolean friday) {
         String choice = prayerSound(prayer);
         int file = PrayerSound.fileId(choice);
         return PrayerSound.voice(choice, prayer, playVoiceFor(c, prayer == PrayerTimes.FAJR), OwnAdhan.exists(c), OwnAdhan.fajrExists(c), file > 0 && OwnAdhan.existsOf(c, FILE + file), friday);

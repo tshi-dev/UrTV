@@ -16,6 +16,8 @@ public class PrayerSoundActivity extends RowScreen {
         super.onCreate(state);
     }
 
+    @Override protected void onResume() { super.onResume(); Fresh.look(this, this::refresh); }
+
     @Override Page first() {
         return new Page() {
             @Override public String title() { return S.t("الأذان لكل صلاة"); }
@@ -43,7 +45,7 @@ public class PrayerSoundActivity extends RowScreen {
 
     /** what will sound at this prayer, in one look: its muezzin or file by name, or «صامت» (the adhan tab's row and this page's) */
     static String who(android.content.Context c, Prefs prefs, int prayer) {
-        int v = prefs.playFor(c, prayer);
+        int v = prefs.playSeen(c, prayer);
         return v == PrayerSound.SILENT ? S.t("صامت") : Adhan.name(c, v);
     }
 
@@ -68,7 +70,7 @@ public class PrayerSoundActivity extends RowScreen {
                 out.add(Row.of(S.t("مثل الأذان العام"), mark(has.isEmpty(), Adhan.name(general)), () -> set(prayer, "")).onLong(() -> hear(general)));
                 if (OwnAdhan.exists(PrayerSoundActivity.this)) out.add(Row.of(S.tv(OwnAdhanText.NAME), mark(has.equals("own"), ""), () -> set(prayer, "own")).onLong(() -> hear(Prefs.OWN)));
                 if (OwnAdhan.fajrExists(PrayerSoundActivity.this)) out.add(Row.of(S.tv(OwnAdhanText.NAME_FAJR), mark(has.equals("own_fajr"), ""), () -> set(prayer, "own_fajr")).onLong(() -> hear(Prefs.OWN_FAJR)));
-                if (!sa.urtv.home.GuestsNow.on(PrayerSoundActivity.this)) for (AudioStore.Item it : AudioStore.list(PrayerSoundActivity.this)) {   // a file of theirs for this prayer alone, short enough for an adhan
+                if (!sa.urtv.home.GuestsNow.on(PrayerSoundActivity.this)) for (AudioStore.Item it : AudioStore.seen(PrayerSoundActivity.this)) {   // a file of theirs for this prayer alone, short enough for an adhan
                     if (it.ms > OwnAdhanText.MAX_MS) continue;
                     final String c = "f" + it.id;
                     out.add(Row.of(it.name, mark(has.equals(c), S.t("من صوتياتي")), () -> set(prayer, c)).onLong(() -> hear(Prefs.FILE + it.id)));
