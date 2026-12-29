@@ -50,7 +50,7 @@ check("the alias goes from one place only, after the stock home was seen (R-1384
       and "RescueHome.DISARM" not in ms and "RescueHome.DISARM" not in eng[eng.index("Result migrateStockNoJournal()"):eng.index("// ---- 4.4: the Home key")])
 rs = text(ROOT / "optimize/restore.sh")
 check("the PC's restore (and reset, through it) disarms the alias only after the stock home was read back on the screen (R-1384)",
-      rs.index('echo "pm enable ${STOCK_LAUNCHER%%/*}"') < rs.index('jback "${STOCK_LAUNCHER%%/*}"') < rs.index('if [ "$back" = 0 ]; then\n    printf') < rs.index('"am broadcast --user 0 --include-stopped-packages -n sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver -a sa.urtv.rescue.HOME_OFF 2> /dev/null"'))
+      rs.index('echo "pm enable ${STOCK_LAUNCHER%%/*}"') < rs.index('jback "${STOCK_LAUNCHER%%/*}"') < rs.index('if [ "$back" = 0 ]; then\n    printf') < rs.index('"am broadcast -n sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver --user 0 --include-stopped-packages -a sa.urtv.rescue.HOME_OFF 2> /dev/null"'))
 recv = re.search(r'<receiver\s+android:name="sa\.urtv\.home\.setup\.RescueHomeReceiver"(.*?)</receiver>', man, re.S)
 rr = text(RESCUE / "java/sa/urtv/home/setup/RescueHomeReceiver.java")
 check("R-1477: the alias is turned on and off by the rescue itself, asked by the TV's shell alone (android.permission.DUMP), also when the rescue was never opened; no «pm» on one part of an app, which Android refuses its shell",
@@ -140,6 +140,17 @@ for how in ("stays", "silent"):
           got.get("A-" + how, "").startswith(f"A-{how} FAILED deadline=true switching=true alarm=true armed=") and " mark=true | FAILED pressed=0 | DONE deadline=false switching=false alarm=false armed=false pressed=0" in got["A-" + how], got.get("A-" + how))
 check("... the same for a home somebody chose in the middle of it", got.get("A-theirs0") == "A-theirs0 false asked=true home=true armed=true mark=true" and got.get("A-theirs1") == "A-theirs1 true asked=true home=true armed=false mark=false", (got.get("A-theirs0"), got.get("A-theirs1")))
 check("... no rescue app on the TV: nothing to put aside, the give-back is done", got.get("A-none") == "A-none true", got.get("A-none"))
+for who in ("press", "itself"):
+    check(f"R-1495 {who}: the TV's own home ends and is started again without end, in front at every look: not done, Home goes to the rescue's screen; a try of our own opens nothing; a press, once it works, ends it",
+          got.get("L-" + who) == f"L-{who} FAILED deadline=true switching=true alarm=true armed=true home=sa.urtv.rescue | FAILED did=0 | DONE deadline=false switching=false alarm=false armed=false home={STOCK}", got.get("L-" + who))
+check("... with the rescue's screen off nothing is given to it, and it is not called done either", got.get("L-unarmed", "").startswith(f"L-unarmed FAILED deadline=true switching=true alarm=true armed=false home={STOCK} | FAILED did=0 |"), got.get("L-unarmed"))
+check("R-1489: a home known by its package alone is opened by its component, where the TV names it", got.get("N-named") == "N-named true name=1 package=0" and got.get("N-unnamed") == "N-unnamed true name=0 package=1", (got.get("N-named"), got.get("N-unnamed")))
+fbo = fb[fb.index("private boolean openStock("):].split("\n    }\n")[0]
+check("R-1489: the rescue opens the TV's own home by its component too, never by its package alone (Android would take it for the home, and start one that crashes again without end)", ".setClassName(pkg, r.activityInfo.name)" in fbo and "setPackage(" not in fb)
+rac, plan = text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java"), text(SETUP / "RescuePlan.java")
+check("R-1495: the rescue's own restore: another process a moment later is no home that works, and Home goes to its own screen, turned on first",
+      0 < rac.index("adb.run(RescueHome.pid(p.home))") < rac.index("sleep(4000)") < rac.index("if (loops) opened = false;") < rac.index("COMPONENT_ENABLED_STATE_ENABLED") < rac.index("for (String c : RescuePlan.HOLD) adb.run(c);")
+      and "add-role-holder --user 0 android.app.role.HOME \" + RescueHome.PKG" in plan and "RescueHome.ALIAS" in plan)
 check("R-1488: Home was asked for ours and refused: the mark of the unseen home stays; it goes when ours is read back", got.get("G") == f"G REFUSED mark={STOCK} OURS mark=", got.get("G"))
 check("... it works: one press, seen twice, and the rescue goes", got.get("C-works", "").startswith("C-works DONE armed=false presses=1 home=true") and "armed=false" in got["C-works"].split(" undo ")[1], got.get("C-works"))
 print("FAILED" if failed else "all passed")

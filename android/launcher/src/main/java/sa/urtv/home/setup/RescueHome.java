@@ -17,7 +17,7 @@ final class RescueHome {
     static final String ALIAS = PKG + "/" + ALIAS_CLASS;
     /** R-1477: Android refuses its shell «pm enable» of one part of an app, so the rescue turns its own alias on and off: RescueHomeReceiver, which only the shell may call */
     static final String ON = PKG + ".HOME_ON", OFF = PKG + ".HOME_OFF";
-    private static final String TELL = "am broadcast --user 0 --include-stopped-packages -n " + PKG + "/sa.urtv.home.setup.RescueHomeReceiver -a ";
+    private static final String TELL = "am broadcast -n " + PKG + "/sa.urtv.home.setup.RescueHomeReceiver --user 0 --include-stopped-packages -a ";
     static final String ARM = TELL + ON + " 2> /dev/null";
     static final String DISARM = TELL + OFF + " 2> /dev/null";
     /** the TV's enabled homes, one component a line (disabled packages and components are left out by Android) */
@@ -44,6 +44,15 @@ final class RescueHome {
         if (homesText == null) return false;
         for (String l : homesText.replace("\r", "").split("\n")) if (l.trim().startsWith(PKG + "/")) return true;
         return false;
+    }
+
+    /** which process a home runs in; another one a moment later: it ended and was started again, though it stands in front at every look */
+    static String pid(String pkg) { return "pidof " + pkg; }
+
+    /** the home of this package as the HOMES answer names it, "" when it is not there */
+    static String component(String homesText, String pkg) {
+        if (homesText != null) for (String l : homesText.replace("\r", "").split("\n")) if (l.trim().startsWith(pkg + "/") && l.trim().matches("[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+")) return l.trim();
+        return "";
     }
 
     /** the packages of the HOMES answer */

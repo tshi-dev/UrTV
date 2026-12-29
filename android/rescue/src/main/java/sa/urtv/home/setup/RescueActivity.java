@@ -172,13 +172,20 @@ public class RescueActivity extends Activity {
             for (String c : p.commands) adb.run(c);
             Set<String> after = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
             // R-1384: seen on the screen, or nothing that keeps this TV safe is put away
-            boolean opened = false;
+            boolean opened = false, loops = false;
             for (int i = 0; i < 4 && !opened && !p.home.isEmpty(); i++) {
                 if (i > 0) adb.run("input keyevent KEYCODE_HOME");
                 android.os.SystemClock.sleep(2500);
                 if (!RescuePlan.opened(p.home, after, adb.run(RescuePlan.LOOK).output)) continue;
+                String pid = adb.run(RescueHome.pid(p.home)).output.trim();
                 android.os.SystemClock.sleep(4000);   // R-1461: a home that crashes shows itself for a moment: seen again, or it does not count
                 opened = RescuePlan.opened(p.home, after, adb.run(RescuePlan.LOOK).output);
+                loops = opened && !pid.equals(adb.run(RescueHome.pid(p.home)).output.trim());   // R-1495: in front at both looks, and it ended in between
+                if (loops) opened = false;
+            }
+            if (loops) {   // Android starts it again without end, and no other screen comes up: Home goes to this app's own screen
+                RescueHomeReceiver.set(this, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED);
+                for (String c : RescuePlan.HOLD) adb.run(c);
             }
             StringBuilder said = new StringBuilder(p.home.isEmpty() || opened ? "تم.\n" : "");
             int back = 0;

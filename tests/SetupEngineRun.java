@@ -54,9 +54,10 @@ public class SetupEngineRun {
         int wizardNets = 1, otherNets = 0;   // 4.3 A3: how many saved networks the wizard owns (when wizardOwnsWifi), and others'
         boolean rescueArmed, rescueRefuses, rescueOld, rescueStays, homesSilent;  // 4.4 (R7): the rescue app's fallback home (RescueHome), turned on by the rescue itself when adb asks (R-1477); a TV may refuse it. Old: an app from before the receiver; stays: the broadcast to turn it off is not delivered; silent: the TV does not list its homes
         String otherHomes = "";              // 4.3 A3: more lines of query-activities (another maker's home, a FallbackHome)
-        /** R-1461: the TV's own home is named by Android and does not work: "crashes" (never seen), "flashes" (seen for a moment after each press), "unsaid" (the TV says nothing about its screen); "" it works */
+        /** R-1461: the TV's own home is named by Android and does not work: "crashes" (never seen), "flashes" (seen for a moment after each press), "unsaid" (the TV says nothing about its screen), "loops" (in front at every look, and another process each time: R-1495); "" it works */
         String stockHow = "";
         boolean flashed;
+        int pids;
         String top;                 // what `am start` put in front (null: what Home shows)
         long dfTotal = 16777216, dfAvail = 12582912;
         final Set<String> stuck = new LinkedHashSet<>();   // a package the TV will not turn on again (factory_test)
@@ -283,7 +284,8 @@ public class SetupEngineRun {
                 for (int i = 0; i < otherNets; i++) w.append("  cname=android.uid.system\n");
                 return w.toString();
             }
-            if (c.startsWith("dumpsys activity") && !stockHow.isEmpty() && (top != null ? top : home()).startsWith(stockPkg + "/")) {
+            if (c.startsWith("pidof ")) return stockHow.equals("loops") && c.endsWith(" " + stockPkg) ? ++pids + "\n" : "812\n";
+            if (c.startsWith("dumpsys activity") && !stockHow.isEmpty() && !stockHow.equals("loops") && (top != null ? top : home()).startsWith(stockPkg + "/")) {
                 if (stockHow.equals("unsaid")) return "";
                 boolean seen = stockHow.equals("flashes") && !flashed;
                 flashed = true;
