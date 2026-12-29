@@ -189,11 +189,17 @@
   }
  },
  "itfai": {
-  "m": "n",
-  "s": "#B17352",
+  "m": "nhtsw",
+  "s": "#BA754A",
+  "standin": 1,
   "from": {
-   "n": "21dc3b7a1d05"
-  }
+   "n": "ad15c6dfcd38",
+   "h": "18068ec87d97",
+   "t": "ecc04bf789dd",
+   "s": "2e6e6eb0d9b0",
+   "w": "975d86e3dac4"
+  },
+  "u": "nhtsw"
  },
  "itfaiya": {
   "m": "n",
@@ -203,11 +209,17 @@
   }
  },
  "sayyad": {
-  "m": "n",
-  "s": "#D59A74",
+  "m": "nhtsw",
+  "s": "#9A6240",
+  "standin": 1,
   "from": {
-   "n": "706d6bd43fc9"
-  }
+   "n": "470a0a48396f",
+   "h": "304eaacd8ea7",
+   "t": "c1cf1f4c0305",
+   "s": "3946c39b28c8",
+   "w": "5b3709b0c4f9"
+  },
+  "u": "nhtsw"
  },
  "sayyada": {
   "m": "n",
