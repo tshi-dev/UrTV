@@ -8,7 +8,15 @@ What changed after the TVs of one-61, and why:
 - Android 11, 14: the maker's home was started again without end. Who starts it is read from the TV's log now (START lines with the asking app's number). The rescue may open it twice, no more.
   If Android itself still starts it without end, no app without adb can end that: said as INFO, and the way UrTV ends it over adb (HomeSwitch.loops) has to work: PASS or FAIL.
 - «Nobody is asked on Android 10 and later» is demanded with a home that never crashed (the first case). After a crash Android forgets the person's home (AppErrors, «clear the package preferred
-  activities»), so it may ask once: only said there."""
+  activities»), so it may ask once: only said there.
+
+What changed after one-62, and why:
+- Android 11 and 14, «crash»: the loop was started by OUR opening (MAIN + HOME makes a screen the home there, also when it is opened by its name; Android then keeps the screen of a home that
+  dies in its onCreate and starts its process again). Repaired in the app (R-1498), so a loop in this case is a FAIL now, no INFO any more.
+- Android's own loop has its own case («held»): the maker's crashing home holds Home itself. Whether Android loops there is INFO, that the app's commands (RescueHome.hold) end it is PASS or FAIL.
+- «works»: Android 11's and 14's own rule drops the chosen home when a new one is turned on beside it (PackageManagerService: «Result set changed, dropping preferred activity») and asks once.
+  Nothing without adb can answer for the person. So: asked once at most, and never again after the answer. (It said «nobody is asked», which no real Android does.)
+- The rescue's own number: Android 14 writes appId, not userId. It is asked of the package list now, and an unknown number still fails the step."""
 import os
 from factory import GOOGLE, HOMES
 from tvlib import *
@@ -69,7 +77,7 @@ def starts(lines):
 
 
 def number():
-    m = re.search(r"userId=(\d+)", out(f"dumpsys package {RESCUE}"))
+    m = re.search(rf"package:{re.escape(RESCUE)} uid:(\d+)", out(f"pm list packages -U {RESCUE}")) or re.search(r"\b(?:userId|appId)=(\d+)", out(f"dumpsys package {RESCUE}"))
     return m.group(1) if m else "?"
 
 
@@ -110,8 +118,34 @@ def works(name, strict):
     again = answer(DESK, 7)
     shot("31-" + name.split()[0])
     result(f"31 {name}: it stays in front and Home ends on it, the rescue stays on behind it",
-           "PASS" if seen is not None and stood is not None and a and top.startswith(MAKER) and front().startswith(MAKER) and not (strict and (asked or again)) else "FAIL",
+           "PASS" if seen is not None and stood is not None and a and top.startswith(MAKER) and front().startswith(MAKER) and not (strict and (asked > 1 or again)) else "FAIL",
            f"{why}; in front after {stood} s, then {top}, after Home {front()}; the rescue is on: {a}; Android asked which home: {asked}/{again}; started by {starts(since(at))}, the rescue is {number()}")
+
+
+def held():
+    """the maker's crashing home holds Home itself: whatever Android does with it, the app's own commands end it and the rescue is what the person sees"""
+    begin("crash")   # the rescue has its two tries again
+    out(f"pm disable-user --user 0 {MAKER}")
+    go_home()
+    time.sleep(3)
+    out(f"pm enable {MAKER}; cmd role add-role-holder --user 0 android.app.role.HOME {MAKER}; cmd package set-home-activity --user 0 '{DESK}'")
+    who = holder()
+    go_home()
+    time.sleep(10)
+    at = here()
+    time.sleep(15)
+    before, seen = crashes(since(at)), front()
+    result("31 held: what Android does with a crashing home that holds Home", "INFO", f"crashes in 15 s, nobody pressing anything: {before}; in front {seen}; {who}")
+    for c in (f"cmd role add-role-holder --user 0 android.app.role.HOME {RESCUE}", f"cmd package set-home-activity --user 0 '{ALIAS}'", f"am force-stop {MAKER}"):   # RescueHome.hold to the letter, then its Home key
+        out(c)
+    go_home()
+    time.sleep(15)   # the rescue's own two tries are over
+    at = here()
+    time.sleep(20)
+    still, top, on = crashes(since(at)), front(), not off()
+    shot("31-held-ended")
+    result("31 held: over adb Home goes to the rescue, the home is ended (not turned off), and nothing loops", "PASS" if still == 0 and top.startswith(RESCUE + "/") and on else "FAIL",
+           f"crashes in 20 s afterwards: {still}; in front {top}; the maker's home is on: {on}; {holder()}")
 
 
 def run():
@@ -154,24 +188,8 @@ def run():
         ours, ours_later = who.get(me, 0), later.get(me, 0)
         why = f"crashes {first}, then {more} in 30 s; started by {who}, then {later}, the rescue is {me}; in front {top}, then {last}; Android asked which home {asked} times; {holder()}"
         result(f"31 {habit}: the rescue stays on and opens the crashing home twice at most", "PASS" if a and armed() and first and me != "?" and ours <= 2 and ours_later == 0 else "FAIL", why)
-        if more <= 1:
-            result(f"31 {habit}: nothing loops, and the rescue is what the person sees", "PASS" if last.startswith(RESCUE + "/") and asked <= 4 else "FAIL", why)
-            continue
-        # Android's own loop: the rescue (no adb) cannot come in front of it. Over adb it has to end
-        result(f"31 {habit}: Android itself starts the crashing home without end", "INFO" if ours <= 2 and ours_later == 0 else "FAIL", why)
-        p1 = out(f"pidof {MAKER}").strip()
-        time.sleep(4)
-        p2 = out(f"pidof {MAKER}").strip()
-        for c in (f"cmd role add-role-holder --user 0 android.app.role.HOME {RESCUE}", f"cmd package set-home-activity --user 0 '{ALIAS}'"):   # HomeSwitch.loops to the letter
-            out(c)
-        go_home()
-        time.sleep(15)
-        at = here()
-        time.sleep(15)
-        still = crashes(since(at))
-        shot(f"31-{habit}-ended")
-        result(f"31 {habit}: over adb Home goes to the rescue, and the loop ends", "PASS" if p1 != p2 and still == 0 and front().startswith(RESCUE + "/") else "FAIL",
-               f"the look that finds it (the process): {p1!r} then {p2!r}; crashes in 15 s afterwards: {still}; in front {front()}; {holder()}")
+        result(f"31 {habit}: nothing loops, and the rescue is what the person sees", "PASS" if more <= 1 and last.startswith(RESCUE + "/") and asked <= 4 else "FAIL", why)
+    held()
     works("after-crashes, the TV's own home works again", False)
     out(TELL + "HOME_OFF")
     a = armed()
