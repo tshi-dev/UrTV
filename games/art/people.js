@@ -4,7 +4,7 @@
 export const PEOPLE = [
   { id: 'saad', n: 'سعد', en: 'Saad', b: '#A8342A', s: 1 },
   { id: 'noura', n: 'نورة', en: 'Noura', b: '#C27F1D', s: 1 },
-  { id: 'majed', n: 'ماجد', en: 'Majed', b: '#1F7A5C', s: 1 },
+  { id: 'majed', n: 'ماجد', en: 'Majed', b: '#22577A', s: 1 },
   { id: 'reem', n: 'ريم', en: 'Reem', b: '#2F6DB0', s: 1 },
   { id: 'fahd', n: 'فهد', en: 'Fahad', b: '#4B3A7A', s: 1 },
   { id: 'lama', n: 'لمى', en: 'Lama', b: '#C94F78', s: 1 },
@@ -16,7 +16,7 @@ export const PEOPLE = [
   { id: 'lulwa', n: 'لولوة', en: 'Lulwa', b: '#B8432E', s: 1 },
   { id: 'turki', n: 'تركي', en: 'Turki', b: '#26304D', s: 1 },
   { id: 'shouq', n: 'شوق', en: 'Shouq', b: '#C27F1D', s: 1 },
-  { id: 'khalid', n: 'خالد', en: 'Khalid', b: '#1F7A5C', s: 1 },
+  { id: 'khalid', n: 'خالد', en: 'Khalid', b: '#8A4B5E', s: 1 },
   { id: 'joud', n: 'جود', en: 'Joud', b: '#5AA9F0', s: 1 },
   { id: 'muhandis', n: 'المهندس', en: 'The engineer', b: '#D97B1E', s: 1 },
   { id: 'fannan', n: 'الفنان', en: 'The artist', b: '#2C8C86', s: 1 },
@@ -26,7 +26,7 @@ export const PEOPLE = [
   { id: 'itfai', n: 'الإطفائي', en: 'The firefighter', b: '#E0A21F', s: 1 },
   { id: 'sayyad', n: 'الصياد', en: 'The fisherman', b: '#1C8077', s: 1 },
   { id: 'mikaniki', n: 'الميكانيكي', en: 'The mechanic', b: '#55585E', s: 1 },
-  { id: 'hakam', n: 'الحكم', en: 'The referee', b: '#1F7A5C', s: 1 },
+  { id: 'hakam', n: 'الحكم', en: 'The referee', b: '#3B5BA5', s: 1 },
   { id: 'mandoob', n: 'المندوب', en: 'The courier', b: '#C94F78', s: 1 },
   { id: 'muallima', n: 'المعلمة', en: 'The teacher', b: '#6A4AA8', s: 1 },
   { id: 'raida', n: 'رائدة الفضاء', en: 'The astronaut', b: '#17243F', s: 1 },
@@ -40,7 +40,7 @@ export const PEOPLE = [
   { id: 'sara', n: 'سارة', en: 'Sara', b: '#7FB0C9', s: 1 },
   { id: 'saqr', n: 'الصقر', en: 'The falcon', b: '#C98A5C' },
   { id: 'jamal', n: 'الجمل', en: 'The camel', b: '#5AA9F0' },
-  { id: 'qattu', n: 'القطو', en: 'The cat', b: '#7BD88F' },
+  { id: 'qattu', n: 'القطو', en: 'The cat', b: '#8E7CC3' },
   { id: 'computer', n: 'الكمبيوتر', en: 'The computer', b: '#55585E' },
 ];
 /** the skin tones a phone can choose, light to dark (GamePeople.TONES counts them) */
