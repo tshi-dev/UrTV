@@ -19,7 +19,7 @@ def read(p): return Path(p).read_text(encoding="utf-8")
 if not shutil.which("javac"):
     print("SKIP: no javac"); sys.exit(1)
 with tempfile.TemporaryDirectory() as tmp:
-    srcs = [HOME / "PairGuard.java", HOME / "PairCommandShapes.java", HOME / "setup/IdleSetRule.java", ROOT / "tests/PairGuardRun.java"]
+    srcs = [HOME / "PairGuard.java", HOME / "PairCommandShapes.java", HOME / "setup/IdleSetRule.java", HOME / "setup/TvCleanCmds.java", ROOT / "tests/PairGuardRun.java"]
     r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, srcs)], capture_output=True, text=True)
     check("PairGuard and the shape list compile on a plain JVM (no Android in them)", r.returncode == 0, r.stderr[-600:])
     if r.returncode == 0:
@@ -29,6 +29,7 @@ with tempfile.TemporaryDirectory() as tmp:
             "caller_unread_cert": "false", "caller_none": "false",
             "cmd_known": "true", "cmd_known_other_pkg": "true", "cmd_install": "true",
             "cmd_trim": "true", "cmd_trim_other": "false",   # «optimize» on a TV short of room: exactly this one
+            "cmd_kill": "true", "cmd_kill_other": "false",   # R-1543: «تنظيف التلفزيون» closes one app by its name, and nothing wider
             "cmd_services": "true", "cmd_services_injected": "false",   # R-1021: one of the person's own services beside ours was refused, and the whole setup ended there
             "cmd_unknown": "false", "cmd_injected": "false", "cmd_subst": "false", "cmd_newline": "false", "cmd_null": "false",
             "shape": "pm disable-user --user N P|for p in P+; do x; done",

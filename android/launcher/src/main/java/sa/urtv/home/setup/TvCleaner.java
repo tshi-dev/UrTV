@@ -1,0 +1,176 @@
+package sa.urtv.home.setup;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.net.Uri;
+import android.provider.Settings;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import sa.urtv.home.CacheSweep;
+import sa.urtv.home.S;
+
+/**
+ * «تنظيف التلفزيون» on this TV: {@link TvClean} over the setup's own line (SetupSession), for the page (TvCleanActivity), the home's button (TvCleanPill) and the setup (SetupClean).
+ * One cleaning at a time, never while the setup runs or the remote is being tried. Every call here waits for the TV: never on a screen's thread.
+ */
+public final class TvCleaner {
+    private TvCleaner() { }
+
+    /** how long the TV's own question («السماح بتصحيح USB») may wait for its answer; only after the person pressed something */
+    private static final int ASK_MS = 60_000;
+
+    // ---------------------------------------------------------------- what is kept: off until chosen (R-1544)
+
+    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("tv_clean", Context.MODE_PRIVATE); }
+    /** the home's button «تنظيف» */
+    public static boolean pill(Context c) { return prefs(c).getBoolean("pill", false); }
+    public static void setPill(Context c, boolean on) { prefs(c).edit().putBoolean("pill", on).apply(); }
+    /** the person read what the home's button does and said yes */
+    public static boolean asked(Context c) { return prefs(c).getBoolean("asked", false); }
+    public static void setAsked(Context c) { prefs(c).edit().putBoolean("asked", true).apply(); }
+    /** when the temporary files of every app were last cleared here; 0: never */
+    public static long last(Context c) { return prefs(c).getLong("last", 0); }
+
+    // ---------------------------------------------------------------- the apps
+
+    /** the apps with an icon, on the TV's home or a phone's: the only ones that may be closed */
+    static Collection<String> apps(Context c) {
+        Set<String> p = new LinkedHashSet<>();
+        PackageManager pm = c.getPackageManager();
+        for (String cat : new String[] {Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
+            try { for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(cat), 0)) if (r.activityInfo != null) p.add(r.activityInfo.packageName); }
+            catch (RuntimeException ignored) { }   // a list too long for one answer: what came before it
+        }
+        return p;
+    }
+
+    /** the names in use that no list of ours knows: the keyboard, the services of the accessibility list (a key mapper is a remote too), the homes */
+    static Collection<String> inUse(Context c) {
+        Set<String> p = new LinkedHashSet<>();
+        for (String k : new String[] {Settings.Secure.DEFAULT_INPUT_METHOD, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES}) {
+            try {
+                String v = Settings.Secure.getString(c.getContentResolver(), k);
+                if (v != null) for (String s : v.split(":")) p.add(s.indexOf('/') > 0 ? s.substring(0, s.indexOf('/')) : s);
+            } catch (RuntimeException ignored) { }
+        }
+        try { for (ResolveInfo r : c.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)) if (r.activityInfo != null) p.add(r.activityInfo.packageName); }
+        catch (RuntimeException ignored) { }
+        return p;
+    }
+
+    // ---------------------------------------------------------------- the line to the TV
+
+    /** debugging is on (the TV's own setting), or this TV was paired through the add-on: without either there is no line, and the page has its other state */
+    public static boolean line(Context c) {
+        try { if (Settings.Global.getInt(c.getContentResolver(), Settings.Global.ADB_ENABLED, 0) == 1) return true; } catch (RuntimeException ignored) { }
+        return PairRoute.paired(c);
+    }
+
+    private interface Job { void run(SetupSession s, TvClean t) throws IOException; }
+
+    private static final AtomicBoolean BUSY = new AtomicBoolean();
+
+    /** runs {@code job}; "" when it ran, else why not, in the person's words. {@code ask}: the TV may ask «السماح» (the person is there) */
+    private static String with(Context c, boolean ask, Job job) {
+        if (SetupRunner.get().running() || new FileStore(c).trust().state == HomeTrust.State.TRIAL) return S.t("إعداد تلفزيوني شغّال الحين. جرّب بعد ما يخلص.");
+        if (!BUSY.compareAndSet(false, true)) return S.t("لحظات، ننظّف الحين.");
+        try (SetupSession s = open(c, ask)) {
+            job.run(s, new TvClean(s::run));
+            return "";
+        } catch (IOException | RuntimeException e) {
+            android.util.Log.i("UrTVClean", "no line: " + e.getClass().getSimpleName());
+            if ("not_allowed".equals(e.getMessage())) return S.t("حدّث إضافات تلفزيونك، وجرّب مرة ثانية");
+            return S.t("ما قدرنا نوصل للتلفزيون. تأكد أن تصحيح USB شغّال وجرّب مرة ثانية.");
+        } finally {
+            BUSY.set(false);
+        }
+    }
+
+    private static SetupSession open(final Context c, boolean ask) throws IOException {
+        try {
+            return SetupSession.openAny(c, ask ? ASK_MS : 0, new AdbClient.Approval() { @Override public void waiting() { SaverHold.begin(c); } }, l -> { });
+        } finally {
+            SaverHold.end();
+        }
+    }
+
+    // ---------------------------------------------------------------- what the screens ask for
+
+    /** the page's numbers; every one of them -1 (or null) when the TV did not say */
+    public static final class Look {
+        public List<String> open, off;
+        public int back;
+        /** why the TV did not say, "" when it did */
+        public String sorry = "";
+    }
+
+    public static Look look(Context c, boolean ask) {
+        final Look l = new Look();
+        final Collection<String> apps = apps(c), use = inUse(c);
+        l.sorry = with(c, ask, (s, t) -> {
+            TvClean.Extra x = t.extra(new FileStore(c));
+            if (x != null) { l.off = x.off; l.back = x.back; }
+            l.open = t.open(apps, use);
+        });
+        return l;
+    }
+
+    /** what was done, only as far as it was read */
+    public static final class Done {
+        public boolean trimmed;
+        /** bytes; -1: the TV did not say */
+        public long before = -1, after = -1;
+        public int closed = -1;
+        /** "" or what the person should know: the line broke, the add-on is old */
+        public String sorry = "";
+        public boolean freed() { return before >= 0 && after - before >= 1024 * 1024; }
+    }
+
+    /** {@code trim}: the temporary files of every app; {@code chosen}: the apps to close, null for every open one, an empty list for none */
+    public static Done clean(Context c, boolean trim, List<String> chosen) {
+        final Done d = new Done();
+        final Collection<String> apps = apps(c), use = inUse(c);
+        String no = with(c, true, (s, t) -> {
+            TvClean.Result r = trim && chosen != null && chosen.isEmpty() ? t.trim() : t.clean(trim, chosen, apps, use);
+            d.trimmed = r.trimmed;
+            d.before = r.before < 0 ? -1 : r.before * 1024;
+            d.after = r.after < 0 ? -1 : r.after * 1024;
+            d.closed = r.closed;
+            if (r.end == TvClean.End.OLD_ADDON) d.sorry = S.t("حدّث إضافات تلفزيونك، وجرّب مرة ثانية");
+            if (r.end == TvClean.End.CUT) d.sorry = S.t("انقطع الاتصال بالتلفزيون في النص. جرّب مرة ثانية.");
+        });
+        if (!no.isEmpty()) d.sorry = no;
+        if (d.trimmed) prefs(c).edit().putLong("last", System.currentTimeMillis()).apply();
+        return d;
+    }
+
+    /** turns these on again: {the refused ones}, or null and {@code sorry} in {@code why[0]} */
+    public static List<String> turnOn(Context c, List<String> which, String[] why) {
+        final List<String> left = new ArrayList<>();
+        why[0] = with(c, true, (s, t) -> left.addAll(t.turnOn(new FileStore(c), which)));
+        return why[0].isEmpty() ? left : null;
+    }
+
+    /** what the setup turned off, from our own list (no line needed; the TV may have turned some on since) */
+    public static int written(Context c) { return SetupEngine.turnedOff(new FileStore(c)).size(); }
+
+    /** without a line: our own two apps' temporary files (CacheSweep), as the settings' row does. The bytes freed */
+    public static long ours(Context c) {
+        long n = CacheSweep.clear(c.getCacheDir());
+        try {
+            android.os.Bundle b = c.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "clear_cache", null, null);
+            if (b != null) n += Math.max(0, b.getLong("bytes", 0));
+        } catch (RuntimeException ignored) { }   // no screensaver on this TV, or an older one
+        return n;
+    }
+}

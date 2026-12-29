@@ -56,6 +56,7 @@ public class SetupActivity extends Activity {
     private boolean running;     // a run is shown as going (this screen's thread only)
     private boolean extras = true;
     /** 4.3 «تطبيقات مقترحة»: the ticked boxes (SuggestedApps ids), SmartTube and TV Bro at first as before */
+    private boolean cleanToo;   // 4.6 «نظّف تلفزيونك مرة وحدة»: empty until the person ticks it
     private final List<String> picks = new java.util.ArrayList<>(sa.urtv.home.SuggestedApps.defaults(android.os.Build.VERSION.SDK_INT));
     private String mode = "";
     private SetupProgressView progress;                                // design/43: the phases and the main area of the progress and done screens
@@ -113,6 +114,7 @@ public class SetupActivity extends Activity {
         words.addView(foot, right(0));
         FrameLayout frame = page.page;
         setContentView(frame);
+        if (b != null) cleanToo = b.getBoolean("clean");
         if (b != null && b.containsKey("picks")) { picks.clear(); picks.addAll(b.getStringArrayList("picks")); }   // the same page made again (the language, a remote that connects): the person's own ticks (R-626)
         if (b != null && b.containsKey("agreed")) { boxShown = true; agreed = b.getBoolean("agreed"); }
         show();
@@ -139,6 +141,7 @@ public class SetupActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle b) {
         super.onSaveInstanceState(b);
         b.putStringArrayList("picks", new ArrayList<>(picks));
+        b.putBoolean("clean", cleanToo);
         if (boxShown) b.putBoolean("agreed", agreed);
     }
 
@@ -219,7 +222,7 @@ public class SetupActivity extends Activity {
 
     private void buildStart(SetupRunner r) {
         String row = getIntent().getStringExtra("row");   // R-839: opened from a row of the settings, it has that row's name; the first time, its welcome
-        hero("إعداد تلفزيوني".equals(row) ? S.t("إعداد تلفزيوني") : "خلّ UrTV هي الشاشة الرئيسية".equals(row) ? S.t("خلّ UrTV هي الشاشة الرئيسية") : S.t("خلّنا نجهّز تلفزيونك"), S.t("دقايق قليلة، وتلفزيونك يصير أحلى وأسرع."));
+        hero("إعداد تلفزيوني".equals(row) ? S.t("إعداد تلفزيوني") : "خلّ UrTV هي الشاشة الرئيسية".equals(row) ? S.t("خلّ UrTV هي الشاشة الرئيسية") : S.t("خلّنا نجهّز تلفزيونك"), S.t("دقايق قليلة، وشاشتك الجديدة جاهزة."));
         TextView lang = langToggle();
         head.addView(lang, new LinearLayout.LayoutParams(-2, -2));
         FileStore files = new FileStore(this);
@@ -369,6 +372,7 @@ public class SetupActivity extends Activity {
         LinearLayout side = SideCol.fresh(page);
         // 4.3: a box per suggested app the setup can install (OK ticks or unticks it); one already on the TV says so and is left
         side.addView(text(S.t("تبي معها؟"), 17, "Medium", TEXT), right(dp(8)));
+        if (!p.stays) side.addView(cleanBox(), right(dp(8)));   // it runs behind the remote's trial: where the TV keeps its own home there is none, and the settings' row does the same
         final TextView summary = text("", 14, "Regular", DIM);
         final java.util.Set<String> haveIds = new java.util.HashSet<>(p.have);
         for (final sa.urtv.home.SuggestedApps.App a : sa.urtv.home.SuggestedApps.forSetup(android.os.Build.VERSION.SDK_INT)) {
@@ -401,7 +405,7 @@ public class SetupActivity extends Activity {
         rescueFirst(side);   // 4.4: the way back with no computer, before anything is changed
         LinearLayout both = row();
         final TextView begin = button(S.t("ابدأ"));
-        begin.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { SetupRunner.get().confirm(new java.util.ArrayList<>(picks)); } });
+        begin.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { SetupRunner.get().alsoClean(cleanToo); SetupRunner.get().confirm(new java.util.ArrayList<>(picks)); } });
         both.addView(begin, share(2, 0));
         TextView no = button(S.t("إلغاء"));
         no.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { SetupRunner.get().cancel(); } });
@@ -409,6 +413,22 @@ public class SetupActivity extends Activity {
         SideCol.foot(side, both);
         page.focusFirst(begin);
         say("", GOLD);
+    }
+
+    /** 4.6 (R-1544): clean the TV once at the end of the setup (SetupClean); the same row as the apps under it, empty until the person ticks it */
+    private View cleanBox() {
+        final TextView row = button("");
+        row.setText(two(S.t("نظّف تلفزيونك مرة وحدة"), S.t("نمسح الملفات المؤقتة ونسكّر التطبيقات المفتوحة. تسجيل دخولك يبقى.")));
+        row.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
+        row.setContentDescription(S.t("نظّف تلفزيونك مرة وحدة") + ". " + S.t("نمسح الملفات المؤقتة ونسكّر التطبيقات المفتوحة. تسجيل دخولك يبقى."));
+        row.setCompoundDrawablePadding(dp(16));
+        final Runnable paint = new Runnable() { public void run() {
+            row.setCompoundDrawablesRelativeWithIntrinsicBounds(new TickBox(cleanToo, look.accent, look.sub, look.light ? 0xFFFFFFFF : 0xFF14161A), null, null, null);
+            if (android.os.Build.VERSION.SDK_INT >= 30) row.setStateDescription(cleanToo ? S.t("معلّم") : S.t("غير معلّم"));
+        } };
+        paint.run();
+        row.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { cleanToo = !cleanToo; paint.run(); } });
+        return row;
     }
 
     /** «نوقف ٦ تطبيقات ما تحتاجها», the count said as Arabic says it */
@@ -755,7 +775,7 @@ public class SetupActivity extends Activity {
         S.n("أذونات تلفزيونك"),
         S.n("القائمة الآمنة"),
         S.n("قائمة المجتمع"),
-        S.n("تسريع التلفزيون"),
+        S.n("ضبط الحركات ومتجر Play"),
         S.n("تثبيت شاشة التوقف"),
         S.n("حفظ وضعك"), S.n("شاشة التوقف"), S.n("تخفيف التلفزيون"), S.n("جاهز"),   // the words of the progress screen's bar
         S.n("شاومي"), S.n("سوني"), S.n("سكاي ورث"),   // DevWay: the makers and the ways
@@ -777,7 +797,8 @@ public class SetupActivity extends Activity {
         S.n("نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."),
         S.n("نطابق قائمة المجتمع لطراز تلفزيونك إذا لقيناها، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها."),
         S.n("بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما خلصت التجربة نرجعها كلها وحدنا."),
-        S.n("نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية."),
+        S.n("نخلي الحركات أقصر، ومتجر Play لا يعمل في الخلفية."),
+        S.n("نظّفنا التلفزيون: مسحنا الملفات المؤقتة وسكّرنا التطبيقات المفتوحة."), S.n("مسحنا الملفات المؤقتة."), S.n("ما نظّفنا التلفزيون الحين. تقدر تنظّفه متى ما بغيت من الإعدادات."),   // SetupClean
         S.n("نحدّث شاشة التوقف إذا فيه نسخة أحدث، ونفعّلها."),
         S.n("نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها."),
         S.n("نسمح لتطبيقاتنا بالعمل عند تشغيل التلفزيون (الأذان ووقت المشاهدة بعد إعادة التشغيل)."),

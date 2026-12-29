@@ -44,6 +44,7 @@ import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.TextView;
 import android.widget.Toast;
+import sa.urtv.home.setup.TvCleaner;
 import sa.urtv.home.tilawah.NowPlaying;
 
 import java.text.SimpleDateFormat;
@@ -179,6 +180,8 @@ public class MainActivity extends Activity {
     private Pill marketsPill, matchesPill, phonePill, updatePill;   // «تحديث»: an update is worth opening the update screen for (UpdateNotice)   // «الجوال» (C14): the phone remote's page
     private ImageView netIcon;   // C15: the connection in the top row (Wi-Fi, none)   // «الأسواق» and «المباريات»: they take the look like the others («رملي»: they stayed grey, step 28)
     private Pill kidsExitPill;   // 4.4 beta 3 (a user: kids mode had no way out he could see): in the row in centerPill's place while kids mode is on
+    private Pill cleanPill;   // 4.6 «تنظيف» (TvCleanPill): off until the person turns it on in «تنظيف التلفزيون»
+    private TvCleanPill cleaner;
     private Pill centerPill;   // «مركز التحكم»: gold while the sleep timer runs; in the row except in kids mode (applyCenterPill)
     private ControlCenter control;   // the panel it opens
     private TextView adhanBar;
@@ -507,6 +510,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         shown = false;
+        if (cleaner != null) cleaner.hide();
         if (backLayer != null) backLayer.left();
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
         away = true;
@@ -1835,6 +1839,9 @@ public class MainActivity extends Activity {
             if (cleanShown) openOurSettings(false);   // «الوضع البسيط»: the one button that stays is the settings
             else guarded(ParentalPolicy.PILL_CENTER, null, ControlText.NAME, () -> control.open(v));
         });
+        cleaner = new TvCleanPill(this);
+        cleanPill = pill(S.t("تنظيف"), R.drawable.ic_clean);
+        cleanPill.setOnClickListener(v -> guarded(ParentalPolicy.OUR_SETTINGS, null, S.t("تنظيف التلفزيون"), cleaner::press));
         // 4.4 beta 3: kids mode shows its way out where the control centre was: «الرقابة الأبوية» (it asks the PIN when one is set)
         kidsExitPill = pill(S.t("الخروج من وضع الأطفال"), R.drawable.ic_lock);
         kidsExitPill.setOnClickListener(v -> openParental());
@@ -2151,6 +2158,21 @@ public class MainActivity extends Activity {
     /** Kids mode has no «مركز التحكم»: neither its pill nor its panel (the other pills' functions stay behind their locks, outside kids mode). */
     private boolean centerWanted() { return !Parental.state(this).kids && !hiddenQuick.contains("center"); }
 
+    /** 4.6 «تنظيف»: only when the person turned it on, never for children or guests, nor in «الوضع البسيط» */
+    private boolean cleanPillWanted() { return TvCleaner.pill(this) && !Parental.state(this).kids && guests == null && !cleanShown; }
+
+    /** where the line of «تنظيف» stands: over the cards of the row (it hides them whole while it shows), else a strip right above the favourites. In the window's px */
+    android.graphics.RectF cardsPlace() {
+        float w = getResources().getDisplayMetrics().widthPixels, h = getResources().getDisplayMetrics().heightPixels;
+        android.graphics.RectF r = new android.graphics.RectF();
+        int[] at = new int[2];
+        if (homeCard != null && homeCard.inRow()) for (View v : homeCard.targets()) if (v.getWidth() > 0 && v.isShown()) { v.getLocationInWindow(at); r.union(at[0], at[1], at[0] + v.getWidth(), at[1] + v.getHeight()); }
+        if (r.width() > w * 0.6f && r.height() < h * 0.4f && r.top > h * 0.2f) return r;
+        float low = h * 0.77f;
+        if (dockRow != null && dockRow.getHeight() > 0) { View tray = dockRow.getParent() instanceof View ? (View) dockRow.getParent() : dockRow; tray.getLocationInWindow(at); if (at[1] > h * 0.4f && at[1] < h * 0.9f) low = at[1] - h * 0.026f; }
+        return new android.graphics.RectF(w * 0.0974f, low - h * 0.117f, w * 0.9026f, low);
+    }
+
     /** the quick buttons hidden in the settings (#52), read with the minute tick */
     private final java.util.Set<String> hiddenQuick = new java.util.HashSet<>();
 
@@ -2164,7 +2186,7 @@ public class MainActivity extends Activity {
         boolean want = centerWanted(), has = centerPill.getParent() == pillRow;
         if (want == has) return;
         if (want) {
-            int at = quickIndex(marketsPill, matchesPill, phonePill, updatePill, tilawahPill);   // before «الأسواق» and «المباريات» (and «تلاوة وأذان»): where it always was
+            int at = quickIndex(cleanPill, marketsPill, matchesPill, phonePill, updatePill, tilawahPill);   // before «الأسواق» and «المباريات» (and «تلاوة وأذان»): where it always was
             pills.add(at, centerPill);
             pillRow.addView(centerPill, at + 1, sideLlp(-2, dp(Pill.HEIGHT), 0, 0, dp(Pill.GAP), 0));   // child 0 is «يُتلى الآن»
         } else {
@@ -7223,7 +7245,7 @@ public class MainActivity extends Activity {
         applyLook(Look.light(cfg.appearance(), dayBySun(cfg), h * 60 + now.get(Calendar.MINUTE)));
         GlassStyle.Look glassNow = ownLight() ? GlassStyle.of(lookNow, true) : homeGlass();   // «كنبة» in light: dark marks on its light button
         glassNow = nightGlass(glassNow);
-        for (Pill p : new Pill[] {inputsPill, tasksPill, tilawahPill, centerPill, marketsPill, matchesPill, searchPill, phonePill, updatePill, bellPill}) if (p != null) p.look(glassNow);   // «رملي»: its own buttons
+        for (Pill p : new Pill[] {inputsPill, tasksPill, tilawahPill, centerPill, cleanPill, marketsPill, matchesPill, searchPill, phonePill, updatePill, bellPill}) if (p != null) p.look(glassNow);   // «رملي»: its own buttons
         if (pillBar != null) pillBar.look(GlassStyle.material(glassNow, lookNow, GlassStyle.QUICK));
         for (View v : pills) if (v instanceof Pill) ((Pill) v).look(glassNow);   // and every pill of the row, whatever else is added to it: six buttons, one style (step 28: two stayed grey circles)
         boolean h24 = cfg.clock24();   // «ساعة ٢٤»: off (12-hour with the ص or م) unless the owner turned it on
@@ -7346,6 +7368,7 @@ public class MainActivity extends Activity {
         UpdateNotice.checkIfDue(getApplicationContext(), () -> runOnUiThread(() -> { applyQuickPill(updatePill, !Parental.state(this).kids && guests == null && UpdateNotice.wanted(this), tilawahPill); if (resumed) updateHomeNudge(false); }));   // 4.4: the card too, as soon as a newer build is known
         updateNetIcon();
         applyCenterPill();   // kids mode may have been turned on or off, or the button hidden
+        applyQuickPill(cleanPill, cleanPillWanted(), marketsPill, matchesPill, searchPill, phonePill, updatePill, tilawahPill);
         sa.urtv.home.tilawah.AdhanSync.onConfig(this, cfg.placeFragment(), cfg.placeTicket());   // «تعديل وقت الصلاة» changed on the TV: the alarm follows
         updateSleepPill();
         if (iftar != null) iftar.tick(cfg);   // 4.5 «رمضان في البيت»

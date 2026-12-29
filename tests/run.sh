@@ -813,3 +813,4 @@ node tests/sit_size.test.mjs   # 4.4 «مكان جلوسك» on the page: every 
 python3 tests/calm_icon_test.py   # 4.4 «ألوان الأيقونات»: each app's own mark in one calm colour, off until chosen, a person's own picture never touched
 python3 tests/liquid_glass_test.py   # R-1420..R-1423 «زجاج البطاقات»: the three levels of the cards' glass, read over any photo, made once, one setting for every look
 python3 tests/card_glass_test.py   # R-1387 R-1388: the glass reads its photo once, on its own worker, and trimming lets the picture go
+python3 tests/tv_clean_test.py   # R-1540..R-1545 «تنظيف التلفزيون»: only what was read is said, what is never closed, off until chosen, no promise of speed

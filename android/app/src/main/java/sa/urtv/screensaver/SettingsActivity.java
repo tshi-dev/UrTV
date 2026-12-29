@@ -1174,6 +1174,8 @@ public class SettingsActivity extends Activity {
         // the first screen's last button (SettingsHub.SEARCH): type a word, pick the row, land on it in its section
         row("بحث في الإعدادات", "اكتب كلمة، مثل: صوت، لون، مدينة", R.drawable.ic_search, new Runnable() { public void run() { searchSettings(); } });
         // 4.3.3 «مسح الملفات المؤقتة»: the two apps' caches only (CacheSweep): never the settings, your photos, the packs or the adhan's sounds
+        // 4.6 «تنظيف التلفزيون»: the home's own page (every app's temporary files, the open apps, the ones the setup turned off, the home's button); it asks for the PIN itself
+        row("تنظيف التلفزيون", "يفضّي مساحة ويسكّر التطبيقات المفتوحة", R.drawable.ic_sync, new Runnable() { public void run() { openHomePage("TvCleanActivity"); } });
         row("مسح الملفات المؤقتة", "الصور والبيانات المؤقتة للتطبيقين؛ الإعدادات وصورك والحزم تبقى", R.drawable.ic_sync,
             new Runnable() { public void run() { clearCaches(); } });
         row("أرسل تقرير", "رمز QR يفتح صفحة الإرسال في جوالك", R.drawable.ic_settings,
@@ -3578,7 +3580,7 @@ public class SettingsActivity extends Activity {
 
     /** «أرسل تقرير»: the home's report screen (a QR code to docs/share with a few lines, nothing personal; ReportActivity). */
     /** this app's caches: its cache folder and the hosted photos kept for the screensaver (PhotoCache); the person's own photos (Own) and the packs (PackStore) are elsewhere */
-    private java.io.File[] ownCaches() { return new java.io.File[] {getCacheDir(), new java.io.File(getFilesDir(), "photos")}; }
+    static java.io.File[] ownCaches(android.content.Context c) { return new java.io.File[] {c.getCacheDir(), new java.io.File(c.getFilesDir(), "photos")}; }
 
     /** the home's cache folder, through its provider (same key): its size, or the sweep; -1 when the home cannot say (not installed, or older) */
     private long homeCache(String method) {
@@ -3593,7 +3595,7 @@ public class SettingsActivity extends Activity {
     /** «مسح الملفات المؤقتة»: says how much the two apps' caches hold, asks, then clears them and says what was freed. The sizes are read off the UI thread. */
     private void clearCaches() {
         new Thread(() -> {
-            final long mine = CacheSweep.size(ownCaches()), home = homeCache("cache_size");
+            final long mine = CacheSweep.size(ownCaches(this)), home = homeCache("cache_size");
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 final long all = mine + Math.max(0, home);
@@ -3604,7 +3606,7 @@ public class SettingsActivity extends Activity {
                 new Dlg(this).setIcon(R.drawable.ic_trash).setTitle("مسح الملفات المؤقتة")
                     .setMessage(conv("بنمسح " + megabytes(all) + " ميغابايت من الصور والبيانات المؤقتة، وتنزل من جديد وقت الحاجة. الإعدادات وصورك وحزم الصور والمشاهد وصوت الأذان تبقى."))
                     .setPositiveButton("امسح", (d, w) -> new Thread(() -> {
-                        final long freed = CacheSweep.clear(ownCaches()) + Math.max(0, homeCache("clear_cache"));
+                        final long freed = CacheSweep.clear(ownCaches(this)) + Math.max(0, homeCache("clear_cache"));
                         runOnUiThread(() -> { if (!isFinishing()) new Dlg(this).setIcon(R.drawable.ic_trash).setTitle("مسح الملفات المؤقتة").setMessage(conv("تم مسح " + megabytes(freed) + " ميغابايت.")).setPositiveButton("تم", null).show(); });
                     }).start())
                     .setNegativeButton("إلغاء", null)
