@@ -46,7 +46,9 @@ function findSkin(d, a, N, hands, fix, warn, calm) {
   const top = Object.values(n).sort((p, q) => q[0] - p[0])[0]; if (!top || top[0] < 200) { warn.push('no skin found in the face'); return null; }
   const base = [1, 2, 3].map(k => top[k] / top[0]), hue = (R, G, B) => { const M = Math.max(R, G, B), m = Math.min(R, G, B); return M === m ? -99 : M === R ? 60 * (G - B) / (M - m) : 180; }, sat = (R, G, B) => { const M = Math.max(R, G, B); return M ? (M - Math.min(R, G, B)) / M : 0; };
   const h0 = hue(...base), s0 = sat(...base), like = new Uint8Array(N * N), at = (x, y) => (y * N | 0) * N + (x * N | 0);
-  for (let i = 0; i < N * N; i++) { const R = d[4 * i], G = d[4 * i + 1], B = d[4 * i + 2]; if (a[i] > .5 && Math.max(R, G, B) > base[0] * .5 && Math.abs(hue(R, G, B) - h0) < 14 && sat(R, G, B) > s0 * .55 && sat(R, G, B) < s0 * 1.42) like[i] = 1; }
+  for (let i = 0; i < N * N; i++) { const R = d[4 * i], G = d[4 * i + 1], B = d[4 * i + 2]; if (a[i] > .5 && Math.max(R, G, B) > base[0] * .5 && Math.abs(hue(R, G, B) - h0) < (fix.lips ? 26 : 14) && sat(R, G, B) > s0 * .55 && sat(R, G, B) < s0 * (fix.lips ? 2.2 : 1.42)) like[i] = 1; }
+  // cloth in the skin's own colour that touches the face (a beige scarf): fix.face is a line around face and neck, no skin outside it
+  if (fix.face) { const f = fix.face; for (let i = 0; i < N * N; i++) { if (!like[i]) continue; const x = (i % N) / N, y = (i / N | 0) / N; let on = false; for (let k = 0, j = f.length - 1; k < f.length; j = k++) if ((f[k][1] > y) !== (f[j][1] > y) && x < (f[j][0] - f[k][0]) * (y - f[k][1]) / (f[j][1] - f[k][1]) + f[k][0]) on = !on; if (!on) like[i] = 0; } }
   const { mark, all } = pieces(like, N), near = (x, y) => { for (let r = 0; r < 14; r++) for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) { const k = mark[at(x, y) + v * N + u]; if (k) return k; } return 0; };
   const hand = new Set(hands.map(([x, y]) => near(x, y))), cloth = new Set((fix.cloth || []).map(([x, y]) => near(x, y))), keep = new Uint8Array(N * N); let count = 0, wide = [N, 0]; const other = [];
   if (hand.has(0)) warn.push('a hand not found: its point in hands.json lies on no skin');

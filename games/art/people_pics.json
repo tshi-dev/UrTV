@@ -47,87 +47,52 @@
   }
  },
  "lama": {
-  "m": "nhtsw",
-  "s": "#EDC09B",
-  "standin": 1,
+  "m": "n",
+  "s": "#E6AC85",
   "from": {
-   "n": "6302f8c167bd",
-   "h": "99331a644ee3",
-   "t": "1b965500618c",
-   "s": "ff6a7e65c7e8",
-   "w": "59dc399a611e"
+   "n": "c00cee933d13"
   }
  },
  "jad": {
-  "m": "nhtsw",
-  "s": "#C68F66",
-  "standin": 1,
+  "m": "n",
+  "s": "#D3936D",
   "from": {
-   "n": "9ff9635eb787",
-   "h": "0250dca97364",
-   "t": "c4773a02bcc9",
-   "s": "29b1b715a9cc",
-   "w": "a204093ebae0"
+   "n": "93f0f5af98e4"
   }
  },
  "jaddah": {
-  "m": "nhtsw",
-  "s": "#D9A67E",
-  "standin": 1,
+  "m": "n",
+  "s": "#E6B28A",
   "from": {
-   "n": "fc1e60afe4a1",
-   "h": "5451f7f509e2",
-   "t": "64a0f772b790",
-   "s": "16dadab05129",
-   "w": "254583d0b2ec"
+   "n": "08bdda2f9c58"
   }
  },
  "haya": {
-  "m": "nhtsw",
-  "s": "#E2AE86",
-  "standin": 1,
+  "m": "n",
+  "s": "#DB9E73",
   "from": {
-   "n": "ebadee3191be",
-   "h": "6e5caf7fd5a4",
-   "t": "e00ae301ea59",
-   "s": "7b7692a32cb9",
-   "w": "f8dc92fd7673"
+   "n": "964a46b148f5"
   }
  },
  "sultan": {
-  "m": "nhtsw",
-  "s": "#C98F62",
-  "standin": 1,
+  "m": "n",
+  "s": "#E5B38C",
   "from": {
-   "n": "912b39c86368",
-   "h": "a45cc40a2be5",
-   "t": "f75b7801b093",
-   "s": "103d11714cda",
-   "w": "7522c3d1b74b"
+   "n": "929e30b3d327"
   }
  },
  "aboudi": {
-  "m": "nhtsw",
-  "s": "#E3AF84",
-  "standin": 1,
+  "m": "n",
+  "s": "#EAB48C",
   "from": {
-   "n": "a3814202fe54",
-   "h": "e3953468c4f8",
-   "t": "271c5749c09a",
-   "s": "c428aeb77b5d",
-   "w": "a06eb49b266d"
+   "n": "381ba3c4aa80"
   }
  },
  "lulwa": {
-  "m": "nhtsw",
-  "s": "#F0C6A2",
-  "standin": 1,
+  "m": "n",
+  "s": "#F4CCA9",
   "from": {
-   "n": "fe012f593269",
-   "h": "9200d4bd7c0a",
-   "t": "603c342d121d",
-   "s": "23e0b719a5bc",
-   "w": "f439d01bf98f"
+   "n": "369b7a2269f5"
   }
  },
  "turki": {
@@ -150,27 +115,17 @@
   }
  },
  "khalid": {
-  "m": "nhtsw",
-  "s": "#8E5A3A",
-  "standin": 1,
+  "m": "n",
+  "s": "#B17455",
   "from": {
-   "n": "b9cb84f4d87a",
-   "h": "c8903aec3db0",
-   "t": "22c91c51ce0a",
-   "s": "71049dbcff75",
-   "w": "a69098aa5f37"
+   "n": "2c2f517c33f6"
   }
  },
  "joud": {
-  "m": "nhtsw",
-  "s": "#D8A075",
-  "standin": 1,
+  "m": "n",
+  "s": "#E9B28B",
   "from": {
-   "n": "4ede3b7ed8d1",
-   "h": "f31162c5bfaa",
-   "t": "734fe39822e5",
-   "s": "b33f0f643bbe",
-   "w": "a86cefcec693"
+   "n": "6d1c46240f30"
   }
  },
  "muhandis": {
@@ -187,34 +142,17 @@
   "u": "nhtsw"
  },
  "fannan": {
-  "m": "nhtsw",
-  "s": "#C98656",
-  "standin": 1,
+  "m": "n",
+  "s": "#E9B48A",
   "from": {
-   "n": "204b2e50770b",
-   "h": "07d57d0ad8a4",
-   "t": "2a044298c211",
-   "s": "c19185c710ac",
-   "w": "f71adcd6bdb9"
-  },
-  "u": "nhtsw"
+   "n": "caebf2404bf5"
+  }
  },
  "chef": {
-  "m": "nhtsw",
-  "s": "#3A2A1E",
-  "standin": 1,
+  "m": "n",
+  "s": "#E4AD83",
   "from": {
-   "n": "0f3eb0631eb5",
-   "h": "1225f4438fc3",
-   "t": "a99f8a6c9ae3",
-   "s": "7a70a90534f0",
-   "w": "d41a41552d0c"
-  },
-  "u": "nhtsw",
-  "t": {
-   "h": "#D79A6B",
-   "t": "#D79A6B",
-   "w": "#D79A6B"
+   "n": "97726fe806a1"
   }
  },
  "doctor": {
@@ -289,34 +227,18 @@
   "u": "nhtsw"
  },
  "hakam": {
-  "m": "nhtsw",
-  "s": "#D9A071",
-  "standin": 1,
+  "m": "n",
+  "s": "#DEA37A",
   "from": {
-   "n": "a20ce21a96a2",
-   "h": "20ce9c1cd8d2",
-   "t": "7f3c462fff18",
-   "s": "b878d9c0021b",
-   "w": "17586fff4892"
+   "n": "1ed066093fe6"
   },
-  "u": "nhtsw"
+  "u": "n"
  },
  "mandoob": {
-  "m": "nhtsw",
-  "s": "#AA6A42",
-  "standin": 1,
+  "m": "n",
+  "s": "#BE815C",
   "from": {
-   "n": "02fe7ce65502",
-   "h": "2f82faacd606",
-   "t": "543594ad8d62",
-   "s": "133a9bf433f7",
-   "w": "852277ed1b24"
-  },
-  "u": "nhtsw",
-  "t": {
-   "h": "#AA6B42",
-   "t": "#AA6B42",
-   "w": "#AA6B42"
+   "n": "2c8f2f10cfb6"
   }
  },
  "muallima": {
@@ -333,39 +255,24 @@
   "u": "nhtsw"
  },
  "raida": {
-  "m": "nhtsw",
-  "s": "#D8A075",
-  "standin": 1,
+  "m": "n",
+  "s": "#B47A56",
   "from": {
-   "n": "4fa735d519bc",
-   "h": "df1664e33012",
-   "t": "549681a8facd",
-   "s": "34bb85dd830b",
-   "w": "737cbe2292be"
+   "n": "838757fd4d1a"
   }
  },
  "nasser": {
-  "m": "nhtsw",
-  "s": "#CE9566",
-  "standin": 1,
+  "m": "n",
+  "s": "#D99E79",
   "from": {
-   "n": "6bb015ee4ff6",
-   "h": "c0266f9d9eb9",
-   "t": "bf60012f2f71",
-   "s": "fcbe6fbeee97",
-   "w": "76704ce1d67d"
+   "n": "20b0038811c8"
   }
  },
  "maryam": {
-  "m": "nhtsw",
-  "s": "#DDA67C",
-  "standin": 1,
+  "m": "n",
+  "s": "#EAB48C",
   "from": {
-   "n": "38090c93e94c",
-   "h": "50bf642cc5fc",
-   "t": "079a7feb3c05",
-   "s": "0f00e960923c",
-   "w": "0e8492490c9d"
+   "n": "674784094a03"
   }
  },
  "hamza": {
@@ -397,71 +304,42 @@
   }
  },
  "yousef": {
-  "m": "nhtsw",
-  "s": "#DBA47B",
-  "standin": 1,
+  "m": "n",
+  "s": "#E9B28B",
   "from": {
-   "n": "1c49e694c1d7",
-   "h": "ce3b0824e912",
-   "t": "15b70f0c9022",
-   "s": "5fc5f9b5f9b9",
-   "w": "967853b6a4e1"
+   "n": "380640a3c219"
   }
  },
  "sara": {
-  "m": "nhtsw",
-  "s": "#E6B48C",
-  "standin": 1,
+  "m": "n",
+  "s": "#E6AC85",
   "from": {
-   "n": "a806c4dad0de",
-   "h": "9fa12f3a06fd",
-   "t": "dbb445d88222",
-   "s": "0f18eecd46aa",
-   "w": "32d25eb7c8b5"
+   "n": "30346e0b4f95"
   }
  },
  "saqr": {
-  "m": "nhtsw",
-  "standin": 1,
+  "m": "n",
   "from": {
-   "n": "8af0ef436802",
-   "h": "f1139080e5a5",
-   "t": "24f5b497659a",
-   "s": "0cdcb4286cf5",
-   "w": "3ab6bcb0c702"
-  }
+   "n": "850f48b1328b"
+  },
+  "u": "n"
  },
  "jamal": {
-  "m": "nhtsw",
-  "standin": 1,
+  "m": "n",
   "from": {
-   "n": "de783b6fa530",
-   "h": "a2387bf4e693",
-   "t": "df3fb46bec23",
-   "s": "f2bfd8d9ca07",
-   "w": "c7aa742f0737"
+   "n": "725b8c9d50b3"
   }
  },
  "qattu": {
-  "m": "nhtsw",
-  "standin": 1,
+  "m": "n",
   "from": {
-   "n": "01472774f1cf",
-   "h": "0cec34d492de",
-   "t": "1cc5112a831a",
-   "s": "81799536518f",
-   "w": "1a2089ed903f"
+   "n": "12f647f28429"
   }
  },
  "computer": {
-  "m": "nhtsw",
-  "standin": 1,
+  "m": "n",
   "from": {
-   "n": "a7fed983b0c0",
-   "h": "27e9f53b3827",
-   "t": "08abb1439fd4",
-   "s": "43968eb8c2ad",
-   "w": "c15dfd6642f1"
+   "n": "02e24fd60ad7"
   }
  }
 }

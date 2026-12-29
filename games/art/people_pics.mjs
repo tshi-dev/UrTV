@@ -2,7 +2,7 @@
 // The people's pictures for the app, all in one command: a picture on white goes in, a clean cut-out with its skin mask comes out (docs/GAMES-LOOK.md).
 //   node games/art/people_pics.mjs <folder> [id ...]     <folder>/set/ID.png the calm one, <folder>/moods/ID-MOOD.png (win or happy, think, sad, wink) the others; a missing mood shows the calm one
 //   <folder>/standin/ID[-MOOD].png is taken only where set/ has nothing; it never goes out (people_pics.json says which they are, tests/game_people_test.py --ready stops on one)
-//   <folder>/hands.json  {"ID-MOOD": [[x, y], ...]}  a point on each hand, 0 to 1;  <folder>/fix.json {"ID": {"eyes": [x, y], "hole": [[x, y], ...], "skin": false, "cloth": [[x, y], ...], "seen": 1}}
+//   <folder>/hands.json  {"ID-MOOD": [[x, y], ...]}  a point on each hand, 0 to 1;  <folder>/fix.json {"ID": {"eyes": [x, y], "hole": [[x, y], ...], "skin": false, "cloth": [[x, y], ...], "face": [[x, y], ...] a line around the face, "lips": 1 lips far redder than a very fair face, "seen": 1}}
 // Writes assets/art/people/: ID.webp (576, the whole half figure), ID-h.webp (moods h t s w), ID.m.webp (where its skin is, 256, grey), small/ID.webp and small/ID.m.webp (the head for small places),
 // then games/art/people_pics.json (what make_art.mjs puts into people.json) and <folder>/check/ID.png to look at. Every WARN wants an eye: look, then repair the picture or say it in fix.json.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
