@@ -80,6 +80,7 @@ public class LeaguesActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setFocusable(false);   // R-1047: it took the focus as the page opened, and no row was marked
         scroll.setVerticalScrollBarEnabled(false);
+        WideBox.fade(scroll);
         col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());

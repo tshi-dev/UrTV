@@ -70,7 +70,9 @@ public class SuggestedAppsActivity extends Activity {
         super.onCreate(b);
         Digits.init(this);
         ScrollView scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);   // R-969: a card cut at the foot says there is more
+        scroll.setVerticalScrollBarEnabled(false);   // R-969: a card that goes out at the foot says there is more
+        scroll.setVerticalFadingEdgeEnabled(!Ram.low(this));   // R-1576: softly; a weak TV keeps the plain edge (the fade is a layer more in every frame)
+        scroll.setFadingEdgeLength(dp(56));
         look = GlassSource.page(this, scroll);
         FrameLayout frame = new FrameLayout(this);
         scroll.addView(frame);

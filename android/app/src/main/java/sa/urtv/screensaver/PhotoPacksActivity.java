@@ -61,6 +61,7 @@ public class PhotoPacksActivity extends Activity {
         look = GlassSource.page(this, root);
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
+        WideBox.fade(scroll);
         grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
         grid.setLayoutDirection(Dir.layout());

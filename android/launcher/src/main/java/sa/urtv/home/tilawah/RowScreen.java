@@ -72,6 +72,7 @@ abstract class RowScreen extends Activity {
         Ui.text(tagline, "Thmanyah-Regular.otf", 17, R.color.dim);
         Ui.text(hint, "Thmanyah-Regular.otf", 14, R.color.dim);
         list = findViewById(R.id.list);
+        Ui.fade(list);
         adapter = new Adapter();
         list.setAdapter(adapter);
         list.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {

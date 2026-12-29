@@ -55,6 +55,7 @@ public class AppearanceActivity extends Activity {
         look = GlassSource.page(this, root);
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
+        WideBox.fade(scroll);
         col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());

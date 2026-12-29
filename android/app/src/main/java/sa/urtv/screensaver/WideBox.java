@@ -138,6 +138,12 @@ final class WideBox {
         return s;
     }
 
+    /** R-1576: a page's list goes out softly where there is more, as the settings do; a weak TV keeps the plain edge (the fade is a layer more in every frame) */
+    static void fade(android.view.View list) {
+        list.setVerticalFadingEdgeEnabled(!Prefs.lowRam(list.getContext()));
+        list.setFadingEdgeLength(dp(list.getContext(), 56));
+    }
+
     /** words that may be longer than their place: the D-pad goes on them only when they are, and it is seen there; else the box's first button has the focus (R-1046) */
     static void reading(ScrollView s, GlassStyle.Look look) {
         s.setFocusable(false);

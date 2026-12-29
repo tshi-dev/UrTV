@@ -98,6 +98,12 @@ check("§5 the shape never changes on focus: a row's focused and resting fills h
       "s.addState(new int[] {android.R.attr.state_focused}, focused(c, l, radiusDp));\n        s.addState(new int[] {}, panel(c, l, radiusDp));" in paint
       and "round(WHITE, radius)" in couch and "round(selected, radius)" in couch and "round(rest, radius)" in couch)
 check("§6 the settings' list fades at an edge with more beyond it (every style: the one scroll view)", "scroll.setVerticalFadingEdgeEnabled(true);" in settings and "scroll.setFadingEdgeLength(dp(56));" in settings)
+pages = {n: read(APP / f"{n}.java") for n in ("AppearanceActivity", "LeaguesActivity", "PhotoPacksActivity")}; ui = read(HOME / "tilawah/Ui.java")
+check("R-1576 a long list goes out softly where there is more (the looks, leagues, photo packs, suggested apps, recitation's lists), and a weak TV keeps the plain edge",
+      all("WideBox.fade(scroll);" in s for s in pages.values()) and "setVerticalFadingEdgeEnabled(!Prefs.lowRam(" in read(APP / "WideBox.java") and "scroll.setVerticalFadingEdgeEnabled(!Ram.low(this));" in read(HOME / "SuggestedAppsActivity.java")
+      and all("Ui.fade(list);" in read(HOME / f"tilawah/{n}.java") for n in ("AdhanActivity", "MainActivity", "RowScreen")) and "setVerticalFadingEdgeEnabled(!sa.urtv.home.Ram.low(" in ui)
+check("R-1576 the row the remote stands on is clear of the fade, and a first heading comes back with its first row",
+      "soft = list.getVerticalFadingEdgeLength()" in ui and "(at < list.getCount() - 1 ? soft : 0)" in ui and "(at > 0 ? soft : 0)" in ui and "list.setSelectionFromTop(1, " in ui)
 check("§7 the big clock's digits follow the picture behind them (a pale sky: solid ink; a night sky: an opaque near-white frost), opaque, in both lights",
       "dark ? ink() : frost(false)" in read(HOME / "SceneClock.java") and "fill.setAlpha(0xFF);" in read(HOME / "SceneClock.java")
       and "scenes.light(light)" in main and "photoClock.light(light)" in main)
