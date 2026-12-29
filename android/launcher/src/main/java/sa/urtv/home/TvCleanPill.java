@@ -66,6 +66,8 @@ final class TvCleanPill {
 
     private int px(float v) { return CouchPlan.px(v, home.getResources().getDisplayMetrics().heightPixels); }
 
+    private static final int LETTERS = 12;   // R-1546: as in the page
+
     private TextView text(String s, float size, String face, int color) {
         TextView t = new TextView(home);
         t.setText(s);
@@ -73,6 +75,7 @@ final class TvCleanPill {
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(size) * Math.max(1f, Math.min(1.15f, home.getResources().getConfiguration().fontScale)));
         t.setTextColor(color);
         t.setIncludeFontPadding(false);
+        t.setPadding(0, px(LETTERS), 0, px(LETTERS));
         t.setGravity(Dir.start());
         t.setTextDirection(Dir.text());
         return t;
@@ -102,7 +105,7 @@ final class TvCleanPill {
         words.addView(text(title, 36, OurFace.MEDIUM, look.text), new LinearLayout.LayoutParams(-1, -2));
         if (!under.isEmpty()) {
             LinearLayout.LayoutParams up = new LinearLayout.LayoutParams(-1, -2);
-            up.topMargin = px(8);
+            up.topMargin = px(8 - 2 * LETTERS);
             words.addView(text(under, 27, OurFace.REGULAR, look.sub), up);
         }
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, -2, 1f);
@@ -124,7 +127,7 @@ final class TvCleanPill {
         c.setLayoutDirection(Dir.layout());
         c.addView(text(label, 27, OurFace.REGULAR, look.sub));
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-2, -2);
-        np.topMargin = px(6);
+        np.topMargin = px(6 - 2 * LETTERS);
         c.addView(text(TvCleanWords.size(bytes), 36, OurFace.MEDIUM, look.text), np);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
         p.setMarginStart(px(48));

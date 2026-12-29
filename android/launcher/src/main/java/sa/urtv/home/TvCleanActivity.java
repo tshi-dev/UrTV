@@ -90,11 +90,12 @@ public class TvCleanActivity extends MiniPage {
         LinearLayout head = column();
         TextView t = text(title, 72, OurFace.of(this, OurFace.TITLE), look.text), s = text(under, 32, regular, look.sub);
         t.setIncludeFontPadding(false);
-        head.addView(t);
+        t.setPadding(0, px(LETTERS), 0, px(LETTERS));
+        head.addView(t, new LinearLayout.LayoutParams(-2, -2));   // its own width: as wide as the line under it, a long title lost its last word (R-1546)
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, -2);
-        sp.topMargin = px(14);
+        sp.topMargin = px(14 - LETTERS);
         head.addView(s, sp);
-        root.addView(head, at(-2, -2, Dir.start(), EDGE, 84));
+        root.addView(head, at(-2, -2, Dir.start(), EDGE, 84 - LETTERS));
     }
 
     private void page(boolean line) {
@@ -369,6 +370,8 @@ public class TvCleanActivity extends MiniPage {
         return c;
     }
 
+    private static final int LETTERS = 12;   // R-1546: room above and below a line, for the dots of a last ya and the tail of a ha: the font reaches deeper than its line
+
     /** a wide calm box: a picture, a name with one line under it, and a few words at its end; the whole of it turns white under the focus */
     private final class Item extends LinearLayout {
         final TextView title, under, end;
@@ -378,7 +381,7 @@ public class TvCleanActivity extends MiniPage {
         Item(int icon, String name, String line) { this(getDrawable(icon), true, name, line, 88); }
 
         /** an app of the TV, with its own picture */
-        Item(String pkg, String name) { this(picture(pkg), false, name, "", 72); }
+        Item(String pkg, String name) { this(picture(pkg), false, name, "", 88); }
 
         private Item(Drawable d, boolean ours, String name, String line, int size) {
             super(TvCleanActivity.this);
@@ -392,14 +395,14 @@ public class TvCleanActivity extends MiniPage {
             mark = new ImageView(TvCleanActivity.this);
             mark.setImageDrawable(d);
             mark.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-            int in = ours ? px(23) : 0;
+            int in = px(ours ? 23 : 8);   // the names stand under each other, with our picture or an app's
             mark.setPadding(in, in, in, in);
             addView(mark, new LayoutParams(px(size), px(size)));
             LinearLayout words = column();
             title = text(name, 38, medium, look.text);
             under = text(line, 28, regular, look.sub);
-            for (TextView t : new TextView[] {title, under}) { t.setSingleLine(true); t.setIncludeFontPadding(false); t.setEllipsize(android.text.TextUtils.TruncateAt.END); words.addView(t, new LayoutParams(-1, -2)); }
-            ((LayoutParams) under.getLayoutParams()).topMargin = px(6);
+            for (TextView t : new TextView[] {title, under}) { t.setSingleLine(true); t.setIncludeFontPadding(false); t.setPadding(0, px(LETTERS), 0, px(LETTERS)); t.setEllipsize(android.text.TextUtils.TruncateAt.END); words.addView(t, new LayoutParams(-1, -2)); }
+            ((LayoutParams) under.getLayoutParams()).topMargin = px(6 - 2 * LETTERS);   // the two lines stand where they stood
             if (line.isEmpty()) under.setVisibility(GONE);
             LayoutParams wp = new LayoutParams(0, -2, 1f);
             wp.setMarginStart(px(32));
@@ -441,8 +444,9 @@ public class TvCleanActivity extends MiniPage {
 
         private void dress(boolean has) {
             if (box != null) {
-                box.setBackground(GlassPaint.fill(TvCleanActivity.this, ticked ? look.accent : (has ? look.onFocus : look.text) & 0xFFFFFF | 0x33000000, 7, 0));
-                box.setColorFilter(look.light ? 0xFFFFFFFF : 0xFF14161A);
+                int full = ticked ? (has ? look.onFocus : look.accent) : (has ? look.onFocus : look.text) & 0xFFFFFF | 0x33000000;
+                box.setBackground(GlassPaint.fill(TvCleanActivity.this, full, 7, 0));
+                box.setColorFilter(GlassStyle.contrast(0xFFFFFFFF, full) >= GlassStyle.contrast(0xFF14161A, full) ? 0xFFFFFFFF : 0xFF14161A);
             }
             setBackground(has ? GlassPaint.focused(TvCleanActivity.this, look, 16) : GlassPaint.fill(TvCleanActivity.this, rest(), 16, 0));
             title.setTextColor(has ? look.onFocus : look.text);
