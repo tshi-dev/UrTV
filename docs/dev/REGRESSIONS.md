@@ -1369,9 +1369,9 @@ Not regressions (they never worked); listed so a release review knows them. A fi
 | R-1522 | «الرقابة»: the first small button of a row stood 8 px inside the buttons above it | Every cell had a start margin, the first too | 4.4 | `tests/parental_wiring_test.py` | launcher | N |
 | R-1523 | The screensaver's opening in English: «10:00 PM» stood cut at the screen's left side until the page came | The opening clock was centred on the place of a narrower time, without the page's own margin | 4.4 | `tests/saver_opening_test.py` | saver-app | N |
 | R-1524 | Two tiles side by side were of different heights when one had a longer text (suggested apps, photo packs) | Each tile was as high as its own words | 4.4 | `tests/suggested_apps_test.py` | launcher | N |
-| R-1525 | Photo packs: the name of a pack that is not chosen stood 40 px inside the words under it | The hidden mark kept its place | 4.4 | `tests/photo_packs_test.py` | saver-app | N |
-| R-1526 | «الدوريات» in English: the built-in leagues had Arabic names | The name was shown without the dictionary | 4.4 | `tests/league_groups_test.py` | saver-app | N |
-| R-1527 | «الجديد في ٤.٤» lost its dots with very large letters | The title's row was lower than its words | 4.4 | `tests/whatsnew_test.py` | launcher | N |
-| R-1528 | Stock page with very large letters: the number lay on its name in the six boxes under the chart | The letters grew, the box could not | 4.4 | `tests/market_room_test.py` | launcher | N |
-| R-1529 | The recitation player with very large letters: the line of the keys at the foot was cut in half | The surah's name took all the height | 4.4 | `tests/tilawah_test.py` | launcher | N |
-| R-1530 | «مين قالها؟» and «تلاوة مين؟» with teams on the phones: the teams' plates lay on the coffee pot, and a slice of the cup looked out under them | The plates were as wide as the whole tent | 4.4 | `tests/who_said_test.py` | saver-app | N |
+| R-1570 | Photo packs: the name of a pack that is not chosen stood 40 px inside the words under it | The hidden mark kept its place | 4.4 | `tests/photo_packs_test.py` | saver-app | N |
+| R-1571 | «الدوريات» in English: the built-in leagues had Arabic names | The name was shown without the dictionary | 4.4 | `tests/league_groups_test.py` | saver-app | N |
+| R-1572 | «الجديد في ٤.٤» lost its dots with very large letters | The title's row was lower than its words | 4.4 | `tests/whatsnew_test.py` | launcher | N |
+| R-1573 | Stock page with very large letters: the number lay on its name in the six boxes under the chart | The letters grew, the box could not | 4.4 | `tests/market_room_test.py` | launcher | N |
+| R-1574 | The recitation player with very large letters: the line of the keys at the foot was cut in half | The surah's name took all the height | 4.4 | `tests/tilawah_test.py` | launcher | N |
+| R-1575 | «مين قالها؟» and «تلاوة مين؟» with teams on the phones: the teams' plates lay on the coffee pot, and a slice of the cup looked out under them | The plates were as wide as the whole tent | 4.4 | `tests/who_said_test.py` | saver-app | N |

@@ -436,7 +436,7 @@ final class MarketRoom extends ViewGroup {
             int n = now.size();
             if (n == 0) return;
             float gap = ink.dp(6), w = (getWidth() - gap * (n - 1)) / n, k = ink.letters(), h = Math.min(getHeight(), ink.dp * 44 * k), r = ink.dp(12);
-            float s = h / (44 * ink.sp(13) / 13);   // R-1528: with very large letters the box cannot grow as they do: both lines a little smaller, never the one on the other
+            float s = h / (44 * ink.sp(13) / 13);   // R-1573: with very large letters the box cannot grow as they do: both lines a little smaller, never the one on the other
             for (int i = 0; i < n; i++) {
                 float x = ink.rtl ? getWidth() - (i + 1) * w - i * gap : i * (w + gap);
                 g.drawRoundRect(x, 0, x + w, h, r, r, fill);

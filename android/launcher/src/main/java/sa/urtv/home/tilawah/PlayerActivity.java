@@ -130,7 +130,7 @@ public class PlayerActivity extends Activity {
         dragging = false;
     }
 
-    /** R-1529: with very large letters, or a name of two lines, the keys' line at the foot was cut: the name gives way (never under 24 sp), and all of it stands on the screen */
+    /** R-1574: with very large letters, or a name of two lines, the keys' line at the foot was cut: the name gives way (never under 24 sp), and all of it stands on the screen */
     private void whole() {
         View column = (View) hint.getParent();
         int w = column.getWidth(), h = column.getHeight();

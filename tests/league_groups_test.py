@@ -71,7 +71,7 @@ if shutil.which("javac") and shutil.which("java"):
             check("every case ran", len(lines) == 8, out)
 else:
     check("java is installed", False)
-check("R-1526: the built-in leagues are said in the person's language, and every one of them has an English name",
+check("R-1571: the built-in leagues are said in the person's language, and every one of them has an English name",
       "chosen(l[0]), S.tv(l[1])," in act and (lambda en, ar: len(ar) > 15 and all("\n" + n + "\t" in en for n in ar))(
           read(ROOT / "i18n/en/saver.tsv"), re.findall(r'\{"[^"]+", "([^"]+)"\}', read(APP / "Prefs.java").split("String[][] LEAGUES = {")[1].split("};")[0])))
 sys.exit(1 if failed else 0)

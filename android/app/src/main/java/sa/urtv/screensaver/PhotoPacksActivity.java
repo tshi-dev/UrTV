@@ -181,7 +181,7 @@ public class PhotoPacksActivity extends Activity {
         ImageView mark = new ImageView(this);
         mark.setImageDrawable(getDrawable(R.drawable.ic_on).mutate());
         mark.getDrawable().setTint(OnOff.green(look.light ? 0xFFFFFFFF : 0xFF000000));
-        mark.setVisibility(active ? View.VISIBLE : View.GONE);   // R-1525: a name without the mark starts where the words under it do
+        mark.setVisibility(active ? View.VISIBLE : View.GONE);   // R-1570: a name without the mark starts where the words under it do
         head.addView(mark, new LinearLayout.LayoutParams(dp(9), dp(28)));
         TextView n = text(name, 20, "Medium", look.text);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, -2, 1f);

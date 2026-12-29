@@ -74,7 +74,7 @@ check("docs/SETTINGS.md has the row", "صور شاشة التوقف" in (ROOT / 
 
 page = (APP / "PhotoPacksActivity.java").read_text(encoding="utf-8")
 check("R-1524: the cards of a row are of one height", "cp = new LinearLayout.LayoutParams(0, -1, 1f);" in page)
-check("R-1525: a pack's name without the mark begins where the words under it do", "mark.setVisibility(active ? View.VISIBLE : View.GONE);" in page and "np.setMarginStart(active ? dp(8) : 0);" in page)
+check("R-1570: a pack's name without the mark begins where the words under it do", "mark.setVisibility(active ? View.VISIBLE : View.GONE);" in page and "np.setMarginStart(active ? dp(8) : 0);" in page)
 
 if not shutil.which("javac"):
     print("SKIP photo packs: no javac here")
