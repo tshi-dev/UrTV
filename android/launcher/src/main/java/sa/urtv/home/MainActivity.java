@@ -7370,7 +7370,11 @@ public class MainActivity extends Activity {
         UpdateNotice.checkIfDue(getApplicationContext(), () -> runOnUiThread(() -> { applyQuickPill(updatePill, !Parental.state(this).kids && guests == null && UpdateNotice.wanted(this), tilawahPill); if (resumed) updateHomeNudge(false); }));   // 4.4: the card too, as soon as a newer build is known
         updateNetIcon();
         applyCenterPill();   // kids mode may have been turned on or off, or the button hidden
-        if (cleanPillWanted()) cleanPill.setLabel(TvCleaner.buttonPicks(this) == null ? S.t("تنظيف الكل") : S.t("تنظيف مثل آخر مرة"));   // R-1549: its name says which
+        if (cleanPillWanted()) switch (TvCleaner.way(this)) {   // R-1549: its name says which
+            case ALL: cleanPill.setLabel(S.t("تنظيف الكل")); break;
+            case PICKS: cleanPill.setLabel(S.t("تنظيف مثل آخر مرة")); break;
+            default: cleanPill.setLabel(S.t("تنظيف"));
+        }
         applyQuickPill(cleanPill, cleanPillWanted(), marketsPill, matchesPill, searchPill, phonePill, updatePill, tilawahPill);
         sa.urtv.home.tilawah.AdhanSync.onConfig(this, cfg.placeFragment(), cfg.placeTicket());   // «تعديل وقت الصلاة» changed on the TV: the alarm follows
         updateSleepPill();

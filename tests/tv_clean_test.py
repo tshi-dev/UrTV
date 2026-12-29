@@ -62,7 +62,7 @@ else:
         "nothing_chosen": ("nothing picked: nothing closed", "trimmed=false space=? closed=0 end=DONE kills=[]"),
         "never": ("R-1541: every name of the never-list is refused, one by one; the ones a person may pick are refused too when nobody picked them", "none closed"),
         "shown": ("R-1547: YouTube and Prime Video stand apart, to be picked; what plays is told apart and not offered; the remote's own part is not there at all", f"open=[{A}, {B}] asked=[com.google.android.youtube.tv, com.amazon.amazonvideo.livingroom] playing=[{M}, com.netflix.ninja]"),
-        "kept_unpicked": ("R-1547: the setup and the home's button never close them", f"[{A}, {B}]"),
+        "kept_unpicked": ("R-1547: the setup, and the home's button until «الكل» was pressed once, never close them", f"[{A}, {B}]"),
         "kept_picked": ("R-1547: the person picked them: YouTube closes, Netflix plays and stays, the remote's part stays", "[com.google.android.youtube.tv]"),
         "kept_in_use": ("one the TV uses now (a keyboard, a key service) stays, picked or not", "[]"),
         "last_kept": ("R-1548: the last picks are kept as names of apps, each once, and nothing else", "[com.netflix.ninja, com.google.android.youtube.tv, com.shahid.example] [][]"),
@@ -70,7 +70,9 @@ else:
         "last_closes": ("R-1548: «like last time» closes those and not one more", "trimmed=false space=? closed=2 end=DONE wanted=2 kills=[com.shahid.example, com.google.android.youtube.tv]"),
         "last_none_open": ("R-1548: none of them is open: nothing else is closed instead", "trimmed=false space=? closed=0 end=DONE wanted=0 kills=[] []"),
         "last_never": ("R-1548: a name of the TV's own part in the kept list closes nothing", "wanted=0 kills=[]"),
-        "button": ("R-1549: the home's button: first time all; after «all» all; after picks the picks; picks that are gone: none, not all", "null null [com.shahid.example] []"),
+        "way": ("R-1549: the home's button: the first time what it always did, after «الكل» all, after picks the picks", "FIRST FIRST ALL PICKS"),
+        "all": ("R-1551 (the owner's word, 29 Dec 2026): «الكل» closes YouTube and Prime Video too; what plays, the remote's part and what the TV uses stay", f"trimmed=false space=? closed=4 end=DONE wanted=4 kills=[{A}, {B}, com.google.android.youtube.tv, com.amazon.amazonvideo.livingroom]"),
+        "all_never": ("R-1551: of the whole never-list «الكل» closes only the apps a person opens, and no part of the TV or app of ours", f"[{A}] trimmed=true kept=true"),
         "kept_list": ("the ones to pick are all of the setup's keep list, which stays as it is", "all on the keep list"),
         "cuts": ("the line breaks at each command in turn: what was done is said, no number that was not read", "0-1c 0-1c 1-1c 1-1c 1-1c 1-1c 1-1c 12c 12ds"),
         "old_addon": ("R-1543: an older add-on clears the files (it knows that command) and refuses the rest: its own end", "trimmed=true space=700000 closed=-1 end=OLD_ADDON"),
@@ -126,13 +128,19 @@ for t in (HOME / "GuestsRule.java", APP / "GuestsRule.java"):
 pick = body(page, "private void pick(")
 keep = [l.split("#")[0].strip() for l in read(ROOT / "optimize/lists/keep.txt").splitlines()]
 check("R-1547: the setup's keep list still has them", all(n in keep for n in ("com.google.android.youtube.tv", "com.netflix.ninja", "com.amazon.amazonvideo.livingroom")))
-check("R-1547: nothing is picked beforehand, «all» leaves them out, and their row says so", "picked = new LinkedHashSet<>();" in pick and "picked.isEmpty() ? TvCleaner.closeAll(app, new ArrayList<>(open))" in pick and 'S.t("ما نسكّره إلا إذا اخترته")' in pick)
+# changed with the owner's word of 29 Dec 2026: «all» left the list and is really all (R-1551), so no row says «only if you pick it»; and the picks of the last time stand ticked
+check("R-1551: the list is only for picking: the last picks that are open are ticked, no «all» and no «like last time» in it", "new LinkedHashSet<>(TvCleaner.lastNow(this, seen))" in pick and "r.tick(picked.contains(p));\n" in pick and "closeAll" not in pick and "كلها" not in pick and "آخر مرة" not in pick and "ما نسكّره إلا إذا اخترته" not in page)
+two = body(page, "private void choices(")
+check("R-1551: the row has two choices at its end; up and down always land on «مخصّص»", 'S.t("مخصّص")' in two and 'S.t("الكل")' in two and "files.setNextFocusDownId(custom.getId());" in page and "extra.setNextFocusUpId(custom.getId());" in page and "close.setFocusable(false);" in two)
+check("R-1551: «الكل» closes at once, without the list and without a question, and says it in the row", "TvCleaner.closeAll(app)" in page and "tell(" in body(page, "private void everything(") and "new Ask(" not in body(page, "private void everything(") and "pick(" not in body(page, "private void everything("))
+check("R-1551: its line says how many, and that what plays stays", 'S.t("يسكّر %s بضغطة وحدة، واللي يشتغل الحين يبقى.", TvCleanWords.apps(n))' in page and "ونتفلكس ويوتيوب تبقى." not in two + body(page, "private String allLine("))
+check("R-1551: the setup does not change: it still asks for the open ones without the keep list's apps", "clean(true, null, c.host.cleanable(), c.host.leaveOpen())" in read(SETUP / "SetupClean.java"))
 check("R-1547: what plays is shown as playing and cannot be picked", 'S.t("يشتغل الحين")' in pick and "r.setFocusable(false);" in pick and "l.playing" in cleaner)
 
 # ---- R-1548, R-1549: the last time
-check("R-1548: «all» is kept as «all», never as picks; a line that broke keeps nothing", "TvCleaner.closeAll(" in pick and "TvCleaner.closePicked(" in pick and 'putString("how", TvCleanLast.ALL).apply()' in cleaner and "d.closed >= 0" in cleaner)
+check("R-1548: «all» is kept as «all», never as picks; a line that broke keeps nothing", "TvCleaner.closeAll(" in page and "TvCleaner.closePicked(" in pick and 'putString("how", TvCleanLast.ALL).apply()' in cleaner and "d.closed >= 0" in cleaner)
 check("R-1548: an app removed since is dropped from the kept picks", "NameNotFoundException" in body(cleaner, "public static List<String> picks("))
-check("R-1549: the button does what was done last, and its name says which", "TvCleaner.buttonPicks(app)" in pill and "TvCleaner.buttonPicks(this) == null" in main_ and 'S.t("تنظيف الكل")' in main_ and 'S.t("تنظيف مثل آخر مرة")' in main_)
+check("R-1549: the button does what was done last, and its name says which", "TvCleaner.cleanAsLast(app)" in pill and "TvCleaner.way(this)" in main_ and 'S.t("تنظيف الكل")' in main_ and 'S.t("تنظيف مثل آخر مرة")' in main_)
 backup = read(HOME / "Backup.java") + read(HOME / "BackupRule.java")
 check("R-1550: the picks stay on this TV: no backup, no move, no report carries them", "tv_clean" not in backup and 'allowBackup="false"' in read(ROOT / "android/launcher/src/main/AndroidManifest.xml")
       and [p.name for d in ("launcher", "app", "extras", "rescue") for p in (ROOT / "android" / d / "src/main/java").rglob("*.java") if '"tv_clean"' in read(p)] == ["TvCleaner.java"] and not re.search(r"Log\.\w+\([^\n]*(picks|chosen)", cleaner + page + pill))

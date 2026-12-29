@@ -49,8 +49,11 @@ public final class TvCleaner {
         return here;
     }
 
-    /** what the home's button closes: null every open one, else the picks of the last time (R-1549) */
-    public static List<String> buttonPicks(Context c) { return TvCleanLast.button(prefs(c).getString("how", ""), picks(c)); }
+    /** the last way, which the home's button repeats (R-1549) */
+    public static TvCleanLast.Way way(Context c) { return TvCleanLast.way(prefs(c).getString("how", "")); }
+
+    /** those of the last picks that are open now and do not play: they stand ticked in the list */
+    public static List<String> lastNow(Context c, Look l) { return l.open == null ? new ArrayList<>() : TvCleanLast.now(picks(c), l.open, l.asked); }
 
     // ---------------------------------------------------------------- the apps
 
@@ -120,7 +123,7 @@ public final class TvCleaner {
     /** the page's numbers; every one of them -1 (or null) when the TV did not say */
     public static final class Look {
         public List<String> open, off;
-        /** R-1547: open too, but closed only when the person picks it (YouTube, Netflix); and what plays now, shown and not offered. Read with {@code open} */
+        /** R-1547: open too, the keep list's apps (YouTube, Netflix): closed by a pick or by «الكل»; and what plays now, shown and not offered. Read with {@code open} */
         public List<String> asked = new ArrayList<>(), playing = new ArrayList<>();
         public int back;
         /** why the TV did not say, "" when it did */
@@ -153,16 +156,24 @@ public final class TvCleaner {
     }
 
     /** {@code trim}: the temporary files of every app; {@code chosen}: the apps to close, null for every open one, an empty list for none */
-    public static Done clean(Context c, boolean trim, List<String> chosen) {
+    public static Done clean(Context c, boolean trim, List<String> chosen) { return clean(c, trim, chosen, false); }
+
+    /** the home's button: the files, and the apps in the last way */
+    public static Done cleanAsLast(Context c) {
+        TvCleanLast.Way w = way(c);
+        return clean(c, true, w == TvCleanLast.Way.PICKS ? picks(c) : null, w == TvCleanLast.Way.ALL);
+    }
+
+    private static Done clean(Context c, boolean trim, List<String> chosen, boolean every) {
         final Done d = new Done();
         final Collection<String> apps = apps(c), use = inUse(c);
         String no = with(c, true, (s, t) -> {
-            TvClean.Result r = trim && chosen != null && chosen.isEmpty() ? t.trim() : t.clean(trim, chosen, apps, use);
+            TvClean.Result r = every ? t.all(trim, apps, use) : trim && chosen != null && chosen.isEmpty() ? t.trim() : t.clean(trim, chosen, apps, use);
             d.trimmed = r.trimmed;
             d.before = r.before < 0 ? -1 : r.before * 1024;
             d.after = r.after < 0 ? -1 : r.after * 1024;
             d.closed = r.closed;
-            d.wanted = r.wanted;
+            d.wanted = chosen != null && chosen.isEmpty() ? 0 : r.wanted;
             if (r.end == TvClean.End.OLD_ADDON) d.sorry = S.t("حدّث إضافات تلفزيونك، وجرّب مرة ثانية");
             if (r.end == TvClean.End.CUT) d.sorry = S.t("انقطع الاتصال بالتلفزيون في النص. جرّب مرة ثانية.");
         });
@@ -171,9 +182,9 @@ public final class TvCleaner {
         return d;
     }
 
-    /** the list's «سكّرها كلها»: {@code open} as it stood there; kept as «all», never as picks */
-    public static Done closeAll(Context c, List<String> open) {
-        Done d = clean(c, false, open);
+    /** «الكل» (R-1551); kept as «all», never as picks */
+    public static Done closeAll(Context c) {
+        Done d = clean(c, false, null, true);
         if (d.sorry.isEmpty() && d.closed >= 0) prefs(c).edit().putString("how", TvCleanLast.ALL).apply();
         return d;
     }

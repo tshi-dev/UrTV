@@ -133,7 +133,18 @@ public final class TvCleanRun {
         t = tv();
         r = new TvClean(line(t)).clean(false, Arrays.asList(remote, "com.tcl.tv", "sa.urtv.home"), with, new ArrayList<>());
         p("last_never", "wanted=" + r.wanted + " kills=" + kills(t));
-        p("button", TvCleanLast.button("", new ArrayList<>()) + " " + TvCleanLast.button("all", mine) + " " + TvCleanLast.button("picks", Arrays.asList(A)) + " " + TvCleanLast.button("picks", new ArrayList<>()));
+        p("way", TvCleanLast.way(null) + " " + TvCleanLast.way("") + " " + TvCleanLast.way("all") + " " + TvCleanLast.way("picks"));
+        // R-1551, the owner's word of 29 Dec 2026: «الكل» is really all
+        t = tv(); t.open.addAll(Arrays.asList(yt, nf, pv, remote, MUSIC));
+        t.media = "      package=" + nf + "\n      state=PlaybackState {state=3, position=0}\n";
+        r = new TvClean(line(t)).all(false, with, Arrays.asList(MUSIC));
+        p("all", say(r) + " wanted=" + r.wanted + " kills=" + kills(t));
+        t = tv();
+        for (String n : never) t.open.add(n);
+        List<String> icons = new ArrayList<>(never); icons.add(A);
+        new TvClean(line(t)).all(true, icons, new ArrayList<>());
+        List<String> own = kills(t); own.removeAll(Arrays.asList(TvClean.PICKED));
+        p("all_never", own + " trimmed=" + t.log.contains(TvClean.TRIM) + " kept=" + (kills(t).size() - own.size() == TvClean.PICKED.length));
 
         StringBuilder cuts = new StringBuilder();
         for (int i = 0; i < 9; i++) { t = tv(); t.cutAt = i; r = new TvClean(line(t)).clean(true, null, APPS, new ArrayList<>()); cuts.append(r.trimmed ? 1 : 0).append(r.closed).append(r.end == TvClean.End.DONE ? 'd' : r.end == TvClean.End.CUT ? 'c' : '?').append(r.after < 0 ? "" : "s").append(' '); }

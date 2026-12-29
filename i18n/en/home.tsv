@@ -1849,7 +1849,6 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 امسح الملفات المؤقتة	Clear temporary files
 لكل التطبيقات. تسجيل دخولك وإعداداتك تبقى.	For every app. Your sign-ins and settings stay.
 سكّر التطبيقات المفتوحة	Close open apps
-تختار منها، واللي يشتغل الحين ما نلمسه.	You choose which. Whatever is playing now is left alone.
 التطبيقات الزايدة	Extra apps
 رجّع اللي تبيه.	Turn on any you want back.
 زر في الشاشة الرئيسية	Home screen button
@@ -1879,15 +1878,10 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 التلفزيون ما رضي يرجّع بعضها. جرّب مرة ثانية.	The TV did not turn some of them on. Try again.
 التلفزيون ما قال لنا. جرّب مرة ثانية.	The TV did not answer. Try again.
 ما فيه شي مفتوح	Nothing is open
-اختر اللي تبي، أو سكّرها كلها. تفتحها متى ما بغيت.	Choose some, or close them all. Open them again any time.
-سكّر كلها	Close all
 سكّر اللي اخترته	Close the chosen ones
 وقفناها وقت الإعداد. اضغط على اللي تبيه ويرجع يشتغل.	The setup turned these off. Press one and it works again.
 %s جيجابايت	%s GB
 %s ميجابايت	%s MB
-واحد مفتوح	1 open
-اثنين مفتوحة	2 open
-%s مفتوحة	%s open
 ما فيه شي موقوف	None turned off
 واحد موقوف	1 turned off
 اثنين موقوفة	2 turned off
@@ -1899,7 +1893,6 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 فضينا %s	Freed %s
 المساحة ما تغيّرت	The space did not change
 مسحنا الملفات المؤقتة	Temporary files cleared
-نمسح الملفات المؤقتة ونسكّر التطبيقات المفتوحة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.	Clears temporary files and closes open apps. You stay signed in, and whatever is playing now is left alone.
 نظّف	Clean
 لحظات، ننظّف الحين	One moment, cleaning
 خلّصنا التنظيف	Cleaning done
@@ -1911,7 +1904,6 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 حدّث إضافات تلفزيونك، وجرّب مرة ثانية	Update UrTV Extras, then try again
 ما قدرنا نوصل للتلفزيون. تأكد أن تصحيح USB شغّال وجرّب مرة ثانية.	We could not reach the TV. Check that USB debugging is on and try again.
 انقطع الاتصال بالتلفزيون في النص. جرّب مرة ثانية.	The connection to the TV was lost midway. Try again.
-ما نسكّره إلا إذا اخترته	Closed only if you pick it
 يشتغل الحين	Playing now
 اللي مفتوح يشتغل الحين، ما نسكّره	What is open is playing now, so it stays
 اختر تطبيق أول	Pick an app first
@@ -1919,3 +1911,18 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 نمسح الملفات المؤقتة ونسكّر اللي اخترته آخر مرة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.	Clears temporary files and closes what you picked last time. You stay signed in, and whatever is playing now is left alone.
 تنظيف الكل	Clean all
 تنظيف مثل آخر مرة	Clean like last time
+مخصّص	Custom
+تفتح القائمة وتختار منها.	Opens the list for you to choose.
+يسكّر كل المفتوح بضغطة وحدة.	Closes every open app with one press.
+يسكّر %s بضغطة وحدة.	Closes %s with one press.
+يسكّر %s بضغطة وحدة، واللي يشتغل الحين يبقى.	Closes %s with one press. What is playing stays.
+تطبيق واحد	1 app
+تطبيقين	2 apps
+%s تطبيقات	%s apps
+%s تطبيق	%s apps
+اختر اللي تبي. تفتحها متى ما بغيت.	Choose some. Open them again any time.
+يسكّر الكل مثل آخر مرة	Closes them all, like last time
+يسكّر اللي اخترته آخر مرة	Closes what you picked last time
+يسكّر المفتوح غير يوتيوب ونتفلكس	Closes all but YouTube and Netflix
+نمسح الملفات المؤقتة ونسكّر كل التطبيقات المفتوحة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.	Clears temporary files and closes every open app. You stay signed in, and whatever is playing now is left alone.
+نمسح الملفات المؤقتة ونسكّر التطبيقات المفتوحة غير يوتيوب ونتفلكس. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.	Clears temporary files and closes the open apps, but not YouTube and Netflix. You stay signed in, and whatever is playing now is left alone.

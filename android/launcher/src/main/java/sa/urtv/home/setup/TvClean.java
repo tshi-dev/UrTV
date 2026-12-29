@@ -54,7 +54,8 @@ final class TvClean {
     private static final Pattern PART = Pattern.compile("(?i)(.*[._])?(bluetooth|remote\\w*|sound|audio|volume|\\w*launcher\\w*|talkback|accessibility|input\\w*)([._].*)?");
 
     /**
-     * R-1547: of the setup's keep list, the apps a person opens to watch, to listen or to see their files: the page shows them and closes one only when the person picked it. The rest of
+     * R-1547: of the setup's keep list, the apps a person opens to watch, to listen or to see their files: they are closed only when the person picked them or pressed «الكل» (R-1551, the owner's
+     * word of 29 Dec 2026: really all), never by the setup. The rest of
      * that list is the TV itself (its homes, the remote, the sound, the inputs, the accounts) and is never closed. The keep list stays as it is for everything the setup does.
      */
     static final String[] PICKED = {
@@ -127,7 +128,7 @@ final class TvClean {
         return p;
     }
 
-    /** the open apps, apart: {@code open} may be closed; {@code asked} only when the person picked it (R-1547); {@code playing} plays now and is not closed */
+    /** the open apps, apart: {@code open} may be closed; {@code asked} only when the person picked it or pressed «الكل»; {@code playing} plays now and is not closed */
     static final class Open { final List<String> open = new ArrayList<>(), asked = new ArrayList<>(), playing = new ArrayList<>(); }
 
     /** those of {@code apps} (the ones with an icon) that are open; {@code also}: more names to leave (the keyboard in use, …). null: the TV did not say */
@@ -150,16 +151,19 @@ final class TvClean {
     }
 
     /** the temporary files alone */
-    Result trim() { return clean(true, new ArrayList<>(), Collections.emptyList(), Collections.emptyList(), false); }
+    Result trim() { return clean(true, new ArrayList<>(), Collections.emptyList(), Collections.emptyList(), false, false); }
 
     /** {@code trim}: the files too; {@code chosen}: the apps the person picked, null for every open one (then none of {@link #PICKED}) */
-    Result clean(boolean trim, List<String> chosen, Collection<String> apps, Collection<String> also) { return clean(trim, chosen, apps, also, true); }
+    Result clean(boolean trim, List<String> chosen, Collection<String> apps, Collection<String> also) { return clean(trim, chosen, apps, also, true, false); }
 
-    private Result clean(boolean trim, List<String> chosen, Collection<String> apps, Collection<String> also, boolean close) {
+    /** «الكل» (R-1551): every open one, {@link #PICKED} too; still never what plays, what is in use or a part of the TV */
+    Result all(boolean trim, Collection<String> apps, Collection<String> also) { return clean(trim, null, apps, also, true, true); }
+
+    private Result clean(boolean trim, List<String> chosen, Collection<String> apps, Collection<String> also, boolean close, boolean every) {
         Result r = new Result();
         try {
             if (trim) { r.before = free(); tv.run(TRIM); r.trimmed = true; }
-            if (close) try { close(r, chosen, apps, also); } catch (IOException e) { if (!"not_allowed".equals(e.getMessage())) throw e; r.end = End.OLD_ADDON; }
+            if (close) try { close(r, chosen, every, apps, also); } catch (IOException e) { if (!"not_allowed".equals(e.getMessage())) throw e; r.end = End.OLD_ADDON; }
             if (trim) r.after = free();
         } catch (IOException e) {
             r.end = End.CUT;
@@ -167,12 +171,13 @@ final class TvClean {
         return r;
     }
 
-    private void close(Result r, List<String> chosen, Collection<String> apps, Collection<String> also) throws IOException {
+    private void close(Result r, List<String> chosen, boolean every, Collection<String> apps, Collection<String> also) throws IOException {
         if (chosen != null && chosen.isEmpty()) { r.closed = r.wanted = 0; return; }
         Open now = shown(apps, also);
         if (now == null) return;
         List<String> open = now.open;
-        if (chosen != null) { open.addAll(now.asked); open.retainAll(chosen); }
+        if (every || chosen != null) open.addAll(now.asked);
+        if (chosen != null) open.retainAll(chosen);
         r.wanted = open.size();
         if (open.isEmpty()) { r.closed = 0; return; }
         for (String p : open) tv.run(TvCleanCmds.kill(p));

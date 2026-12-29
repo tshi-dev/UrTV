@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import sa.urtv.home.setup.TvCleanLast;
 import sa.urtv.home.setup.TvCleaner;
 
 /**
@@ -36,6 +37,8 @@ public class TvCleanActivity extends MiniPage {
     private static final int EDGE = 96, TOP = 304, WIDE = 1728, ROW_H = 152, HALF_H = 140, GAP = 18, LIST_H = 112;
 
     private Item files, close, extra, pill, all;
+    private Choice custom, every;
+    private String told = "";   // what the row says instead of what its lit choice does: «لحظات», the result
     private TextView space, memory;
     private TvCleaner.Look seen = new TvCleaner.Look();
     private boolean passed, busy, list;
@@ -68,7 +71,7 @@ public class TvCleanActivity extends MiniPage {
             final boolean line = TvCleaner.line(app);
             final TvCleaner.Look l = line ? TvCleaner.look(app, ask) : new TvCleaner.Look();
             runOnUiThread(() -> {
-                if (then != null) free();
+                if (then != null) { free(); if (!list) told = ""; }
                 if (isDestroyed() || n != asks) return;
                 seen = l;
                 if (!list && line == (files == null)) page(line);
@@ -83,6 +86,8 @@ public class TvCleanActivity extends MiniPage {
     private void clear() {
         root.removeAllViews();
         files = close = extra = pill = all = null;
+        custom = every = null;
+        told = "";
         space = memory = null;
     }
 
@@ -114,12 +119,16 @@ public class TvCleanActivity extends MiniPage {
             first = files = new Item(R.drawable.ic_clean, S.t("امسح الملفات المؤقتة"), S.t("لكل التطبيقات. تسجيل دخولك وإعداداتك تبقى."));
             files.setOnClickListener(v -> pin(this::trim));
             col.addView(files, row(ROW_H, GAP));
-            close = new Item(R.drawable.ln_close, S.t("سكّر التطبيقات المفتوحة"), S.t("تختار منها، واللي يشتغل الحين ما نلمسه."));
-            close.setOnClickListener(v -> pin(this::pick));
+            close = new Item(R.drawable.ln_close, S.t("سكّر التطبيقات المفتوحة"), S.t("تفتح القائمة وتختار منها."));
+            choices();
             col.addView(close, row(ROW_H, GAP));
             extra = new Item(R.drawable.ic_apps, S.t("التطبيقات الزايدة"), S.t("رجّع اللي تبيه."));
             extra.setOnClickListener(v -> pin(this::extras));
             col.addView(extra, row(ROW_H, GAP));
+            // up and down into the row land on «مخصّص», always
+            files.setNextFocusDownId(custom.getId());
+            extra.setNextFocusUpId(custom.getId());
+            for (Choice c : new Choice[] {custom, every}) { c.setNextFocusUpId(files.getId()); c.setNextFocusDownId(extra.getId()); }
             LinearLayout two = new LinearLayout(this);
             two.setLayoutDirection(Dir.layout());
             pill = new Item(R.drawable.ic_center, S.t("زر في الشاشة الرئيسية"), S.t("تنظيف بضغطة وحدة"));
@@ -174,10 +183,13 @@ public class TvCleanActivity extends MiniPage {
         if (files == null) return;
         long last = TvCleaner.last(this);
         files.say(last == 0 ? "" : S.t("آخر مرة %s", day(last)));
-        close.say(seen.open == null ? "" : TvCleanWords.open(seen.open.size() + seen.asked.size()));
+        tell(told);
         extra.say(seen.off == null ? "" : TvCleanWords.off(seen.off.size()));
         all.say("");
         pill.say(TvCleaner.pill(this) ? S.t("شغّال") : S.t("مطفي"));
+        // R-1549: what a press of the home's button does, the last way again
+        TvCleanLast.Way way = TvCleaner.way(this);
+        pill.under.setText(!TvCleaner.pill(this) ? S.t("تنظيف بضغطة وحدة") : way == TvCleanLast.Way.ALL ? S.t("يسكّر الكل مثل آخر مرة") : way == TvCleanLast.Way.PICKS ? S.t("يسكّر اللي اخترته آخر مرة") : S.t("يسكّر المفتوح غير يوتيوب ونتفلكس"));
         LinearLayout col = (LinearLayout) files.getParent();
         View old = col.findViewWithTag("note");
         if (old != null) col.removeView(old);
@@ -203,7 +215,7 @@ public class TvCleanActivity extends MiniPage {
     private boolean take(Item on) {
         if (busy) return false;
         busy = true;
-        if (on != null) on.say(S.t("لحظات"));
+        if (on != null && on == close) tell(S.t("لحظات")); else if (on != null) on.say(S.t("لحظات"));
         return true;
     }
 
@@ -234,11 +246,13 @@ public class TvCleanActivity extends MiniPage {
     }
 
     /** what was done and what was read; and what went wrong, when something did */
-    private void said(TvCleaner.Done d) {
+    private void said(TvCleaner.Done d) { toast(done(d)); }
+
+    private static String done(TvCleaner.Done d) {
         String did = TvCleanWords.did(d), room = d.trimmed ? TvCleanWords.space(d) : "";
         if (!room.isEmpty()) did = did + " " + room + ".";
         if (did.isEmpty() && d.sorry.isEmpty()) did = d.closed == 0 ? S.t("ما فيه شي تسكّر") : S.t("ما قدرنا نتأكد وش تسكّر");
-        toast(d.sorry.isEmpty() ? did : did.isEmpty() ? d.sorry : did + " " + d.sorry);
+        return d.sorry.isEmpty() ? did : did.isEmpty() ? d.sorry : did + " " + d.sorry;
     }
 
     private void ours(Item on) {
@@ -280,22 +294,18 @@ public class TvCleanActivity extends MiniPage {
     private void pick() {
         if (seen.open == null) { again(close, this::pick); return; }
         if (seen.open.isEmpty() && seen.asked.isEmpty()) { toast(seen.playing.isEmpty() ? S.t("ما فيه شي مفتوح") : S.t("اللي مفتوح يشتغل الحين، ما نسكّره")); return; }
-        final Set<String> picked = new LinkedHashSet<>();
-        final List<String> open = seen.open, asked = seen.asked;
+        final Set<String> picked = new LinkedHashSet<>(TvCleaner.lastNow(this, seen));   // the picks of the last time that are open now
         clear();
         list = true;
-        top(S.t("سكّر التطبيقات المفتوحة"), S.t("اختر اللي تبي، أو سكّرها كلها. تفتحها متى ما بغيت."));
+        top(S.t("سكّر التطبيقات المفتوحة"), S.t("اختر اللي تبي. تفتحها متى ما بغيت."));
         LinearLayout col = scroller();
-        final Item go = new Item(R.drawable.ln_close, "", "");
-        final Runnable words = () -> {
-            go.name(picked.isEmpty() && !open.isEmpty() ? S.t("سكّر كلها") : S.t("سكّر اللي اخترته"));   // «all» is without the ones that wait for a pick: their row says so
-            go.say(Digits.of(String.valueOf(picked.isEmpty() ? open.size() : picked.size())));
-        };
+        final Item go = new Item(R.drawable.ln_close, S.t("سكّر اللي اخترته"), "");
+        final Runnable words = () -> go.say(picked.isEmpty() ? "" : Digits.of(String.valueOf(picked.size())));
         words.run();
         go.setOnClickListener(v -> {
-            if (picked.isEmpty() && open.isEmpty()) { toast(S.t("اختر تطبيق أول")); return; }
+            if (picked.isEmpty()) { toast(S.t("اختر تطبيق أول")); return; }
             work(go, app -> {
-                final TvCleaner.Done d = picked.isEmpty() ? TvCleaner.closeAll(app, new ArrayList<>(open)) : TvCleaner.closePicked(app, new ArrayList<>(picked));   // R-1548: the last way is kept
+                final TvCleaner.Done d = TvCleaner.closePicked(app, new ArrayList<>(picked));   // R-1548: kept as the last way
                 return () -> { said(d); page(true); };
             });
         });
@@ -307,16 +317,93 @@ public class TvCleanActivity extends MiniPage {
             r.setClickable(false);
             col.addView(r, row(LIST_H, GAP));
         }
-        List<String> both = new ArrayList<>(open);
-        both.addAll(asked);
+        List<String> both = new ArrayList<>(seen.open);
+        both.addAll(seen.asked);
+        Item head = null;
         for (Map.Entry<String, String> a : names(both).entrySet()) {
             final String p = a.getKey();
-            final Item r = new Item(p, a.getValue(), asked.contains(p) ? S.t("ما نسكّره إلا إذا اخترته") : "");
+            final Item r = new Item(p, a.getValue(), "");
             r.setOnClickListener(v -> { if (busy) return; if (!picked.remove(p)) picked.add(p); r.tick(picked.contains(p)); words.run(); });
-            r.tick(false);
+            r.tick(picked.contains(p));
             col.addView(r, row(LIST_H, GAP));
+            if (head == null) head = r;
         }
-        go.requestFocus();
+        (picked.isEmpty() ? head : go).requestFocus();   // with picks one press does it like the last time; without, the first app to pick
+    }
+
+    // ---------------------------------------------------------------- R-1551: «مخصّص» and «الكل» in the row
+
+    /** the row's two choices at its end (the owner's picture of 29 Dec 2026): only the one under the focus is lit, the row stays calm; its line says what the lit one does */
+    private void choices() {
+        close.setFocusable(false);
+        close.setClickable(false);
+        close.removeView(close.end);
+        custom = new Choice(S.t("مخصّص"));
+        every = new Choice(S.t("الكل"));
+        custom.setOnClickListener(v -> pin(this::pick));
+        every.setOnClickListener(v -> pin(this::everything));
+        close.addView(custom, new LinearLayout.LayoutParams(px(230), px(92)));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(px(230), px(92));
+        p.setMarginStart(px(16));
+        close.addView(every, p);
+    }
+
+    private final class Choice extends TextView {
+        Choice(String name) {
+            super(TvCleanActivity.this);
+            TextView like = text(name, 38, medium, look.text);
+            setText(name);
+            setTypeface(like.getTypeface());
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, like.getTextSize());
+            setTextDirection(like.getTextDirection());
+            setSingleLine(true);
+            setGravity(Gravity.CENTER);
+            setFocusable(true);
+            setClickable(true);
+            setId(View.generateViewId());
+            dress(false);
+        }
+
+        private void dress(boolean has) {
+            setTextColor(has ? look.onFocus : look.text);
+            setBackground(has ? GlassPaint.focused(TvCleanActivity.this, look, 13) : GlassPaint.fill(TvCleanActivity.this, look.text & 0xFFFFFF | 0x1E000000, 13, 0));
+        }
+
+        @Override protected void onFocusChanged(boolean has, int dir, android.graphics.Rect from) {
+            super.onFocusChanged(has, dir, from);
+            dress(has);
+            if (has) tell("");
+        }
+    }
+
+    /** the row's line: {@code s}, or what the lit choice does */
+    private void tell(String s) {
+        told = s;
+        if (close == null) return;
+        boolean all = every != null && every.isFocused();
+        close.under.setText(!s.isEmpty() ? s : all ? allLine() : S.t("تفتح القائمة وتختار منها."));
+        String row = close.title.getText() + ". ";
+        if (custom != null) custom.setContentDescription(row + custom.getText() + ". " + S.t("تفتح القائمة وتختار منها."));
+        if (every != null) every.setContentDescription(row + every.getText() + ". " + (s.isEmpty() ? allLine() : s));
+    }
+
+    private String allLine() {
+        if (seen.open == null) return S.t("يسكّر كل المفتوح بضغطة وحدة.");
+        int n = seen.open.size() + seen.asked.size();
+        if (n == 0) return seen.playing.isEmpty() ? S.t("ما فيه شي مفتوح") : S.t("اللي مفتوح يشتغل الحين، ما نسكّره");
+        return seen.playing.isEmpty() ? S.t("يسكّر %s بضغطة وحدة.", TvCleanWords.apps(n)) : S.t("يسكّر %s بضغطة وحدة، واللي يشتغل الحين يبقى.", TvCleanWords.apps(n));
+    }
+
+    /** «الكل»: at once, without the list; what was done stands in the row until the focus moves */
+    private void everything() {
+        work(close, app -> {
+            final TvCleaner.Done d = TvCleaner.closeAll(app);
+            return () -> {
+                String s = done(d);
+                tell(s);
+                if (close != null && close.under.getPaint().measureText(s) > close.under.getWidth()) toast(s);   // too long for the row: whole below
+            };
+        });
     }
 
     private void extras() {

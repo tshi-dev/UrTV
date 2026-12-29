@@ -11,6 +11,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import sa.urtv.home.setup.TvCleanLast;
 import sa.urtv.home.setup.TvCleaner;
 
 /**
@@ -33,9 +34,16 @@ final class TvCleanPill {
     void press() {
         if (busy) return;
         if (TvCleaner.asked(home)) { go(); return; }
-        new Ask(home, R.drawable.ic_clean, S.t("تنظيف بضغطة وحدة"), TvCleaner.buttonPicks(home) == null ? S.t("نمسح الملفات المؤقتة ونسكّر التطبيقات المفتوحة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.")
-                        : S.t("نمسح الملفات المؤقتة ونسكّر اللي اخترته آخر مرة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه."))
+        new Ask(home, R.drawable.ic_clean, S.t("تنظيف بضغطة وحدة"), asks())
                 .answer(S.t("نظّف"), () -> { TvCleaner.setAsked(home); go(); return true; }).answer(S.t("إلغاء"), null).show();
+    }
+
+    /** what a press will do: the last way (R-1549) */
+    private String asks() {
+        TvCleanLast.Way w = TvCleaner.way(home);
+        return w == TvCleanLast.Way.PICKS ? S.t("نمسح الملفات المؤقتة ونسكّر اللي اخترته آخر مرة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.")
+                : w == TvCleanLast.Way.ALL ? S.t("نمسح الملفات المؤقتة ونسكّر كل التطبيقات المفتوحة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.")
+                : S.t("نمسح الملفات المؤقتة ونسكّر التطبيقات المفتوحة غير يوتيوب ونتفلكس. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.");
     }
 
     private void go() {
@@ -46,9 +54,9 @@ final class TvCleanPill {
         show(look, S.t("لحظات، ننظّف الحين"), "", null, false);
         new Thread(() -> {
             final boolean may = TvCleaner.line(app);
-            final java.util.List<String> picks = TvCleaner.buttonPicks(app);   // R-1549: null every open one
-            final TvCleaner.Done d = may ? TvCleaner.clean(app, true, picks) : null;
-            final boolean none = d != null && d.trimmed && d.sorry.isEmpty() && picks != null && (picks.isEmpty() || d.wanted == 0);
+            final boolean picks = TvCleaner.way(app) == TvCleanLast.Way.PICKS;
+            final TvCleaner.Done d = may ? TvCleaner.cleanAsLast(app) : null;
+            final boolean none = d != null && d.trimmed && d.sorry.isEmpty() && picks && d.wanted == 0;
             handler.post(() -> {
                 busy = false;
                 if (home.isDestroyed() || home.isFinishing()) return;

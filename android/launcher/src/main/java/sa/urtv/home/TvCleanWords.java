@@ -37,7 +37,8 @@ final class TvCleanWords {
 
     private static String n(int n) { return Digits.of(String.valueOf(n)); }
 
-    static String open(int n) { return n == 0 ? S.t("ما فيه شي مفتوح") : n == 1 ? S.t("واحد مفتوح") : n == 2 ? S.t("اثنين مفتوحة") : S.t("%s مفتوحة", n(n)); }
+    /** «٤ تطبيقات» */
+    static String apps(int n) { return n == 1 ? S.t("تطبيق واحد") : n == 2 ? S.t("تطبيقين") : n <= 10 ? S.t("%s تطبيقات", n(n)) : S.t("%s تطبيق", n(n)); }
 
     static String off(int n) { return n == 0 ? S.t("ما فيه شي موقوف") : n == 1 ? S.t("واحد موقوف") : n == 2 ? S.t("اثنين موقوفة") : S.t("%s موقوفة", n(n)); }
 

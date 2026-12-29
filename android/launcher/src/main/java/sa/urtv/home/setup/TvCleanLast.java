@@ -8,9 +8,12 @@ import java.util.Set;
 
 /**
  * 4.6 «مثل آخر مرة» (no Android in here: tests/TvCleanRun.java): the apps the person picked to close the last time, and what the home's button does. They are names of apps on this TV only:
- * no backup, no move and no report carries them. R-1548: like the last time closes those of them that are open now, and never something else instead. R-1549: {@link #button}.
+ * no backup, no move and no report carries them. R-1548: like the last time closes those of them that are open now, and never something else instead. R-1549: {@link #way}.
  */
-final class TvCleanLast {
+public final class TvCleanLast {
+    /** the last way: none yet; «الكل», really all (R-1551); the person's own picks */
+    public enum Way { FIRST, ALL, PICKS }
+
     private TvCleanLast() { }
 
     static final String ALL = "all", PICKS = "picks";
@@ -32,6 +35,6 @@ final class TvCleanLast {
         return l;
     }
 
-    /** what the home's button closes: null every open one (the first time, or the last time was «all»), else the picks; none left of them: none, never all instead */
-    static List<String> button(String how, List<String> picks) { return PICKS.equals(how) ? picks : null; }
+    /** what the home's button does: FIRST closes the open apps and leaves the keep list's, as the setup does, until the person has pressed «الكل» once */
+    static Way way(String how) { return ALL.equals(how) ? Way.ALL : PICKS.equals(how) ? Way.PICKS : Way.FIRST; }
 }
