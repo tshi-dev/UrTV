@@ -53,7 +53,8 @@ check("adhan focus (a user: YouTube never came back after the adhan): the reques
       "FocusRule.gainFor(source == Prefs.SOURCE_ADHAN)" in req and "new AudioFocusRequest.Builder(want)" in req and "AUDIOFOCUS_GAIN)" not in req and "focusGain != want" in req and "abandonAudioFocusRequest" not in req)
 check("the adhan's end with nothing of ours to bring back lets the focus go; a stop of ours does too",
       "if (FocusRule.letGoAfterAdhan(false)) abandonFocus();" in fin and "stopPlayback();\n            if (FocusRule.letGoAfterAdhan(false)) abandonFocus();" in fin and "abandonFocus();" in stp)
-check("our own resume after the adhan keeps working (playSurah/playRadio of what was paused, as before)", "playSurah(pausedReciter, pausedSurah, pausedPosition);" in fin and "playRadio(pausedStation);" in fin)
+check("our own resume after the adhan keeps working (playSurah/playRadio of what was paused, as before)", "again(pausedOwn, pausedReciter, pausedSurah, pausedPosition, pausedLater, pausedLaterItem)" in fin
+      and "!playSurah(r, n, at)" in svc[svc.index("private boolean again("):][:400] and "playRadio(pausedStation);" in fin)
 
 if not shutil.which("javac"):
     print("SKIP the rule's run: no javac")

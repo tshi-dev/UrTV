@@ -149,6 +149,33 @@ await seen('English at 720, at the time', '06:30', 'school=1', r => r && r.n ===
 await seen('a weak TV', '06:18', ON + '&lowram=1', r => r && r.n === '١٢');
 await seen('another build\'s code is never run', '06:18', ON, (r, o) => r === null && o.asked.length === 1, { part: "'SCHOOL_BUILD:19990101000000:'; MORNING = {tick(){ document.body.innerHTML = 'WRONG'; }};" });
 
+{   // R-1632: a task's card over it, and OK twice: the second press was meant for the card, and «طلعنا» turns the TV off
+  const at = Date.parse(T('06:18')) + 60000, o = await open(before('06:18'), ON + '&rem=' + encodeURIComponent(`7|${at}|${at}|0|0|0:0|واجب`));
+  await o.tick(62000); await o.said();
+  const card = await o.p.evaluate(() => !document.getElementById('rm').hidden);
+  await o.key('ok');
+  const gone = await o.p.evaluate(() => document.getElementById('rm').hidden);
+  await o.tick(300); await o.key('ok');
+  const said = await o.said();
+  check('R-1632: the card is closed and OK comes again at once: the page stays and the TV is not turned off', card && gone && !/press/.test(said) && await o.read() !== null, said);
+  await o.tick(1000); await o.key('ok');
+  check('a second later OK is its button again', /press gone/.test(await o.said()) && await o.read() === null);
+  await o.ctx.close();
+}
+for (const [temp, code] of [[14.4, null], [NaN, 0]]) {   // R-1635: half a weather
+  const o = await open(before('06:18'), ON, { temp, code }), q = (await o.asks()).pop(), r = await o.read();
+  check(`R-1635: a weather of ${temp} and ${code}: nothing of it is asked, and the page is there`, !/temp|code/.test(q) && r && r.b.length === 2 && !/null|NaN/.test(JSON.stringify(r)), q + JSON.stringify(r));
+  await o.ctx.close();
+}
+{   // R-1636: a name in the other script keeps its own direction: its last mark stands after it
+  const o = await open(before('06:18'), ON, { home: { what: 'Sports (A)', whose: 'Adam!' } });
+  const at = await o.p.evaluate(() => [...document.querySelectorAll('.scm-bx div')[1].children].map(x => { const w = document.createTreeWalker(x, NodeFilter.SHOW_TEXT); let t, last; while ((t = w.nextNode())) last = t;
+    const box = i => { const g = document.createRange(); g.setStart(last, i); g.setEnd(last, i + 1); return g.getBoundingClientRect().left; }, n = last.length; return box(n - 1) > box(n - 2); }));
+  const r = await o.read();
+  check('R-1636: «Adam!» and «Sports (A)» in the Arabic page end with their own last mark', at.join() === 'true,true' && r.b[1] === 'اليوم Sports (A)=Adam!', at + JSON.stringify(r));
+  await o.ctx.close();
+}
+
 {   // the home was slow for a minute: the page counts on by itself, and never backwards
   const o = await open(before('06:18'), ON);
   await o.set({ dumb: true });

@@ -17,6 +17,8 @@ public class IqamaActivity extends RowScreen {
         super.onCreate(state);
     }
 
+    @Override protected void onResume() { super.onResume(); Fresh.look(this, this::refresh); }
+
     @Override Page first() {
         return new Page() {
             @Override public String title() { return S.t("الإقامة"); }
@@ -34,12 +36,12 @@ public class IqamaActivity extends RowScreen {
                 }));
                 // each prayer's minutes, with the time they make today: left and right a minute, OK the usual ones to pick from
                 out.add(Row.head(S.t("وقت الإقامة")));
-                PrayerTimes t = PrayerTimes.today(IqamaActivity.this);
+                Place place = Place.seen(IqamaActivity.this);   // known already: a held arrow makes the page again at each step
+                PrayerTimes t = PrayerTimes.today(IqamaActivity.this, place);
                 int[] five = prefs.iqamaMinutes();
-                String tz = Place.get(IqamaActivity.this).tz;   // asked once for the page, not once for each row
                 for (int i = 0; i < PrayerTimes.PRAYERS.length; i++) {
                     final int k = i, p = PrayerTimes.PRAYERS[i];
-                    out.add(Row.of(S.tv(PrayerTimes.NAMES[p]), after(five[i], t.at[p], tz), () -> chooseMinutes(k)).onStep(d -> minutes(IqamaMinutes.step(prefs.iqamaMinutes(), k, d))));
+                    out.add(Row.of(S.tv(PrayerTimes.NAMES[p]), after(five[i], t.at[p], place.tz), () -> chooseMinutes(k)).onStep(d -> minutes(IqamaMinutes.step(prefs.iqamaMinutes(), k, d))));
                 }
                 if (prefs.iqamaMoved()) out.add(Row.of(S.t("رجّعها مثل الأصل"), S.t("الفجر ٢٥، والمغرب ١٠، والبقية ٢٠"), () -> { minutes(null); refresh(); }));
             }
@@ -61,12 +63,12 @@ public class IqamaActivity extends RowScreen {
             @Override public String title() { return S.t("إقامة %s", S.tv(PrayerTimes.NAMES[p])); }
             @Override public String tagline() { return ""; }
             @Override public void rows(List<Row> out) {
-                long at = PrayerTimes.today(IqamaActivity.this).at[p];
+                Place place = Place.seen(IqamaActivity.this);
+                long at = PrayerTimes.today(IqamaActivity.this, place).at[p];
                 int now = prefs.iqamaMinutes()[i];
-                String tz = Place.get(IqamaActivity.this).tz;
                 for (int m = 5; m <= 45; m += 5) {
                     final int minutes = m;
-                    out.add(Row.of(after(m, at, tz), m == now ? S.t("الحالي") : "", () -> { int[] v = prefs.iqamaMinutes(); v[i] = minutes; minutes(v); back(); }));
+                    out.add(Row.of(after(m, at, place.tz), m == now ? S.t("الحالي") : "", () -> { int[] v = prefs.iqamaMinutes(); v[i] = minutes; minutes(v); back(); }));
                 }
             }
         });
@@ -78,8 +80,9 @@ public class IqamaActivity extends RowScreen {
     static String soundName(android.content.Context c, String sound) {
         if (sound.isEmpty()) return S.t("بدون صوت");
         if (sound.equals("chime")) return S.t("نغمة قصيرة");
-        AudioStore.Item it = AudioStore.get(c, Integer.parseInt(sound.substring(1)));
-        return it == null ? S.t("بدون صوت") : it.name;
+        int id = Integer.parseInt(sound.substring(1));
+        for (AudioStore.Item it : AudioStore.seen(c)) if (it.id == id) return it.name;
+        return S.t("بدون صوت");
     }
 
     /** the adhan tab's line */
@@ -95,7 +98,7 @@ public class IqamaActivity extends RowScreen {
             @Override public void rows(List<Row> out) {
                 out.add(Row.of(S.t("بدون صوت"), S.t("الافتراضي"), () -> set("")));
                 out.add(Row.of(S.t("نغمة قصيرة"), S.t("جرس هادئ من نغمتين"), () -> set("chime")));
-                List<AudioStore.Item> mine = AudioStore.list(IqamaActivity.this);
+                List<AudioStore.Item> mine = AudioStore.seen(IqamaActivity.this);
                 if (!mine.isEmpty()) out.add(Row.head(S.t("صوتياتي")));
                 for (AudioStore.Item it : mine) {
                     final String c = "a" + it.id;

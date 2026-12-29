@@ -76,14 +76,37 @@ final class AudioStore {
         return true;
     }
 
-    static List<Item> list(Context c) {   // 4.4: a read, never waits for a copy (SharedPreferences is safe to read from any thread)
+    static List<Item> list(Context c) { return items(c, sp(c).getString("items", "[]"), true); }   // 4.4: a read, never waits for a copy (SharedPreferences is safe to read from any thread)
+
+    /** a whole look at the files, and the list it was made for (Fresh); the last one. No lock: a page never waits for a copy or a piece of an upload */
+    private static final class Look {
+        final String list;
+        final List<Item> found;
+        Look(String list, List<Item> found) { this.list = list; this.found = found; }
+    }
+    private static volatile Look looked;
+
+    /** off the screen's thread: every file is looked at once, for the pages */
+    static void look(Context c) {
+        String list = sp(c).getString("items", "[]");
+        looked = new Look(list, items(c, list, true));
+    }
+
+    /** for a page (R-1626): the same list without a look at a single file: as the last look left it, or, when the list is another since, as it is written */
+    static List<Item> seen(Context c) {
+        String list = sp(c).getString("items", "[]");
+        Look last = looked;
+        return last != null && last.list.equals(list) ? last.found : items(c, list, false);
+    }
+
+    private static List<Item> items(Context c, String list, boolean look) {
         List<Item> out = new ArrayList<>();
         try {
-            JSONArray a = new JSONArray(sp(c).getString("items", "[]"));
+            JSONArray a = new JSONArray(list);
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
                 Item it = new Item(o.getInt("id"), o.optString("name", ""), o.optString("ext", "mp3"), o.optLong("bytes", 0), o.optLong("ms", 0));
-                if (file(c, it).length() > 0) out.add(it);   // a file that went missing is not listed
+                if (!look || file(c, it).length() > 0) out.add(it);   // a file that went missing is not listed
             }
         } catch (Exception ignored) { }
         return out;

@@ -44,7 +44,7 @@ check("the home asks the add-on to draw it; the add-on's window takes no focus a
 check("receiver and page in the manifest (not exported)", '<receiver android:name=".tilawah.IqamaReceiver" android:exported="false" />' in man and ".tilawah.IqamaActivity" in man)
 check("the adhan tab: a row «الإقامة» opens its page", "KIND_IQAMA = 20" in main and "startActivity(new Intent(this, IqamaActivity.class));" in main and 'S.t("الإقامة"), IqamaActivity.summary(' in main)
 check("the page: the sound (none, our bell, «صوتياتي»), its volume (left/right, heard), the notice", 'S.t("صوت الإقامة")' in act and 'S.t("نغمة قصيرة")' in act
-      and "AudioStore.list(IqamaActivity.this)" in act and 'S.t("مستوى صوت الإقامة")' in act and 'S.t("تنبيه الإقامة")' in act)
+      and "AudioStore.seen(IqamaActivity.this)" in act and 'S.t("مستوى صوت الإقامة")' in act and 'S.t("تنبيه الإقامة")' in act)
 sh = read(ROOT / "optimize/music.sh")
 check("commands: music.sh adhan iqama / iqama-volume / iqama-notice; iqama= and audio_ids= in the status", '"sa.urtv.home.IQAMA"' in mr and '"|iqama=" + iqamaText(prefs)' in mr
       and '"|audio_ids=" + audioIds(context)' in mr and "iqama|iqama-volume|iqama-notice)" in sh and "`adhan iqama <off|chime|aN>`" in read(ROOT / "docs/SETTINGS.md"))

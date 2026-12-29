@@ -24,7 +24,7 @@ check("the service watches the default network from onCreate and lets go in onDe
 check("only a network that came back and works (VALIDATED, after a loss) wakes it, on the service's thread",
       "if (!lost || !c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return;" in svc and "handler.post(MusicService.this::onNetworkBack);" in svc)
 check("a station joins again from its own address, a surah from its place", "startRadio(radioAddress, 0);" in svc[svc.index("private void onNetworkBack()"):]
-      and "playSurah(reciter, surah, Math.max(position, pendingSeek));" in svc)
+      and "again(0, reciter, surah, Math.max(position, pendingSeek), fromLater, laterItem);" in svc and "!playSurah(r, n, at)" in svc[svc.index("private boolean again("):][:400])
 check("«يعيد الاتصال…» while it joins again (a quiet stall restart, the network back), never silence",
       'RECONNECTING = sa.urtv.home.S.n("يعيد الاتصال…")' in svc and ": reconnecting ? RECONNECTING : null;" in svc
       and svc.count("reconnecting = true;") == 2)

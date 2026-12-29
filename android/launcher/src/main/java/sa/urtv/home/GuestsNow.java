@@ -8,6 +8,9 @@ public final class GuestsNow {
 
     public static boolean on(Context c) { return Guests.on(c); }
 
+    /** R-1627: guests are there and this page of ours closes as it opens (Front asks the same rule): a row that opens it leads nowhere and is not shown */
+    public static boolean closes(Context c, Class<?> page) { return Guests.on(c) && GuestsRule.closes(page.getName()); }
+
     public static boolean pinSet(Context c) { return Parental.state(c).pinSet; }
 
     /** 4.4: a guest's phone may show its own photos now, and nothing else (ShowRule) */

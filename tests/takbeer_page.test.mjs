@@ -12,7 +12,7 @@ const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') 
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const PLACE = 'city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&gap=0', J = JSON.stringify;
-async function open(day, hash = '&takbeer=1', { en = false, width = 1920, height = 1080, at = '10:00' } = {}) {
+async function open(day, hash = '&takbeer=1', { en = false, width = 1920, height = 1080, at = '10:00', place = PLACE, zone = '+03:00' } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, timezoneId: 'Asia/Riyadh' });
   await ctx.route(/^https?:/, r => {
     const u = r.request().url(), i = u.indexOf('/master/'), rel = i > 0 ? u.slice(i + 8) : '';
@@ -24,15 +24,15 @@ async function open(day, hash = '&takbeer=1', { en = false, width = 1920, height
   });
   const p = await ctx.newPage(), errors = [];
   p.on('pageerror', e => errors.push(e.message));
-  await p.clock.setFixedTime(new Date(day + 'T' + at + ':00+03:00'));
+  await p.clock.setFixedTime(new Date(day + 'T' + at + ':00' + zone));
   await p.addInitScript(() => { window.TOLD = []; window.UrtvNative = { nowPlaying: () => '', adhan: () => window.PLAYS || '', reminderShown: x => window.TOLD.push(x) }; });
-  await p.goto('file://' + path.join(DIST, en ? 'tv-en.html' : 'tv.html') + '#' + PLACE + hash);
+  await p.goto('file://' + path.join(DIST, en ? 'tv-en.html' : 'tv.html') + '#' + place + hash);
   await p.waitForFunction(() => EID_READY, null, { timeout: 12000 }).catch(() => errors.push('never ready'));
   await p.waitForFunction(() => EID, null, { timeout: /takbeer=1/.test(hash) ? 9000 : 500 }).catch(() => { if (/takbeer=1/.test(hash)) errors.push('eid.js never came'); });
   /** the page at a minute: 'Asr+30' is that prayer and so many minutes, else a clock's own */
   const go = async (when, wait = 60) => {
     const m = await p.evaluate(w => { const [k, a] = w.split('+'), x = PRAYERS.find(q => q.key === k); return x ? x.h * 60 + x.mi + +a : +w.split(':')[0] * 60 + +w.split(':')[1]; }, when);
-    await p.clock.setFixedTime(new Date(new Date(day + 'T00:00:00+03:00').getTime() + m * 60000));
+    await p.clock.setFixedTime(new Date(new Date(day + 'T00:00:00' + zone).getTime() + m * 60000));
     await p.evaluate(() => { eidTick(); });
     await p.waitForTimeout(wait);
     return p.evaluate(() => {
@@ -91,6 +91,17 @@ check('the thirteenth: after its Asr the last one', last && nothing(r), J(r));
 await t.close();
 t = await open('2027-05-14'); check('the eighth: nothing', nothing(await t.go('Asr+30')), '');
 await t.close();
+
+// ---- R-1633: last night's Isha is last night's own, not today's a day earlier (a summer in the north, where its card comes after midnight)
+for (const [day, place] of [['2025-06-08', 'lat=43.4&lon=-8.4&tz=Europe/Madrid&pm=3'], ['2025-06-08', 'lat=43.4&lon=-8.4&tz=Europe/Madrid&pm=3&adj=0,0,0,0,7']]) {
+  const o = await open(day, '&takbeer=1', { place, zone: '+02:00' });
+  const m = await o.p.evaluate(() => { const p = riyadhParts(), y = new Date(Date.UTC(p.y, p.mo - 1, p.d - 1)), of = t => { const [h, mi] = adjustedTimes(t).Isha.split(':').map(Number); return h * 60 + mi; };
+    return { last: of(computePrayers({ y: y.getUTCFullYear(), mo: y.getUTCMonth() + 1, d: y.getUTCDate() })), today: of(computePrayers()) }; });
+  const from = m.last - 1440 + 30, clock = n => Math.floor(n / 60) + ':' + n % 60;
+  const a = await o.go(clock(from - 1)), b = await o.go(clock(from)), c = await o.go(clock(from + 4)), d = await o.go(clock(from + 5));
+  check(`R-1633: ${day}: last night's Isha ${clock(m.last)}, today's ${clock(m.today)}: the card from its own minute and five of them`, m.today > m.last && from > 0 && nothing(a) && b.card && c.card && nothing(d), J([m, a.card, b.card, c.card, d.card]));
+  await o.close();
+}
 
 // ---- the Fitr: only when it is sure
 t = await open('2027-03-08'); r = await t.go(await t.turn('Isha+35'));
