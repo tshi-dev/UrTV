@@ -388,6 +388,7 @@ python3 tests/adhan_options_test.py
 python3 tests/fav_edit_test.py
 python3 tests/apps_edit_test.py
 python3 tests/app_actions_test.py
+python3 tests/all_apps_hold_test.py   # R-1510: OK held on an app in «كل التطبيقات» is its menu (the real keys with URTV_ROBO)
 python3 tests/menu_dots_test.py
 python3 tests/remote_keys_test.py
 python3 tests/key_apps_test.py

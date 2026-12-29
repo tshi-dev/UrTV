@@ -45,6 +45,12 @@ final class AppOptions {
         Runnable icon;        // «الاسم والأيقونة»: every look (R-1086), never in kids mode (null: not offered)
         Runnable start;       // «يفتح على طول»: what is in the favourites, never in kids mode (null: not offered)
         boolean locked, favouriteNow, startNow;
+        /** every choice there is, through {@code f} */
+        void each(java.util.function.UnaryOperator<Runnable> f) {
+            move = with(f, move); hide = with(f, hide); lock = with(f, lock); favourite = with(f, favourite); info = with(f, info); uninstall = with(f, uninstall);
+            store = with(f, store); allApps = with(f, allApps); icon = with(f, icon); start = with(f, start);
+        }
+        private static Runnable with(java.util.function.UnaryOperator<Runnable> f, Runnable r) { return r == null ? null : f.apply(r); }
         String lockLabel;     // null: «اقفل» / «افتح القفل»; kids mode: «الرقابة الأبوية» (the way out, behind the PIN)
     }
 
@@ -53,7 +59,7 @@ final class AppOptions {
 
     /**
      * Shows the box over {@code card} (its width as it shows while focused: {@code scale}), above it, or under it when there is no
-     * room above. Returns the window (the caller closes it when the home goes).
+     * room above, or beside it when there is room in neither. Returns the window (the caller closes it when the home goes).
      */
     static PopupWindow show(Activity a, View card, float scale, GlassStyle.Look l, Typeface medium, Spec s) {
         float d = a.getResources().getDisplayMetrics().density;
@@ -143,7 +149,13 @@ final class AppOptions {
         int top = cy - Math.round(card.getHeight() * scale / 2f), bottom = cy + Math.round(card.getHeight() * scale / 2f);
         int gap = px(ABOVE, d);
         int y = top - gap - h >= px(8, d) ? top - gap - h : bottom + gap;   // above the app; under it when the app is at the top
-        p.showAtLocation(card, Gravity.NO_GRAVITY, OptionsFit.left(cx, w, screenW, margin), y);   // x and y from the window's top left corner
+        int x = OptionsFit.left(cx, w, screenW, margin), screenH = a.getWindow().getDecorView().getHeight(), edge = px(8, d);
+        if (screenH > 0 && y + h > screenH - edge) {   // R-1510: room neither above nor under it (a middle row of «كل التطبيقات»): beside it, whole
+            int half = Math.round(card.getWidth() * scale / 2f) + gap, before = cx - half - w, after = cx + half;
+            x = Dir.rtl() ? before >= margin ? before : after : after + w <= screenW - margin ? after : before;
+            y = Math.max(edge, Math.min(cy - h / 2, screenH - edge - h));
+        }
+        p.showAtLocation(card, Gravity.NO_GRAVITY, x, y);   // x and y from the window's top left corner
         (column.isEmpty() ? star : column.get(0)).requestFocus();
         return p;
     }

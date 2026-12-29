@@ -5675,7 +5675,7 @@ public class MainActivity extends Activity {
      * the update, «تلاوة وأذان» and the adhan are in the settings, the default favourites in «ترتيب المفضلة», the family lock in
      * «إعدادات تلفزيونك» ← المزيد and in «مركز التحكم». Kids mode moves and hides nothing (kidsNoEdit).
      */
-    private void showAppMenuNow(View anchor, String pkg, boolean inDock) {
+    private void showAppMenuNow(View anchor, String pkg, boolean inDock, AllAppsActivity window) {
         List<String> dock = dockPackages();
         int i = dock.indexOf(pkg);
         boolean kids = Parental.state(this).kids, games = GamesTile.is(pkg), source = InputFav.isInput(pkg), app = !games && !source;   // 4.4: a source is moved, taken out of the favourites and opened when the TV starts, and has nothing else of an app. «الألعاب» is no app: no details, lock (it has the settings' own), store or icon
@@ -5730,8 +5730,27 @@ public class MainActivity extends Activity {
         Intent shop = !app ? null : AppStore.storeIntent(this, pkg);
         if (!kids && shop != null) o.store = () -> guarded(ParentalPolicy.MENU_APP, pkg, S.t("صفحته في المتجر"), () -> launch(shop));
         if (!kids && app) o.icon = () -> editIcon(pkg);   // «الاسم والأيقونة»: R-1086, in every look and every kind of row
+        if (window != null) {   // R-1510: over the app in the window of every app; what is chosen is done here, once the window has gone
+            if (window.isFinishing() || !anchor.isAttachedToWindow()) return;
+            o.allApps = null;   // it is that window
+            o.each(r -> () -> { afterWindow = r; window.finish(); });
+            window.options(anchor, o);
+            return;
+        }
         if (appOptions != null) appOptions.dismiss();
         appOptions = AppOptions.show(this, anchor, inDock ? 1.12f : 1.1f, homeGlass(), font("sans-serif-medium"), o);
+    }
+
+    private void showAppMenuNow(View anchor, String pkg, boolean inDock) { showAppMenuNow(anchor, pkg, inDock, null); }
+
+    private Runnable afterWindow;   // what was chosen in an app's menu over the window of every app, until this home has its result
+
+    /** R-1510: OK held (or the Menu key) on an app in «كل التطبيقات»: the same menu, behind the same lock, which asks over that window; Back is the window again, on the same app */
+    static void menuInWindow(AllAppsActivity window, View cell, String pkg) {
+        final MainActivity a = front.get();
+        if (a == null || a.isDestroyed()) return;
+        a.optionsHintUsed();
+        guarded(window, ParentalPolicy.MENU, S.t("قائمة التطبيق"), () -> { if (!a.isDestroyed()) a.showAppMenuNow(cell, pkg, a.dockPackages().contains(pkg), window); });
     }
 
     static final String KIDS_EXIT = S.n("الرقابة الأبوية");
@@ -6076,6 +6095,7 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
         if (req == REQ_ICON && result == RESULT_OK) { buildApps(); return; }   // «الاسم والأيقونة»: the bar again with the new icon
+        if (req == REQ_ALL_APPS && afterWindow != null) { Runnable go = afterWindow; afterWindow = null; handler.post(go); return; }   // R-1510: in front first, then the choice
         if (req != REQ_ALL_APPS || result != RESULT_OK || data == null) return;
         String pkg = data.getStringExtra(AllAppsActivity.PKG);
         View c = pkg == null ? null : cardByPkg.get(pkg);
@@ -8381,6 +8401,9 @@ public class MainActivity extends Activity {
         }
         Parental.guard(this, this::adhanTakes, name, t, go, () -> { });
     }
+
+    /** the same question over the window of every app, which is in front (R-1510) */
+    private static void guarded(AllAppsActivity window, int path, String name, Runnable go) { Parental.guard(window, Parental.adhanFirst(window), name, ParentalPolicy.targets(path, null), go, () -> { }); }
 
     /** An intent behind a pill or the menu: locked by the pill's own name, or by the app it opens. */
     private void launchGuarded(int path, Intent i, String name) {

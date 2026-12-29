@@ -24,7 +24,8 @@ check("the box's width comes from its widest row, measured in the font it is dra
       "t.getPaint().measureText(t.getText().toString())" in show and "OptionsFit.width(Math.round(card.getWidth() * scale), widest + 2 * pad, screenW, margin)" in show)
 check("…the row's measure counts its pads, the icon and its gap", "px(12 + 12 + ICON + 8 + 4, d)" in show
       and "r.setPadding(px(12, d), 0, px(12, d), 0);" in row and "gp.setMarginEnd(px(8, d));" in row)
-check("the box is placed by OptionsFit.left (never off the screen)", "showAtLocation(card, Gravity.NO_GRAVITY, OptionsFit.left(cx, w, screenW, margin), y)" in show)
+check("the box is placed by OptionsFit.left (never off the screen)", "int x = OptionsFit.left(cx, w, screenW, margin)" in show and "showAtLocation(card, Gravity.NO_GRAVITY, x, y)" in show
+      and "before >= margin ? before : after" in show and "y = Math.max(edge, Math.min(cy - h / 2, screenH - edge - h));" in show)
 check("rows and icons take the measured height; the box's height adds them up",
       show.count("rowH") >= 6 and "int h = 2 * pad + (rows.size() + 1) * rowH + rows.size() * px(GAP, d);" in show)
 check("the probe and the rows use the same text size", "probe.setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP);" in show
