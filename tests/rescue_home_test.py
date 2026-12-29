@@ -156,7 +156,17 @@ for how, seen in (("loops", "in front at every look"), ("blinks", "and every loo
               got.get(w) == f"{w} FAILED deadline=true switching=true alarm=true armed=true home=sa.urtv.rescue ended=true on=true | FAILED did=0 | DONE deadline=false switching=false alarm=false armed=false home={STOCK}", got.get(w))
     w = f"L-{how}-absent"
     check("... no rescue app on the TV: there is no other screen, and it is not called done either", got.get(w, "").startswith(f"{w} FAILED deadline=true switching=true alarm=true armed=false home={STOCK} ended=false on=true | FAILED"), got.get(w))
-check("... two processes, nobody pressing anything, are the sign; one, or none at some looks, is not", got.get("L-ends") == "L-ends falsefalsetrue", got.get("L-ends"))
+# (R-1578, decided 29 Dec 2026: two processes were the sign before, so a home that works and that Android ended ONCE meanwhile, for want of memory, was stopped and lost Home. Two are a suspicion
+# now, and the looks go on: a third process, or no process again, is the loop. Stricter than before: the one restart that lives has its own case, and so has each kind of loop)
+check("... one process, or none at some looks, is no sign; two are a suspicion only; the second one that goes on living is a home that works; a third one, or the second gone again, is the loop",
+      got.get("L-ends") == "L-ends falsefalse two=false lives=false third=true gone=true", got.get("L-ends"))
+ms = {h: int((re.search(r" ms=(\d+)$", got.get("O-" + h, "")) or [0, "999999"])[1]) for h in ("once", "away", "loops", "blinks")}
+check("R-1578: a home that works and was ended once by Android, in front: never stopped, Home stays with it (a try of our own leaves the rescue's screen on, as before; a person's press takes it away)", got.get("O-once", "").startswith(f"O-once DONE deadline=false switching=false alarm=false armed=true home={STOCK} ended=false")
+      and got.get("O-once-press", "").startswith(f"O-once-press DONE deadline=false switching=false alarm=false armed=false home={STOCK} ended=false"), (got.get("O-once"), got.get("O-once-press")))
+check("... the same behind the app a person watches: never stopped, Home stays with it; not seen in front, so the rescue's screen stays, and a press is not called done", got.get("O-away", "").startswith(f"O-away DONE deadline=false switching=false alarm=false armed=true home={STOCK} ended=false")
+      and got.get("O-away-press", "").startswith(f"O-away-press FAILED deadline=true switching=true alarm=true armed=true home={STOCK} ended=false"), (got.get("O-away"), got.get("O-away-press")))
+check("... and a real loop is still ended, seen or missed at the looks", all(got.get("O-" + h, "").startswith(f"O-{h} FAILED") and "armed=true home=sa.urtv.rescue ended=true" in got["O-" + h] for h in ("loops", "blinks")), (got.get("O-loops"), got.get("O-blinks")))
+check("... all the waits of each way leave more than half of the 45 s that the rescue at a start of the TV has", "ADB_MS = 45_000" in text(SETUP / "Rescue.java") and max(ms.values()) <= 20_000, ms)
 check("R-1489: a home known by its package alone is opened by its component, where the TV names it", got.get("N-named") == "N-named true name=1 package=0" and got.get("N-unnamed") == "N-unnamed true name=0 package=1", (got.get("N-named"), got.get("N-unnamed")))
 fbo = fb[fb.index("private boolean openStock("):].split("\n    }\n")[0]
 check("R-1489: the rescue opens the TV's own home by its component too, never by its package alone (Android would take it for the home, and start one that crashes again without end)", ".setClassName(pkg, r.activityInfo.name)" in fbo and "setPackage(" not in fb)
@@ -169,6 +179,7 @@ check("R-1500: every screen of the fallback home counts in the one record of the
 rac, plan = text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java"), text(SETUP / "RescuePlan.java")
 check("R-1495: the rescue's own restore: another process a moment later is no home that works, and Home goes to its own screen, turned on first",
       0 < rac.index("adb.run(RescueHome.pid(p.home))") < rac.index("sleep(4000)") < rac.index("if (loops) opened = false;") < rac.index("COMPONENT_ENABLED_STATE_ENABLED") < rac.index("for (String c : RescueHome.hold(p.home)) adb.run(c);") < rac.index("loops = ends(adb, p.home);")
+      and "loops = opened && (pid.isEmpty() || !pid.equals(then)) && ends(adb, p.home, pid, then);" in rac and "if (!pid.equals(then)) opened = false;" in rac
       and "if (!opened && !p.home.isEmpty()) loops |= ends(adb, p.home);" in rac)
 check("R-1488: Home was asked for ours and refused: the mark of the unseen home stays; it goes when ours is read back", got.get("G") == f"G REFUSED mark={STOCK} OURS mark=", got.get("G"))
 check("... it works: one press, seen twice, and the rescue goes", got.get("C-works", "").startswith("C-works DONE armed=false presses=1 home=true") and "armed=false" in got["C-works"].split(" undo ")[1], got.get("C-works"))

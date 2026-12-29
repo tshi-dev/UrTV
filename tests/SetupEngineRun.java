@@ -291,8 +291,9 @@ public class SetupEngineRun {
             if (c.equals("am force-stop " + stockPkg)) { stopped = !roleHolder.equals(stockPkg); return ""; }
             if (c.startsWith("pidof ") && c.endsWith(" " + stockPkg) && stopped) return "\n";
             if (c.startsWith("pidof ") && c.endsWith(" " + stockPkg) && stockHow.equals("blinks")) return ++pids % 3 == 0 ? pids + "\n" : "\n";
+            if (c.startsWith("pidof ") && c.endsWith(" " + stockPkg) && (stockHow.equals("once") || stockHow.equals("away"))) return ++pids <= (stockHow.equals("once") ? 1 : 4) ? "812\n" : "813\n";   // R-1578: Android ended it once and it lives since: in front, or behind the app a person watches
             if (c.startsWith("pidof ")) return stockHow.equals("loops") && c.endsWith(" " + stockPkg) ? ++pids + "\n" : "812\n";
-            if (c.startsWith("dumpsys activity") && !stockHow.isEmpty() && !stockHow.equals("loops") && (top != null ? top : home()).startsWith(stockPkg + "/")) {
+            if (c.startsWith("dumpsys activity") && !stockHow.isEmpty() && !stockHow.equals("loops") && !stockHow.equals("once") && (top != null ? top : home()).startsWith(stockPkg + "/")) {
                 if (stockHow.equals("unsaid")) return "";
                 boolean seen = stockHow.equals("flashes") && !flashed;
                 flashed = true;
