@@ -119,7 +119,17 @@ public final class RescueHomeRun {
             System.out.println("L-" + how + "-" + who + " " + one + " | " + two + " | " + e.restoreFactory().status + " " + open(m, d, t) + " home=" + t.roleHolder);
         }
         java.util.List<String> p = java.util.Arrays.asList("", "812 \n", "812\n", "", "");
-        System.out.println("L-ends " + RescueHome.ends(p) + RescueHome.ends(new ArrayList<>()) + RescueHome.ends(java.util.Arrays.asList("", "812", "", "", "813")));
+        System.out.println("L-ends " + RescueHome.ends(p) + RescueHome.ends(new ArrayList<>()) + " two=" + RescueHome.ends(Arrays.asList("", "812", "", "", "813")) + " lives=" + RescueHome.ends(Arrays.asList("812", "", "813", "813 \n", "813", "813", "813", "813"))
+            + " third=" + RescueHome.ends(Arrays.asList("812", "813", "813", "813", "814")) + " gone=" + RescueHome.ends(Arrays.asList("812", "813", "813", "")));
+        // R-1578: a home that works and that Android ended once meanwhile; the waits of each way, also of a real loop, in ms
+        for (String who : new String[] {"", "-press"}) for (String how : new String[] {"once", "away", "loops", "blinks"}) {
+            SetupEngineRun.FakeTv t = SetupEngineRun.factoryTv(); t.roleHolder = STOCK; t.stockHow = how; t.rescueArmed = true;
+            SetupEngineRun.Mem m = new SetupEngineRun.Mem(); SetupEngineRun.Dead d = new SetupEngineRun.Dead(); m.put("home-switch.json", on); m.put("home-deadline.txt", "99\n");
+            long[] slept = {0};
+            SetupEngine e = new SetupEngine(t, m, new ArrayList<String>()::add, d, ms -> slept[0] += ms, "2026-10-27 12:00:00");
+            SetupEngine.Result r = who.isEmpty() ? e.recoverIfCutOff() : e.restoreFactory();
+            System.out.println("O-" + how + who + " " + r.status + " " + open(m, d, t) + " home=" + t.roleHolder + " ended=" + (t.count("am force-stop " + STOCK) > 0) + " ms=" + slept[0]);
+        }
     }
 
     /** R-1489: a home known by its package alone is opened by its component, where the TV names it */

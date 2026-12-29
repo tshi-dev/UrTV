@@ -251,14 +251,14 @@ final class HomeSwitch {
         return false;
     }
 
-    /** nobody presses anything, and it runs in another process again and again */
-    private boolean ends(String pkg) throws IOException {
-        java.util.List<String> pids = new java.util.ArrayList<>();
-        for (int i = 0; i < RescueHome.LOOKS && !RescueHome.ends(pids); i++) { e.sleep(RescueHome.LOOK_MS); pids.add(e.run(RescueHome.pid(pkg)).output); }
+    /** nobody presses anything, and it runs in another process again and again. {@code seen}: the looks before this */
+    private boolean ends(String pkg, String... seen) throws IOException {
+        java.util.List<String> pids = new java.util.ArrayList<>(java.util.Arrays.asList(seen));
+        while (RescueHome.more(pids)) { e.sleep(RescueHome.LOOK_MS); pids.add(e.run(RescueHome.pid(pkg)).output); }
         return RescueHome.ends(pids);
     }
 
-    /** what is on the screen: THERE, and still there a moment later, in the same process; LOOPS: there at both looks, and it ended in between; OTHER; UNSAID: the TV did not say (nothing in front, or a TV whose window cannot be read) */
+    /** what is on the screen: THERE, and still there a moment later, in the same process; LOOPS: there at both looks, and it ends again and again; OTHER; UNSAID: the TV did not say (nothing in front, or a TV whose window cannot be read) */
     enum Front { THERE, LOOPS, OTHER, UNSAID }
     static final int STAYS_MS = 4000;
 
@@ -269,8 +269,12 @@ final class HomeSwitch {
         String pid = e.run(RescueHome.pid(pkg)).output.trim();
         e.sleep(STAYS_MS);
         f = front(pkg);
-        if (f == Front.THERE && !pid.equals(e.run(RescueHome.pid(pkg)).output.trim())) return Front.LOOPS;
-        return f == Front.THERE && pid.isEmpty() && ends(pkg) ? Front.LOOPS : f;   // R-1499: no process at both looks: a TV that names none, or a home that dies too fast to be seen
+        if (f != Front.THERE) return f;
+        String then = e.run(RescueHome.pid(pkg)).output.trim();
+        if (!pid.isEmpty() && pid.equals(then)) return f;
+        if (ends(pkg, pid, then)) return Front.LOOPS;   // R-1499: no process at both looks: a TV that names none, or a home that dies too fast to be seen
+        // R-1578: another process, once, and it lives since: it works when it is still in front. One that had a process and has none now does not
+        return !pid.isEmpty() && e.run(RescueHome.pid(pkg)).output.trim().isEmpty() ? Front.OTHER : front(pkg);
     }
 
     private Front front(String pkg) throws IOException {

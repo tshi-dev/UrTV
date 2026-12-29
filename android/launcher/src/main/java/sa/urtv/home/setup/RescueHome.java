@@ -52,11 +52,33 @@ final class RescueHome {
     /** R-1499: how often and how far apart pid() is asked when nothing is pressed: a home that dies at once lives some 50 ms, so more than half of the looks find no process at all */
     static final int LOOKS = 12, LOOK_MS = 400;
 
-    /** the answers to pid(), nobody pressing anything between them: two processes or more: it ends, and Android starts it again without end */
+    /**
+     * the answers to pid(), nobody pressing anything between them: it ends, and Android starts it again without end. Two processes are a suspicion only (R-1578: Android may end a home that
+     * works once, for want of memory): after the second one was seen, a third, or none again, is the loop
+     */
     static boolean ends(java.util.List<String> pids) {
-        java.util.Set<String> seen = new java.util.HashSet<>();
-        for (String p : pids) if (p != null && !p.trim().isEmpty()) seen.add(p.trim());
-        return seen.size() > 1;
+        int at = second(pids);
+        if (at >= 0) for (String p : pids.subList(at, pids.size())) if (!name(p).equals(name(pids.get(at)))) return true;
+        return false;
+    }
+
+    /** one more look is needed: LOOKS of them, and after the second process as many again; never more than twice LOOKS */
+    static boolean more(java.util.List<String> pids) {
+        int at = second(pids);
+        return !ends(pids) && pids.size() < LOOKS + (at < 0 ? 0 : at + 1);
+    }
+
+    private static String name(String pid) { return pid == null ? "" : pid.trim(); }
+
+    /** where the second process was seen first, -1: there was none */
+    private static int second(java.util.List<String> pids) {
+        String first = "";
+        for (int i = 0; i < pids.size(); i++) {
+            String p = name(pids.get(i));
+            if (first.isEmpty()) first = p;
+            else if (!p.isEmpty() && !p.equals(first)) return i;
+        }
+        return -1;
     }
 
     /**

@@ -150,9 +150,9 @@ public class RescueActivity extends Activity {
     }
 
     /** nobody presses anything, and it runs in another process again and again */
-    private static boolean ends(AdbClient adb, String pkg) throws IOException {
-        java.util.List<String> pids = new java.util.ArrayList<>();
-        for (int i = 0; i < RescueHome.LOOKS && !RescueHome.ends(pids); i++) { android.os.SystemClock.sleep(RescueHome.LOOK_MS); pids.add(adb.run(RescueHome.pid(pkg)).output); }
+    private static boolean ends(AdbClient adb, String pkg, String... seen) throws IOException {
+        java.util.List<String> pids = new java.util.ArrayList<>(java.util.Arrays.asList(seen));
+        while (RescueHome.more(pids)) { android.os.SystemClock.sleep(RescueHome.LOOK_MS); pids.add(adb.run(RescueHome.pid(pkg)).output); }
         return RescueHome.ends(pids);
     }
 
@@ -191,9 +191,10 @@ public class RescueActivity extends Activity {
                 String pid = adb.run(RescueHome.pid(p.home)).output.trim();
                 android.os.SystemClock.sleep(4000);   // R-1461: a home that crashes shows itself for a moment: seen again, or it does not count
                 opened = RescuePlan.opened(p.home, after, adb.run(RescuePlan.LOOK).output);
-                loops = opened && !pid.equals(adb.run(RescueHome.pid(p.home)).output.trim());   // R-1495: in front at both looks, and it ended in between
-                if (opened && pid.isEmpty()) loops |= ends(adb, p.home);
+                String then = adb.run(RescueHome.pid(p.home)).output.trim();   // R-1495: in front at both looks, and it ended in between
+                loops = opened && (pid.isEmpty() || !pid.equals(then)) && ends(adb, p.home, pid, then);
                 if (loops) opened = false;
+                if (!pid.equals(then)) opened = false;   // R-1578: once is no loop, and no proof either: the next round looks twice again
             }
             if (!opened && !p.home.isEmpty()) loops |= ends(adb, p.home);   // R-1499: it may be missed on the screen each time
             if (loops) {   // Android starts it again without end, and no other screen comes up: Home goes to this app's own screen, and that home is ended

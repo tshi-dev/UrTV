@@ -71,21 +71,21 @@ shift 2
 lx=com.google.android.apps.tv.launcherx
 one() { echo "$1" >> "$T/log"
   case "$1" in
-    "echo PIDS;"*) echo PIDS; if [ "$W" = loops ] || [ "$W" = held ]; then echo 71; echo 75; else echo 812; echo 812; fi ;;
-    *"HOME_ON 2>"*) [ "$W" != held ] || touch "$T/held" ;;
+    "echo PIDS;"*) echo PIDS; if [ "$W" = once ]; then [ -e "$T/twice" ] && echo 75 || { echo 71; echo -; }; echo 75; echo 75; touch "$T/twice"; elif [ "$W" = loops ] || [ "$W" = held ]; then echo 71; echo 75; else echo 812; echo 812; fi ;;
+    *"HOME_ON 2>"*) [ "$W" != held ] && [ "$W" != once ] || touch "$T/held" ;;
     "cmd package resolve-activity"*) [ ! -e "$T/held" ] || echo sa.urtv.rescue/sa.urtv.home.setup.RescueHome ;;
     "cmd package install-existing"*) [ "$W" = noimage ] || touch "$T/in" ;;
     "pm list packages") echo package:android; echo package:sa.urtv.home; echo package:sa.urtv.rescue; [ ! -e "$T/in" ] || echo package:$lx ;;
     "pm list packages -d") echo package:com.some.off; [ "$W" != staysoff ] || echo package:$lx ;;
     "pm list packages -s -u") echo package:android; echo package:$lx ;;
-    "echo BACK_LIST; "*) echo BACK_LIST; echo BACK_OFF; echo $lx/.home.HomeActivity; echo BACK_HOLDS; [ "$W" = black ] || echo "mResumedActivity: u0 $lx/.home.HomeActivity"; echo BACK_PID; if [ "$W" = loops ] || [ "$W" = held ]; then echo $RANDOM$RANDOM; else echo 812; fi; echo BACK_END ;;
+    "echo BACK_LIST; "*) echo BACK_LIST; echo BACK_OFF; echo $lx/.home.HomeActivity; echo BACK_HOLDS; [ "$W" = black ] || [ "$W" = once ] || echo "mResumedActivity: u0 $lx/.home.HomeActivity"; echo BACK_PID; if [ "$W" = loops ] || [ "$W" = held ]; then echo $RANDOM$RANDOM; else echo 812; fi; echo BACK_END ;;
     "cmd package query-activities"*) [ "$W" = mute ] || echo "    $lx/.home.HomeActivity"; [ "$W" != stays ] && [ ! -e "$T/held" ] || echo "    sa.urtv.rescue/sa.urtv.home.setup.RescueHome" ;;
   esac; }
 if [ "$1" = --batch ]; then while IFS= read -r l; do one "$l"; done; else one "$1"; fi
 """, encoding="utf-8"); fake.chmod(0o755)
     (Path(tmp) / "bin").mkdir(); (Path(tmp) / "bin/sleep").write_text("#!/bin/sh\n"); (Path(tmp) / "bin/sleep").chmod(0o755)
     env, ran = __import__("os").environ, {}
-    for w in ("good", "noimage", "staysoff", "black", "loops", "held", "stays", "mute"):
+    for w in ("good", "noimage", "staysoff", "black", "loops", "held", "once", "stays", "mute"):
         run = Path(tmp) / ("run-" + w); run.mkdir(); (Path(tmp) / "in").unlink(missing_ok=True); (Path(tmp) / "held").unlink(missing_ok=True); (Path(tmp) / "log").write_text("")
         (run / "home-switch.json").write_text('{\n  "nonce": "n1",\n  "state": "done",\n  "stock": "com.google.android.apps.tv.launcherx/.home.HomeActivity",\n  "step": "verify"\n}\n')
         r = subprocess.run(["bash", str(ROOT / "optimize/restore.sh")], env=dict(env, T=tmp, W=w, PY=str(fake), URTV_RUN_DIR=str(run), PACKAGE_SETTLE_S="0", PATH=tmp + "/bin:" + env["PATH"]), capture_output=True, text=True, timeout=120)
@@ -105,6 +105,9 @@ if [ "$1" = --batch ]; then while IFS= read -r l; do one "$l"; done; else one "$
     at = [next((i for i, x in enumerate(log) if w in x), -1) for w in ("HOME_ON", "android.app.role.HOME sa.urtv.rescue", "am force-stop com.google.android.apps.tv.launcherx", "home_ok.n1")]
     check("R-1499: ... with the rescue app there: its screen is turned on, Home goes to it, that home is ended (never turned off), and the safety switch, which would open it again, goes last; not restored",
           code == 1 and "Restored." not in out and "crashes at its start" in out and -1 not in at and at == sorted(at) and not any("disable" in x or "HOME_OFF" in x for x in log), (code, out, log))
+    code, out, log = ran["once"]
+    check("R-1578: ... its process was another one once and lives since: that is no loop: looked at twice, never stopped, Home stays with it",
+          code == 1 and "crashes at its start" not in out and sum(x.startswith("echo PIDS") for x in log) == 2 and not any("force-stop" in x or "HOME_ON" in x or "HOME sa.urtv.rescue" in x for x in log), (code, out, log))
     said = "it was not confirmed that the rescue app's own screen is off"
     check("R-1496: ... the rescue's screen is read back: still on, or the TV does not list its homes: said; off: nothing is said", said in ran["stays"][1] and said in ran["mute"][1] and said not in ran["good"][1], (ran["stays"], ran["mute"]))
 sw, eng, ra = read(SETUP / "HomeSwitch.java"), read(SETUP / "SetupEngine.java"), read(ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/RescueActivity.java")
