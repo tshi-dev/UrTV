@@ -1,4 +1,4 @@
-const EID_STAMP='EID_BUILD:20261229164837:';
+const EID_STAMP='EID_BUILD:20261229183306:';
 const EID_ON=_Q.get('eid')==='1',EID_OFF=_Q.get('eidoff')||'';
 (()=>{
 const st=document.createElement('style');
@@ -174,7 +174,7 @@ function tkCounts(m,d,eve,i){
 if(m===12)return i===5?d>=10&&d<=13:d>=9&&(d<=12||d===13&&i<=2);
 return m===10?d===1&&(i===0||i===5):m===9&&eve&&(i===3||i===4);
 }
-const tkAt=(i,times,friday)=>i===5?times[4]- 1440 + CONFIG.iqama.Isha + 10:times[i]+(i===1&&friday?40:CONFIG.iqama[TK_PRAYERS[i]]+ 10);
+const tkAt=(i,times,friday)=>i===5?times[times.length>5?5:4]- 1440 + CONFIG.iqama.Isha + 10:times[i]+(i===1&&friday?40:CONFIG.iqama[TK_PRAYERS[i]]+ 10);
 const tkDue=(h,eve,min,times,friday,from=0,stay=TK_STAY)=>[0,1,2,3,4,5].findIndex(i=>tkCounts(h.m,h.d,eve,i)&&min>=tkAt(i,times,friday)+ from&&min<tkAt(i,times,friday)+ from + stay);
 function tkTurn(h,eve,min,times,rise,friday){
 const at=min%EID_ROUND - EID_SHOW;
@@ -196,8 +196,18 @@ try{localStorage.setItem('tkShut',TK_NOW);}catch(e){}
 tkHide();
 return true;
 }
+let TK_LAST={};
+function tkLast(n){
+const y=new Date((n - 1)*86400000),key=n +'|'+ CONFIG.prayerAdj;
+if(TK_LAST.key!==key){
+const[h,mi]=adjustedTimes(computePrayers({y:y.getUTCFullYear(),mo:y.getUTCMonth()+ 1,d:y.getUTCDate()})).Isha.split(':').map(Number);
+TK_LAST={key,at:h*60 + mi};
+}
+return TK_LAST.at;
+}
 function tkDraw(p,n){
 const h=houseHijri(n),min=p.h*60 + p.mi,times=TK_PRAYERS.map(k=>{const x=PRAYERS.find(q=>q.key===k);return x?x.h*60 + x.mi:NaN;}),rise=sdMins('Sunrise');
+if(CONFIG.takbeer)times.push(tkLast(n));
 const may=CONFIG.takbeer&&!CONFIG.widget&&!ADHAN_LIVE&&!(IFTAR&&IFTAR.up())&&!clockOff(),e=may?eidAt(n,1439,0,true,''):null,eve=!!e&&e.eid===10&&!e.n;
 const line=may&&!_Q.get('clean')?tkTurn(h,eve,min,times,rise==null?360:rise,isFriday()):'';
 tkPage(line,h.m===12,p);

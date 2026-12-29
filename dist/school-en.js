@@ -1,9 +1,9 @@
-const SCM_STAMP='SCHOOL_BUILD:20261229164837:',SCM_EN=document.documentElement.lang==='en';
-let SCM=null,SCM_EL=null,SCM_AT=-1,SCM_NEXT=0,SCM_SINCE=0,SCM_FOCUS=0,SCM_MINE=false,SCM_GONE=0;
+const SCM_STAMP='SCHOOL_BUILD:20261229183306:',SCM_EN=document.documentElement.lang==='en';
+let SCM=null,SCM_EL=null,SCM_AT=-1,SCM_NEXT=0,SCM_SINCE=0,SCM_OPEN=0,SCM_FOCUS=0,SCM_MINE=false,SCM_GONE=0;
 function scmAsk(day,min){
 const h=hijriToday();
 let q='day='+ day +'&min='+ min +'&hy='+ h.y +'&hm='+ h.m +'&hd='+ h.d;
-if(WX.where===CONFIG.latitude +','+ CONFIG.longitude&&Date.now()- WX.at<WX_STALE_MS&&typeof WX.temp==='number')q +='&temp='+ WX.temp.toFixed(1)+'&code='+ WX.code;
+if(WX.where===CONFIG.latitude +','+ CONFIG.longitude&&Date.now()- WX.at<WX_STALE_MS&&[WX.temp,WX.code].every(Number.isFinite))q +='&temp='+ WX.temp.toFixed(1)+'&code='+ WX.code;
 try{return JSON.parse(window.UrtvNative.school(q));}catch(e){return null;}
 }
 function scmTick(p){
@@ -29,9 +29,9 @@ setText(q('.scm-n'),n?ar(n):'Let’s go');
 setText(q('.scm-u'),SCM_EN?n===1?'minute':'minutes':n===2?'2 min':n>=3&&n<=10?'min':'min');
 const boxes=[];
 if(typeof s.take==='number')boxes.push([ar(Math.round(WX.temp))+'°',take[s.take]||WX_CODES[WX.code]||'']);
-if(s.what)boxes.push([(SCM_EN?'Today: ':'Today ')+ s.what,s.whose]);
+if(s.what)boxes.push([s.what,s.whose,SCM_EN?'Today: ':'Today ']);
 boxes.push(['We’re off',s.off?'Turns the TV off':'Take care']);
-if(setHTML(q('.scm-bx'),boxes.map(b=>'<div><b>'+ esc(b[0])+'</b><p>'+ esc(b[1])+'</p></div>').join('')))q('.scm-bx').querySelectorAll('b,p').forEach(b=>{
+if(setHTML(q('.scm-bx'),boxes.map(b=>'<div><b>'+(b[2]||'')+'<bdi>'+ esc(b[0])+'</bdi></b><p><bdi>'+ esc(b[1])+'</bdi></p></div>').join('')))q('.scm-bx').querySelectorAll('b,p').forEach(b=>{
 const r=b.clientWidth /(b.scrollWidth||1);
 if(r>0&&r<1)b.style.fontSize=parseFloat(getComputedStyle(b).fontSize)*Math.max(.55,r*.98)+'px';
 });
@@ -88,6 +88,7 @@ function scmKey(k){
 if(k==='away')return false;
 if(Date.now()- SCM_SINCE<1000)return true;
 if(k==='move'||k==='up'||k==='down'){if(!SCM.kids)scmFocus(k==='up'?1:k==='down'?0:1 - SCM_FOCUS);return true;}
+if(k!=='back'&&Date.now()- SCM_OPEN<1000)return true;
 remNative('schoolPress',k==='back'?'today':SCM_FOCUS?'never':'gone',SCM.day,SCM.leave);
 SCM_GONE=SCM.day*1440 +(k==='back'||SCM_FOCUS?1440:SCM.leave);
 SCM=null;
@@ -100,7 +101,7 @@ MORNING={
 stamp:SCM_STAMP,
 tick:scmTick,
 heard:scmDraw,
-back:()=>{if(SCM_EL){SCM_MINE=false;scmDraw();}},
+back:()=>{if(SCM_EL){SCM_MINE=false;SCM_OPEN=Date.now();scmDraw();}},
 asks:()=>!!SCM,
 up:()=>!!SCM_EL,
 key:scmKey,

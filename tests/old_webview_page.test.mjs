@@ -114,6 +114,16 @@ for(const file of ['tv.html', 'tv-en.html']){
   check(`${file}: the football home's three cards stand beside each other without inset-inline, where they are with it`, a.every(q => q[2] > 50) && !over(a[0], a[1]) && !over(a[1], a[2]) && !over(a[0], a[2]) && a.join('|') === b.join('|'), a.join(' | ') + ' // ' + b.join(' | '));
 }
 
+// ---- R-1634 «مكان جلوسك» there: the window changes its size (the sheet is worked out anew for it), and the words keep the size the person chose
+for(const sit of ['near', 'farther']){
+  const words = x => x.p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.offsetWidth && typeof e.className === 'string').map(e => (e.id || '') + '.' + e.className + ' ' + parseFloat(getComputedStyle(e).fontSize).toFixed(1)));
+  const x = await open('design=clean&panel=prayers&sit=' + sit, { w: 960, h: 540, wait: 1500 }), small = await words(x);
+  await x.p.setViewportSize({ width: 1280, height: 720 }); await x.p.waitForTimeout(400);
+  const y = await open('design=clean&panel=prayers&sit=' + sit, { w: 1280, h: 720, wait: 1900 }), a = await words(x), b = new Set(await words(y)), bad = a.filter(w => !b.has(w));
+  check(`R-1634 ${sit}: after the window grew the words are as large as on a page that opened in it`, a.length > 20 && a.join() !== small.join() && !bad.length && !x.errors.length, bad.slice(0, 6).join(' | ') + x.errors.join());
+  await x.close(); await y.close();
+}
+
 // ---- 9: the gaps as margins, and the sizes that clamp() gave
 for(const [what, hash, w, h] of [['the screensaver', 'stocks=2222,1120&clocksize=small&panel=hourly&panel2=stocks&prayerbar=1', 960, 540], ['the home\'s three small cards', 'widget=1&panel=stocks&home_panel=stocks,hourly,verse&stocks=2222,1120', 461, 250]]){
   const look = async old => { const x = await open(hash, { old, w, h, wait: 3500 }); const r = await x.p.evaluate(() => {
