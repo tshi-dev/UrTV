@@ -7,7 +7,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 
@@ -40,16 +39,17 @@ final class StrayNet {
 
     /** a popup's outer view */
     static void view(View v) {
-        if (!ON || v == null) return;
-        v.removeOnUnhandledKeyEventListener(Last.ONE);   // a screen that comes back has it once
-        v.addOnUnhandledKeyEventListener(Last.ONE);
+        if (Build.VERSION.SDK_INT >= 31 && v != null) Last.on(v);
+    }
+
+    /** a class of its own: Android before 9 does not know the interface and never loads this */
+    private static final class Last {
+        private static final View.OnUnhandledKeyEventListener ONE = (v, e) -> StrayKeys.stop(Build.VERSION.SDK_INT, e.getKeyCode(), e.getRepeatCount());
+        static void on(View v) {
+            v.removeOnUnhandledKeyEventListener(ONE);   // a screen that comes back has it once
+            v.addOnUnhandledKeyEventListener(ONE);
+        }
     }
 
     private static void window(Window w) { if (w != null) view(w.peekDecorView()); }
-
-    /** a class of its own: Android before 9 does not know the interface and never loads this */
-    private static final class Last implements View.OnUnhandledKeyEventListener {
-        static final Last ONE = new Last();
-        @Override public boolean onUnhandledKeyEvent(View v, KeyEvent e) { return StrayKeys.stop(Build.VERSION.SDK_INT, e.getKeyCode(), e.getRepeatCount()); }
-    }
 }
