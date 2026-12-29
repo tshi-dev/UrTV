@@ -859,13 +859,15 @@ public abstract class GameActivity extends Activity {
         if (c.opens) { c.opens = false; c.top(); }   // only now: the game has hidden and switched off what does not apply
         java.util.List<Integer> vis = c.places();   // the places and not the rows in use: between «ريموت واحد» and «جوالات» nothing that stays moves or changes its size (R-1052)
         int n = vis.size();
-        float y = 236, gap = Math.max(1, Math.min(8, (840 - y) / Math.max(1, n) - 66));   // nine rows stand closer, so all nine are on the page
-        float rowH = Math.min(96, Math.max(66, (840 - y) / Math.max(1, n) - gap)), step = rowH + gap;   // the rows are as tall as the page allows, so «الصوت» is rarely under the fold
+        float y = 232, gap = Math.max(0, Math.min(8, (840 - y) / Math.max(1, n) - CHIP_ROW));
+        float rowH = Math.min(96, Math.max(CHIP_ROW, (840 - y) / Math.max(1, n) - gap)), step = rowH + gap;   // R-1460: the words never shrink to fit more rows; eight stand on the page, a ninth is one press down
         int fit = Math.max(1, (int) ((840 - y) / step + 0.02f));   // the rows that stand above the start button (it begins at 848): nothing hides behind it
         int cur = c.row < c.rows.size() ? Math.max(0, vis.indexOf(c.row)) : n, ws = c.scroll;
         if (cur < n) { if (cur < ws) ws = cur; if (cur >= ws + fit) ws = cur - fit + 1; }
         ws = Math.max(0, Math.min(ws, Math.max(0, n - fit))); c.scroll = ws;
-        float avail = full ? 950 : 1420;
+        labelW = 290; android.graphics.Paint lp = new android.graphics.Paint(); lp.setTypeface(display()); lp.setTextSize(40 * scale);
+        for (GameChips.Row one : c.rows) labelW = Math.min(390, Math.max(labelW, lp.measureText(one.label) / scale));   // the longest name of all this game's rows, so the choices never move while the page is open
+        float avail = (full ? 950 : 1420) - (labelW - 278);
         for (int r = ws; r < Math.min(n, ws + fit); r++) y = chipRow(c, vis.get(r), y, rowH, gap, avail);
         if (ws > 0) root.addView(centered("▲", 34, GameLook.LAMP, true), at(64, 40, 24, 244));            // more rows above
         if (ws + fit < n) root.addView(centered("▼", 34, GameLook.LAMP, true), at(64, 40, 24, 796));       // more rows below
@@ -881,27 +883,28 @@ public abstract class GameActivity extends Activity {
         else hints("▲ ▼", S.t("السطر"), "◀ ▶", S.t("الاختيار"), S.t("اختيار"), c.onButton() ? (c.btn == 2 ? S.t("طريقة اللعب") : c.btn == 1 ? homePlays() ? S.t("مين يلعب؟") : S.t("الأسماء") : startLabel) : c.settled() ? S.t("كمّل") : S.t("تأكيد"), S.t("رجوع"), S.t("الألعاب"));
     }
     /** the white ring with its dark gap around what has the focus */
-    protected final android.graphics.drawable.Drawable ringed(int fill, float radius) {
+    protected final android.graphics.drawable.Drawable ringed(int fill, float radius) { return ringed(fill, radius, 0, 6, 11); }
+    private android.graphics.drawable.Drawable ringed(int fill, float radius, float a, float b, float in) {
         android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {round(GameLook.WHITE, radius + 9), round(GameLook.WORD, radius + 4), round(fill, radius)});
-        d.setLayerInset(1, px(6), px(6), px(6), px(6)); d.setLayerInset(2, px(11), px(11), px(11), px(11)); return d;
+        d.setLayerInset(0, px(a), px(a), px(a), px(a)); d.setLayerInset(1, px(b), px(b), px(b), px(b)); d.setLayerInset(2, px(in), px(in), px(in), px(in)); return d;
     }
+    /** the setup page of every game: the words of a choice, and the least height of a row (Abdullah's yes on the picture, 29 Dec 2026) */
+    static final float CHIP_WORD = 42, CHIP_ROW = 76;
+    private float labelW = 290;
     /** one row: the label at the start, then the chips, as wide as their words; picked = saffron, the focus = a white ring, not offered = dashed. A row longer than `avail` slides with the focus, with an arrow where more waits. */
     private float chipRow(GameChips c, int r, float y, float hgt, float gap, float avail) {
         GameChips.Row row = c.rows.get(r);
-        float cx = 400;
-        TextView label = text(row.label, fitLine(row.label, Math.min(44, hgt * 0.5f), 290), row.hidden ? GameLook.soft(GameLook.WHITE, 0xB3) : GameLook.WHITE, true); label.setSingleLine(true); label.setGravity(Gravity.CENTER_VERTICAL); root.addView(label, at(300, hgt, 96, y));
+        float cx = labelW + 122;
+        TextView label = text(row.label, fitLine(row.label, 44, labelW), row.hidden ? GameLook.soft(GameLook.WHITE, 0xB3) : GameLook.WHITE, true); label.setSingleLine(true); label.setGravity(Gravity.CENTER_VERTICAL); root.addView(label, at(labelW + 10, hgt, 96, y));
         if (row.hidden) {   // its place stays, with what is true now; the focus passes over it
-            TextView why = text(row.why, fitLine(row.why, Math.max(32, Math.min(40, hgt * 0.44f)), avail - 20), GameLook.soft(GameLook.WHITE, 0xB3), false); why.setSingleLine(true); why.setGravity(Gravity.CENTER_VERTICAL); root.addView(why, at(avail, hgt, cx, y));
+            TextView why = text(row.why, fitLine(row.why, 40, avail - 20), GameLook.soft(GameLook.WHITE, 0xB3), false); why.setSingleLine(true); why.setGravity(Gravity.CENTER_VERTICAL); root.addView(why, at(avail, hgt, cx, y));
             return y + hgt + gap;
         }
         android.graphics.Paint paint = new android.graphics.Paint(); paint.setTypeface(display());
-        float f = Math.max(32, Math.min(42, hgt * 0.46f)); float[] w = new float[row.opts.length]; float total;
-        do {
-            paint.setTextSize(f * scale); total = 0;
-            for (int i = 0; i < row.opts.length; i++) { w[i] = Math.max(118, paint.measureText(row.opts[i]) / scale + 68); total += w[i]; }
-            if (total > avail) f -= 2;
-        } while (total > avail && f > 32);
-        total = 0; for (int i = 0; i < row.end; i++) total += w[i];   // the letters' size counts every chip, the row's length only the ones this way of playing has
+        float f = CHIP_WORD; float[] w = new float[row.opts.length]; float total;
+        paint.setTextSize(f * scale);   // one size on every row of every game: a row that is too long slides
+        for (int i = 0; i < row.opts.length; i++) w[i] = Math.max(118, paint.measureText(row.opts[i]) / scale + 68);
+        total = 0; for (int i = 0; i < row.end; i++) total += w[i];   // only the chips this way of playing has
         boolean here = !c.help && c.row == r; int from = 0, to = row.end - 1, see = here ? Math.min(c.col, to) : row.picked;
         if (total > avail) {   // the chips around the one that is looked at
             from = to = see; float sum = w[see], room = avail - 100;
@@ -913,8 +916,8 @@ public abstract class GameActivity extends Activity {
             boolean off = row.off[i], focus = here && c.col == i, isSel = i == row.picked;
             TextView tv = boxed(row.opts[i], f, isSel || focus && !off ? GameLook.WORD : off ? GameLook.soft(GameLook.WHITE, 0x99) : GameLook.WHITE); tv.setSingleLine(true);
             int fill = isSel ? GameLook.GOLD : focus && !off ? GameLook.STONE : GameLook.soft(GameLook.WORD, 0x66);
-            if (focus) tv.setBackground(ringed(off ? GameLook.FELT_DARK : fill, 20));
-            else { GradientDrawable g = round(off ? 0 : fill, 20); if (off) g.setStroke(px(3), GameLook.soft(GameLook.WHITE, 0x77), px(12), px(9)); tv.setBackground(new android.graphics.drawable.InsetDrawable(g, px(9))); }
+            if (focus) tv.setBackground(ringed(off ? GameLook.FELT_DARK : fill, 20, 1, 4, 8));
+            else { GradientDrawable g = round(off ? 0 : fill, 20); if (off) g.setStroke(px(3), GameLook.soft(GameLook.WHITE, 0x77), px(12), px(9)); tv.setBackground(new android.graphics.drawable.InsetDrawable(g, px(7), px(5), px(7), px(5))); }
             tv.setPadding(0, 0, 0, px(hgt * .05f)); tv.setContentDescription(row.label + ": " + row.opts[i]);
             root.addView(tv, at(w[i], hgt, x, y));
             x += w[i];

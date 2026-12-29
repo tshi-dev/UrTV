@@ -50,7 +50,7 @@ check("R-1052: the names' button gives its place to who writes the names then", 
 # ---- R-1053: the numbers
 check("R-1053: «العدد» has only the numbers of this way of playing (two to four teams), and the letters' size does not change with them",
       'c.offer("count", 0, ' in src("KhanatActivity.java") and 'c.offer("sides", 0, last)' in src("GameTurns.java") and 'c.offer("bots", 2 - people, 4 - people)' in src("DominoActivity.java")
-      and "to = row.end - 1" in row and "i < row.opts.length; i++) { w[i]" in row and row.index("while (total > avail && f > 32)") < row.index("i < row.end"))
+      and "to = row.end - 1" in row and "i < row.opts.length; i++) w[i]" in row and "float f = CHIP_WORD;" in row and "f -=" not in row and row.index("i < row.opts.length") < row.index("i < row.end"))   # R-1460: one size, whatever the row holds
 
 # ---- R-1054: from one game to the next
 hub = code(src("QuizGamesActivity.java")); choose = body(hub, "private void choose(int to)"); place = body(hub, "private void place(float ms)")
