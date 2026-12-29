@@ -109,6 +109,8 @@ public final class TvCleaner {
     /** the page's numbers; every one of them -1 (or null) when the TV did not say */
     public static final class Look {
         public List<String> open, off;
+        /** R-1547: open too, but closed only when the person picks it (YouTube, Netflix); and what plays now, shown and not offered. Read with {@code open} */
+        public List<String> asked = new ArrayList<>(), playing = new ArrayList<>();
         public int back;
         /** why the TV did not say, "" when it did */
         public String sorry = "";
@@ -120,7 +122,8 @@ public final class TvCleaner {
         l.sorry = with(c, ask, (s, t) -> {
             TvClean.Extra x = t.extra(new FileStore(c));
             if (x != null) { l.off = x.off; l.back = x.back; }
-            l.open = t.open(apps, use);
+            TvClean.Open o = t.shown(apps, use);
+            if (o != null) { l.open = o.open; l.asked = o.asked; l.playing = o.playing; }
         });
         return l;
     }

@@ -51,7 +51,20 @@ final class TvClean {
     /** by what the name says: the remote, Bluetooth, the sound, another home, a screen reader; the maker's own names for them are not on any list */
     private static final Pattern PART = Pattern.compile("(?i)(.*[._])?(bluetooth|remote\\w*|sound|audio|volume|\\w*launcher\\w*|talkback|accessibility|input\\w*)([._].*)?");
 
-    /** never closed (R-1541): ours, everything of the setup's keep, core and input lists, the TV's homes, and what a name says is the remote, Bluetooth or the sound */
+    /**
+     * R-1547: of the setup's keep list, the apps a person opens to watch, to listen or to see their files: the page shows them and closes one only when the person picked it. The rest of
+     * that list is the TV itself (its homes, the remote, the sound, the inputs, the accounts) and is never closed. The keep list stays as it is for everything the setup does.
+     */
+    static final String[] PICKED = {
+        "com.google.android.youtube.tv", "com.google.android.apps.youtube.music", "com.netflix.ninja", "com.amazon.amazonvideo.livingroom", "com.amazon.aiv.us",
+        "com.android.documentsui", "com.google.android.documentsui", "com.tcl.ui_mediaCenter", "com.xiaomi.mitv.mediaexplorer", "com.mediatek.wwtv.mediaplayer", "com.gdch.wwtv.mediaplayer",
+        "com.homwee.mmp.fileexplorer", "com.homwee.mmp.imageplayer", "com.softwinner.TvdFileManager", "com.cxinventor.file.explorer", "com.alphainventor.filemanager",
+        "com.apps.usbmediaplayer", "com.rtk.mediabrowser", "com.tianci.localmedia", "com.jamdeo.tv.mediacenter", "com.vt.tv.mediacenter", "com.heytap.tv.filebrowser", "com.xgimi.filemanager",
+    };
+
+    private static boolean picked(String p) { return java.util.Arrays.asList(PICKED).contains(p); }
+
+    /** never closed (R-1541), but for {@link #PICKED} when the person picked it: ours, everything of the setup's keep, core and input lists, the TV's homes, and what a name says is the remote, Bluetooth or the sound */
     static boolean never(String p) {
         if (p == null || !NAME.matcher(p).matches() || p.startsWith("sa.urtv.")) return true;
         for (String s : SetupLists.KEEP) if (s.equals(p)) return true;
@@ -109,20 +122,32 @@ final class TvClean {
         return p;
     }
 
-    /** those of {@code apps} (the ones with an icon) that are open and may be closed; {@code also}: more names to leave (the keyboard in use, …). null: the TV did not say */
-    List<String> open(Collection<String> apps, Collection<String> also) throws IOException {
+    /** the open apps, apart: {@code open} may be closed; {@code asked} only when the person picked it (R-1547); {@code playing} plays now and is not closed */
+    static final class Open { final List<String> open = new ArrayList<>(), asked = new ArrayList<>(), playing = new ArrayList<>(); }
+
+    /** those of {@code apps} (the ones with an icon) that are open; {@code also}: more names to leave (the keyboard in use, …). null: the TV did not say */
+    Open shown(Collection<String> apps, Collection<String> also) throws IOException {
         Set<String> run = running();
         Set<String> plays = run == null ? null : playing();
         if (plays == null) return null;
-        List<String> out = new ArrayList<>();
-        for (String p : apps) if (run.contains(p) && !plays.contains(p) && !also.contains(p) && !never(p) && !out.contains(p)) out.add(p);
-        return out;
+        Open o = new Open();
+        for (String p : new LinkedHashSet<>(apps)) {
+            if (!run.contains(p) || also.contains(p) || never(p) && !picked(p)) continue;
+            (plays.contains(p) ? o.playing : picked(p) ? o.asked : o.open).add(p);
+        }
+        return o;
+    }
+
+    /** the open ones that may be closed without a word about each; null: the TV did not say */
+    List<String> open(Collection<String> apps, Collection<String> also) throws IOException {
+        Open o = shown(apps, also);
+        return o == null ? null : o.open;
     }
 
     /** the temporary files alone */
     Result trim() { return clean(true, new ArrayList<>(), Collections.emptyList(), Collections.emptyList(), false); }
 
-    /** {@code trim}: the files too; {@code chosen}: the apps the person picked, null for every open one */
+    /** {@code trim}: the files too; {@code chosen}: the apps the person picked, null for every open one (then none of {@link #PICKED}) */
     Result clean(boolean trim, List<String> chosen, Collection<String> apps, Collection<String> also) { return clean(trim, chosen, apps, also, true); }
 
     private Result clean(boolean trim, List<String> chosen, Collection<String> apps, Collection<String> also, boolean close) {
@@ -139,9 +164,10 @@ final class TvClean {
 
     private int close(List<String> chosen, Collection<String> apps, Collection<String> also) throws IOException {
         if (chosen != null && chosen.isEmpty()) return 0;
-        List<String> open = open(apps, also);
-        if (open == null) return -1;
-        if (chosen != null) open.retainAll(chosen);
+        Open now = shown(apps, also);
+        if (now == null) return -1;
+        List<String> open = now.open;
+        if (chosen != null) { open.addAll(now.asked); open.retainAll(chosen); }
         if (open.isEmpty()) return 0;
         for (String p : open) tv.run(TvCleanCmds.kill(p));
         Set<String> still = running();

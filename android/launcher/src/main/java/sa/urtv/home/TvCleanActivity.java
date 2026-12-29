@@ -174,7 +174,7 @@ public class TvCleanActivity extends MiniPage {
         if (files == null) return;
         long last = TvCleaner.last(this);
         files.say(last == 0 ? "" : S.t("آخر مرة %s", day(last)));
-        close.say(seen.open == null ? "" : TvCleanWords.open(seen.open.size()));
+        close.say(seen.open == null ? "" : TvCleanWords.open(seen.open.size() + seen.asked.size()));
         extra.say(seen.off == null ? "" : TvCleanWords.off(seen.off.size()));
         all.say("");
         pill.say(TvCleaner.pill(this) ? S.t("شغّال") : S.t("مطفي"));
@@ -279,27 +279,39 @@ public class TvCleanActivity extends MiniPage {
 
     private void pick() {
         if (seen.open == null) { again(close, this::pick); return; }
-        if (seen.open.isEmpty()) { toast(S.t("ما فيه شي مفتوح")); return; }
+        if (seen.open.isEmpty() && seen.asked.isEmpty()) { toast(seen.playing.isEmpty() ? S.t("ما فيه شي مفتوح") : S.t("اللي مفتوح يشتغل الحين، ما نسكّره")); return; }
         final Set<String> picked = new LinkedHashSet<>();
-        final List<String> open = seen.open;
+        final List<String> open = seen.open, asked = seen.asked;
         clear();
         list = true;
         top(S.t("سكّر التطبيقات المفتوحة"), S.t("اختر اللي تبي، أو سكّرها كلها. تفتحها متى ما بغيت."));
         LinearLayout col = scroller();
         final Item go = new Item(R.drawable.ln_close, "", "");
         final Runnable words = () -> {
-            go.name(picked.isEmpty() ? S.t("سكّر كلها") : S.t("سكّر اللي اخترته"));
+            go.name(picked.isEmpty() && !open.isEmpty() ? S.t("سكّر كلها") : S.t("سكّر اللي اخترته"));   // «all» is without the ones that wait for a pick: their row says so
             go.say(Digits.of(String.valueOf(picked.isEmpty() ? open.size() : picked.size())));
         };
         words.run();
-        go.setOnClickListener(v -> work(go, app -> {
-            final TvCleaner.Done d = TvCleaner.clean(app, false, picked.isEmpty() ? new ArrayList<>(open) : new ArrayList<>(picked));
-            return () -> { said(d); page(true); };
-        }));
+        go.setOnClickListener(v -> {
+            if (picked.isEmpty() && open.isEmpty()) { toast(S.t("اختر تطبيق أول")); return; }
+            work(go, app -> {
+                final TvCleaner.Done d = TvCleaner.clean(app, false, picked.isEmpty() ? new ArrayList<>(open) : new ArrayList<>(picked));
+                return () -> { said(d); page(true); };
+            });
+        });
         col.addView(go, row(LIST_H, GAP));
-        for (Map.Entry<String, String> a : names(open).entrySet()) {
+        for (Map.Entry<String, String> a : names(seen.playing).entrySet()) {   // R-1547: seen, said, not offered: the arrows pass it by
+            Item r = new Item(a.getKey(), a.getValue(), "");
+            r.say(S.t("يشتغل الحين"));
+            r.setFocusable(false);
+            r.setClickable(false);
+            col.addView(r, row(LIST_H, GAP));
+        }
+        List<String> both = new ArrayList<>(open);
+        both.addAll(asked);
+        for (Map.Entry<String, String> a : names(both).entrySet()) {
             final String p = a.getKey();
-            final Item r = new Item(p, a.getValue());
+            final Item r = new Item(p, a.getValue(), asked.contains(p) ? S.t("ما نسكّره إلا إذا اخترته") : "");
             r.setOnClickListener(v -> { if (busy) return; if (!picked.remove(p)) picked.add(p); r.tick(picked.contains(p)); words.run(); });
             r.tick(false);
             col.addView(r, row(LIST_H, GAP));
@@ -317,7 +329,7 @@ public class TvCleanActivity extends MiniPage {
         Item first = null;
         for (Map.Entry<String, String> a : names(seen.off).entrySet()) {
             final String p = a.getKey();
-            final Item r = new Item(p, a.getValue());
+            final Item r = new Item(p, a.getValue(), "");
             r.say(S.t("رجّعه"));
             r.setOnClickListener(v -> on(r, Collections.singletonList(p)));
             col.addView(r, row(LIST_H, GAP));
@@ -381,7 +393,7 @@ public class TvCleanActivity extends MiniPage {
         Item(int icon, String name, String line) { this(getDrawable(icon), true, name, line, 88); }
 
         /** an app of the TV, with its own picture */
-        Item(String pkg, String name) { this(picture(pkg), false, name, "", 88); }
+        Item(String pkg, String name, String line) { this(picture(pkg), false, name, line, 88); }
 
         private Item(Drawable d, boolean ours, String name, String line, int size) {
             super(TvCleanActivity.this);

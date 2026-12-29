@@ -93,10 +93,30 @@ public final class TvCleanRun {
             "com.maker.audio.effect", "com.maker.tvinput.x", "com.maker.hdmi.y", "com.maker.keyboard", "com.maker.launcher", "com.google.android.tungsten.setupwraith", "com.google.android.leanbacklauncher.recommendations", "com.google.android.marvin.talkback"));
         for (String n : never) {
             t = tv(); t.open.add(n);
-            new TvClean(line(t)).clean(false, Arrays.asList(n), Arrays.asList(n), new ArrayList<>());
+            if (!Arrays.asList(TvClean.PICKED).contains(n)) new TvClean(line(t)).clean(false, Arrays.asList(n), Arrays.asList(n), new ArrayList<>());
+            new TvClean(line(t)).clean(false, null, Arrays.asList(n), new ArrayList<>());   // the setup and the home's button: nobody picked it
             if (!kills(t).isEmpty()) bad.append(n).append(' ');
         }
         p("never", never.size() > 60 && bad.length() == 0 ? "none closed" : bad);
+
+        // R-1547: the keep list's own apps for watching, listening and files: only when the person picked them, never while they play
+        String yt = "com.google.android.youtube.tv", nf = "com.netflix.ninja", pv = "com.amazon.amazonvideo.livingroom", remote = "com.tcl.autopair";
+        List<String> with = new ArrayList<>(APPS); with.addAll(Arrays.asList(yt, nf, pv, remote));
+        t = tv(); t.open.addAll(Arrays.asList(yt, nf, pv, remote, MUSIC));
+        t.media = "      package=" + nf + "\n      state=PlaybackState {state=3, position=0}\n      package=" + MUSIC + "\n      state=PlaybackState {state=3, position=0}\n";
+        TvClean.Open o = new TvClean(line(t)).shown(with, new ArrayList<>());
+        p("shown", "open=" + o.open + " asked=" + o.asked + " playing=" + o.playing);
+        new TvClean(line(t)).clean(true, null, with, new ArrayList<>());
+        p("kept_unpicked", kills(t));
+        t.log.clear();
+        new TvClean(line(t)).clean(false, Arrays.asList(yt, nf, remote), with, new ArrayList<>());
+        p("kept_picked", kills(t));
+        t = tv(); t.open.add(yt); t.log.clear();
+        new TvClean(line(t)).clean(false, Arrays.asList(yt), with, Arrays.asList(yt));
+        p("kept_in_use", kills(t));
+        bad.setLength(0);
+        for (String n : TvClean.PICKED) if (!Arrays.asList(SetupLists.KEEP).contains(n)) bad.append(n).append(' ');
+        p("kept_list", TvClean.PICKED.length > 4 && bad.length() == 0 ? "all on the keep list" : bad);
 
         StringBuilder cuts = new StringBuilder();
         for (int i = 0; i < 9; i++) { t = tv(); t.cutAt = i; r = new TvClean(line(t)).clean(true, null, APPS, new ArrayList<>()); cuts.append(r.trimmed ? 1 : 0).append(r.closed).append(r.end == TvClean.End.DONE ? 'd' : r.end == TvClean.End.CUT ? 'c' : '?').append(r.after < 0 ? "" : "s").append(' '); }
