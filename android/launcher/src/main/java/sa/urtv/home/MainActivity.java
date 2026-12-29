@@ -2170,7 +2170,9 @@ public class MainActivity extends Activity {
         if (r.width() > w * 0.6f && r.height() < h * 0.4f && r.top > h * 0.2f) return r;
         float low = h * 0.77f, left = w * 0.0974f, right = w * 0.9026f;
         if (dockRow != null && dockRow.getHeight() > 0) { View tray = dockRow.getParent() instanceof View ? (View) dockRow.getParent() : dockRow; tray.getLocationInWindow(at); if (at[1] > h * 0.4f && at[1] < h * 0.9f) { low = at[1] - h * 0.026f; left = Math.min(left, at[0]); right = Math.max(right, at[0] + tray.getWidth()); } }   // never narrower than the row under it: it would cut the name over a tile in two
-        return new android.graphics.RectF(left, low - h * 0.117f, right, low);
+        android.graphics.RectF line = new android.graphics.RectF(left, low - h * 0.117f, right, low);
+        if (!r.isEmpty() && r.height() < h * 0.2f && r.top > h * 0.5f) line.union(r);   // one card alone is covered whole: no strip of it shows over the line
+        return line;
     }
 
     /** the quick buttons hidden in the settings (#52), read with the minute tick */
