@@ -163,15 +163,18 @@ def outside():
     for name, act in (("settings", "SettingsActivity"), ("screensaver", "MainActivity")):
         own(f"am start -W -n {SAVER}/.{act}")
         time.sleep(6)
-        a = pss(SAVER)
-        for _ in range(25):
-            key("BACK")
-            own(f"am start -n {SAVER}/.{act}")
-            time.sleep(1.2)
-        time.sleep(5)
-        b = pss(SAVER)
+        def rounds(n):
+            for _ in range(n):
+                key("BACK")
+                own(f"am start -n {SAVER}/.{act}")
+                time.sleep(1.2)
+            time.sleep(5)
+            return pss(SAVER)
+        a = rounds(3)   # the app was force-stopped above: a cold process is no measure (one-62, api 33: 46 -> 115), so it is warm first
+        b = rounds(25)
+        c = rounds(25)   # a leak goes on growing, a filled cache does not
         key("BACK")
-        told(f"{name} opened and left 25 times", [f"memory {a} -> {b} MB" if b > a * 1.6 + 40 else ""], f"memory {a} -> {b} MB")
+        told(f"{name} opened and left 25 times", [f"memory {a} -> {b} MB" if b > a * 1.6 + 40 else "", f"it goes on growing: {b} -> {c} MB" if c > b + 30 else ""], f"memory {a} -> {b} -> {c} MB")
 
 
 def plug():
