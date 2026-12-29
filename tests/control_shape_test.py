@@ -50,7 +50,7 @@ check("R-1072: the inks read on the grounds: the icon on the lit gold 4.5 or mor
       all(contrast(*k) >= v for k, v in pairs.items()), {k: round(contrast(*k), 2) for k in pairs})
 check("R-1072: lit is what is on now (connected, an output known, a Bluetooth device, the timer running, the adhan playing), the focus is the focus' own colour over it, in every look",
       "net.on = netOn;" in cc and "netOn = wired || wifi;" in cc and "sound.setOn(ControlText.known(types));" in cc and "bluetooth.setOn(device != null);" in cc and ".on = timed();" in cc and "adhan.setOn(true);" in cc and "adhan.setOn(false);" in cc
-      and "round && on ? LIT" in cell and "int target = f ? FOCUSED : rest;" in cell and "if (!l.light && (l.ring != 0 || GlassStyle.contrast(FOCUSED, LIT) < 1.7)) { FOCUSED = PLATE;" in cc)
+      and "round && on ? LIT" in cell and "int target = f ? FOCUSED : rest;" in cell and "if (!l.light && GlassStyle.contrast(FOCUSED, LIT) < 1.7) { FOCUSED = PLATE;" in cc)
 gs = (HOME / "GlassStyle.java").read_text(encoding="utf-8")
 looks = __import__("re").findall(r"Look (\w+) = new Look\((true|false),(.*?)\);", gs, __import__("re").S)
 near = []

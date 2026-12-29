@@ -123,7 +123,8 @@ final class CouchGlass {
     private final CardGlass.Ground ground = new CardGlass.Ground() {
         private volatile Baked of;
         @Override public String key() { Baked b = of = now; return b.photo == null ? null : "baked" + System.identityHashCode(b) + "/" + GlassStyle.dimPercent(); }
-        @Override public int[] small() { return CouchGlass.small(of); }
+        @Override public int[] small() { Baked b = of; return b == null ? null : CouchGlass.small(b); }
+        @Override public void letGo() { of = null; }
     };
 
     /** the cards' glass is there, or another one: what the page's crests stand on may be said again */
@@ -163,6 +164,9 @@ final class CouchGlass {
 
     /** the home goes behind an app: a fade on its way ends now */
     void still() { if (fade != null) fade.end(); }
+
+    /** the memory is short: the cards' own glass is let go, and made again when they are next drawn (R-1388) */
+    void trim() { for (Pane p : panes) if (p.liquid != null) p.liquid.trim(); }
 
     private void redraw() { for (Pane p : panes) p.invalidateSelf(); }
 

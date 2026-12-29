@@ -115,6 +115,16 @@ public final class LiquidGlass {
         return 0xFF000000 | (int) (r1 / n) << 16 | (int) (g1 / n) << 8 | (int) (b1 / n);
     }
 
+    /** a picture's colours in {@code across x down} pieces, each as six hex digits, row by row: what a page is told of the ground (glassGround in template.html) */
+    public static String grounds(int[] card, int cw, int ch, int across, int down) {
+        char[] s = new char[across * down * 6];
+        for (int y = 0, i = 0; y < down; y++) for (int x = 0; x < across; x++) {
+            int m = mean(card, cw, ch, x / (float) across, y / (float) down, (x + 1f) / across, (y + 1f) / down);
+            for (int b = 20; b >= 0; b -= 4) s[i++] = "0123456789abcdef".charAt(m >> b & 15);
+        }
+        return new String(s);
+    }
+
     /** how far a point is outside a rounded box (inside: below 0) */
     private static float edge(float x, float y, float l, float t, float r, float b, float rad) {
         float qx = Math.abs(x - (l + r) / 2) - ((r - l) / 2 - rad), qy = Math.abs(y - (t + b) / 2) - ((b - t) / 2 - rad);

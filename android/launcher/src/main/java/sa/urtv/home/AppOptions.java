@@ -21,7 +21,7 @@ import java.util.List;
  * The app's options (docs/UX-REVIEW.md, the owner's v5): a small box right above the app, exactly its width, with no title. Three rows
  * one under another, «انقل», «أخفِ», «اقفل», and under them two equal icon buttons: ★ (filled: a favourite, OK takes it out; an outline:
  * OK adds it) and ⓘ (the app's details), the ★ at the start. One grid: padding 8, gap 4, every button 36 tall, radius 6 (the box 14).
- * Focus is the same on a row and an icon button: the look's focus fill, with its line round it when the look has one (GlassStyle.ring).
+ * Focus is the same on a row and an icon button: the look's focus fill, one solid block.
  * Opened by «⋮ خيارات» at the end of the favourites and by a long OK on the app (a shortcut to the same box); the colours are the look's.
  */
 final class AppOptions {
@@ -184,10 +184,10 @@ final class AppOptions {
         return b;
     }
 
-    /** an icon's colour: the focus ink while focused (the ring's green when the look has one), a filled ★ the accent, else the second ink */
+    /** an icon's colour: the focus ink while focused a filled ★ the accent, else the second ink */
     static int tint(GlassStyle.Look l, boolean focused, boolean on) {
-        if (focused) return l.ring != 0 ? l.ring : l.onFocus;
-        return on ? (l.ring != 0 ? l.ring : l.accent) : l.sub;
+        if (focused) return l.onFocus;
+        return on ? l.accent : l.sub;
     }
 
     /** quiet at rest (a row: nothing; an icon button: a faint fill so the pair reads as buttons), the look's focus while focused */

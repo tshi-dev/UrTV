@@ -45,12 +45,12 @@ psb = sw[sw.index("private boolean move("):]
 psb = psb[:psb.index("\n    }\n")]
 rf = eng[eng.index("Result restoreFactory()"):]
 ms = eng[eng.index("Result migrateStockHome()"):eng.index("Result migrateStockNoJournal()")]
-check("every place that turns the stock home back on disarms the alias right after (the put-back, the one-press restore, the migrations)",
-      psb.index('e.run("pm enable " + p);') < psb.index("e.run(RescueHome.DISARM);") and "sh.run(RescueHome.DISARM); }" in rf
+check("every place that turns the stock home back on disarms the alias after it was seen (R-1384) (the put-back, the one-press restore, the migrations)",
+      psb.index('e.run("pm enable " + p);') < psb.index("return aside();") and "sh.run(RescueHome.DISARM); }" in rf
       and "sh.run(RescueHome.DISARM);" in ms and "sh.run(RescueHome.DISARM);" in eng[eng.index("Result migrateStockNoJournal()"):eng.index("// ---- 4.4: the Home key")])
 rs = text(ROOT / "optimize/restore.sh")
-check("the PC's restore (and reset, through it) disarms the alias right after the stock home is back",
-      rs.index('echo "pm enable ${STOCK_LAUNCHER%%/*}"') < rs.index('echo "pm disable sa.urtv.rescue/sa.urtv.home.setup.RescueHome 2> /dev/null"'))
+check("the PC's restore (and reset, through it) disarms the alias only after the stock home was read back on the screen (R-1384)",
+      rs.index('echo "pm enable ${STOCK_LAUNCHER%%/*}"') < rs.index('jback "${STOCK_LAUNCHER%%/*}"') < rs.index('if [ "$back" = 0 ]; then\n    printf') < rs.index('"pm disable sa.urtv.rescue/sa.urtv.home.setup.RescueHome 2> /dev/null"'))
 check("RescueHome.DISARM is the PC's line to the letter", 'static final String DISARM = "pm disable " + ALIAS + " 2> /dev/null";' in rh)
 
 fb = text(RESCUE / "java/sa/urtv/home/setup/FallbackHomeActivity.java")
@@ -60,7 +60,7 @@ check("the fallback screen: «رجّع واجهة المصنع» (the rescue's a
 res = fb[fb.index("protected void onResume()"):]
 check("it steps aside by itself when a stock home answers Home again (its own alias off, then Home)",
       "RescueHome.stockHomeOn(homePackages())" in res and "COMPONENT_ENABLED_STATE_DISABLED" in res and res.index("setComponentEnabledSetting") < res.index("CATEGORY_HOME"))
-check("the rescue's own restore turns the alias off once Home is the stock one's again", "if (!p.home.isEmpty())" in text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java")
+check("the rescue's own restore turns the alias off once Home is the stock one's again", "if (opened) {" in text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java")
       and "RescueHome.ALIAS_CLASS" in text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java"))
 check("R-735: UrTV is there and only does not work: other words, calm ones; «افتح UrTV» opens the home by its tile, never the setup (the only plain LAUNCHER entry); the words follow when UrTV is removed",
       'ours != null ? "هذي تطبيقاتك لين يرجع UrTV" : "تلفزيونك بدون شاشة رئيسية"' in fb and 'if (ours != null) side.addView(button("افتح UrTV", v -> open(ours)));' in fb

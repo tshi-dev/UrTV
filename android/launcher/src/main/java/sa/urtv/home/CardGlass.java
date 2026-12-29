@@ -30,6 +30,8 @@ final class CardGlass {
         String key();
         /** the screen as LiquidGlass.W x H px with the look's own shade on it, null when it cannot be had. On a thread */
         int[] small();
+        /** the memory is short: what it still holds is let go. Main thread */
+        void letGo();
     }
 
     static final long TURN_MS = 600;
@@ -50,6 +52,7 @@ final class CardGlass {
     private static final class Card {
         Bitmap now, was;
         BitmapShader nowShader, wasShader;
+        String ground;   // the colours of {@code now}, as the page is told them
         String made = "", wanted = "", look = "";   // made: what the picture is of; look: its photo and level
         long since, turned;   // since when it has been wanted; when the last turn began (0: none on its way)
     }
@@ -108,10 +111,16 @@ final class CardGlass {
     }
 
     /** only the first {@code n} cards are there: the pictures of the others are let go */
-    void only(int n) { if (cards.length > n) cards = java.util.Arrays.copyOf(cards, n); }
+    void only(int n) { if (cards.length > n) { cards = java.util.Arrays.copyOf(cards, n); picture.setShader(null); } }
 
     /** the memory is short: every picture is let go, and made again when a card is next drawn */
-    void trim() { cards = new Card[0]; }
+    void trim() {
+        for (Card k : cards) k.wanted = "";   // one on its way is not kept when it comes
+        cards = new Card[0];
+        picture.setShader(null);   // R-1388: the last drawn picture was held by its paint until the next drawing
+        ground.letGo();
+        MAKER.execute(() -> { sheetOf = ""; sheet = new SoftReference<>(null); });
+    }
 
     /** no turn of the glass and no picture on its way */
     boolean settled() {
@@ -126,9 +135,10 @@ final class CardGlass {
         Runnable go = () -> {
             if (!want.equals(k.wanted)) return;   // it went on
             MAKER.execute(() -> {
-                Bitmap b = null;
+                Made b = null;
                 try { b = make(look, box, level); } catch (RuntimeException | OutOfMemoryError ignored) { }   // no memory for it now: the last one, or the plain block
-                final Bitmap pic = b;
+                final Bitmap pic = b == null ? null : b.picture;
+                final String colours = b == null ? null : b.ground;
                 host.post(() -> {
                     if (!want.equals(k.wanted)) return;
                     if (pic == null) { k.made = want; return; }   // asked again with the next photo or place, not at every drawing
@@ -136,6 +146,7 @@ final class CardGlass {
                     k.was = turn ? k.now : null;
                     k.wasShader = turn ? k.nowShader : null;
                     k.now = pic;
+                    k.ground = colours;
                     k.nowShader = new BitmapShader(pic, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
                     k.made = want;
                     k.look = look;
@@ -148,7 +159,12 @@ final class CardGlass {
         if (first) go.run(); else host.postDelayed(go, STOOD_MS);
     }
 
-    private Bitmap make(String look, float[] k, int level) {
+    private static final class Made {
+        final Bitmap picture; final String ground;
+        Made(Bitmap picture, String ground) { this.picture = picture; this.ground = ground; }
+    }
+
+    private Made make(String look, float[] k, int level) {
         int[] s = look.equals(sheetOf) ? sheet.get() : null;
         if (s == null) {
             s = ground.small();
@@ -157,7 +173,9 @@ final class CardGlass {
             sheetOf = look;
             sheet = new SoftReference<>(s);
         }
-        return picture(s, k[0], k[1], k[2], k[3], k[4], level);
+        int w = LiquidGlass.size(k[2] - k[0]), h = LiquidGlass.size(k[3] - k[1]);
+        int[] px = LiquidGlass.card(s, LiquidGlass.W, LiquidGlass.H, k[0], k[1], k[2], k[3], k[4], level, w, h);
+        return new Made(Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888), made == null ? null : LiquidGlass.grounds(px, w, h, ACROSS, DOWN));
     }
 
     /** one card's picture out of a sheet; px of 1920 x 1080 */
@@ -182,16 +200,12 @@ final class CardGlass {
         c.drawRoundRect(box, radius, radius, p);
     }
 
-    /** the mean colour of a card's glass within a part of it (0 to 1 across and down); a weak TV: its block over a middle grey */
-    int under(int i, int level, float l, float t, float r, float b) {
-        Bitmap p = i < cards.length ? cards[i].now : null;
-        if (p == null) return GlassStyle.over(GlassStyle.CARD_BLOCKS[level], 0xFF808080);
-        int x = Math.max(0, Math.min(p.getWidth() - 1, (int) (l * p.getWidth()))), y = Math.max(0, Math.min(p.getHeight() - 1, (int) (t * p.getHeight())));
-        int w = Math.max(1, Math.min(p.getWidth() - x, Math.round((r - l) * p.getWidth()))), h = Math.max(1, Math.min(p.getHeight() - y, Math.round((b - t) * p.getHeight())));
-        int[] px = new int[w * h];
-        p.getPixels(px, 0, w, x, y, w, h);
-        return LiquidGlass.mean(px, w, h, 0, 0, 1, 1);
+    /** R-1387: the colours of a card's glass as the page is told them, read on the glass's thread when its picture was made; none yet, or a weak TV: its block over a middle grey */
+    private String ground(int i, int level) {
+        String g = i < cards.length ? cards[i].ground : null;
+        return g != null ? g : BLOCKS[level] != null ? BLOCKS[level] : (BLOCKS[level] = LiquidGlass.grounds(new int[] {GlassStyle.over(GlassStyle.CARD_BLOCKS[level], 0xFF808080)}, 1, 1, ACROSS, DOWN));
     }
+    private static final String[] BLOCKS = new String[GlassStyle.CARD_BLOCKS.length];
 
     /** how finely the page is told of the ground: a card in this many pieces across and down */
     static final int ACROSS = 8, DOWN = 4;
@@ -211,8 +225,7 @@ final class CardGlass {
         for (int i = 0; i < cards.length; i++) {
             float[] k = cards[i];
             s.append(i == 0 ? "" : ";").append(Math.round((k[0] + h[0] - p[0]) / d)).append(',').append(Math.round((k[1] + h[1] - p[1]) / d)).append(',').append(Math.round((k[2] - k[0]) / d)).append(',').append(Math.round((k[3] - k[1]) / d)).append(',');
-            for (int y = 0; y < DOWN; y++) for (int x = 0; x < ACROSS; x++)
-                s.append(String.format(java.util.Locale.US, "%06x", glass.under(i, GlassStyle.cardGlass() < 0 ? LiquidGlass.CLEAR : GlassStyle.cardGlass(), x / (float) ACROSS, y / (float) DOWN, (x + 1f) / ACROSS, (y + 1f) / DOWN) & 0xFFFFFF));
+            s.append(glass.ground(i, GlassStyle.cardGlass() < 0 ? LiquidGlass.CLEAR : GlassStyle.cardGlass()));
         }
         page.evaluateJavascript("typeof glassGround==='function'&&glassGround('" + s + "')", null);
     }
@@ -256,21 +269,24 @@ final class CardGlass {
         private final Context app;
         private final android.util.DisplayMetrics dm;
         Home(Context c) { app = c.getApplicationContext(); dm = c.getResources().getDisplayMetrics(); }
-        private Bitmap shown;   // the scene of the last key; only for as long as it is the one that shows
+        private java.lang.ref.WeakReference<Bitmap> shown;   // the scene of the last key, null: the photo. Looked at only: the scene itself holds it (R-1388)
         private int[] frame;
         @Override public String key() {
             SportGlass.Scene scene = behind.get();
             Bitmap s = scene == null ? null : scene.picture();
             int[] f = s == null ? null : scene.frame();
-            synchronized (this) { shown = s; frame = f; }
+            synchronized (this) { if (s == null) shown = null; else if (shown == null || shown.get() != s) shown = new java.lang.ref.WeakReference<>(s); frame = f; }
             String dim = "/" + GlassStyle.dimPercent();
             if (s != null) return "scene" + System.identityHashCode(s) + "." + s.getGenerationId() + java.util.Arrays.toString(f) + dim;
             String k = GlassSource.stamp(app);
             return k == null ? null : k + dim;
         }
         @Override public int[] small() {
-            Bitmap s; int[] f;
-            synchronized (this) { s = shown; f = frame; shown = null; }
+            Bitmap s = null; int[] f;
+            synchronized (this) {
+                if (shown != null && (s = shown.get()) == null) return null;   // that scene is gone: never the photo in its name
+                f = frame;
+            }
             int dim = GlassStyle.dimPercent();
             if (s != null) return CardGlass.small(s, ScenePlan.under(s.getWidth(), s.getHeight(), f, dm.widthPixels, dm.heightPixels), dm.widthPixels, dm.heightPixels, dim);
             BitmapFactory.Options o = new BitmapFactory.Options();
@@ -279,5 +295,6 @@ final class CardGlass {
             if (p == null) p = GlassSource.backdrop(app);   // from before the photo's own copy: the blurred one
             return CardGlass.small(p, null, 0, 0, dim);
         }
+        @Override public synchronized void letGo() { shown = null; frame = null; }
     }
 }

@@ -810,3 +810,4 @@ node tests/our_letters.test.mjs   # R-1368: the TV's page in its rare states, wh
 node tests/sit_size.test.mjs   # 4.4 «مكان جلوسك» on the page: every design at each place, both languages, 1080 and 720
 python3 tests/calm_icon_test.py   # 4.4 «ألوان الأيقونات»: each app's own mark in one calm colour, off until chosen, a person's own picture never touched
 python3 tests/liquid_glass_test.py   # R-1420..R-1423 «زجاج البطاقات»: the three levels of the cards' glass, read over any photo, made once, one setting for every look
+python3 tests/card_glass_test.py   # R-1387 R-1388: the glass reads its photo once, on its own worker, and trimming lets the picture go

@@ -111,10 +111,10 @@ the photo: empty space is a place, not a gap to fill.
 
 | Rule | Why |
 |---|---|
-| **The shape never changes on focus**: the same radius, the same box; focus is a fill, a scale or a ring (THEME.md §4) | a row that turns square when focused looks like a different control |
+| **The shape never changes on focus**: the same radius, the same box; focus is a fill and a scale (THEME.md §4) | a row that turns square when focused looks like a different control |
 | **Nothing escapes its container**: a focused view, as drawn (scale included), stays inside its parent with at least 12 px to spare | the focused YouTube tile came within 9 px of the tray's edge, and its shadow was cut there: it read as breaking out |
 | Scale **1.10** for the dock's tiles (`FavBar.FOCUS_SCALE`, `ZOOM_SCALE`; was 1.14), 1.02 for a settings row, 1.035 for a tvOS row | Google TV and tvOS: 1.05 to 1.1 |
-| A card's focus is a **3 px ring inside its edge**, no scale | the strip's 1.03 scale grew out of the WebView's box; inside the edge it can never leave it |
+| A card's focus is **one solid block** (R-1383): soft white with dark words, dark with white words on pale glass; 8 px larger than the card on every side (14 in the hand), never a line round it | the owner's rule: no outlines. The page cannot draw past its box, so the launcher lays the larger block behind it (`HomeCard.block`) |
 | **A card hugs its content**: the same 24 px on all four sides, from its edge to its first and last line of words (or picture, or lit box), ±4 | the prayer and hours cards had 70 to 100 px of empty glass under their words (the owner: «Empty spots.»); measured on every card (`cardPads`, `UrTVLayout pad`) |
 | **The label stays readable in both modes** | «يوتيوب» under the tray was white with a dark halo on the light veil; it is now the light's ink with a white halo |
 | Motion: the dock's spring (damping 0.74, a slight bounce) with the soft lift and shadow (`Spring`, `GlowLook`); everything else `Motion.MS` on couch-tv's curve | the Apple TV feel a user asked for; a weak TV moves nothing |

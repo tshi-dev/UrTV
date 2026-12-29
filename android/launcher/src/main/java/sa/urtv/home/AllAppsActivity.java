@@ -306,7 +306,6 @@ public final class AllAppsActivity extends Activity {
         GradientDrawable on = new GradientDrawable();
         on.setCornerRadius(dp(16));
         on.setColor(look.focus);   // the theme family (docs/design/THEME.md): ink in light, white in dark
-        if (look.ring != 0) on.setStroke(Math.max(2, dp(2)), look.ring);
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[] {android.R.attr.state_selected}, on);
         s.addState(new int[] {android.R.attr.state_focused}, on);
@@ -321,7 +320,6 @@ public final class AllAppsActivity extends Activity {
         for (GradientDrawable g : new GradientDrawable[] {rest, on}) g.setCornerRadius(dp(12));
         rest.setColor(light ? 0x1F14161A : 0x2EFFFFFF);
         on.setColor(look.focus);
-        if (look.ring != 0) on.setStroke(Math.max(2, dp(2)), look.ring);
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[] {android.R.attr.state_focused}, on);
         s.addState(new int[] {}, rest);

@@ -48,8 +48,11 @@ check("OK on the look of now only closes the page", "if (it.kind == READY) pick.
 check("no line and no outline round the focus: one solid block", "setStroke" not in page and "GlassPaint.fill(a, block, 0, 0)" in page)
 check("guests never see a picture of the family's own home", "it.own == null || guests ? null : LookKeep.load(a, it.own)" in page and "guests = GuestsMask.on(a)" in page and "if (!guests) new Thread(" in page)
 load = body(page, "private void pictures(")
-check("pictures are read off the UI thread, and a look with none yet shows the ready look's", load.index("io.execute") < load.index("LookKeep.load") and 'mine != null ? mine : read(a, "presets/" + it.key + ".jpg")' in load)
+check("pictures are read off the UI thread, and a look with none yet shows the ready look's while that has its very cards, never cards the line beside it says are not there (R-1392)", load.index("io.execute") < load.index("LookKeep.load") and 'mine != null ? mine : it.own == null || guests ? read(a, "presets/" + it.key + ".jpg") : standIn(a, it.own)' in load)
 
+at = re.search(r"NO_CARDS_AT = \{(\d+), (\d+)\}", keep)
+check("R-1392: a home with no cards is «تلفزيونك»'s own picture with the photo back where its two cards are (72 to 727, 98 to 195), the buttons over them and the clock beside them untouched",
+      at and int(at[1]) <= 70 and int(at[1]) + 688 >= 729 and int(at[1]) + 688 < 770 and int(at[2]) > 82 and int(at[2]) + 120 >= 197 and "drawBitmap(piece, LookKeep.NO_CARDS_AT[0], LookKeep.NO_CARDS_AT[1], null)" in page)
 check("a picture is under 80 KB, in this app's own folder, and the ones nobody shows go", "MAX = 80 * 1024" in keep and "o.size() <= MAX" in keep and 'new File(c.getFilesDir(), "looks")' in keep and "!want.contains(f.getName()" in keep and "f.delete()" in keep)
 check("no new permission and no screenshot: it is the home's own picture, only when it is of that very look", "TvosHub.homePicture(c, 0)" in keep and "!want.contains(id)) return;" in keep and '"look_id"}' in conf and "LookKeep.id(LookKeep.read(p))" in conf)
 check("the home says which look its picture is of; a preview, the simple home, the guests' and the night's are nobody's look",
@@ -96,7 +99,7 @@ r = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-cp", sdk, "-d", 
 if r.returncode:
     print("FAIL the looks on Prefs do not compile\n" + r.stderr[-1500:])
     sys.exit(1)
-r = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", f"{tmp}/out:{jar}", "sa.urtv.screensaver.LookKeepRun", tmp + "/files"], capture_output=True, text=True, encoding="utf-8")
+r = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", f"{tmp}/out:{jar}", f"-Dassets={ROOT}/android/app/src/main/assets", "sa.urtv.screensaver.LookKeepRun", tmp + "/files"], capture_output=True, text=True, encoding="utf-8")
 print(r.stdout.rstrip())
 runs = [l for l in r.stdout.splitlines() if l.startswith(("PASS ", "FAIL "))]
 check("every walk ran", len(runs) == 10 and r.returncode == 0 and not any(l.startswith("FAIL ") for l in runs), (len(runs), r.stderr[-900:]))

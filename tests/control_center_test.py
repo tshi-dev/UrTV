@@ -255,8 +255,8 @@ check("R-797: a new text in an open page starts from the full letter size (after
 check("R-837: a value's letters are worked out for the new text in the block's own room, never in the box of the text before it",
       "valueW = px(w - start - end);" in cc and "valueH = px(room) - nameH - px(8);" in cc and "value.getWidth()" not in cc
       and 'S.t("جاري القياس")' in cc and "…" not in text.split("static String outputLabel(")[1].split("private static boolean hasSpeaker")[0])
-check("R-838, R-968: no border and no line anywhere on the page (R-1078: «رملي» has a solid focus here as every look)",
-      ".setStroke(" not in cc and "fill.ring(" not in cc and "else if (l.light && l.ring != 0) { FOCUSED = l.text;" in cc and not re.search(r"\bLINE\b", cc))
+check("R-838, R-968: no border and no line anywhere on the page (R-1078, R-1383: «رملي» has a solid focus of its own, as every look)",
+      ".setStroke(" not in cc and "fill.ring(" not in cc and "l.ring" not in cc and "FOCUSED = GlassStyle.over(l.focus," in cc and not re.search(r"\bLINE\b", cc))
 cm = (ROOT / "android/launcher/src/main/java/sa/urtv/home/ControlMatch.java").read_text(encoding="utf-8")
 late = cc.split("sheet = s;\n")[1].split("});")[0]
 check("R-1129: the glass that comes after the crests: their soft spots are worked out again on it, and one still being made takes the ground of then",

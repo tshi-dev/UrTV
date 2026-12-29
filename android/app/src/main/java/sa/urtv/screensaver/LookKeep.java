@@ -327,6 +327,20 @@ final class LookKeep {
     /** the key of the look's or the mix's name, for its ready picture and photo */
     static String preset(String look) { String v = LookHistory.values(look).get("preset"); return Arrays.asList(Prefs.PRESETS).contains(v) ? v : "tv"; }
 
+    /** the cards each ready look's picture shows (assets/presets), in the order of Prefs.PRESETS */
+    private static final String[] PICTURED = {"nextprayer,nextmatch", Prefs.COUCH_CARDS, "nextprayer", "livenow,nextmatches,minitable", Prefs.ISLAM_CARDS, "nextprayer", "none"};
+    /** the photo's piece that lies over the cards of presets/tv.jpg, and where */
+    static final String NO_CARDS = "presets/tv-none.jpg";
+    static final int[] NO_CARDS_AT = {56, 88};
+    /** the picture that stands for a look of theirs with no picture of its own (R-1392): the ready look's only while it shows the very cards of the look; a home with no cards has one without;
+     *  for any other the look's photo alone, never cards that are not theirs beside a line that says so */
+    static String standIn(String look) {
+        String key = preset(look), cards = LookHistory.values(look).get("cards");
+        if (cards == null || cards.isEmpty()) cards = "none";
+        if (cards.equals(PICTURED[Arrays.asList(Prefs.PRESETS).indexOf(key)])) return "presets/" + key + ".jpg";
+        return "tv".equals(key) && "none".equals(cards) ? NO_CARDS : "presets/bg-" + key + ".jpg";
+    }
+
     private static final String[][] SHORT = {{"shows", "المسلسلات"}, {"prayers", "الصلوات"}, {"prayerrow", "الصلوات"}, {"nextprayer", "الصلاة الجاية"}, {"forecast", "الطقس"}, {"hourly", "الطقس"}, {"matches", "المباريات"},
         {"nextmatch", "المباريات"}, {"matchday", "المباريات"}, {"nextmatches", "المباريات"}, {"yesterday", "المباريات"}, {"weekend", "المباريات"}, {"livenow", "المباشر"}, {"adhkar", "الأذكار"},
         {"national", "المنتخب"}, {"cuppath", "الكأس"}, {"wisdom", "الحكمة"}, {"verse", "آية اليوم"}, {"hadith", "الحديث"}};

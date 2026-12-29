@@ -29,6 +29,17 @@ public final class EndFactsRun {
         System.out.println("named-stopped " + after(f(true, true, false, true, true), 12));
         System.out.println("named-not-needed " + after(f(true, true, false, true, false), 60));
         System.out.println("no-addon " + after(f(true, true, false, false, false), 60));
+        // R-1385: the page is built by the same rule its once-a-second look asks; {rebuilds in 60 looks at the same facts} for each kind of TV
+        StringBuilder loop = new StringBuilder();
+        for (int i = 0; i < 32; i++) {
+            EndFacts x = f((i & 1) != 0, (i & 2) != 0, (i & 4) != 0, (i & 8) != 0, false).open((i & 16) != 0);
+            boolean page = EndFacts.left((i & 16) != 0, (i & 1) != 0, (i & 2) != 0); int other = 0, built = 0;
+            for (int n = 0; n < 60; n++) { other = x.other(page, other); if (other >= EndFacts.TWICE) { built++; other = 0; page = x.left(); } }
+            loop.append(built);
+        }
+        System.out.println("loop " + loop);
+        EndFacts on = f(true, true, false, true, false).open(true), off = f(true, true, true, true, true).open(false);
+        System.out.println("turned " + off.other(true, 0) + " " + off.other(true, off.other(true, 0)) + " " + on.other(true, off.other(true, 0)) + " " + EndFacts.TWICE);
         int m = 9; m = f(true, true, true, true, true).missed(m);
         System.out.println("back " + m);
         System.out.println("webview " + SetupEngine.asksWebView(a[0]) + " " + SetupEngine.asksWebView(a[1]) + " " + SetupEngine.asksWebView(null));   // the engine's own two reasons

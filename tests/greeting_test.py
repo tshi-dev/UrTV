@@ -38,4 +38,7 @@ drawn = all((ROOT / f"android/launcher/src/main/res/drawable/wx_{k}.xml").is_fil
 wired = 'showIcon(GreetingText.icon(sp.getInt("code", -1), "الشروق".equals(d.sunLabel)));' in g and "weather.setCompoundDrawablesRelative(icon, null, null, null);" in g and "icon.setTint(weather.getCurrentTextColor());" in g
 print(("PASS " if drawn and wired else "FAIL ") + "4.3.3: the weather line has its drawing (res/drawable/wx_*.xml, the page's WX_SVG), at its start, in the line's colour")
 failed += not (drawn and wired)
+one = "S.tv(s.city)" in g and "s.latin = snap.latin();" in g and 'case "digits"' not in g
+print(("PASS " if one else "FAIL ") + "R-1390: the city's name in the page's language, and the clock's own digits (English that says nothing of them is 0123)")
+failed += not one
 sys.exit(1 if failed else 0)
