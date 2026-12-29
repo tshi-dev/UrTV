@@ -122,6 +122,12 @@
             android:name=".QuizGamesActivity"
             android:exported="false"
             android:screenOrientation="landscape" />
+        <!-- 4.4 «وش نلعب؟», from its box in the row of games -->
+        <activity
+            android:name=".PlayPickActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
         <!-- the numbers of the home in the games: from the games list and the settings, on this TV alone (docs/GAMES-NUMBERS.md) -->
         <activity
             android:name=".NumbersActivity"

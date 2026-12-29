@@ -40,7 +40,7 @@ public final class LiarGame {
         List<Integer> order = new ArrayList<>();
         for (int p = 0; p < players; p++) order.add(p);
         Collections.shuffle(order, rnd);
-        order.sort((a, b) -> Integer.compare(told[a], told[b]));   // the fewest turns first; the shuffle breaks the ties
+        Collections.sort(order, (a, b) -> Integer.compare(told[a], told[b]));   // the fewest turns first; the shuffle breaks the ties
         for (int i = 0; i < 3; i++) { tellers[i] = order.get(i); told[order.get(i)]++; }
         liar = rnd.nextInt(3);
         Arrays.fill(vote, -1); Arrays.fill(gained, 0);

@@ -36,7 +36,7 @@ if shutil.which("javac"):
         name, src = part.split("\n", 1)
         (tmp / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp / name).write_text(src, encoding="utf-8")
-    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(tmp), *map(str, sorted(tmp.rglob("*.java"))), *(str(HOME / f"{n}.java") for n in ("S", "Tr", "Digits", "DigitsText")), str(ROOT / "tests/LangToldRun.java")], capture_output=True, text=True)
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(tmp), *map(str, sorted(tmp.rglob("*.java"))), *(str(HOME / f"{n}.java") for n in ("S", "Tr", "Digits", "DigitsText", "SitSize")), str(ROOT / "tests/LangToldRun.java")], capture_output=True, text=True)
     out = subprocess.run(["java", "-cp", str(tmp), "sa.urtv.home.LangToldRun"], capture_output=True, text=True, timeout=60, encoding="utf-8").stdout if r.returncode == 0 else r.stderr
     for line in out.splitlines():
         if line.startswith(("PASS ", "FAIL ")):
@@ -71,7 +71,7 @@ check("choosing the language already in use does nothing", "if (v.equals(S.lang(
 prov = text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/ConfigProvider.java")
 rec = text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SaverReceiver.java")
 check("the screensaver's side: phone_set takes lang and SaverReceiver.set saves it with Prefs.setLang (the same call as `saver.sh lang`)",
-      '"idle", "lang", "favbar"}' in prov and "if (lang != null) p.setLang(lang);" in rec)
+      '"idle", "lang", "favbar", "cardglass"}' in prov and "if (lang != null) p.setLang(lang);" in rec)
 check("S.set keeps the choice for the next start, with only ar or en", "public static void set(Context c, String v)" in text(HOME / "S.java") and "lang = Tr.norm(v);" in text(HOME / "S.java"))
 words = text(ROOT / "i18n/en/setup.tsv")
 check("the labels are the same in both languages, so they need no table entry (never translated)", "العربية\t" not in words and "English\t" not in words)

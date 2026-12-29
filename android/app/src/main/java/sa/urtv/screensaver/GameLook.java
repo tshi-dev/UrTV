@@ -45,6 +45,8 @@ final class GameLook {
         BRICK = 0xFFB8432E, BRICK_DARK = 0xFF8F3120, FLOOR = 0xFF6E211B, NIGHT_GROUND = 0xFF24201A, SWITCH_ON = 0xFF1F7A5C, LAMP = 0xFFFFD15C, FOOT = 0xFFCFC4AC, LEAF = 0xFF7BD88F, PIN = 0xFFC98A1E,
         VILLAGE_NIGHT = 0xFF241A3C, VILLAGE_DAY = 0xFF7E4A22, MOON = 0xFFFFE9B8,   // «الذيب بيننا»: the dune by night, and its shadow in the morning (white words stand on both)
         GREEN_DEEP = 0xFF0A3027, CLAY_DEEP = 0xFF4A200C;   // the cards on the ground of «من القارئ؟» and of «من قالها؟»
+    /** «دومينو»: the plain ground under the wooden table, the other players' cards, the tray and its edge, a stone's side, its line, the side of the chosen one, a stone that does not fit and its side, the back of a stone, its side and its mark */
+    static final int WOOD = 0xFF5A371E, SEAT = 0xFF8C3227, TRAY = 0xFF4A2A15, TRAY_EDGE = 0xFF8A5A35, STONE_SIDE = 0xFFC9BB9F, STONE_LINE = 0xFF8E8268, STONE_ON = 0xFFB97511, STONE_OFF = 0xFFB9AC97, STONE_OFF_SIDE = 0xFF8D7F66, STONE_BACK = 0xFFEADFC8, STONE_BACK_SIDE = 0xFF8F8065, STONE_MARK = 0xFFB94632;
     /** «خلية الحروف»: the dark between the cells, the teams' cards, paper with its foot, the foot of saffron, a button with its foot, the band's ground */
     static final int HIVE_GAP = 0xFF16202E, HIVE_BLUE = 0xFF2E78BD, HIVE_RED = 0xFFB94632, HIVE_PAPER = 0xFFFFFDF8, HIVE_PAPER_FOOT = 0xFFD8CDB8, HIVE_GOLD_FOOT = 0xFFB97511, HIVE_TILE = 0xFF235887, HIVE_TILE_FOOT = 0xFF143A5D, HIVE_BAND = 0xFF7A1F17;
     /** its cells {face, soft edge, foot}: free, team 1's, team 2's, the one in focus; then the outer ones {face, edge}: right and left, above and below, and a letter's place behind the kit's pages. At the end the same go dark round the chain: {face, edge, letter} and {face, edge} */
@@ -53,6 +55,11 @@ final class GameLook {
         HIVE_WON = {{0xFF22303F, 0xFF465A70, 0xFF9FB0C2}, {0xFF1F5A94, 0xFF3F7DBB, 0xFFA9CBEE}, {0xFF6B2A2A, 0xFF98463F, 0xFFE3ABA0}}, HIVE_OUT_WON = {{0xFF143A60, 0xFF1D4B78}, {0xFF4A2027, 0xFF5E2A31}};
     /** the light round the winning chain, and the card of the team that lost, team 1's and team 2's */
     static final int[] HIVE_GLOW = {0xFF8CC6FF, 0xFFFFB3A3}, HIVE_LOST = {0xFF1F4A78, 0xFF7A3029};
+    /** «الكلمة المخفية»: the table seen from above {plank, plank, plank, the gap between them}, a word card and the edge under it, the one in focus */
+    static final int[] LINK_WOOD = {0xFF5A3A24, 0xFF543521, 0xFF5F3E27, 0xFF3E2616};
+    static final int LINK_CARD = 0xFFE6DAC0, LINK_EDGE = 0xFFB8A683, LINK_SMALL = 0xFF9A8762;
+    /** its cards by LinkGame's kinds (a passer-by, team 1, team 2, the forbidden one): {face, deeper, light, words} */
+    static final int[][] LINK_KIND = {{0xFFC9AE7C, 0xFFA88B58, 0xFFF3E6C8, 0xFF16140F}, {0xFF2B6CB0, 0xFF1B4A80, 0xFFBFE0FF, 0xFFFFFFFF}, {0xFFC0432F, 0xFF8C2A1D, 0xFFFFD2C4, 0xFFFFFFFF}, {0xFF17151A, 0xFF050506, 0xFFB9B4C4, 0xFFFFFFFF}};
     /** a colour with an alpha 0..255 */
     static int soft(int c, int alpha) { return (c & 0x00FFFFFF) | (alpha << 24); }
 

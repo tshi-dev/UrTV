@@ -41,7 +41,7 @@ check("R-841: the sheet says how long is left while a time runs, with the way to
       and "أوقف الوقت" in more and "WatchTime.stop(this)" in more and '"باقي %s"' in words)
 check("R-841: each length says at what hour, and only what will happen: off where the TV can be turned off, else the plain hour, and a line says that the sound stops and the screensaver comes",
       pick.count(".whenFocused(() -> side(ends(") == 2 and "WatchWords.endsAt(WatchWords.clock(wall), WatchTime.turnsOff())" in sheet
-      and "ينطفي التلفزيون الساعة %s" in words and "إلى الساعة %s" in words and "View off = cannot();" in pick
+      and "ينطفي التلفزيون الساعة %s" in words and "إلى الساعة %s" in words and "View off = cannot(), last" in pick
       and "if (WatchTime.turnsOff()) return null;" in sheet and "إذا خلص الوقت نوقف الصوت وتطلع شاشة التوقف" in sheet and "عشان ينطفي التلفزيون وحده، شغّل إضافات تلفزيونك" in sheet)
 if not shutil.which("javac"):
     print("SKIP sleep window: no javac here")

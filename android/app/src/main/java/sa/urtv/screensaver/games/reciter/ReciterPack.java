@@ -109,7 +109,7 @@ public final class ReciterPack {
     /** adds clips of the known (or the other) reciters until `out` has `upTo`, one of each reciter in turn */
     private void deal(Set<String> out, boolean known, int upTo, Collection<String> not) {
         Map<String, List<String>> by = new HashMap<>();
-        for (ReciterClips.Clip c : all) if (c.known == known && !not.contains(c.id) && !out.contains(c.id) && !bad.contains(c.id)) by.computeIfAbsent(c.reciter, k -> new ArrayList<>()).add(c.id);
+        for (ReciterClips.Clip c : all) if (c.known == known && !not.contains(c.id) && !out.contains(c.id) && !bad.contains(c.id)) { List<String> own = by.get(c.reciter); if (own == null) by.put(c.reciter, own = new ArrayList<>()); own.add(c.id); }
         List<String> rs = new ArrayList<>(by.keySet()); Collections.sort(rs); Collections.shuffle(rs, rnd);
         for (String r : rs) { Collections.sort(by.get(r)); Collections.shuffle(by.get(r), rnd); }
         for (boolean any = true; any && out.size() < upTo; ) {

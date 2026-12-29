@@ -33,6 +33,35 @@ final class RescuePlan {
     }
 
     /**
+     * R-1444: the TV's own home was removed for the user (a computer's «pm uninstall --user 0»): which one stands in the system image ({@code image}) and comes back first, by {@link #BACK}. Only
+     * where no home of the TV answers ({@code homes}: RescueHome.HOMES). null: nothing to bring back, or the TV did not say.
+     */
+    static String missing(Set<String> installed, Set<String> image, String homes) {
+        if (installed == null || image == null || RescueHome.stockHomeOn(RescueHome.packages(homes))) return null;
+        String first = null;
+        for (String k : new String[] {LAUNCHERX, TVLAUNCHER, "com.google.android.leanbacklauncher"}) {
+            if (installed.contains(k)) return null;   // it is here, perhaps off: the plan turns it on
+            if (first == null && image.contains(k)) first = k;
+        }
+        return first;
+    }
+
+    /** R-1384: who holds Home and what is on the screen, read after the plan was sent */
+    static final String LOOK = "cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN; echo ON_SCREEN; "
+        + "dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'; echo END_OF_LOOK";
+
+    /** the TV's own home is on ({@code off}: the TV's turned-off packages, null: not said), holds Home and is on the screen ({@code look}: the answer to LOOK). Anything not said: no */
+    static boolean opened(String pkg, Set<String> off, String look) {
+        if (pkg == null || pkg.isEmpty() || off == null || off.contains(pkg) || look == null || !look.contains("END_OF_LOOK")) return false;
+        int i = look.indexOf("ON_SCREEN");
+        return i > 0 && ("\n" + look.substring(0, i).replace("\r", "")).contains("\n" + pkg + "/") && look.substring(i).contains(" " + pkg + "/");
+    }
+
+    static final String NOT_SEEN = "أرسلنا الأوامر، بس ما شفنا الشاشة الأصلية تفتح.\nخلّينا شاشة إنقاذ تلفزيونك شغّالة احتياطاً، ولا تحذف شي.\nاضغط الزر مرة ثانية.";
+
+    static final String BACK = "cmd package install-existing --user 0 ";
+
+    /**
      * {@code installed}, {@code off}: the TV's package lists (null: the TV did not say: nothing is planned); {@code ledger}: what our setup turned off (null when the home
      * did not answer); {@code a11y}: enabled_accessibility_services as the TV says it ("" or "null": none).
      */

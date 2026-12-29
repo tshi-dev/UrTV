@@ -46,6 +46,19 @@ public final class Extras {
         return known;
     }
 
+    /** the kept answer is a few seconds old at the most (R-1366: what is said about the add-on is said from a new one) */
+    static boolean fresh() { return askedAt != 0 && android.os.SystemClock.elapsedRealtime() - askedAt < 3 * FRESH_MS; }
+
+    /**
+     * For a question that cannot come back later (the school page's, on the provider's own thread): asks on a thread as always, and waits for the first answer, ms at the most.
+     * An add-on that is frozen never holds the asker, and the UI thread never waits at all.
+     */
+    static void first(long ms) {
+        refresh();
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return;
+        for (long from = android.os.SystemClock.elapsedRealtime(); known == null && android.os.SystemClock.elapsedRealtime() - from < ms; ) android.os.SystemClock.sleep(20);
+    }
+
     /** off the UI thread only (the phone page's server threads): asks the add-on now */
     public static boolean enabledNow() { return Boolean.TRUE.equals(askNow()); }
 

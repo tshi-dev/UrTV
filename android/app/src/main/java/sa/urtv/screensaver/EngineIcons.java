@@ -48,7 +48,7 @@ final class EngineIcons extends View {
             case "circle": c.drawCircle(ox + 50 * s, oy + 50 * s, 40 * s, fill); break;
             case "check": { Path k = new Path(); k.moveTo(ox + 12 * s, oy + 54 * s); k.lineTo(ox + 38 * s, oy + 80 * s); k.lineTo(ox + 90 * s, oy + 20 * s); c.drawPath(k, line); line.setStrokeWidth(Math.max(3f, 12 * s)); c.drawPath(k, line); break; }
             case "clock": { c.drawRect(ox + 10 * s, oy + 10 * s, ox + 90 * s, oy + 90 * s, line); c.drawLine(ox + 50 * s, oy + 50 * s, ox + 50 * s, oy + 22 * s, line); c.drawLine(ox + 50 * s, oy + 50 * s, ox + 72 * s, oy + 50 * s, line); break; }
-            default: { android.graphics.Paint t = new Paint(Paint.ANTI_ALIAS_FLAG); t.setColor(ink); t.setTextSize(90 * s); t.setFakeBoldText(true); float[] at = InkText.middle(t, "؟", getWidth(), getHeight()); c.drawText("؟", at[0], at[1], t); }   // question
+            default: { android.graphics.Paint t = new Paint(Paint.ANTI_ALIAS_FLAG); t.setColor(ink); t.setTextSize(90 * s); t.setTypeface(OurFace.of(getContext(), "ThmanyahDisplay-Bold")); float[] at = InkText.middle(t, "؟", getWidth(), getHeight()); c.drawText("؟", at[0], at[1], t); }   // question
         }
     }
 }

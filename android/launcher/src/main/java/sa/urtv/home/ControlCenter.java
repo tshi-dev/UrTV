@@ -73,6 +73,7 @@ final class ControlCenter {
         boolean guestsOn();         // 4.5 «وضع الضيوف»: is it on
         void guests();              // on, or «الضيوف راحوا» (the family PIN first)
         void openGuests();          // its page, locked by «@urtv»
+        void openAsleep();          // «البيت نايم»: its page, never locked
         String updateLine();        // 4.3.1: the one line when the two apps are not the same build (null: they are); its row opens «تحديث تلفزيوني»
         void openUpdate();
         void openCity();            // 4.3.1 «المدينة»: the screensaver app's city chooser
@@ -117,6 +118,7 @@ final class ControlCenter {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private PopupWindow pw;
     private SpeedTest speed;      // the one running now, or null
+    private long speedAt;         // when the last one began
     private String lastKey;       // the item that had the focus last: the panel opens on it again while the home stays in front
     private View anchorView;
     private final List<Item> items = new ArrayList<>();   // everything this TV can show
@@ -193,6 +195,7 @@ final class ControlCenter {
         int holdIcon;
         String line, brief, called;   // R-1072: the line a large block has instead, the round button's shorter one, and its shorter name (null: the same)
         boolean on;        // it runs or is connected now: its round button is lit
+        String big;        // R-1365: the speed test's number, large in the round button's disc in the icon's place, until the page closes
         Cell cell;         // while it is on the screen
         Item(String key, String name, String value, int icon) { this.key = key; this.name = name; this.value = value; this.icon = icon; }
         Item as(String line, String brief, String called) { this.line = line; this.brief = brief; this.called = called; return this; }
@@ -200,6 +203,12 @@ final class ControlCenter {
             if (v == null || v.equals(value)) return;
             value = v;
             brief = null;   // a new state is said as it is
+            if (cell != null) cell.say(v);
+        }
+        void answer(String number, String v) {
+            big = number;
+            value = v;
+            brief = null;
             if (cell != null) cell.say(v);
         }
         void setOn(boolean lit) {
@@ -238,9 +247,8 @@ final class ControlCenter {
         BLOCK = l.dialog & 0x00FFFFFF | 0xC4000000;   // the photo is felt through it
         FOCUSED = GlassStyle.over(l.focus, GlassStyle.over(l.dialog, l.base));
         TEXT = l.text; SUB = l.sub; ON = l.onFocus; ON_SUB = l.onFocusSub;
-        // R-1072: what is on and what has the focus never look alike: a dark look whose focus is a gold of its own, or only a line round a dark block, has the white one here
-        if (!l.light && (l.ring != 0 || GlassStyle.contrast(FOCUSED, LIT) < 1.7)) { FOCUSED = PLATE; ON = LIT_INK; ON_SUB = PLATE_SUB; }
-        else if (l.light && l.ring != 0) { FOCUSED = l.text; ON = 0xFFFFFFFF; ON_SUB = 0xFFCDD2CF; }   // «رملي» by day: its pale green is lost on a pale glass, so the focus is its dark ink, a solid block
+        // R-1072: what is on and what has the focus never look alike: a dark look whose focus is a gold of its own has the white one here
+        if (!l.light && GlassStyle.contrast(FOCUSED, LIT) < 1.7) { FOCUSED = PLATE; ON = LIT_INK; ON_SUB = PLATE_SUB; }
         game = null;
         gameAsked = false;
         saverPhoto = null;
@@ -278,6 +286,7 @@ final class ControlCenter {
         adhanAt = next >= 0 ? times[next] : 0;
         String adhanValue = ControlText.ADHAN_HINT;
         if (next >= 0) {
+            sa.urtv.home.tilawah.PrayerScreen.mask(act);   // the iqama's minutes of this home are loaded with it
             long iq = ControlText.iqamaAt(times, next);
             adhanValue = ControlText.adhanLine(S.tv(ControlText.prayerName(next, times)), host.clock(times[next]), iq > 0 ? host.clock(iq) : "");
         }
@@ -330,6 +339,10 @@ final class ControlCenter {
         // 4.5 «وضع الضيوف»: one press; a long OK: its page (the guests' Wi-Fi, its tile in the favourites)
         Item guests = tile("guests", S.t("وضع الضيوف"), host.guestsOn() ? S.t("شغّال") : S.t("رحّب بضيوفك"), R.drawable.ic_guests, () -> { dismiss(); host.guests(); });
         guests.hold = () -> { dismiss(); host.openGuests(); };
+        // 4.4 «البيت نايم»: its page; a child may turn it on, and off as well (nothing of the settings changes)
+        final boolean asleep = Asleep.on(act);
+        tile("asleep", S.tv(AsleepWords.NAME), asleep ? S.t("إلى الساعة %s", WatchWords.clock(Asleep.until(act))) : S.t("هدوء لين تصحّونه"), R.drawable.ic_asleep,
+                () -> { dismiss(); host.openAsleep(); }).on = asleep;
         String upd = host.updateLine();
         if (upd != null) tile("update", upd, "", R.drawable.ic_update, () -> { dismiss(); host.openUpdate(); });
         tile("tv", S.t("إعدادات الجهاز"), S.t("إعدادات التلفزيون"), R.drawable.ic_center,
@@ -361,6 +374,7 @@ final class ControlCenter {
         page.setClipChildren(false);
         if (android.os.Build.VERSION.SDK_INT >= 28) page.setAccessibilityPaneTitle(S.tv(ControlText.NAME));   // a screen reader says that the page opened
         root.addView(page, new FrameLayout.LayoutParams(-1, -1));
+        AsleepVeil.window(root, true);   // its own window: as dark as the home under it
 
         // The popup's own decor view takes Back before any view of ours does (it starts tracking on the press and dismisses on the release), so a key listener on a cell
         // never sees it: dismiss() is overridden, and Back ends what is open here first (a menu, a move, the second page); every other close is a real one (closeNow)
@@ -371,6 +385,7 @@ final class ControlCenter {
             }
         };
         pw.setOnDismissListener(() -> {
+            AsleepVeil.window(root, false);
             if (speed != null) speed.cancel();   // nothing keeps running behind a closed page
             speed = null;
             ui.removeCallbacksAndMessages(null);
@@ -400,6 +415,7 @@ final class ControlCenter {
         try {
             pw.showAtLocation(anchor.getRootView(), Gravity.NO_GRAVITY, 0, 0);   // the whole screen, from its corner
         } catch (android.view.WindowManager.BadTokenException | IllegalStateException e) {   // #67: the window went between the check and the show
+            AsleepVeil.window(root, false);
             pw = null;
             worker.shutdown();
             worker = null;
@@ -952,7 +968,7 @@ final class ControlCenter {
         private final int w, h, foot;   // foot: the part of a large block its words stand in
         private final ControlGlass fill;
         private final boolean living;
-        private TextView name, value, saverClock;
+        private TextView name, value, saverClock, numeral;   // numeral: Item.big
         private ImageView glyph, shot;
         private View plate, disc;
         private FrameLayout face;   // the matches' picture, its two crests and the game it shows
@@ -1260,7 +1276,9 @@ final class ControlCenter {
         /** the line under the name, from the full letters each time */
         void say(String v) {
             boolean round = kind == ROUND || kind == AWAY;
-            String own = kind == LARGE && item.line != null && (living || !item.key.equals("matches")) ? item.line : round && item.brief != null ? item.brief : v;
+            String big = kind == ROUND && !item.key.equals(moving) ? item.big : null;
+            if (kind == ROUND) numeral(big);
+            String own = big != null ? S.t("ميجابت/ث") : kind == LARGE && item.line != null && (living || !item.key.equals("matches")) ? item.line : round && item.brief != null ? item.brief : v;
             String s = item.key.equals(moving) ? S.t("حرّكه بالأسهم") : kind == AWAY ? S.t("مخفي، اضغط اختيار ويرجع") : own;
             int size = kind == HEAD ? 24 : round ? 26 : 30, least = kind == LARGE ? 20 : 17;
             value.setVisibility(s.isEmpty() ? GONE : VISIBLE);
@@ -1269,6 +1287,20 @@ final class ControlCenter {
                 if (one > 0) set(value, s, one, 1, tall); else fit(value, s, size, least, valueW, valueH, living ? 1 : 2);
             }
             setContentDescription(v.isEmpty() ? item.name : item.name + S.sep() + (!s.equals(own) ? s : item.key.equals("matches") ? heard() : v));
+        }
+
+        /** the answer in the disc, as large as it lets it be; null: the icon again */
+        private void numeral(String n) {
+            glyph.setVisibility(n == null ? VISIBLE : GONE);
+            if (numeral != null) numeral.setVisibility(n == null ? GONE : VISIBLE);
+            if (n == null) return;
+            if (numeral == null) {
+                numeral = words(56, TEXT, "sans-serif-medium");
+                numeral.setGravity(Gravity.CENTER);
+                addView(numeral, new FrameLayout.LayoutParams(px(DISC - 14), px(DISC), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+            }
+            numeral.setTextColor(hasFocus() ? ON : TEXT);
+            fit(numeral, n, 56, 26, px(DISC - 14), px(DISC), 1);
         }
 
         @Override protected void onFocusChanged(boolean gained, int direction, android.graphics.Rect previouslyFocusedRect) {
@@ -1300,6 +1332,7 @@ final class ControlCenter {
             int ink = f ? ON : TEXT;
             if (name != null) name.setTextColor(round ? f ? TEXT : TEXT & 0x00FFFFFF | 0xE0000000 : ink);   // under a round button the words stand on the photo: the focus makes them brighter
             if (value != null) value.setTextColor(round ? f ? TEXT : SUB : f ? ON_SUB : SUB);
+            if (numeral != null) numeral.setTextColor(ink);
             if (glyph != null) glyph.getDrawable().setTint((round || kind == LARGE) && on && !f ? LIT_INK : ink);
             if (kind == LARGE) {   // a simple block that is on: its icon stands on a lit disc of its own
                 GradientDrawable lit = new GradientDrawable();
@@ -1561,32 +1594,48 @@ final class ControlCenter {
 
     // ---------------------------------------------------------------- «اختبار السرعة»
 
-    /** OK starts a download of a few MB off the main thread; OK while it runs stops it. Closing the panel stops it too. */
+    /** OK starts a download of a few MB off the main thread; OK while it runs stops it, but not a double press (R-1365). Closing the panel stops it too. */
     private void speedTest(Item t) {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (speedAt != 0 && now - speedAt < ControlText.SPEED_HOLD_MS) return;
         if (speed != null) {
             speed.cancel();
             speed = null;
-            t.setValue(S.t("وقف القياس، اضغط اختيار ونبدأ"));
+            speedAt = 0;
+            t.answer(null, S.t("وقف القياس، اضغط اختيار ونبدأ"));
             return;
         }
         final SpeedTest test = new SpeedTest();
         speed = test;
-        t.setValue(S.t("جاري القياس"));
+        speedAt = now;
+        t.answer(null, S.t("جاري القياس"));
+        final SharedPreferences kept = prefs();
         new Thread(() -> {
-            String said;
+            String number = null, said;
             try {
-                said = Digits.of(ControlText.mbps(test.downloadMbps()));
+                double v = test.downloadMbps();
+                number = Digits.of(ControlText.number(v));
+                said = Digits.of(ControlText.mbps(v));
             } catch (java.io.IOException | RuntimeException e) {
-                said = test.cancelled() ? null : S.t("تعذّر القياس: تأكد من الشبكة");
+                said = test.cancelled() ? null : ControlText.speedFailed(test.reason());
             }
-            final String result = said;
+            if (!test.cancelled()) {   // fixed words only (SpeedTest.how): no address, nothing about the line or the person
+                android.util.Log.i("UrTVControl", "speed test: " + test.how());
+                kept.edit().putString(SPEED_HOW, test.how()).apply();
+            }
+            final String big = number, result = said;
             ui.post(() -> {
                 if (speed != test || !showing()) return;   // cancelled, or the panel closed meanwhile
                 speed = null;
-                t.setValue(result);
+                t.answer(big, result);
             });
         }, "speed-test").start();
     }
+
+    private static final String SPEED_HOW = "speed_how";
+
+    /** how the last speed test went, for a problem report; null when none ran */
+    static String speedHow(android.content.Context c) { return c.getSharedPreferences("control", android.content.Context.MODE_PRIVATE).getString(SPEED_HOW, null); }
 
     // ---------------------------------------------------------------- «إعادة التشغيل»
 

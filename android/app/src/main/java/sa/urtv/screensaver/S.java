@@ -65,8 +65,16 @@ final class S {
     /** the setting as it is saved now (a service or receiver that shows words calls it before t) */
     static void init(Context c) {
         app = c.getApplicationContext() != null ? c.getApplicationContext() : c;
-        lang = Tr.norm(new Prefs(c).lang());
+        Prefs p = new Prefs(c);
+        lang = Tr.norm(p.lang());
+        sit = p.sit();
     }
+
+    private static volatile String sit = SitSize.USUAL;
+    /** «مكان جلوسك» as it was at the last wrap or init: what the screens are drawn for */
+    static String sit() { return sit; }
+    /** the person's letters for a page that counts in the screen's px: the TV's own size and «مكان جلوسك» together (TextScale's fit to a small screen is not in it) */
+    static float letters(Context c) { return SitSize.font(c.getApplicationContext().getResources().getConfiguration().fontScale, sit); }
 
     /** Prefs.setLang: the next t() follows at once (an open screen is redrawn by its own code) */
     static void set(String v) { lang = Tr.norm(v); }
@@ -78,6 +86,7 @@ final class S {
     static Context wrap(Context base) {
         init(base);
         base = ScreenFit.fit(base);   // a TV that says twice its density
+        base = SitSize.fit(base, sit);   // «مكان جلوسك»
         if (!en()) return base;
         Configuration cfg = new Configuration(base.getResources().getConfiguration());
         cfg.setLocale(Locale.ENGLISH);

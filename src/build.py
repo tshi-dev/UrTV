@@ -658,13 +658,14 @@ def strip_js_comments(js):
 
 def sports_js(stamp, english_page, part="sports"):
     """4.4 dist/sports.js (and sports-en.js through the table): the sports cards' and the kick-off alert's code, read by the page only when
-    it needs them; it carries the page's build stamp, and the page runs only the one of its own build. 4.5: part="iftar" the same for src/iftar.js (Ramadan's countdown), part="eid" for src/eid.js (the Eid's greeting)"""
+    it needs them; it carries the page's build stamp, and the page runs only the one of its own build. 4.5: part="iftar" the same for src/iftar.js (Ramadan's countdown), part="eid" for src/eid.js (the Eid's greeting), part="school" for src/school.js (the school morning)"""
     import os
     js = (ROOT / f"src/{part}.js").read_text(encoding="utf-8").replace("__BUILD__", stamp)
     if english_page:
         js, left = tr.translate(js, tr.load())
         if left:
             raise SystemExit("i18n/en/page.tsv has no entry for (src/" + part + ".js): " + " | ".join(left[:10]))
+    js = js.replace("__TAKBEER__", js_json(json.loads((ROOT / "assets/shared/takbeer.json").read_text(encoding="utf-8"))["text"].replace("، ", "،\n")))   # after the table: its words are the same in every language
     return js if os.environ.get("URTV_JS_COMMENTS") == "keep" else strip_js_comments(js)
 
 
@@ -704,7 +705,7 @@ def main():
         out.write_text((lambda h: h if keep else strip_page_js(h))(strip_css_comments(page.replace("__BG_SET__", ",\n".join(entries)))), encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} ({out.stat().st_size / 1e6:.1f} MB)")
     for name, js in (("sports.js", sports_js(stamp, False)), ("sports-en.js", sports_js(stamp, True)), ("eid.js", sports_js(stamp, False, "eid")), ("eid-en.js", sports_js(stamp, True, "eid")),
-                     ("iftar.js", sports_js(stamp, False, "iftar")), ("iftar-en.js", sports_js(stamp, True, "iftar"))):
+                     ("iftar.js", sports_js(stamp, False, "iftar")), ("iftar-en.js", sports_js(stamp, True, "iftar")), ("school.js", sports_js(stamp, False, "school")), ("school-en.js", sports_js(stamp, True, "school"))):
         out = Path(os.environ.get("URTV_DIST") or ROOT / "dist") / name
         out.write_text(js, encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} ({out.stat().st_size / 1e3:.1f} KB)")

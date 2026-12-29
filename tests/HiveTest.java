@@ -157,6 +157,13 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
             HiveBank fb = sa.urtv.screensaver.GamesBoardData.hive(whole, full, khanat, near); int kinds = 0, mixed = 0;
             for (char l : HiveBank.AR.toCharArray()) for (HiveBank.Item it : fb.of(l)) if (it.id.startsWith("geo-cap")) for (String[] w : HiveGame.wrongChoices(fb, it, l, false, false, new Random(3))) { kinds++; if (w[0].contains("فرنك") || w[0].contains("دولار") || w[0].endsWith("يوم")) mixed++; }
             check("four of one kind: a capital stands among cities, never among currencies or elements (" + kinds + " looked at)", kinds > 300 && mixed == 0);
+            Set<String> places = new HashSet<>(), odd = new java.util.TreeSet<>(); for (String[] w : fb.wordsOf("city")) { places.add(w[0]); places.add(w[1]); }   // the lead, 28 Dec 2026: «الهيدروجين» stood among the capitals
+            for (char l : (HiveBank.AR + HiveBank.EN).toCharArray()) for (HiveBank.Item it : fb.of(l)) if (it.id.startsWith("geo-cap")) { places.add(it.a[0]); places.add(it.a[1]); }
+            int capitals = 0; for (char l : (HiveBank.AR + HiveBank.EN).toCharArray()) for (HiveBank.Item it : fb.of(l)) if (it.id.startsWith("geo-cap")) for (boolean young : new boolean[] {false, true}) for (int s = 0; s < 4; s++) {
+                boolean en = l <= 'Z'; String[][] w3 = HiveGame.wrongChoices(fb, it, l, en, young, new Random(s)); capitals++;
+                if (w3.length != 3) odd.add(l + ": " + w3.length + " choices"); for (String[] w : w3) if (!places.contains(w[en ? 1 : 0])) odd.add(l + ": " + w[en ? 1 : 0]);
+            }
+            check("R-1357: the wrong choices of a capital are three places, in both languages, for the children too (" + capitals + " looked at) " + odd, capitals > 500 && odd.isEmpty());
             int again = 0, asked10 = 0; Map<String, Integer> tha = new TreeMap<>();   // R-1219: ten evenings in a row, every letter: an answer comes back only when the letter has no other
             for (long run = 0; run < 40; run++) {
                 List<String> last = new ArrayList<>(); Map<Character, List<String>> said = new HashMap<>();
@@ -267,6 +274,17 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
         c = cellOf(g, 'ز'); g.pick(c); now[0] += 20000; g.tick(); now[0] += 20000; g.tick();
         check("steal: when the stealing team's time is up too it waits for OK, it does not bounce back", g.phase() == HiveGame.Phase.STEAL && g.timeUp() && g.answering() == HiveBoard.TEAM_SIDES && g.reveal() && g.judge(false)
             && g.board.owner[c] == 0 && g.turn() == HiveBoard.TEAM_SIDES);
+
+        // with phones: the first to press has a time of their own; wrong opens the question again for the others (R-1350)
+        s = new HiveGame.Settings(); s.steal = true;
+        g = game(small, s, 7, "ج"); c = cellOf(g, 'ج'); boolean early = g.press(); g.pick(c); now[0] += 14000; g.tick();
+        check("first press: not before the question; one second before the end it stops the question's time and has ten seconds of its own", !early && g.press() && !g.press() && g.leftMs() == HiveGame.SAY_MS);
+        now[0] += HiveGame.SAY_MS; g.tick();
+        check("first press: that time over, nothing goes to the other team by itself", g.timeUp() && g.phase() == HiveGame.Phase.ASK && g.answering() == HiveBoard.TEAM_SIDES);
+        check("first press: wrong, and the others have what was left, five seconds at the least; the answer was not shown", g.again() && !g.again() && !g.timeUp() && g.leftMs() == HiveGame.REST_MS && g.phase() == HiveGame.Phase.ASK && g.question() != null);
+        check("first press: the next one presses, the answer is shown, no press after it", g.press() && g.reveal() && !g.press() && !g.again() && g.judge(HiveBoard.TEAM_TOP) && g.board.owner[c] == HiveBoard.TEAM_TOP);
+        s = new HiveGame.Settings(); s.seconds = 0; g = game(small, s, 7, "ج"); c = cellOf(g, 'ج'); g.pick(c); boolean one = g.press(); now[0] += 3600_000; g.tick();
+        check("first press: in a game without time nobody is hurried", one && !g.timeUp() && g.leftMs() == 0 && g.again() && g.press());
 
         // who answered (the host picks a team or nobody after the answer is shown)
         s = new HiveGame.Settings();

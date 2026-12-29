@@ -44,6 +44,27 @@ final class EidPhotos {
     /** one of ours at this size (never theirs) */
     static Bitmap ours(Context c, int eid, int n, boolean dark, int w, int h) { final String name = ours(eid, n, dark); return decode(c, () -> c.getAssets().open(name), w, h); }
 
+    /** which part of its height is shown */
+    static float low(int eid, int n, boolean dark) { return low(ours(eid, n, dark)); }
+
+    /** in its view: whole across or up and down, never stretched; which part of its height is the photo's own ({@link #low}) */
+    static void place(android.widget.ImageView v, Bitmap photo, float low) {
+        v.setScaleType(android.widget.ImageView.ScaleType.MATRIX);
+        v.setImageBitmap(photo);
+        if (photo == null) return;
+        v.addOnLayoutChangeListener((x, l, t, r, b, ol, ot, or, om) -> fit(v, photo, low, r - l, b - t));
+        fit(v, photo, low, v.getWidth(), v.getHeight());
+    }
+
+    private static void fit(android.widget.ImageView v, Bitmap photo, float low, float w, float h) {
+        if (w <= 0 || h <= 0) return;
+        float k = Math.max(w / photo.getWidth(), h / photo.getHeight());
+        android.graphics.Matrix at = new android.graphics.Matrix();
+        at.setScale(k, k);
+        at.postTranslate((w - photo.getWidth() * k) / 2, (h - photo.getHeight() * k) * low);
+        v.setImageMatrix(at);
+    }
+
     /** @param turn  which of theirs come first: the next ones every time the greeting comes */
     static Band read(Context c, int eid, int n, boolean dark, int turn, int w, int h) {
         Band b = new Band();

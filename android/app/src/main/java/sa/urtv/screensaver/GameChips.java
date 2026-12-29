@@ -11,6 +11,8 @@ import java.util.List;
 final class GameChips {
     static final class Row {
         final String key, label; final String[] opts; final int def; int picked; boolean[] off; boolean hidden;
+        /** what is remembered in place of `picked`, which is only for this time (`lend`); -1: `picked` itself */
+        int kept = -1;
         /** what its place says while the row is hidden; null: the place goes too */
         String why;
         /** the chips from here on are not drawn: this way of playing never has them (`offer`) */
@@ -25,6 +27,8 @@ final class GameChips {
     int scroll;
     /** the buttons of the last line: 0 the start button, 1 the names button (only when the game has names to write: `names`) */
     int btn; boolean names;
+    /** the third button, 2: «شوفوا كيف تنلعب», only until this game was seen or played once */
+    boolean see;
     /** the small «!» above the first row (the how-to panel): `hasHelp` when the game has one, `help` when it has the focus (up from the first row reaches it, down leaves it) */
     boolean hasHelp, help;
 
@@ -68,7 +72,7 @@ final class GameChips {
             return true;
         }
         if (help) return false;
-        if (onButton()) { int b = names ? Math.max(0, Math.min(1, btn + dx)) : 0; if (b == btn) return false; btn = b; return true; }
+        if (onButton()) { int b = dx > 0 ? btn < 1 && names ? 1 : see ? 2 : btn : dx < 0 ? btn == 2 && names ? 1 : 0 : btn; if (b == btn) return false; btn = b; return true; }
         if (dx == 0) return false;
         int to = Math.max(0, Math.min(rows.get(row).end - 1, col + dx));
         if (to == col) return false;
@@ -90,7 +94,7 @@ final class GameChips {
         if (onButton()) return false;
         Row r = rows.get(row);
         if (r.off[col]) return false;
-        r.picked = col;
+        r.picked = col; r.kept = -1;   // chosen here by hand: this one is remembered
         return true;
     }
 
@@ -110,10 +114,15 @@ final class GameChips {
         r.end = Math.max(1, Math.min(r.opts.length, to + 1));
     }
 
+    /** the row begins with `to` this time (what «وش نلعب؟» was told); what is remembered stays as it was until somebody picks in this row */
+    static void lend(Row r, int to) { if (r.picked == to) return; if (r.kept < 0) r.kept = r.picked; r.picked = to; }
+    private static int kept(Row r) { return r.kept >= 0 ? r.kept : r.picked; }
+    int kept(String key) { Row r = get(key); return r == null ? 0 : kept(r); }
+
     /** "key=index;key=index": only the keys, never a name or a score */
     String save() {
         StringBuilder b = new StringBuilder();
-        for (Row r : rows) { if (b.length() > 0) b.append(';'); b.append(r.key).append('=').append(r.picked); }
+        for (Row r : rows) { if (b.length() > 0) b.append(';'); b.append(r.key).append('=').append(kept(r)); }
         return b.toString();
     }
 

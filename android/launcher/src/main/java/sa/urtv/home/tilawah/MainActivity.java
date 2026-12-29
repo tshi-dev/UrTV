@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
     private static final int TAB_RECITERS = 0, TAB_STATIONS = 1, TAB_ADHAN = 2;
 
     private static final int KIND_RESUME = 0, KIND_RECITER = 1, KIND_STATION = 2,
-            KIND_PRAYER = 3, KIND_ADHAN_TOGGLE = 4, KIND_VOICE = 5, KIND_VOLUME = 6, KIND_EXACT = 7, KIND_FAJR_VOICE = 8, KIND_SHORT = 9, KIND_STOPKEY = 10, KIND_SAVER_ONLY = 11, KIND_NOTICE = 12, KIND_TAKBIR = 13, KIND_SAVER_AT = 14, KIND_LINK = 15, KIND_AUDIO = 16, KIND_DUAS = 17, KIND_PRAYER_SOUND = 18, KIND_QUIET = 19, KIND_IQAMA = 20;
+            KIND_PRAYER = 3, KIND_ADHAN_TOGGLE = 4, KIND_VOICE = 5, KIND_VOLUME = 6, KIND_EXACT = 7, KIND_FAJR_VOICE = 8, KIND_SHORT = 9, KIND_STOPKEY = 10, KIND_SAVER_ONLY = 11, KIND_NOTICE = 12, KIND_TAKBIR = 13, KIND_SAVER_AT = 14, KIND_LINK = 15, KIND_AUDIO = 16, KIND_DUAS = 17, KIND_PRAYER_SOUND = 18, KIND_QUIET = 19, KIND_IQAMA = 20, KIND_ASLEEP = 21, KIND_PHONE = 22, KIND_LATER = 23, KIND_HEAR = 24;
 
     private Catalog cat;
     private Prefs prefs;
@@ -83,6 +83,7 @@ public class MainActivity extends Activity {
                 if (list.hasFocus() && position >= 0 && position < adapter.rows.size()
                         && !adapter.rows.get(position).header) {
                     highlight(view);
+                    Ui.whole(list, view);
                 }
             }
             @Override public void onNothingSelected(AdapterView<?> parent) { }
@@ -120,7 +121,7 @@ public class MainActivity extends Activity {
                     final int v = voice;
                     runOnUiThread(() -> {
                         if (isDestroyed() || isFinishing()) return;
-                        MusicService.adhan(app, v, Adhan.name(v), WHOLE_PREVIEW_S, prayer);   // 4.4: heard whole, at that prayer's level, as a preview: a real
+                        MusicService.adhan(app, v, Adhan.name(app, v), WHOLE_PREVIEW_S, prayer);   // 4.4: heard whole, at that prayer's level, as a preview: a real
                         openPlayer();                                                        // adhan that comes meanwhile takes its place (it used to be swallowed)
                     });
                 }, "adhan-row").start();
@@ -163,6 +164,18 @@ public class MainActivity extends Activity {
                 openHaramLive(row.index);
             } else if (row.kind == KIND_QUIET) {
                 startActivity(new Intent(this, QuietActivity.class));
+            } else if (row.kind == KIND_ASLEEP) {   // 4.4 «البيت نايم»: what the adhan does meanwhile, the next of three
+                sa.urtv.home.AsleepNow.nextAdhan(this);
+                adapter.rebuild();
+                focusList(list.getSelectedItemPosition());
+            } else if (row.kind == KIND_HEAR) {
+                prefs.setHearOnFocus(!prefs.hearOnFocus());
+                adapter.rebuild();
+                focusList(list.getSelectedItemPosition());
+            } else if (row.kind == KIND_PHONE) {
+                startActivity(new Intent(this, AdhanPhoneActivity.class));
+            } else if (row.kind == KIND_LATER) {
+                startActivity(new Intent(this, LaterActivity.class));
             } else if (row.kind == KIND_IQAMA) {   // 4.4 «الإقامة»: its sound and its notice
                 startActivity(new Intent(this, IqamaActivity.class));
             } else if (row.kind == KIND_PRAYER_SOUND) {
@@ -426,7 +439,8 @@ public class MainActivity extends Activity {
         prefs.setAdhanVolumeLevel(now);
         adapter.rebuild();
         focusList(list.getSelectedItemPosition());
-        MusicService.adhan(this, prefs.voice(), Adhan.name(prefs.voice()), 2);
+        int voice = prefs.playVoice(this);   // the voice that will be heard, their own recording too
+        MusicService.adhan(this, voice, Adhan.name(this, voice), 2);
     }
 
     /** ٣٠٪ and a bar of ten (one mark, drawn by Ui.line: LevelBar); 4.4: «مثل صوت التلفزيون» for AdhanLevel.TV */
@@ -607,6 +621,11 @@ public class MainActivity extends Activity {
                                         cat.surahName(prefs.surah()), cat.reciters.get(index).name), index));
                     }
                 }
+                if (prefs.reciter().startsWith("own:") && prefs.source() == Prefs.SOURCE_SURAH && !sa.urtv.home.GuestsNow.on(MainActivity.this)) {   // a recording of their own was the last one: carried on the same way
+                    String mine = AudioStore.nameOf(MainActivity.this, Integer.parseInt(prefs.reciter().substring(4)));
+                    if (!mine.isEmpty()) rows.add(new Row(false, KIND_RESUME, getString(R.string.continue_listening), mine, -1));
+                }
+                rows.add(new Row(false, KIND_LATER, sa.urtv.home.S.t("لوقت لاحق"), LaterActivity.summary(prefs), -1));
                 reciterOffset = rows.size();
                 reciterItems = ReciterOrder.order(reciterIds(), new java.util.HashSet<>(ReciterOrder.parse(prefs.reciterFavs())));
                 for (ReciterOrder.Item it : reciterItems) {
@@ -649,12 +668,21 @@ public class MainActivity extends Activity {
                     String detail = PrayerTimes.clockText(times.clock[prayer]);
                     if (isNext) detail += sa.urtv.home.S.sep() + PrayerTimes.remaining(next.at - System.currentTimeMillis());
                     if ("silent".equals(prefs.prayerSound(prayer))) detail = sa.urtv.home.S.t("%s، صامت", detail);   // 4.4 «أذان كل صلاة»
+                    else if (prefs.adhanOn()) detail += sa.urtv.home.S.sep() + PrayerSoundActivity.who(MainActivity.this, prefs, prayer);   // its time and who will be heard, in one look
                     rows.add(new Row(false, KIND_PRAYER, PrayerTimes.NAMES[prayer], detail, prayer, isNext));
                 }
+                rows.add(Row.header(sa.urtv.home.S.t("المؤذن والصوت")));   // what is looked for first stands first: who, how loud, for which prayer
                 int playVoice = prefs.playVoice(MainActivity.this);
                 rows.add(new Row(false, KIND_VOICE, getString(R.string.adhan_voice), Adhan.label(playVoice) + Adhan.keepNote(prefs, OwnAdhan.isOwn(playVoice)), -1));   // beta 3: saved on the TV, or the last adhan missed
+                rows.add(new Row(false, KIND_FAJR_VOICE, getString(R.string.adhan_fajr_voice), Adhan.label(prefs.playFajrVoice(MainActivity.this)), -1));
+                rows.add(new Row(false, KIND_VOLUME, getString(R.string.adhan_volume),
+                        volumeText(prefs.adhanVolumeLevel()), -1));
                 // 4.4 «أذان كل صلاة»: which prayers are heard, and with what
                 rows.add(new Row(false, KIND_PRAYER_SOUND, sa.urtv.home.S.t("الأذان لكل صلاة"), PrayerSoundActivity.summary(prefs), -1));
+                // 4.4: the person's own sound files (USB or the phone), and from them «أذاني الخاص» and the Fajr one
+                rows.add(new Row(false, KIND_AUDIO, sa.urtv.home.S.t("صوتياتي وأذاني الخاص"), sa.urtv.home.S.t("من فلاشة USB أو من الجوال"), -1));
+                rows.add(new Row(false, KIND_PHONE, sa.urtv.home.S.t("الجوال والأذان"), sa.urtv.home.S.t("ترسل أذان وتضبط الأوقات من جوالك"), -1));
+                rows.add(Row.header(sa.urtv.home.S.t("حول الأذان")));
                 // 4.4 «الأدعية والتذكيرات»: sounds the person picks, played at their times like the adhan
                 int duasOn = 0;
                 for (DuaStore.Dua d : DuaStore.list(MainActivity.this)) if (d.on) duasOn++;
@@ -662,14 +690,14 @@ public class MainActivity extends Activity {
                         duasOn == 0 ? sa.urtv.home.S.t("أصوات تختارها وتشتغل في وقتها، مثل الأذان") : sa.urtv.home.S.t("%s مفعّلة", Ui.arabic(duasOn)), -1));
                 // 4.4 «ساعات الهدوء»: no dua at night; the adhan in it as the person chose
                 rows.add(new Row(false, KIND_QUIET, sa.urtv.home.S.t("ساعات الهدوء"), QuietActivity.summary(prefs), -1));
+                if (sa.urtv.home.AsleepNow.family(MainActivity.this)) rows.add(new Row(false, KIND_ASLEEP, sa.urtv.home.S.t("الأذان والبيت نايم"), sa.urtv.home.AsleepNow.adhanWord(MainActivity.this), -1));   // 4.4: heard as always unless they choose
                 rows.add(new Row(false, KIND_IQAMA, sa.urtv.home.S.t("الإقامة"), IqamaActivity.summary(MainActivity.this, prefs), -1));   // 4.4: a sound and a notice at the iqama
-                // 4.4: the person's own sound files (USB or the phone), and from them «أذاني الخاص» and the Fajr one
-                rows.add(new Row(false, KIND_AUDIO, sa.urtv.home.S.t("صوتياتي وأذاني الخاص"), sa.urtv.home.S.t("من فلاشة USB أو من الجوال"), -1));
-                rows.add(new Row(false, KIND_FAJR_VOICE, getString(R.string.adhan_fajr_voice), Adhan.label(prefs.playFajrVoice(MainActivity.this)), -1));
+                rows.add(Row.header(sa.urtv.home.S.t("خيارات")));
                 rows.add(new Row(false, KIND_SHORT, getString(R.string.adhan_short),
                         getString(prefs.adhanShort() ? R.string.adhan_short_on : R.string.adhan_short_off), -1));
                 rows.add(new Row(false, KIND_TAKBIR, getString(R.string.adhan_takbir),
                         getString(prefs.adhanTakbir() ? R.string.adhan_on : R.string.adhan_off), -1));
+                rows.add(new Row(false, KIND_HEAR, sa.urtv.home.S.t("اسمع المؤذن وأنت تتنقل"), getString(prefs.hearOnFocus() ? R.string.adhan_on : R.string.adhan_off), -1));
                 rows.add(new Row(false, KIND_STOPKEY, getString(R.string.adhan_stopkey),
                         getString(prefs.adhanStopKey() ? R.string.adhan_stopkey_on : R.string.adhan_stopkey_off), -1));
                 rows.add(new Row(false, KIND_SAVER_ONLY, getString(R.string.adhan_saver_only),
@@ -678,8 +706,6 @@ public class MainActivity extends Activity {
                         getString(prefs.adhanNotice() ? R.string.adhan_on : R.string.adhan_off), -1));
                 rows.add(new Row(false, KIND_SAVER_AT, getString(R.string.adhan_saver_at),
                         getString(prefs.adhanSaverAt() ? R.string.adhan_on : R.string.adhan_off), -1));
-                rows.add(new Row(false, KIND_VOLUME, getString(R.string.adhan_volume),
-                        volumeText(prefs.adhanVolumeLevel()), -1));
             }
             notifyDataSetChanged();
         }

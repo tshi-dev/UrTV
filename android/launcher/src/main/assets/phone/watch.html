@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1e2126">
 <title>وقت المشاهدة</title>
 <style>
 /* 4.5 «وقت المشاهدة» from the phone: the same choices as the TV's sheet, and the same more time. Each press goes to /api/watch behind the phone's session; with a
@@ -33,7 +34,8 @@ label.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;
 label.sw input{width:26px;height:26px;accent-color:var(--acc)}
 #state{font-weight:700;color:var(--text);min-height:1.5em}
 #state.bad{color:var(--bad)}
-a{color:var(--acc)}
+a{color:var(--acc);text-decoration:none}
+#none{margin:22vh 0 0;margin:22dvh 0 0;text-align:center;font-size:17px}#none a{display:block;min-height:56px;line-height:56px;margin:24px 0 0;background:var(--acc);color:var(--ink);font-weight:700;border-radius:16px;text-decoration:none}   /* R-1370: a phone the TV does not know: its one line in the middle and one button */
 </style>
 </head>
 <body>
@@ -48,12 +50,13 @@ a{color:var(--acc)}
     <label class="sw" for="kids" id="kidsL"><span id="t5">للأطفال: ما يفتح بعدها إلا برقمكم السري</span><input id="kids" type="checkbox"></label>
     <p id="dayLeft" class="hidden"></p><button id="day" class="alt hidden" type="button">ابدأ وقت الأطفال اليوم</button>
     <p id="noPin" class="hidden">للأطفال يحتاج رقم سري للعائلة. تسوونه مرة وحدة من التلفزيون: وقت المشاهدة، ثم للأطفال.</p></div>
+  <p id="turn" class="hidden"></p>
 </div>
 <p id="state" role="status"></p>
 <p id="none" class="hidden"><span id="t9">ادخل من صفحة الجوال أول.</span> <a href="/" id="t10">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
-  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') { document.documentElement.setAttribute('data-theme', th); document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#ecedef' : '#1e2126'; } } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'Watch time', off: 'When the time ends the TV turns off by itself.', noOff: 'When the time ends the sound stops and the screensaver comes up. To turn the TV off, turn on UrTV Extras on the TV.',
@@ -61,7 +64,7 @@ a{color:var(--acc)}
     noPin: 'For children it needs a family PIN. Make it once on the TV: Watch time, then For children.', stop: 'Stop the timer', open: 'Open the TV, no timer',
     s30: 'Half an hour', s60: '1 hour', s120: '2 hours', s180: '3 hours', m15: '15 min more', m30: '30 min more', m60: '1 hour more',
     left: ' left', h: ' h', m: ' min', ends: 'Until ', over: 'Their time is over for today', over2: 'Give them more, or open the TV.',
-    day: 'Start the children’s time today', dayLeft: 'The children’s time today: ', dayOver: 'The children’s time is over for today.', no_day: 'There is nothing left of it today.',
+    turn: 'Now it is %1’s turn, then %2', day: 'Start the children’s time today', dayLeft: 'The children’s time today: ', dayOver: 'The children’s time is over for today.', no_day: 'There is nothing left of it today.',
     t9: 'Come from the phone page first.', t10: 'Phone page', done: 'Done ✓', no_time: 'Choose a time first.', no_pin: 'It needs a family PIN: make it on the TV.', not_running: 'The time has just ended.',
     pin: 'The family PIN (4 digits):', pin_wrong: 'The PIN is not right.', no_session: 'The session ended. Open the phone page again.', failed: 'It did not work: check the Wi-Fi and try again.',
     slow_down: 'Too many requests, slow down.', old: 'This TV has not got watch time: update its apps.'
@@ -69,7 +72,7 @@ a{color:var(--acc)}
     off: 'إذا خلص الوقت ينطفي التلفزيون وحده.', noOff: 'إذا خلص الوقت يوقف الصوت وتطلع شاشة التوقف. عشان ينطفي التلفزيون شغّل إضافات تلفزيونك من التلفزيون.',
     stop: 'أوقف الوقت', open: 'افتح التلفزيون بدون وقت', s30: 'نص ساعة', s60: 'ساعة', s120: 'ساعتين', s180: '٣ ساعات', m15: 'زيادة ربع ساعة', m30: 'زيادة نص ساعة', m60: 'زيادة ساعة',
     ends: 'إلى الساعة ', over: 'خلص وقتهم اليوم', over2: 'زيدوهم وقت، أو افتحوا التلفزيون.',
-    dayLeft: 'باقي للأطفال اليوم ', dayOver: 'خلص وقت الأطفال اليوم.', no_day: 'ما بقي منه شي اليوم.',
+    turn: 'الحين دور %1، وبعدين %2', dayLeft: 'باقي للأطفال اليوم ', dayOver: 'خلص وقت الأطفال اليوم.', no_day: 'ما بقي منه شي اليوم.',
     done: 'تم ✓', no_time: 'اختر الساعة أول.', no_pin: 'يحتاج رقم سري للعائلة: سوّوه من التلفزيون.', not_running: 'الوقت خلص قبل شوي.',
     pin: 'الرقم السري للعائلة (٤ أرقام):', pin_wrong: 'الرقم غلط.', no_session: 'انتهت الجلسة. افتح صفحة الجوال من جديد.', failed: 'ما نجح: تأكد من الواي فاي وجرّب مرة ثانية.',
     slow_down: 'شوي شوي، طلبات كثيرة.', old: 'هذا التلفزيون ما عنده وقت المشاهدة: حدّث تطبيقاته.'
@@ -108,6 +111,8 @@ a{color:var(--acc)}
     var d = typeof j.day === 'number' ? j.day : -1;   // the children's every day, when the parents set one
     $('dayLeft').classList.toggle('hidden', d < 0); $('dayLeft').textContent = d > 0 ? W.dayLeft + span(d) : W.dayOver;
     $('day').classList.toggle('hidden', !j.begin);
+    $('turn').classList.toggle('hidden', !j.turn);   // whose turn it is, only while they take turns
+    $('turn').textContent = j.turn ? W.turn.replace(/%[12]/g, function (k) { return k === '%1' ? j.turn : j.after; }) : '';
   }
   function look() {
     clearTimeout(again);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """4.5 «تهنئة العيد», what is promised about it beside its rule (tests/eid_rule_test.py) and the page (tests/eid_page.test.mjs): it asks nothing of the network and writes nothing into the
-person's settings, their name is in no address, a guest sees no name and no photo of theirs, what one app tells the other is three words in one shape, nothing it draws runs on, it is never
+person's settings, their name is in no address, a guest sees no name and no photo of theirs, what one app tells the other is four words in one shape, nothing it draws runs on, it is never
 over an adhan, a light start has none of it, and its photos are this app's own with their credit.   Run: python3 tests/eid_test.py"""
 import re
 import shutil
@@ -42,7 +42,7 @@ main, state, home, screen, photos, mask = code(HOME / "MainActivity.java"), java
 check("all of it is found", len(files) >= 10, [p.name for p in files])
 
 # ---- off until the person turns it on (the owner, 28 Dec 2026: no new thing by itself)
-check("off by itself, on the home and on the page", "getBoolean(ON, false)" in state and "_Q.get('eid') === '1'" in eid_js and "_Q.get('eid') !== '1') return;" in page[page.index("function eidTick()"):][:200])
+check("off by itself, on the home and on the page", "getBoolean(ON, false)" in state and "_Q.get('eid') === '1'" in eid_js and "_Q.get('eid') !== '1' && !CONFIG.takbeer) return;" in page[page.index("function eidTick()"):][:200])
 
 # ---- nothing of the network, no log, no setting of the person's
 net = re.findall(r"HttpURL\w*|new URL\(|https?://|Socket|DownloadManager|WebView|Log\.\w\(|printStackTrace|System\.(?:out|err)", every)
@@ -60,10 +60,10 @@ for n in ("Backup.java", "BackupRule.java", "SaverSettingsCopy.java", "Report.ja
 provider = code(SAVER / "ConfigProvider.java")
 take = provider[provider.index('"eid_mask".equals(method)'):][:420]
 check("only the home may tell it", "checkCallingPermission" in take and "READ_CONFIG" in take and "SecurityException" in take and take.index("SecurityException") < take.index("EidMask.keep"), take)
-parts = dict(re.findall(r'(OFF|SAID) = "([^"]+)"', mask))
-shape = re.compile("|".join(["", "eid=1(&" + parts["OFF"] + ")?(&" + parts["SAID"] + ")?"]).replace("\\\\", "\\"))
-good, bad = ["", "eid=1", "eid=1&eidoff=1448-10", "eid=1&eidsaid=2027-03-10", "eid=1&eidoff=1448-12&eidsaid=2027-03-10"], ["eid=0", "eid=2", "eidoff=1448-10", "eid=1&eidoff=1448-11", "eid=1&eidsaid=2027-3-1", "eidoff=1448-10&eid=1", "x", "eid=1&eidsaid=2027-03-10&city=x", "eid=1&eidoff=1448-10#", " eid=1", "eid=1&eidsaid=2027-03-10\n"]
-check("it is three words in one shape, whole", 'matches("|eid=1(&" + OFF + ")?(&" + SAID + ")?")' in mask and all(shape.fullmatch(x) for x in good) and not any(shape.fullmatch(x) for x in bad), [x for x in bad if shape.fullmatch(x)] + [x for x in good if not shape.fullmatch(x)])
+parts = dict(re.findall(r'(OFF|SAID|TAKBEER) = "([^"]+)"', mask))
+shape = re.compile("|".join(["", "eid=1(&" + parts["OFF"] + ")?(&" + parts["SAID"] + ")?(&" + parts["TAKBEER"] + ")?", "(" + parts["SAID"] + "&)?" + parts["TAKBEER"]]).replace("\\\\", "\\"))
+good, bad = ["", "eid=1", "eid=1&eidoff=1448-10", "eid=1&eidsaid=2027-03-10", "eid=1&eidoff=1448-12&eidsaid=2027-03-10", "takbeer=1", "eidsaid=2027-03-10&takbeer=1", "eid=1&takbeer=1", "eid=1&eidoff=1448-12&eidsaid=2027-03-10&takbeer=1"], ["takbeer=0", "takbeer=1&eid=1", "eidoff=1448-10&takbeer=1", "eidsaid=2027-03-10", "eid=0", "eid=2", "eidoff=1448-10", "eid=1&eidoff=1448-11", "eid=1&eidsaid=2027-3-1", "eidoff=1448-10&eid=1", "x", "eid=1&eidsaid=2027-03-10&city=x", "eid=1&eidoff=1448-10#", " eid=1", "eid=1&eidsaid=2027-03-10\n"]
+check("it is four words in one shape, whole", 'matches("|eid=1(&" + OFF + ")?(&" + SAID + ")?(&" + TAKBEER + ")?|(" + SAID + "&)?" + TAKBEER)' in mask and all(shape.fullmatch(x) for x in good) and not any(shape.fullmatch(x) for x in bad), [x for x in bad if shape.fullmatch(x)] + [x for x in good if not shape.fullmatch(x)])
 check("nothing else is kept", "if (!valid(words)" in body(mask, "static synchronized void keep"))
 check("the settings never wait for the home", "query(" not in body(mask, "static String fragment").replace("ask(app)", "") and "new Thread" in body(mask, "static String fragment"))
 bridge = body(code(SAVER / "NowPlayingBridge.java"), "public String eidName()")

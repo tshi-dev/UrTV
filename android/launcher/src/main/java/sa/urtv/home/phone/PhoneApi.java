@@ -57,8 +57,12 @@ final class PhoneApi implements PhoneServer.Handler {
         if (r.path.equals("/w")) return post ? json(405, err("method")) : watchPage();
         // 4.5 «ختمة البيت»: its own page, words and code only; the parts and the names come from /api/khatma behind the session
         if (r.path.equals("/k")) return post ? json(405, err("method")) : khatmaPage();
+        // «الجوال والأذان»: its own page, words and code only; everything it shows and changes goes through /api/adhan behind the session, once the TV said yes
+        if (r.path.equals("/n")) return post ? json(405, err("method")) : adhanPage();
         // 4.4 «نسخة احتياطية»: its own page, words and code only; the file comes from /api/backup and goes to /api/restore behind the session
         if (r.path.equals("/b")) return post ? json(405, err("method")) : backupPage();
+        // 4.4 «اعرضها على التلفزيون»: its own page, words and code only; the photos go to /api/show behind the session
+        if (r.path.equals("/s")) return post ? json(405, err("method")) : showPage();
         // the fonts are no secret, and CSS asks for them without the X-UrTV-Session header: no session, like the page itself
         if (r.path.startsWith("/fonts/")) return post ? json(405, err("method")) : font(r.path.substring("/fonts/".length()));
 
@@ -69,7 +73,15 @@ final class PhoneApi implements PhoneServer.Handler {
                 if (r.raw == null || type == null || !type.toLowerCase().trim().equals("image/jpeg")) return json(415, err("jpeg_only"));
                 String secret = session(r);
                 if (secret == null) return json(401, err("no_session"));
-                return result(control.actions().photoAdd(r.raw));
+                return result(control.actions().photoAdd(r.raw, taken(r)));
+            }
+            if (r.path.equals(PhoneServer.SHOW_PATH)) {   // 4.4: a photo to show: which of how many, whose and from which day are in its headers
+                if (r.raw == null || type == null || !type.toLowerCase().trim().equals("image/jpeg")) return json(415, err("jpeg_only"));
+                String secret = session(r);
+                if (secret == null) return json(401, err("no_session"));
+                long n = number(r.header("x-urtv-offset")), total = number(r.header("x-urtv-total"));
+                if (n < 0 || n >= ShowRule.MAX || total < 1 || total > ShowRule.MAX) return json(400, err("bad_request"));
+                return result(control.actions().showPhoto(r.client, control.guest(secret), (int) n, (int) total, ShowRule.name(fileName(r.header("x-urtv-name"))), taken(r), r.raw));
             }
             if (r.path.equals(PhoneServer.MASK_PATH)) {   // 4.4: the photo's mask, a PNG, read only as raw bytes; the screensaver checks it against the photo
                 if (r.raw == null || type == null || !type.toLowerCase().trim().equals("image/png")) return json(415, err("png_only"));
@@ -124,6 +136,7 @@ final class PhoneApi implements PhoneServer.Handler {
                 case "/api/audio": return ok(control.actions().audio());   // 4.4 «صوتياتي»: the list and the caps
                 case "/api/guests": return ok(control.actions().guests());   // 4.5: on or off, and whether there is a Wi-Fi; never which
                 case "/api/watch": return ok(control.actions().watch());   // 4.5 «وقت المشاهدة»: how the time stands
+                case PhoneServer.SHOW_PATH: return ok(control.actions().show(r.client, control.guest(secret)));   // 4.4 «اعرضها على التلفزيون»: how it stands
                 case "/api/khatma": return khatma(null);   // 4.5 «ختمة البيت»: who has which part
                 case "/api/backup": {   // 4.4 «نسخة احتياطية»: the TV's settings as the file the phone saves (no secret is in it: BackupRule)
                     String[] b = control.actions().backup();
@@ -141,6 +154,7 @@ final class PhoneApi implements PhoneServer.Handler {
             }
             if (r.path.startsWith("/api/icon/")) return icon(r.path.substring("/api/icon/".length()));
             if (r.path.startsWith(THUMB_PATH)) return photoThumb(r.path.substring(THUMB_PATH.length()));
+            if (r.path.startsWith(SHOWN_PATH)) return jpeg(control.actions().showBack(r.client, control.guest(secret), (int) Math.min(number(r.path.substring(SHOWN_PATH.length())), ShowRule.MAX)));
             return json(404, err("not_found"));
         }
 
@@ -160,8 +174,10 @@ final class PhoneApi implements PhoneServer.Handler {
             case "/api/message": endpoint = "message"; break;   // 4.3 #53: a short message shown on the TV
             case "/api/photo_del": endpoint = "photodel"; break;   // 4.4 «صوري»: delete one photo (its pick)
             case "/api/audio": endpoint = "audio"; break;   // 4.4 «صوتياتي»: use a file, or delete it
+            case "/api/adhan": endpoint = "adhan"; break;   // «الجوال والأذان»
             case "/api/khatma": endpoint = "khatma"; break;   // 4.5 «ختمة البيت»: a press on it; no family PIN: a child marks their own part, and every press has its way back
             case "/api/guests": endpoint = "guests"; break;   // 4.5 «وضع الضيوف»: its Wi-Fi, typed on the phone
+            case "/api/show_op": endpoint = "show"; break;   // 4.4 «اعرضها على التلفزيون»: the next one, the end, or one kept in the album
             case "/api/watch": endpoint = "watch"; break;   // 4.5 «وقت المشاهدة»: a time, more of it, or an end to it
             case "/api/adb_pair": endpoint = "adbpair"; break;   // 4.4 beta 3: the wireless-debugging pairing's code (the TV's factory page armed it)
             case DRAW_PATH: endpoint = "draw"; break;   // 4.3 #53 «ارسم»: live strokes over the TV's screen
@@ -174,6 +190,7 @@ final class PhoneApi implements PhoneServer.Handler {
         // cancelling the sleep timer is a change like the others: a child's phone must not undo a parent's bedtime timer (the screensaver, which only opens a screen, is not)
         boolean protectedChange = endpoint.equals("set") || endpoint.equals("guests") || endpoint.equals("watch") || (endpoint.equals("update") && "install".equals(v.get("op")))
             || (endpoint.equals("do") && "sleep_cancel".equals(v.get("op")))
+            || endpoint.equals("adhan") && !java.util.Arrays.asList("get", "ask", "reciters").contains(v.get("op"))   // the family PIN for a change of the adhan, as for /api/set
             || endpoint.equals("photodel") || endpoint.equals("audio");   // R-788: deleting a photo or a sound, or making a sound the adhan: on the TV these pages are behind the family PIN
         PinGate gate = control.pinGate();
         if (protectedChange && gate.required()) {
@@ -207,7 +224,9 @@ final class PhoneApi implements PhoneServer.Handler {
             case "audio": return result(a.audioOp((String) v.get("op"), (Long) v.get("id"), (String) v.get("as")));
             case "draw": return result(a.draw((List<?>) v.get("s"), Boolean.TRUE.equals(v.get("clear"))));
             case "watch": return result(a.watchOp(v));
+            case "show": return result(a.showOp(r.client, control.guest(secret), (String) v.get("op"), v.get("n") == null ? -1 : ((Long) v.get("n")).intValue()));
             case "khatma": return khatma(v);
+            case "adhan": return json(200, a.adhan("home", false, v));
             case "guests": return "clear".equals(v.get("op")) ? result(a.guestsWifi(null, null, false, false))
                 : result(a.guestsWifi((String) v.get("name"), v.get("password") == null ? "" : (String) v.get("password"), Boolean.TRUE.equals(v.get("open")), Boolean.TRUE.equals(v.get("hidden"))));
             case "adbpair": return result(a.adbPair((String) v.get("code")));
@@ -283,7 +302,13 @@ final class PhoneApi implements PhoneServer.Handler {
 
     private PhoneServer.Response photoThumb(String id) {
         if (!Schema.photoPick(id)) return json(404, err("not_found"));
-        byte[] jpeg = control.actions().photoThumb(id);
+        return jpeg(control.actions().photoThumb(id));
+    }
+
+    /** 4.4: a photo a phone is showing, back to its own page after a reload (its number) */
+    static final String SHOWN_PATH = "/api/show_photo/";
+
+    private static PhoneServer.Response jpeg(byte[] jpeg) {
         if (jpeg == null) return json(404, err("not_found"));
         PhoneServer.Response resp = new PhoneServer.Response(200, "image/jpeg", jpeg);
         headers(resp);
@@ -333,7 +358,13 @@ final class PhoneApi implements PhoneServer.Handler {
         String header = r.header(HEADER);
         String cookie = cookie(r.header("cookie"));
         if (header == null || cookie == null || !header.matches("[0-9a-f]{64}") || !Pairing.same(header, cookie)) return null;
-        return control.sessionOk(header, r.client) ? header : null;   // only from the address the phone was allowed from
+        if (!control.sessionOk(header, r.client)) return null;   // only from the address the phone was allowed from
+        return control.guest(header) && !guestPath(r.path) ? null : header;
+    }
+
+    /** 4.4: all that a guest's phone may ask for: its own photos on the screen, and to be let out. For everything else it is a phone nobody let in */
+    static boolean guestPath(String path) {
+        return path.equals(PhoneServer.SHOW_PATH) || path.equals("/api/show_op") || path.startsWith(SHOWN_PATH) || path.equals("/api/logout");
     }
 
     static String cookie(String all) {
@@ -387,6 +418,11 @@ final class PhoneApi implements PhoneServer.Handler {
         return html == null ? json(404, err("not_found")) : page(html);
     }
 
+    private PhoneServer.Response adhanPage() {
+        String html = control.page().adhanHtml();
+        return html == null ? json(404, err("not_found")) : page(html);
+    }
+
     private PhoneServer.Response khatmaPage() {
         String html = control.page().khatmaHtml();
         return html == null ? json(404, err("not_found")) : page(html);
@@ -402,6 +438,14 @@ final class PhoneApi implements PhoneServer.Handler {
         String html = control.page().backupHtml();
         return html == null ? json(404, err("not_found")) : page(html);
     }
+
+    private PhoneServer.Response showPage() {
+        String html = control.page().showHtml();
+        return html == null ? json(404, err("not_found")) : page(html);
+    }
+
+    /** 4.4: the day the photo was taken, the one thing the page tells of it beside the picture; "" when it is no day */
+    private static String taken(PhoneServer.Request r) { return ShowRule.day(r.header("x-urtv-taken"), java.time.LocalDate.now().toEpochDay()); }
 
     private PhoneServer.Response audioPage() {
         String html = control.page().audioHtml();
@@ -478,7 +522,7 @@ final class PhoneApi implements PhoneServer.Handler {
     /** For tests: the endpoints that need a session. */
     static List<String> sessionPaths() {
         List<String> l = new ArrayList<>();
-        for (String p : new String[] {"/api/state", "/api/key", "/api/text", "/api/set", "/api/quran", "/api/cities", "/api/update", "/api/launch", "/api/adhan_stop", "/api/do", "/api/apps", "/api/family", "/api/icon/com.example.app", "/api/backdrop", "/api/logout", "/api/portfolio", "/api/audio", PhoneServer.AUDIO_PATH, "/api/adb_pair", "/api/guests", "/api/watch", "/api/khatma", "/api/photos", "/api/photo_thumb/1:1", "/api/photo_del", "/api/backup", PhoneServer.RESTORE_PATH}) l.add(p);
+        for (String p : new String[] {"/api/state", "/api/key", "/api/text", "/api/set", "/api/quran", "/api/cities", "/api/update", "/api/launch", "/api/adhan_stop", "/api/do", "/api/apps", "/api/family", "/api/icon/com.example.app", "/api/backdrop", "/api/logout", "/api/portfolio", "/api/audio", PhoneServer.AUDIO_PATH, "/api/adb_pair", "/api/guests", "/api/watch", "/api/khatma", "/api/adhan", "/api/photos", "/api/photo_thumb/1:1", "/api/photo_del", "/api/backup", PhoneServer.RESTORE_PATH, PhoneServer.SHOW_PATH, "/api/show_op", SHOWN_PATH + "0"}) l.add(p);
         return l;
     }
 }

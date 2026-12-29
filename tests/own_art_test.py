@@ -60,6 +60,8 @@ names = dict((i.text or "").split("|", 1) for i in ET.parse(RES / "values/app_na
 check("the name in Arabic is the same for both, without beta", names.get("org.smarttube.stable") == names.get("org.smarttube.beta") == "سمارت تيوب", names)
 an = text(H / "AppNames.java")
 check("…and in English; a name the owner gave comes first", "if (OwnArt.is(pkg)) return OwnArt.NAME;" in an and 'NAME = "SmartTube"' in own and an.index("if (set != null) return set;") < an.index("return english(c, ri, own);"))
+check("R-1362: the screensaver's picture has Arabic letters: in English its tile is its icon and its English name", 'boolean arabic = S.en() && AppNames.SAVER.equals(a.pkg);' in main and 'Drawable banner = arabic ? null : artCache.get("b:" + a.pkg);' in main
+      and 'if (banner == null && !arabic) {' in main and main.index('if (banner == null && !arabic) {') < main.index('banner = ai.loadBanner(pm);') and 'if (SAVER.equals(pkg)) return S.t("شاشة تلفزيونك");' in an)
 notice = text(ROOT / "THIRD_PARTY_NOTICES.md")
 check("Roboto is credited", "Roboto Condensed Bold" in notice and "own_word.xml" in notice)
 sys.exit(1 if failed else 0)

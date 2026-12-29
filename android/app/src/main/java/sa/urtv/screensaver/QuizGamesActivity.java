@@ -36,7 +36,7 @@ public class QuizGamesActivity extends Activity {
         S.n("أقرب رقم"), S.n("خمّنوا الرقم، والأقرب يكسب"),
         S.n("واحد يكذب"), S.n("ثلاثة يحكون وواحد منهم يكذب، مين هو؟"),
         S.n("اقرأ الإيموجي"), S.n("إيموجي يدل على كلمة، والأسرع يعرفها"),
-        S.n("اربط الكلمات"), S.n("تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة"),
+        S.n("الكلمة المخفية"), S.n("تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة"),
         S.n("الذيب بيننا"), S.n("واحد منكم ذيب، من يكشفه؟"),
         S.n("ارسم وخمّن"), S.n("ارسم بإصبعك والباقي يخمّن"),
         S.n("كمّل الآية"), S.n("اختاروا تكملة الآية من أربعة"),
@@ -46,6 +46,9 @@ public class QuizGamesActivity extends Activity {
         S.n("ألغاز المنطق"), S.n("فكّروا قبل لا يسبقكم غيركم"),
         S.n("حزم المحتوى"), S.n("حجم اللي حمّلتوه للألعاب، تخلّونه أو تحذفونه"),
     };
+    /** 4.4 «وش نلعب؟», no game of the registry: a box of the row that asks two things and offers one of them (PlayPickActivity); the settings' row «وش نلعب؟» takes it away */
+    static final String PLAY = "play";
+    static final String[] PLAY_WORDS = {S.n("وش نلعب؟"), S.n("قولوا كم أنتم، ونختار لكم لعبة")};
     /** the words of the little buttons (spoken by TalkBack, never drawn): «وضع ليلي» is off or on (no automatic state), the three night palettes */
     static final String[] NIGHT_WORDS = {S.n("وضع ليلي"), S.n("ألوان الليل"), S.n("فحم دافئ"), S.n("ليل أزرق"), S.n("بيج خافت")};
     static final String[] NIGHT_STATES = {S.n("إيقاف"), S.n("تشغيل")}, PALETTE_NAMES = {NIGHT_WORDS[2], NIGHT_WORDS[3], NIGHT_WORDS[4]};
@@ -53,7 +56,8 @@ public class QuizGamesActivity extends Activity {
     static final int TILES = 0, MOON = 1, PALETTE = 2, BANNER = 3, SIMPLE = 4;
     /** the banner's place beside the title, from the end edge (docs/GAMES-LOOK.md): kept only while there is a banner */
     static final int SLOT_W = 800, SLOT_H = 128, SLOT_X = 96, SLOT_Y = 46;
-    private FrameLayout root, page; private float scale; private int sel, head; private Typeface display, medium; private GameLook L; private GameScene scene; private boolean dark, front;
+    private FrameLayout root, page; private float scale; private int sel, head = TILES; private Typeface display, medium; private GameLook L; private GameScene scene; private boolean dark, front;
+    private boolean opened = true;   // this page was just opened, and is not a return from a game
     private boolean keyed;   // a key was pressed on this page: from then on nothing takes the place from under the finger
     private View banner; private Runnable bannerOpen; private TakkaStrip ad;
     private final java.util.concurrent.ExecutorService painter = java.util.concurrent.Executors.newSingleThreadExecutor(); private int drawn; private boolean read;
@@ -73,7 +77,7 @@ public class QuizGamesActivity extends Activity {
         try { display = Typeface.createFromAsset(getAssets(), "fonts/ThmanyahDisplay-Bold.otf"); medium = Typeface.createFromAsset(getAssets(), "fonts/Thmanyah-Medium.otf"); }
         catch (RuntimeException e) { display = Typeface.DEFAULT_BOLD; medium = Typeface.DEFAULT; }
         root = new FrameLayout(this);
-        root.setLayoutDirection(Dir.layout());
+        rtl = Dir.rtl(); root.setLayoutDirection(Dir.layout());
         page = new FrameLayout(this); page.setLayoutDirection(Dir.layout());
         root.addView(page, new FrameLayout.LayoutParams(-1, -1));   // drawn again on a key; a banner beside it is not
         setContentView(root);
@@ -90,9 +94,10 @@ public class QuizGamesActivity extends Activity {
         shownSig = GameReleaseStore.signature();
         GameReleaseStore.warm(this, () -> runOnUiThread(this::releaseChanged));
     }
+    private boolean rtl;   // the side this page was built for: with the language changed behind it, it is built again
     /** the page's light: the drawing's sand, or the person's own night look when they switched it on */
     private void light() { dark = GamePrefs.chose(this) && GamePrefs.nightNow(this); L = dark ? GameLook.of(this) : GameLook.PAPER; root.setBackgroundColor(dark ? L.paper : GameLook.SAND); }
-    @Override protected void onResume() { super.onResume(); Counts.sendIfDue(this); boolean back = !front; front = true; scene.wake(); releaseChanged(); if (back && drawn > 0) { scene.on(!GamePrefs.simple(this)); draw(); } adAsk(); }
+    @Override protected void onResume() { super.onResume(); if (rtl != Dir.rtl()) { recreate(); return; } Counts.sendIfDue(this); boolean back = !front; front = true; scene.wake(); releaseChanged(); if (back && drawn > 0) { scene.on(!GamePrefs.simple(this)); draw(); } adAsk(); }
     /** another screen is in front: nothing moves behind it */
     @Override protected void onPause() { front = false; if (ad != null) ad.stop(); scene.rest(); super.onPause(); }
     @Override protected void onDestroy() { drawn = -1; painter.shutdownNow(); page.removeAllViews(); scene.close(); super.onDestroy(); }
@@ -100,15 +105,16 @@ public class QuizGamesActivity extends Activity {
     /** Takka's small banner (docs/ADS.md) in the banner's place, moving only while this page is in front: the home app is asked at every return, and with kids mode or the lock on it goes */
     private void adAsk() {
         AdGate.ask(this, a -> {
-            if (a.free && front && drawn > 0 && NumbersActivity.askNow(this)) return;   // the numbers of the home, offered once (docs/GAMES-NUMBERS.md)
-            if ((a.takka || a.zadhm) && front && drawn > 0 && SupportActivity.askNow(this)) return;   // back from the fifth game: one kind question. Not with kids mode, the lock or the ads off
+            if (a.free && front && drawn > 0 && NumbersActivity.askNow(this)) { opened = false; return; }   // the numbers of the home, offered once (docs/GAMES-NUMBERS.md)
+            if ((a.takka || a.zadhm) && front && drawn > 0 && SupportActivity.askNow(this)) { opened = false; return; }   // back from the fifth game: one kind question. Not with kids mode, the lock or the ads off
+            if (a.free && front && drawn > 0 && !keyed && opened && PlayPickActivity.askNow(this)) { opened = false; return; }   // they come to choose a game: the box that chooses is offered once
+            opened = false;
             if (!a.takka) { if (ad != null) { ad.stop(); ad = null; banner(null, null); } return; }
             if (!front) return;
             if (ad != null) { ad.start(); return; }
             ad = new TakkaStrip(this, display, medium);
             Counts.add(this, "ad.takka.shown", 1);
-            banner(ad, () -> startActivity(new Intent(this, TakkaActivity.class)));
-            if (!keyed) { head = BANNER; draw(); }   // the owner, 27 Dec 2026: the page opens on the banner; ▼ is the games
+            banner(ad, () -> startActivity(new Intent(this, TakkaActivity.class)));   // it comes a moment after the page and never takes the focus (R-1367): ▲ and along the title's line lead to it
             ad.start();
         });
     }
@@ -129,11 +135,7 @@ public class QuizGamesActivity extends Activity {
     /** nothing is drawn behind another screen: an answer that comes then is taken at the return (onResume) */
     private void releaseChanged() {
         if (!front || isFinishing() || root == null || GameReleaseStore.signature().equals(shownSig)) return;
-        String keep = sel >= 0 && sel < row.size() ? row.get(sel).id : null;
         shownSig = GameReleaseStore.signature();
-        java.util.List<GameRegistry.Game> now = shown();
-        if (keep != null) for (int i = 0; i < now.size(); i++) if (now.get(i).id.equals(keep)) { sel = i; break; }
-        if (sel >= now.size()) sel = Math.max(0, now.size() - 1);
         draw();
     }
 
@@ -170,6 +172,7 @@ public class QuizGamesActivity extends Activity {
         int at = v.size() - 1;   // the games of the engine (GameReleaseStore: only the ones that are on) stand before the last tile, «حزم المحتوى»
         for (GameRegistry.Game g : v) if (g.id.equals("packs")) at = v.indexOf(g);
         for (GameDef.Def d : GameReleaseStore.games()) v.add(Math.max(0, at++), new GameRegistry.Game("e:" + d.id, d.name.get(S.en()), d.line.get(S.en()), "EngineGameActivity", true, true));
+        if (GamePrefs.playBox(this)) v.add(Math.max(0, at), new GameRegistry.Game(PLAY, PLAY_WORDS[0], PLAY_WORDS[1], "PlayPickActivity", false, true));   // after every game
         if (HomeStore.on(this)) v.add(0, NUMBERS);   // the numbers of the home, only where somebody said yes (docs/GAMES-NUMBERS.md)
         return v;
     }
@@ -191,7 +194,9 @@ public class QuizGamesActivity extends Activity {
     private void draw() {
         if (drawn < 0 || !read && !(read = scene.art().ready())) return;
         drawn++; move++; scene.stop(); page.removeAllViews(); near.gone = true; act = was = null; cards.clear();
+        String keep = sel >= 0 && sel < row.size() ? row.get(sel).id : null;   // tiles may have come or gone behind a game or in a new release file: the focus stays on its own
         java.util.List<GameRegistry.Game> gs = row = shown();
+        if (keep != null) for (int i = 0; i < gs.size(); i++) if (gs.get(i).id.equals(keep)) { sel = i; break; }
         sel = Math.max(0, Math.min(gs.size() - 1, sel));
         View stars = scene.weave("sand", 170), band = scene.weave("sadu", 54);   // the full look's ground; the simple one has none
         if (stars != null) page.addView(stars, new FrameLayout.LayoutParams(-1, -1));
@@ -245,7 +250,7 @@ public class QuizGamesActivity extends Activity {
     private void place(float ms) {
         shelf.at(ms); float way = (ar() ? -1 : 1) * scale;
         for (int k = 0; k < cards.size(); k++) {
-            int i = cards.keyAt(k); Card c = cards.valueAt(k); float x = shelf.middle(i), s = shelf.scale(i);
+            int i = cards.keyAt(k); Card c = cards.valueAt(k); float x = shelf.middle(i), s = head == TILES ? shelf.scale(i) : 1;   // with the focus up in the title's line no card looks chosen
             c.box.setTranslationX(Math.round((ar() ? 1920 - x : x) * scale - c.box.getLayoutParams().width / 2f)); c.box.setScaleX(s); c.box.setScaleY(s); c.ring.setAlpha(head == TILES ? shelf.ring(i) : 0);
         }
         over.setAlpha(shelf.shade()); fade(act, shelf.in(), shelf.inSlide() * way); if (was != null) fade(was, shelf.out(), shelf.outSlide() * way);
@@ -311,10 +316,11 @@ public class QuizGamesActivity extends Activity {
         words.addView(n, at(w, 172, 0, full ? 62 : 46));
         TextView line = text(about, fit(medium, about, 38, full ? 750 : w, 56, 1, 1f), full ? 0xFFF3DFC6 : GameLook.soft(GameLook.WHITE, 0xE6), false); line.setMaxLines(2); line.setGravity(Gravity.CENTER_VERTICAL);
         words.addView(line, at(w, 64, 2, 232));
-        boolean packs = g.id.equals("packs") || g.id.equals("numbers");
-        TextView go = text(g.ready ? (packs ? S.t("افتح") : S.t("ابدأ")) : S.t("قريبًا"), 44, GameLook.WORD, true); go.setGravity(Gravity.CENTER); go.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); go.setSingleLine(true); go.setBackground(round(g.ready ? GameLook.GOLD : GameLook.STONE, 22));
+        boolean packs = g.id.equals("packs") || g.id.equals("numbers"), play = g.id.equals(PLAY);
+        TextView go = text(g.ready ? (packs ? S.t("افتح") : play ? S.t("يلا") : S.t("ابدأ")) : S.t("قريبًا"), 44, GameLook.WORD, true); go.setGravity(Gravity.CENTER); go.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); go.setSingleLine(true); go.setBackground(round(g.ready ? GameLook.GOLD : GameLook.STONE, 22));
+        if (head != TILES) go.setAlpha(.5f);   // OK is not here now
         words.addView(go, at(220, 84, 0, 314));
-        if (!packs) {   // how it is played, in a few words: how many people, and «ريموت», «جوالات» or «ريموت أو جوالات»
+        if (!packs && !play) {   // how it is played, in a few words: how many people, and «ريموت», «جوالات» or «ريموت أو جوالات»
             int way = GameRegistry.way(g.id); int[] many = GameRegistry.players(g.id);
             String how = (many == null ? "" : playersWord(many[0], many[1]) + S.sep()) + GameActivity.wayWord(way);
             TextView mark = text(how, fit(medium, how, 34, w - 256, 60, 1, 1f), GameLook.WHITE, false); mark.setSingleLine(true); mark.setGravity(Gravity.CENTER_VERTICAL); mark.setContentDescription(how);
@@ -412,7 +418,7 @@ public class QuizGamesActivity extends Activity {
         boolean opened = false;
         if (g.ready) {
             try { Intent go = new Intent().setClassName(this, getClass().getPackage().getName() + "." + g.activity); if (g.id.startsWith("e:")) go.putExtra("game", g.id.substring(2)); startActivity(go);
-                 if (!g.id.equals("numbers")) GamePrefs.setLast(this, g.id); opened = true; }
+                 if (!g.id.equals("numbers") && !g.id.equals(PLAY)) GamePrefs.setLast(this, g.id); opened = true; }
             catch (RuntimeException notThere) { /* a game marked ready whose screen is not in this build: «قريبًا» */ }
         }
         if (!opened) Say.make(this, S.t("قريبًا"), Toast.LENGTH_SHORT).show();

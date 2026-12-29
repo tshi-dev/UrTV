@@ -5,7 +5,6 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -41,7 +40,7 @@ public class FallbackHomeActivity extends Activity {
         t.setTextColor(color);
         t.setGravity(Gravity.RIGHT);
         t.setLineSpacing(0, 1.25f);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(sa.urtv.home.OurFace.of(this, bold ? sa.urtv.home.OurFace.MEDIUM : sa.urtv.home.OurFace.REGULAR));   // R-1368
         return t;
     }
 
@@ -71,7 +70,7 @@ public class FallbackHomeActivity extends Activity {
         GradientDrawable face = new GradientDrawable();
         face.setColor(T.box);   // the theme family (docs/design/THEME.md): the soft dark, as every app by default; the rescue has no switch of its own
         face.setCornerRadius(dp(sa.urtv.home.Theme.RADIUS_BOX_DP));
-        sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, T.text, T.sub, Typeface.DEFAULT_BOLD, View.LAYOUT_DIRECTION_RTL);
+        sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, T.text, T.sub, sa.urtv.home.OurFace.of(this, sa.urtv.home.OurFace.TITLE), View.LAYOUT_DIRECTION_RTL);
         page.page.setBackgroundColor(T.page);
         page.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sa.urtv.home.Compact.HERO_SP);
         final Intent ours = ours();

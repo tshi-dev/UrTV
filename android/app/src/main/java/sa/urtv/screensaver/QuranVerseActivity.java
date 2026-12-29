@@ -23,8 +23,24 @@ public class QuranVerseActivity extends PickActivity {
         List<EmojiGame.Puzzle> v = new ArrayList<>(); for (EmojiGame.Puzzle p : all) if (p.answer(false).split(" ").length <= WORDS_MOST) v.add(p);
         return v;
     }
-    @Override protected List<EmojiGame.Puzzle> pick(int n) { return EmojiGame.pick(bank, n, false, recent(), rnd); }
+    @Override protected List<EmojiGame.Puzzle> pick(int n) { return EmojiGame.pick(half(kind), n, false, recent(), rnd); }
+    /** where the verses are from: everywhere, the first fifteen juz (they end with 18:74), the last fifteen */
+    @Override protected String[] kinds() { return new String[] {S.t("مزيج"), S.t("الأجزاء %s إلى %s", num(1), num(15)), S.t("الأجزاء %s إلى %s", num(16), num(30))}; }
+    @Override protected boolean levels() { return false; }
+    @Override protected int many(int kind, int level) { return bank == null ? 0 : half(kind).size(); }
+    @Override protected String variant() { return "0" + sort(); }
+    private List<EmojiGame.Puzzle> half(int k) { return k == 0 ? bank : QuranItems.half(bank, k == 1); }
+    /** the moving «طريقة اللعب»: the first two short verses of the bank, as they are stored */
+    @Override protected QuizRoom.Q showQ(boolean bare) { return verse(0, 1); }
+    @Override protected QuizRoom.Q showNext() { return verse(1, 0); }
+    private QuizRoom.Q verse(int nth, int right) {
+        List<EmojiGame.Puzzle> v = new ArrayList<>(); for (EmojiGame.Puzzle p : bank) if (p.answer(false).split(" ").length <= 3 && p.emoji.length() < 90 && Character.isLetter(p.emoji.charAt(0))) { v.add(p); if (v.size() == 8) break; }
+        if (v.size() < 5) return super.showQ(false);
+        String[] o = new String[4]; int k = 0; for (int i = 0; i < 4; i++) { if (i == right) { o[i] = v.get(nth).answer(false); continue; } while (k == nth || v.get(k).answer(false).equals(v.get(nth).answer(false))) k++; o[i] = v.get(k++).answer(false); }
+        return new QuizRoom.Q(v.get(nth).emoji, o, right);
+    }
     @Override protected String words(String s) { return s; }   // the text as it is stored
     @Override public boolean lines() { return true; }
+    @Override public float size() { return 70; }
     @Override public String note(QuizRoom.Q q) { for (EmojiGame.Puzzle p : bank) if (p.emoji.equals(q.text(false)) && p.answer(false).equals(q.opt(q.correct, false))) { String w = QuranItems.where(p.id); return w == null ? null : DigitsText.convert(w, latin); } return null; }
 }

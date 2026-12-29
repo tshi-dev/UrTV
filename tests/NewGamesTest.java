@@ -204,7 +204,7 @@ public final class NewGamesTest {
         LinkGame g = new LinkGame(LinkGame.pick(all, new HashSet<>(), new Random(4)), new Random(4));
         int[] c = new int[4]; for (int k : g.key) c[k]++;
         check("link: the key has 9 words for the team that starts, 8 for the other, 7 neutral, 1 ending word; the key string says the same", c[g.starter] == 9 && c[g.other(g.starter)] == 8 && c[LinkGame.NONE] == 7 && c[LinkGame.END] == 1 && g.keyString().length() == 25 && g.keyString().chars().filter(ch -> ch == 'x').count() == 1);
-        check("link: the starting team plays first; a clue needs a number from 1 to 9; no touching before the clue", g.turn == g.starter && g.phase == LinkGame.Phase.CLUE && !g.guess(0) && !g.clue(0) && !g.clue(10) && g.clue(2) && g.guessesLeft == 3);
+        check("link: the starting team plays first; a clue is 1 to 9, none (0) or open (10); no touching before the clue", g.turn == g.starter && g.phase == LinkGame.Phase.CLUE && !g.guess(0) && !g.clue(-1) && !g.clue(11) && g.clue(2) && g.guessesLeft == 3);
         int mine = -1, neutral = -1, theirs = -1;
         for (int i = 0; i < 25; i++) { if (g.key[i] == g.turn && mine < 0) mine = i; else if (g.key[i] == LinkGame.NONE && neutral < 0) neutral = i; else if (g.key[i] == g.other(g.turn) && theirs < 0) theirs = i; }
         int team = g.turn;
@@ -391,6 +391,23 @@ public final class NewGamesTest {
         check("maths on one remote: four different answers with the right one among them, none below zero", good);
     }
 
+    /** «الفئة» and «المستوى» (R-1263): a kind and a level give only their own questions */
+    static void kinds(String closestFile, String emojiFile, String logicFile) throws Exception {
+        java.util.Random r = new java.util.Random(21); boolean right = true, own = true, full = true;
+        for (int k = 0; k <= 2; k++) for (int l = 0; l <= 3; l++) { List<MathGame.Question> q = MathGame.generate(l, k, 26, r); full &= q.size() == 26; for (MathGame.Question x : q) { right &= eval(x.expr) == x.answer; boolean times = x.expr.contains("×") || x.expr.contains("÷"), plus = x.expr.contains("+") || x.expr.contains("−"); if (k == MathGame.SUMS) own &= plus && !times; if (k == MathGame.TIMES) own &= times; } }
+        check("kinds: maths gives 26 questions for every kind and level, right by the independent evaluator", full && right); check("kinds: plus and minus has no other sum in it, times and divide always has one", own);
+        List<ClosestGame.Item> c = ClosestGame.parse(MiniJson.parse(new String(GameBundle.open("closest", java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(closestFile))), java.nio.charset.StandardCharsets.UTF_8)));
+        int a = ClosestGame.of(c, ClosestGame.AREAS, 0).size(), g = ClosestGame.of(c, ClosestGame.KNOWLEDGE, 0).size(), lv = 0; boolean lvOk = true; for (int l = 1; l <= 3; l++) { List<ClosestGame.Item> v = ClosestGame.of(c, ClosestGame.ALL, l); lv += v.size(); lvOk &= v.size() >= 12; for (ClosestGame.Item it : v) lvOk &= it.diff == l; }
+        check("kinds: the closest number: areas and general knowledge share out the bank (" + a + " and " + g + "), the three levels too, each enough for a round", a + g == c.size() && a >= 12 && g >= 12 && lv == c.size() && lvOk);
+        List<EmojiGame.Puzzle> e = EmojiGame.parse(MiniJson.parse(new String(GameBundle.open("emoji", java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(emojiFile))), java.nio.charset.StandardCharsets.UTF_8))); boolean en = true; StringBuilder n = new StringBuilder();
+        for (String cat : new String[] {"food", "animals", "things", "places"}) { List<EmojiGame.Puzzle> v = EmojiGame.of(e, cat, 0); n.append(' ').append(v.size()); en &= v.size() >= 10; for (EmojiGame.Puzzle p : v) en &= p.cat.equals(cat); }
+        check("kinds: emoji: every kind of the choice has ten puzzles at the least (" + n.toString().trim() + ")", en && EmojiGame.of(e, null, 0).size() == e.size());
+        List<EmojiGame.Puzzle> num = LogicItems.generate(LogicItems.NUMBERS, 40, r), men = LogicItems.generate(LogicItems.PEOPLE, 40, r);
+        check("kinds: logic: numbers are rows and odd ones, people are taller and older", num.size() == 40 && men.size() == 40 && num.stream().allMatch(p -> p.id.startsWith("lg-seq-") || p.id.startsWith("lg-odd-")) && men.stream().allMatch(p -> p.id.startsWith("lg-order-") || p.id.startsWith("lg-age-")));
+        List<EmojiGame.Puzzle> v = new java.util.ArrayList<>(); for (String id : new String[] {"2:1", "18:74", "18:75", "19:1", "114:1"}) v.add(EmojiGame.make(id, "x", "y", "w"));
+        check("kinds: the first fifteen juz end with 18:74, the last fifteen begin with 18:75", sa.urtv.screensaver.games.quran.QuranItems.half(v, true).size() == 2 && sa.urtv.screensaver.games.quran.QuranItems.half(v, false).size() == 3);
+    }
+
     static void logic(String bundleFile) throws Exception {
         byte[] json = GameBundle.open("logic", java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(bundleFile)));
         List<EmojiGame.Puzzle> bank = json == null ? null : LogicItems.bank(MiniJson.parse(new String(json, java.nio.charset.StandardCharsets.UTF_8)));
@@ -442,6 +459,7 @@ public final class NewGamesTest {
         quran(a[6], a[7]);
         maths();
         logic(a[8]);
+        kinds(a[1], a[3], a[8]);
         System.exit(failed == 0 ? 0 : 1);
     }
 }

@@ -76,12 +76,12 @@ check("the download: one file, kept in the app's files, size-capped, at most eve
 man = text(ROOT / "android/launcher/src/main/AndroidManifest.xml")
 check("the activity is in the manifest", 'android:name=".MarketsActivity"' in man)
 card = text(HOME / "HomeCard.java")
-check("the home's stocks card is a button: its own target, the page's ring, OK opens «الأسواق»",
-      "if (stocks && !tvos) addMarket();" in card and 'return "tasks".equals(kind) || "stocks".equals(kind) || "khatma".equals(kind);' in text(HOME / "TvosCards.java") and "setLiveFocus(\" + has + \",'stocks')" in card and "market.setOnClickListener(v -> live.markets())" in card
+check("the home's stocks card is a button: its own target, the solid block of the focus, OK opens «الأسواق»",
+      "if (stocks && !tvos) addMarket();" in card and 'return "tasks".equals(kind) || "stocks".equals(kind) || "khatma".equals(kind);' in text(HOME / "TvosCards.java") and 'focused(has, "stocks");' in card and "market.setOnClickListener(v -> live.markets())" in card
       and "launch(new Intent(MainActivity.this, MarketsActivity.class))" in text(HOME / "MainActivity.java"))
-check("the page: the stocks card gets the ring and no mic mark (that is the tasks' only); with no kind, both calls still mean «المهام»",
+check("the page: the stocks card gets the solid block, no line, and no mic mark (that is the tasks' only); with no kind, both calls still mean «المهام»",
       "c.kind === 'stocks' ? c.el.classList.add('tap')" in page and "function setLiveFocus(on, kind = 'tasks')" in page
-      and "function liveRect(kind = 'tasks')" in page and "html.widget .week.tap.lf{" in page)
+      and "function liveRect(kind = 'tasks')" in page and "html.widget .week.week.week.week.lf{background:var(--fblock)!important;box-shadow:none!important;border-color:transparent!important" in page)
 st = text(APP / "SettingsActivity.java")
 check("the settings: «افتح صفحة الأسواق» in «المباريات والأسواق» opens it", 'row("افتح صفحة الأسواق"' in st and '"sa.urtv.home.MarketsActivity"' in st
       and '{"افتح صفحة الأسواق", CONTENT}' in text(APP / "SettingsHub.java"))
@@ -156,7 +156,7 @@ check("step 182: the app's own FX_CODES are CI's, in the same order (a TV asks Y
 mf182 = text(HOME / "MarketFile.java")
 lf = mf182[mf182.index("static void loadFx("):mf182.index("private static String fxFromYahoo(")]
 check("step 182: CI's fx.json first; Yahoo asked only when it is missing, empty or older than 48 h, once a day (the copy of today returns first), not again for 30 min after a failure; only today's rates are saved",
-      "DAY_OF_YEAR" in lf and lf.index("download(c, MarketData.FX_URL)") < lf.index("MarketData.fxNeedsOwn(text, t) && t - fxOwnAskedAt >= FX_OWN_PAUSE_MS") < lf.index("fxFromYahoo()")
+      "DAY_OF_YEAR" in lf and lf.index("download(c, MarketData.FX_URL, FX)") < lf.index("MarketData.fxNeedsOwn(text, t) && t - fxOwnAskedAt >= FX_OWN_PAUSE_MS") < lf.index("fxFromYahoo()")
       and "FX_OWN_PAUSE_MS = 30 * 60_000L" in mf182 and "FX_STALE_MS = 48 * 3600_000L" in text(HOME / "MarketData.java")
       and "if (!MarketData.fxNeedsOwn(text, t)) { save(c, FX, text); fxText = text; }" in lf and "fxText == null ||" not in lf)
 peg_doc = text(HOME / "MarketData.java")

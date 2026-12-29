@@ -152,24 +152,27 @@ final class HomeSwitch {
             return !off.contains(stockPkg);
         }
         // before Home is moved the TV's own home must be on and seen in front; else ours stays where it is (never a TV with no home that works)
-        if (off.contains(back) || !pkg(h).equals(back) && !e.opens(back, stock)) { stockShut = true; return false; }
-        e.run(RescueHome.DISARM);   // 4.4 (R7): the stock home is back, the fallback home is not needed
+        if (off.contains(back) || !pkg(h).equals(back) && !e.opens(back, stock) && !(e.returned(back) && e.opens(back, stock))) {   // R-1444: removed for the user: brought back, then looked for again
+            stockShut = true; return false; }
         String[] cmds = {"cmd role add-role-holder --user 0 android.app.role.HOME " + back, back.equals(stockPkg) ? "cmd package set-home-activity --user 0 " + SetupEngine.q(stock) : null};
         for (String c : cmds) {
             if (c == null) continue;
             Now n = now(s, back);
-            if (n != Now.AS_SEEN) return n == Now.THEIRS;
+            if (n != Now.AS_SEEN) return n == Now.THEIRS && aside();
             e.run(c);
         }
         if (stockPkg.equals(SetupEngine.LAUNCHERX)) e.run("cmd notification allow_listener " + SetupEngine.NOTIFICATION_LISTENER);
         for (int i = 0; ; i++) {
             e.run("input keyevent KEYCODE_HOME");
-            if (given(back)) return true;   // a quick TV is checked at once, before any wait
+            if (given(back)) return aside();   // a quick TV is checked at once, before any wait
             if (i == 3) return false;
             e.sleep(3000);
-            if (given(back)) return true;
+            if (given(back)) return aside();
         }
     }
+
+    /** 4.4 (R7), R-1384: a home that is not ours was seen in front and holds Home: only now the rescue's own screen is not needed */
+    private boolean aside() throws IOException { e.run(RescueHome.DISARM); return true; }
 
     /** Home opens it, and the role is not ours any more (R-620: the undo asks for both too; the next start would open ours again) */
     private boolean given(String back) throws IOException { return e.resolveHome().startsWith(back + "/") && !SetupEngine.SELF.equals(e.roleNow()); }

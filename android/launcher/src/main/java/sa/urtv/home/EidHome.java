@@ -78,6 +78,7 @@ final class EidHome {
         if (near(day, shift)) try { sun = EidTimes.today(a, cfg.placeFragment(), cfg.placeTicket()); } catch (RuntimeException ignored) { }   // the rest of the year nothing is worked out
         now = Eid.now(a, day, minute, sun[1], sun[2], shift);
         if (day != swept && !host.io().isShutdown()) { swept = day; host.io().execute(() -> EidGiftsActivity.forget(a, day)); }   // «العيدية» is its day's only
+        if (now.what == EidRule.NONE && Takbeer.on(a) && !IftarPlan.clockOff(cfg.fragment) && EidRule.now(true, "", day, minute, sun[1], sun[2], shift, Eid.said(a)).what == EidRule.ASK) question(day);   // «تكبير العيد» goes by the answer too, with no greeting here
         if (now.what == EidRule.NONE || IftarPlan.clockOff(cfg.fragment)) { down(); return; }   // a wrong clock: no greeting and no question, as on the screensaver
         if (now.what == EidRule.ASK) { down(); question(day); return; }
         boolean quiet = fresh || SystemClock.uptimeMillis() - keyAt > BUSY_MS;
@@ -146,14 +147,14 @@ final class EidHome {
                 down();
                 Say.make(a, S.t("انطفت تهنئة العيد، وترجع العيد الجاي"), Toast.LENGTH_LONG).show();
             }
-            @Override public void gifts() { if (EidGifts.OFFERED && now != null && screen != null) EidGiftsActivity.open(a, now, screen.dark, host.kids()); }
+            @Override public void gifts() { if (now != null && screen != null) EidGiftsActivity.open(a, now, screen.dark, host.kids()); }
         };
     }
 
     private void show(EidScreen.Words w) {
         final boolean first = screen == null, had = first || slot.hasFocus();
         if (screen != null) { screen.close(); slot.removeAllViews(); }
-        final EidScreen s = screen = new EidScreen(a, w, doors(), !host.kids(), EidGifts.OFFERED && w.n > 0 && !Guests.on(a) && (!host.kids() || EidGiftsActivity.hidden(a)), host.font("display"), host.font("medium"), host.font("regular"));
+        final EidScreen s = screen = new EidScreen(a, w, doors(), !host.kids(), w.n > 0 && !Guests.on(a) && (!host.kids() || EidGiftsActivity.hidden(a)), host.font("display"), host.font("medium"), host.font("regular"));
         slot.addView(s.view, new FrameLayout.LayoutParams(-1, -1));
         slot.setVisibility(View.VISIBLE);
         if (first) {
@@ -205,19 +206,31 @@ final class EidHome {
     /** any key of the remote, whoever takes it */
     void pressed() { keyAt = SystemClock.uptimeMillis(); }
 
+    /** nobody has pressed anything for a moment (a small card may come: «تكبير العيد») */
+    boolean still() { return SystemClock.uptimeMillis() - keyAt > 10_000; }
+
     void focus() { if (screen != null) screen.focus(); }
 
     // ---------------------------------------------------------------- «العيد بكرة؟»
 
     /** the 29th of Ramadan after Isha, for the family only: what was announced tonight. A stray OK does not answer it: the focus is on the answer that leaves everything to the calendar */
     private void question(final long day) {
-        if (ask != null && ask.isShowing() || Guests.on(a) || host.kids() || !host.free(fresh) || !Eid.asks(a, day) || !(fresh || SystemClock.uptimeMillis() - keyAt > BUSY_MS)) { fresh = false; return; }
+        if (ask != null && ask.isShowing() || Guests.on(a) || host.kids() || !OneAsk.may() || !host.free(fresh) || !Eid.asks(a, day) || !(fresh || SystemClock.uptimeMillis() - keyAt > BUSY_MS)) { fresh = false; return; }
         fresh = false;
         Eid.asked(a, day);
+        OneAsk.asked();
         ask = new Ask(a, R.drawable.ic_eid, S.t("العيد بكرة؟"), S.t("مثل ما أعلنوا الليلة"))
-                .answer(S.t("نعم"), () -> { Eid.say(a, EidRule.said(day, true)); return true; })
+                .answer(S.t("نعم"), () -> { Eid.say(a, EidRule.said(day, true)); offer(); return true; })
                 .answer(S.t("لا، نكمل الثلاثين"), () -> { Eid.say(a, EidRule.said(day, false)); return true; })
                 .answer(S.t("ما أدري"), null).safe().show();
+    }
+
+    /** «تكبير العيد» once, small, after their yes: the greeting's yes does not turn it on by itself. The focus is on لا */
+    private void offer() {
+        if (a.isFinishing() || !Takbeer.offer(a)) return;
+        ask = new Ask(a, R.drawable.ic_eid, S.t("نذكّركم بتكبير العيد؟"), S.t("بطاقة هادية بعد الصلاة، بدون صوت"))
+                .answer(S.t("نعم"), () -> { Takbeer.set(a, true); return true; })
+                .answer(S.t("لا"), null).safe().show();
     }
 
     // ---------------------------------------------------------------- the home's hands

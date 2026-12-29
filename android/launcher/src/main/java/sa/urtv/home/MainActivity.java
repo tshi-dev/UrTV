@@ -92,6 +92,7 @@ public class MainActivity extends Activity {
         boolean named;   // R-1087: its name is one the person gave
         /** 4.4 beta 2: no banner, so its art is its icon composed on a neutral tile (TileArt), drawn full-bleed like a banner */
         boolean composed;
+        boolean calm;           // «ألوان الأيقونات»: its art is CalmIcon's
         boolean iconComposed;   // «أيقونات»: icon is its square composed by TileArt (full-bleed)
         boolean monogram;   // LAYOUT.md §8: no picture of its own: its monogram (AppArt), never the system's robot
         int color;
@@ -170,6 +171,7 @@ public class MainActivity extends Activity {
     private ConfigSnapshot lastCfg;
     private PopupWindow inputsPopup;
     private HomeCard homeCard;
+    private SportGlass.Scene behindCards;   // R-1420: the scene the cards' glass is made from; held here, CardGlass only looks at it
     private SideCards sideCards;   // 4.4 beta 4: «كنبة»'s small cards down the left (off by default: #sidecards=, the owner's pick)
     private NowCard nowCard;   // «يُتلى الآن»: at the right end of the pills row while a surah or a station is on
     private long nowPausedSince;   // 4.4 beta 4: when the card was first seen paused (NowCardRule), 0 while it plays
@@ -184,6 +186,7 @@ public class MainActivity extends Activity {
     private DuaCard duaCard;   // «أذان المغرب بعد ٨ دقائق», over the top edge; while the adhan plays «أذان المغرب · أي زر يوقف الأذان»
     private final AdhanKeys adhanKeys = new AdhanKeys();
     private ReminderCard reminder;   // the card of a task with a time, over the home; the alarm (ReminderReceiver) and a return to the home bring it
+    private TakbeerCard takbeer;   // 4.5 «تكبير العيد»: null until it is first due
     /** 4.4 a followed club's kick-off: the notice on the home's page; with no page (no card), a text notice */
     private final BroadcastReceiver kickoffDue = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -297,7 +300,8 @@ public class MainActivity extends Activity {
         sa.urtv.home.setup.SetupHook.atHomeStart(this);   // a home switch that was cut off is put back (it never throws)
         Digits.init(this);   // the screensaver's «الأرقام» setting, for every number this screen writes
         { final Context app = getApplicationContext(); clockReads.execute(() -> DeviceDefaults.apply(app)); clockReads.execute(() -> { for (String[] f : HomeDrawn.FILES) app.getSharedPreferences(f[0], MODE_PRIVATE).getAll(); }); }   // the second: our settings files in memory before the first ownSettings(); 4.3.3: this model's published defaults, only where nothing is set (devices.json); 4.4 QA-13: its file is read on a thread
-        langBuilt = S.lang();   // the language this screen is built in (updateClock rebuilds it when «اللغة» changes)
+        FavBar.sit = CouchPlan.sit = SitSize.things(S.sit());   // «مكان جلوسك»: before anything of the row is measured; the home is made again when it changes (S.made)
+        langBuilt = S.made();   // the language and the size («مكان جلوسك») this screen is built in (updateClock rebuilds it when «اللغة» changes)
         dockApps = loadDock();
         // G4: the TV's live TV app and source picker are not looked for here (a dozen package manager calls on the main thread before the first frame): the inputs list and «التلفزيون» ask each time they open
         cols = getResources().getInteger(R.integer.columns);
@@ -324,6 +328,7 @@ public class MainActivity extends Activity {
             keyAppRequested(getIntent());   // «أزرار الريموت» over another app, when the button's app needs the PIN
             keyTargetRequested(getIntent());   // 4.4: a taught button that opens one of our screens
         }
+        homeAsked = b == null && StartApp.person(getIntent(), false, false);   // 4.4 «يفتح على طول»: our tile or a page of ours opened this home, not the TV
         wantEdit = getIntent() != null && getIntent().getBooleanExtra(EXTRA_EDIT, false);   // the settings' «تعديل المفضلة»
         if (b == null) appsRequested(getIntent());   // the settings' «ترتيب كل التطبيقات» (not again after a restore)
         firstLook();
@@ -371,6 +376,7 @@ public class MainActivity extends Activity {
     private void lookChangedNow() {
         lookPreview = null;   // a look was kept (OK) or the saved one is wanted: no preview over it any more
         homeCard.preview(null, null);
+        GlassStyle.previewGlass(null);   // R-1386: the glass that was only tried goes with it, whoever changed the look
         ConfigSnapshot.expire();
         final Context app = getApplicationContext();
         clockReads.execute(() -> {
@@ -408,10 +414,11 @@ public class MainActivity extends Activity {
         @Override public void onReceive(Context c, Intent i) {
             if (LOOK_PANEL.equals(i.getAction())) { aside(i.getBooleanExtra("open", false)); if (!i.getBooleanExtra("open", false)) previewEnd(); return; }
             if (!i.getBooleanExtra("on", false)) { previewEnd(); return; }
-            String[] p = {i.getStringExtra("layout"), i.getStringExtra("bg"), i.getStringExtra("clock"), i.getStringExtra("apps"), i.getStringExtra("light"), i.getStringExtra("cards")};
+            String[] p = {i.getStringExtra("layout"), i.getStringExtra("bg"), i.getStringExtra("clock"), i.getStringExtra("apps"), i.getStringExtra("light"), i.getStringExtra("cards"), i.getStringExtra("glass")};
             if (java.util.Arrays.equals(p, lookPreview)) return;
             lookPreview = p;
             homeCard.preview(p[0], p[5]);
+            GlassStyle.previewGlass(p[6]);   // R-1420
             ConfigSnapshot saved = ConfigSnapshot.known();
             if (saved != null) showPreview(saved);
         }
@@ -423,14 +430,13 @@ public class MainActivity extends Activity {
         final ConfigSnapshot before = lastCfg;
         Runnable apply = () -> { updateClock(saved); homeCard.refresh(); applyClean(); if (pkg != null) { focusPkgAfter = pkg; applyPendingFocus(); } };
         if (!shown || homeLook == null) { apply.run(); return; }
-        homeLook.change(apply, () -> { lookPreview = null; homeCard.preview(null, null); if (before != null) updateClock(before); }, () -> appsSettled() && (homeCard == null || homeCard.settled()));
+        homeLook.change(apply, () -> { lookPreview = null; homeCard.preview(null, null); GlassStyle.previewGlass(null); if (before != null) updateClock(before); }, () -> appsSettled() && (homeCard == null || homeCard.settled()));
     }
 
     /** no preview any more (Back, the panel closed, or OK and its LOOK_CHANGED): the saved look, read fresh */
     private void previewEnd() {
         if (lookPreview == null) return;
         lookPreview = null;
-        homeCard.preview(null, null);
         lookChangedNow();
     }
 
@@ -530,7 +536,7 @@ public class MainActivity extends Activity {
         super.onResume();
         resumed = true;
         visits++;
-        if (eid != null) eid.resumed();
+        if (eid != null) { eid.resumed(); school.resumed(); }
         if (CrashLoopStore.lightOver()) { LightStart.set(false); HomeApp.whole(this); }   // R-715: the light time is over: otherHome() below draws the full one
         sa.urtv.home.setup.HomeDoor.resumed(this, () -> resumed);   // 4.4: the rescue came while our home was up
         if (sceneHome != null) sceneHome.start();
@@ -546,6 +552,7 @@ public class MainActivity extends Activity {
         ownStart();
         checkCuts();   // R-1022: a start after a power cut, and no key
         AfterFrame.run(getWindow().getDecorView(), this::checkHomeOffer);   // R-1018: a TV that opens on its own home is asked once
+        AfterFrame.run(getWindow().getDecorView(), this::checkLost);   // R-1440
         Extras.refresh();   // 4.4 (QA-6): the add-on's state, asked on a thread (the screens read the kept answer)
         if (RoleNotice.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::roleNotice);   // 4.4 (R-401): a boot found the TV took Home back
         if (sa.urtv.home.setup.SaverKeep.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::saverKeepNotice);   // 4.4 (R-475): the TV reset the screensaver
@@ -590,6 +597,7 @@ public class MainActivity extends Activity {
         if (last != null) last.requestFocus();
         focusTop();
         WatchTime.resumed(this);
+        AfterFrame.run(getWindow().getDecorView(), () -> { if (resumed && guests == null) sa.urtv.home.tilawah.AdhanPhone.resumed(this); });   // «الجوال والأذان»: a phone's question, or one line of what it changed
         watchLook(true);   // 4.5 «وقت المشاهدة»: the moon's page while the children's time is over
         if ("open".equals(getIntent().getStringExtra("bar")) && pillBar != null) { barHeld = true; pillBar.focusInside(true); }   // a picture of the open row (DebugBarShot); nothing else sets it
         updateHomeNudge(!kept);   // R-1168: someone who comes back to their place keeps it; the bar takes the focus only where nothing had it. The bar: an update of ours (4.4), the city, a notice (no bar asks to make UrTV the home any more)
@@ -606,6 +614,8 @@ public class MainActivity extends Activity {
             scheduleWallpaper(WallTurn.left(prefs().getLong("wallpaperAt", 0), System.currentTimeMillis(), WALLPAPER_INTERVAL_MS));
             checkOwnChanged();   // the owner added or removed photos while another app was in front
         }
+        if (start != null) start.resumed(homeAsked);   // 4.4 «يفتح على طول»: last, the home as it is
+        homeAsked = false;
         away = false;
     }
 
@@ -618,9 +628,11 @@ public class MainActivity extends Activity {
             if (android.os.SystemClock.elapsedRealtime() - overlayShownAt >= 4000) { overlayDue = false; markOverlayOffered(); }
             overlayOnScreen = false;
         }
+        lostLeft();
         homeDue = homeOnScreen = false;   // R-1018: asked again at the next return, three visits in all
         noticeOnScreen = null;   // 4.3.3: a notice was seen on this visit; it does not come back
         if (iftar != null) iftar.pause();
+        if (start != null) start.paused(isChangingConfigurations());
         if (couch != null) couch.stop();
         if (tv != null) tv.stop();
         if (sceneHome != null) sceneHome.stop();   // no timer and no fade while another screen is in front
@@ -634,8 +646,9 @@ public class MainActivity extends Activity {
         if (appsEdit != null) leaveAppsEdit();   // the same for «تعديل التطبيقات»
         handler.removeCallbacks(rotateWallpaper);
         handler.removeCallbacks(whatsNewOpen);
+        handler.removeCallbacks(stuckLook);
         handler.removeCallbacks(snapTick);
-        if (guests == null && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
+        if (guests == null && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), lookId(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
         unregisterReceiver(tick);
         if (inputsPopup != null) inputsPopup.dismiss();
         if (control != null) control.dismiss();   // its speed test stops with it
@@ -647,6 +660,7 @@ public class MainActivity extends Activity {
         homeCard.pause();
         if (sideCards != null) sideCards.pause();
         if (reminder != null) reminder.hide();
+        if (takbeer != null) takbeer.hide();
     }
 
     /**
@@ -663,6 +677,7 @@ public class MainActivity extends Activity {
         homeCard.destroy();
         if (sideCards != null) sideCards.drop();   // review F121: «كنبة»'s side cards are a second page in memory: let go with the first (onResume makes it again)
         if (stage() != null) stage().trim();
+        if (couch != null) couch.glass.trim(); if (tv != null) tv.glass.trim();   // R-1388: their cards' own glass too
         if (sceneHome != null) sceneHome.trim();   // the scene not showing lets its pictures go
         if (!WallKeep.keep(level)) { wallKept = null; wallKeptKey = null; }   // 4.4 beta 4: the photo's bitmap stays through a light trim (WallKeep), for an instant return
         thinWallpaper();   // the photos go, one tiny stand-in stays so the way back is not black until the next photo decodes
@@ -675,17 +690,21 @@ public class MainActivity extends Activity {
     /** what the home shows now, for SnapFresh: another word, another picture (this screen, its favourites as built, the photo or the scene, the cards' pages, the screensaver's settings, our own (HomeDrawn), the views that show) */
     private String snapState() {
         return HomeSnapshot.key(this, homeRoot.getWidth(), homeRoot.getHeight()) + "|" + System.identityHashCode(this) + "|" + appsShownGen + "|" + wallShownKey + "|" + wallShownRev + "|" + (stage() != null ? stage().word() + "|" + homeCard.turnNow() : sceneHome == null ? "" : sceneHome.word()) + "|" + homeCard.shownUrl() + "|" + (sideCards == null ? "" : sideCards.word())
-                + "|" + (lastCfg == null ? "" : lastCfg.fragment + "|" + lastCfg.values()) + "|" + cleanShown + "|" + Ram.tier(this) + "|" + drawnWith + "|" + HomeSnapshot.shape(homeRoot, 1);
+                + "|" + (lastCfg == null ? "" : lastCfg.fragment + "|" + lastCfg.values()) + "|" + cleanShown + "|" + Ram.tier(this) + "|" + drawnWith + "|" + HomeSnapshot.shape(homeRoot, 1) + "|" + lookId();
     }
+    /** 4.4 «شكلك السابق»: which of the person's looks this home is; "" for the simple one, the guests', the night's and a look only tried */
+    private String lookId() { return lastCfg == null || cleanShown || guests != null || lookPreview != null ? "" : lastCfg.lookId; }
     private String drawnWith;   // our own settings (HomeDrawn) as they were when the home was last drawn from them (updateClock)
     private String ownSettings() { return HomeDrawn.word(f -> getSharedPreferences(f, MODE_PRIVATE).getAll()); }
     /** the photo in full, or a scene in its place: a start straight into the scenes never shows a photo (snapSettled waits for the scene's own picture) */
     private boolean backShown() { if (stage() != null && scenesOn) return true; return fullPhotoShown || scenesOn && sceneHome != null; }
     /** nothing on the screen is on its way: a picture taken in the middle of a change would stand for the finished home for ten minutes */
     private boolean snapSettled() {
-        if (eidUp()) return false;   // the home's last picture is of the home, not of a greeting over it
+        if (eidUp() || schoolUp()) return false;   // the home's last picture is of the home, not of a greeting over it
         if (iftarUp()) return false;   // 4.5: the next cold start does not open on yesterday's iftar
         if (watchUp()) return false;   // nor on the children's moon
+        if (Asleep.on(this)) return false;   // 4.4 «البيت نايم»: nor on a darker one
+        if (takbeer != null && takbeer.up()) return false;
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
         return WallFirstFrame.snapshotSettled(homeLook != null && homeLook.busy() || snapGoing != null && snapGoing.getParent() != null, back, homeCard.settled(), sideCards == null || sideCards.settled(),
                 appsSettled() && simpleDrawn == simpleAsked && prayerDrawn == prayerAsked, ownSettings().equals(drawnWith));
@@ -695,7 +714,7 @@ public class MainActivity extends Activity {
     private long snapShownAt;
     private final Runnable snapTick = new Runnable() {   // while the home is in front and idle: a fresh picture every ten minutes
         @Override public void run() {
-            if (resumed && guests == null && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled()) HomeSnapshot.capture(MainActivity.this, homeRoot, snapState(), null);
+            if (resumed && guests == null && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled()) HomeSnapshot.capture(MainActivity.this, homeRoot, snapState(), lookId(), null);
             handler.postDelayed(this, HomeSnapshot.IDLE_MS);
         }
     };
@@ -1004,11 +1023,12 @@ public class MainActivity extends Activity {
         if (sideCards != null) sideCards.drop();
         handler.removeCallbacks(cutsOver);
         if (iftar != null) iftar.destroy();
+        if (start != null) start.destroy();
         unregisterReceiver(packages);
         CleanMode.listen(this, simpleChanged, false);
         Guests.listen(this, guestsChanged, false);
         if (guests != null) { GuestsWifi.listen(this, guestsWifiChanged, false); guests.close(); }
-        if (eid != null) eid.close();
+        if (eid != null) { eid.close(); school.close(); }
         if (watch != null) watch.close();
         KeyTrace.release();
         unregisterReceiver(dockChanged);
@@ -1064,6 +1084,10 @@ public class MainActivity extends Activity {
             return;
         }
         if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;   // 4.4: passed on to the TV's own home
+        if (StartApp.person(intent, !away, start != null && start.box())) {   // 4.4 «يفتح على طول»: somebody asked for the home; with its box up the press is the box's and nothing else
+            homeAsked = true;
+            if (!away && start != null && start.home() && sa.urtv.home.setup.HomeDoor.homePress(intent)) return;
+        }
         logHomeCaller(intent);   // 4.4 (R-412): who started HOME (fixed words; a TCL A11's settings sent the person here)
         Parental.SESSION.clear();
         if (edit != null) leaveEdit();   // Home while editing: the order so far is kept
@@ -1082,6 +1106,7 @@ public class MainActivity extends Activity {
         if (iftar != null && !away) iftar.home();   // 4.5: Home pressed at the iftar's screen is the home itself: it is closed for this evening. From an app or the screensaver it is only the way back, and the countdown is still there
         if (guests != null && guestsAside) guestsFront(true);   // «وضع الضيوف»: Home is the guests' screen
         if (eidUp() && !away) eid.aside();   // «العيد»: the same
+        if (schoolUp() && !away) school.aside();   // «صباح المدرسة»: the same
         if (watch != null && watchAside) { watchAside = false; watchLook(false); }   // «وقت المشاهدة»: Home is the moon's page while the time is over
         // Home pressed while already home: jump back to the first dock app.
         if (inputsPopup != null) inputsPopup.dismiss();
@@ -1185,8 +1210,10 @@ public class MainActivity extends Activity {
             root.addView(guests.view, new FrameLayout.LayoutParams(-1, -1));
         }
         if (!LightStart.on()) {   // 4.5 «العيد»: an empty place over both, until there is an Eid (EidHome)
-            eid = new EidHome(this, eidHost());
+            eid = new EidHome(this, pageHost(OverHome.EID));
             root.addView(eid.slot, new FrameLayout.LayoutParams(-1, -1));
+            school = new SchoolHome(this, pageHost(OverHome.SCHOOL));   // «صباح المدرسة»: the same, empty until its minutes
+            root.addView(school.slot, new FrameLayout.LayoutParams(-1, -1));
         }
 
         content = new LinearLayout(this);
@@ -1238,8 +1265,9 @@ public class MainActivity extends Activity {
             @Override public Bitmap picture() { return scenesOn && sceneHome != null ? sceneHome.picture() : null; }
             @Override public int[] frame() { return sceneHome.frame(); }
         };
+        behindCards = behind;
+        CardGlass.behind(behind);   // R-1420
         homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم»: «الملعب»
-            @Override public SportGlass.Scene scene() { return behind; }
             @Override public int top() {   // under the top line, 176 of 1080 as in the picture; lower where the buttons' row ends lower
                 View head = pillRow == null ? null : (View) pillRow.getParent();
                 return head == null || head.getHeight() == 0 ? bar(176) : Math.max(bar(176), head.getTop() + pillRow.getBottom() + bar(24));
@@ -1280,7 +1308,7 @@ public class MainActivity extends Activity {
         bottomBlock = bottom;
 
         title = text(34, "sans-serif-medium", Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX));   // FavBar: 30 px at 1080p, scaled by the screen's height
+        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX * SitSize.words(S.sit())));   // FavBar: 30 px at 1080p, scaled by the screen's height
         title.setShadowLayer(dp(18), 0, 0, 0x66000000);
         title.setSingleLine(true);
         // the favourite's name, and beside it the quiet hint for the first few times (optionsHint): «اضغط مطوّلاً للخيارات»
@@ -1385,23 +1413,25 @@ public class MainActivity extends Activity {
             }
         });
         iftar = new IftarHome(this, root, clockReads, iftarHost(root));   // 4.5 «رمضان في البيت»
+        if (!LightStart.on()) start = new StartHome(this, root, startHost(root));   // 4.4 «يفتح على طول»
         if (guests != null) guestsFront(true);
         return root;
     }
 
-    // ---- 4.5: ONE full page at a time over this home. OverHome says in which order (the children's moon, the guests' screen, the iftar's countdown, the Eid's greeting); each page knows by
+    // ---- 4.5: ONE full page at a time over this home. OverHome says in which order (the children's moon, the guests' screen, the iftar's countdown, the school morning, the Eid's greeting); each page knows by
     // itself when it wants to come. Here the lower ones step down for a higher one and come back by themselves when it has gone, the home rests under whichever is up and is itself again
     // after the last, and the focus is on what is seen. Whoever comes or goes says it here and nowhere else.
     private boolean homeRests, settling;
     private int settledTop = OverHome.HOME;
 
-    private int overHome() { return OverHome.top(watchUp(), guestsUp(), iftarUp(), eidUp()); }
+    private int overHome() { return OverHome.top(watchUp(), guestsUp(), iftarUp(), schoolUp(), eidUp()); }
 
     private void settle() {
         if (settling || scroll == null || isDestroyed()) return;
         settling = true;   // the page that steps down says so here again
         int top = overHome();
         if (iftarUp() && OverHome.comes(top, OverHome.IFTAR)) iftar.hush();
+        if (schoolUp() && OverHome.comes(top, OverHome.SCHOOL)) school.hush();
         if (eidUp() && OverHome.comes(top, OverHome.EID)) eid.hush();
         settling = false;
         if (watch != null) watch.view.setVisibility(watchAside ? View.GONE : View.VISIBLE);
@@ -1414,7 +1444,7 @@ public class MainActivity extends Activity {
         updateHomeNudge(false);
         if (lastCfg != null) updateAdhanBar(lastCfg);
         focusTop();
-        if (gone && eid != null) handler.post(() -> eid.again());   // whoever waited comes now, not at the next minute (the iftar's screen looks by itself each second)
+        if (gone && eid != null) handler.post(() -> { school.again(); eid.again(); });   // whoever waited comes now, not at the next minute (the iftar's screen looks by itself each second)
     }
 
     /** the home under a page: nothing of it runs, is in the hand or takes the focus; and as it was again */
@@ -1452,6 +1482,7 @@ public class MainActivity extends Activity {
         int top = overHome();
         if (top == OverHome.MOON) watch.focus();
         else if (top == OverHome.GUESTS) guests.focus();
+        else if (top == OverHome.SCHOOL) school.focus();
         else if (top == OverHome.EID) eid.focus();
     }
 
@@ -1464,6 +1495,7 @@ public class MainActivity extends Activity {
         if (watchUp()) watchAside = true;
         if (guests != null) guestsAside = true;
         if (iftarUp()) iftar.hush();
+        if (schoolUp()) school.hush();
         if (eidUp()) eid.hush();
         settle();
     }
@@ -1492,6 +1524,51 @@ public class MainActivity extends Activity {
         };
     }
 
+    // ---- 4.4 «يفتح على طول» (StartRule, StartApp, StartHome): what the person chose opens by itself when the TV wakes on this home, after a box that any button stops
+    private StartHome start;   // null: a light start opens nothing by itself
+    private boolean homeAsked;   // a person asked for the home since it was in front last
+
+    private StartHome.Host startHost(final FrameLayout root) {
+        return new StartHome.Host() {
+            @Override public boolean never() {
+                return LightStart.on() || CrashLoopStore.suspect() || nudgeIsRemote || Parental.state(MainActivity.this).kids || guests != null || Guests.on(MainActivity.this) || WatchTime.over(MainActivity.this)
+                        || sa.urtv.home.setup.SetupHook.setupRunning() || lastCfg != null && !lastCfg.startSeen()
+                        || Asleep.on(MainActivity.this);   // «البيت نايم»: nothing opens by itself, and nothing sounds
+            }
+            @Override public boolean page() { return overHome() != OverHome.HOME; }
+            @Override public boolean busy() {
+                return !appsShown || lastCfg == null || page() || iftar != null && iftar.due() || !hasWindowFocus() || edit != null || appsEdit != null || lookPreview != null || snapOverlay != null
+                        || reminder != null && reminder.showing() || KickoffOverlay.showing();
+            }
+            @Override public boolean prayer() { return AdhanBar.prayer(MainActivity.this, lastCfg); }
+            @Override public int place() { return root.indexOfChild(adhanBar); }
+            @Override public String name(String entry) {
+                for (View c : dockCards) if (c.getTag() instanceof App && entry.equals(((App) c.getTag()).pkg)) return ((App) c.getTag()).label;
+                return null;
+            }
+            @Override public boolean open(String entry, String name) {
+                if (!InputFav.isInput(entry)) { guarded(ParentalPolicy.TILE, entry, name, () -> openPackage(entry)); return PinPrompt.showing(); }
+                App in = new App();
+                in.pkg = entry;
+                in.label = name;
+                openFavouriteInput(in);
+                return PinPrompt.showing();
+            }
+            @Override public void tell(String line) { HomeNotice.show(homeRoot, line, font("regular"), Ram.low(MainActivity.this)); }
+            @Override public Typeface font(String family) { return MainActivity.this.font(family); }
+        };
+    }
+
+    /** the box of an app or a source in the favourites: this one opens when the TV starts, or no longer; one choice only, and nothing until somebody makes it */
+    private void startChoice(AppOptions.Spec o, String entry, String name) {
+        o.startNow = entry.equals(StartApp.chosen(this));
+        o.start = () -> {
+            boolean on = !entry.equals(StartApp.chosen(this));
+            StartApp.choose(this, on ? entry : null, name);
+            Say.make(this, on ? S.t("إذا بدأ التلفزيون من شاشتنا نفتح لك %s", name) : S.t("ما نفتح شي أول ما يشتغل التلفزيون"), Toast.LENGTH_LONG).show();
+        };
+    }
+
     // ---- 4.5 «وضع الضيوف» (Guests, GuestsRule, GuestsScreen): while it is on this home is built with the guests' screen over it, and what is under it is the home as ConfigSnapshot
     // gives it then: nothing of the family. The switch builds the screen again, so off is the very home a start draws. The apps show the home under it for a while.
     private GuestsScreen guests;   // null: the mode is off (this screen was built without it)
@@ -1504,6 +1581,7 @@ public class MainActivity extends Activity {
     /** the switch, whoever pressed it (this screen, its page, the phone): the other home now when this one is in front, else at the return (otherHome) */
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener guestsChanged = (p, key) -> handler.post(() -> {
         if (this.resumed && !isDestroyed() && !this.cleanAsked && Guests.on(this) != (guests != null)) { cleanAsked = true; recreate(); }
+        else if (guests != null) guests.photos(Guests.photos(this));
     });
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener guestsWifiChanged = (p, key) -> { if (guests != null && !clockReads.isShutdown()) guests.load(clockReads, false); };
 
@@ -1518,10 +1596,16 @@ public class MainActivity extends Activity {
 
     private boolean eidUp() { return eid != null && eid.up(); }
 
-    private EidHome.Host eidHost() {
+    // ---- 4.5 «صباح المدرسة» (SchoolHome, SchoolRule, SchoolScreen): the minutes before they leave on a school day, only when the family turned it on; it comes and goes as the greeting does
+    private SchoolHome school;   // there when eid is
+
+    private boolean schoolUp() { return school != null && school.up(); }
+
+    /** what the home is to one of the two: {@code page} is OverHome's. The simple mode has no greeting; the school's minutes were asked for */
+    private EidHome.Host pageHost(final int page) {
         return new EidHome.Host() {
             @Override public boolean free(boolean came) {   // {@code came}: the home is just coming to the front, its window has no focus yet; later, no focus is a question or a list over it
-                return resumed && OverHome.comes(OverHome.EID, overHome()) && !cleanShown && edit == null && appsEdit == null && !adhan() && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHook.setupRunning() && (came || hasWindowFocus());
+                return resumed && OverHome.comes(page, overHome()) && (page != OverHome.EID || !cleanShown) && edit == null && appsEdit == null && !adhan() && (takbeer == null || !takbeer.up()) && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHook.setupRunning() && (came || hasWindowFocus());
             }
             @Override public boolean adhan() { return NowPlaying.adhanLive(); }
             @Override public boolean kids() { return Parental.state(MainActivity.this).kids; }
@@ -1538,6 +1622,7 @@ public class MainActivity extends Activity {
             @Override public void apps() { guestsFront(false); }
             @Override public void leave() { guestsGone(); }
             @Override public void wifi() { openGuestsPage(); }
+            @Override public void photos() { launch(new Intent(MainActivity.this, PhoneActivity.class).putExtra(PhoneActivity.EXTRA_SHOW, true)); }   // a guest's own photos, after a yes there (PhoneActivity.guestDoor)
         };
     }
 
@@ -1621,8 +1706,9 @@ public class MainActivity extends Activity {
 
     /** the morning after: asked once, and a stray OK leaves everything as it is */
     private void askGuestsGone(java.util.TimeZone city) {
-        if (guests == null || !resumed || !OverHome.quiet(overHome(), true) || WatchTime.over(this) || guestsAsk != null || NowPlaying.adhanLive() || KickoffOverlay.showing() || !Guests.asksNow(this, city)) return;
+        if (guests == null || !resumed || !OverHome.quiet(overHome(), true) || WatchTime.over(this) || guestsAsk != null || NowPlaying.adhanLive() || KickoffOverlay.showing() || !OneAsk.may() || !Guests.asksNow(this, city)) return;
         Guests.asked(this);
+        OneAsk.asked();
         guestsAsk = new Ask(this, R.drawable.ic_guests, S.t("الضيوف راحوا؟"), S.t("وضع الضيوف شغّال من أمس"))
                 .answer(S.t("إيه، راحوا"), () -> { guestsGone(); return true; })
                 .answer(S.t("باقي عندنا ضيوف"), null).safe().show();
@@ -2110,17 +2196,14 @@ public class MainActivity extends Activity {
 
     private static final int NET_ICON = 22, NET_OFFLINE = 0xFFFF6B5E;   // dp; the offline colour
     private int netShown = -1, netInk;   // what the Wi-Fi mark shows now
+    private static final NetSign netSign = new NetSign();   // of the process: a home made again knows what the last one knew (the UI thread only)
 
     /** C15: the Wi-Fi icon says whether the TV is online (a wired TV counts as online too), with the minute tick */
     private void updateNetIcon() {
         if (netIcon == null) return;
         if (DebugFlags.on(this, "nowifimark")) { netIcon.setVisibility(View.GONE); return; }   // a tester's switch
-        boolean online = false;
-        try {
-            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-            android.net.NetworkCapabilities nc = cm == null || cm.getActiveNetwork() == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
-            online = nc != null && nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
-        } catch (RuntimeException ignored) { }
+        final int net = NetGateAndroid.network(this);
+        boolean online = netSign.online(net != NetGateAndroid.NONE, net == NetGateAndroid.VALIDATED, NetGateAndroid.validates(this, net), System.currentTimeMillis() > IftarPlan.CLOCK_FLOOR, SystemClock.elapsedRealtime());   // 4.5: the router is on with its line cut (NetSign); Android's own word, nothing is asked by us
         int ink = online ? palette().soft : NET_OFFLINE;   // the look's secondary ink; red when the TV is off the network
         if (netShown == (online ? 1 : 0) && netInk == ink) return;   // unchanged: nothing is touched, nothing is redrawn (it runs with every tick)
         netShown = online ? 1 : 0; netInk = ink;
@@ -2189,6 +2272,7 @@ public class MainActivity extends Activity {
             @Override public boolean guestsOn() { return Guests.on(MainActivity.this); }
             @Override public void guests() { guestsSwitch(); }
             @Override public void openGuests() { openGuestsPage(); }
+            @Override public void openAsleep() { launch(new Intent(MainActivity.this, AsleepActivity.class)); }
             @Override public String updateLine() { return MainActivity.this.buildMismatchLine(); }
             @Override public void openUpdate() { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(MainActivity.this, UpdateActivity.class), "تحديث تلفزيوني"); }
             @Override public void openSleep(View anchor) { guarded(ParentalPolicy.PILL_SLEEP, null, WatchWords.NAME, () -> showWatch()); }
@@ -2339,10 +2423,11 @@ public class MainActivity extends Activity {
         simpleApps = fewApps(k);
         if (cleanShown && homeCard != null) homeCard.hide(true);
         lookNow = k.look();
+        iconsCalm = CalmIcon.on(k.fragment);
         lightNow = GlassSource.light(this);   // what the home last showed; applyLook still paints everything (paletteLook is null) and builds again only if it was wrong
         appsCouch = "couch".equals(k.homeLayout);
         if (couchTick(k)) { ownLight(lightNow); lightNow = false; }   // «كنبة»: its whole look before the row is built (its tray, its gear, its light), so the first minute finds nothing to turn
-        glassK = FavBar.glassK(k.glassSize);
+        glassK = FavBar.sized(k.glassSize);
         glassRowsN = FavBar.glassRowsFit(getResources().getDisplayMetrics().heightPixels, glassK, FavBar.glassRows(k.glassRows));
         appsZoom = FavBar.zoom(k.appsStyle);
         appsLook = ownWay(k);
@@ -2367,16 +2452,57 @@ public class MainActivity extends Activity {
                 android.util.Log.w("UrTVHome", "an app's picture could not be read: " + e.getClass().getName());
                 app = lettered(ri, given);
             }
-            if (app != null) out.add(app);
+            if (app != null) out.add(calm(app, ri, pm));
         }
         for (String w : wanted) {   // an input the owner put in the favourites («أسماء المصادر»): a tile of its own (InputFav)
             App in = InputFav.isInput(w) ? inputApp(w) : null;
-            if (in != null) out.add(in);
+            if (in != null) out.add(calm(in, null, pm));
         }
         if (Dock.gamesHere(this)) {   // «الألعاب»: in the row where it stands, else with «كل التطبيقات»
-            try { out.add(gamesApp()); } catch (RuntimeException | OutOfMemoryError e) { android.util.Log.w("UrTVHome", "the games' picture could not be read: " + e.getClass().getName()); }
+            try { out.add(calm(gamesApp(), null, pm)); } catch (RuntimeException | OutOfMemoryError e) { android.util.Log.w("UrTVHome", "the games' picture could not be read: " + e.getClass().getName()); }
         }
         return out;
+    }
+
+    /**
+     * 4.4 «ألوان الأيقونات»: the app's pictures in the one calm form (CalmIcon), made here on the loader once and kept as the others are. The picture the
+     * person gave an app is theirs: it stays. A banner that is a scene: the app's icon and its name in its place, else the banner without its colours.
+     */
+    private App calm(App a, ResolveInfo ri, PackageManager pm) {
+        if (!iconsCalm || a == null || IconStore.stamp(this, a.pkg) != 0) return a;
+        try {
+            String key = "c:" + a.pkg + ":" + a.label + ":" + S.en() + ":" + (a.monogram && lightNow);
+            Drawable wide = artCache.get(key);
+            if (wide == null) {
+                wide = calmArt(a.art, false);
+                if (wide == null && ri != null && a.isBanner) wide = calmArt(composeTile(sharpIcon(ri, pm), a.label), false);
+                if (wide == null) wide = calmArt(a.art, true);
+                if (wide != null) artCache.put(key, wide);
+            }
+            Drawable square = a.icon == null ? null : artCache.get(key + ":" + appsLook);
+            if (square == null && a.icon != null) {
+                square = calmArt(a.icon, false);
+                if (square == null) square = calmArt(a.icon, true);
+                if (square != null) artCache.put(key + ":" + appsLook, square);
+            }
+            if (wide == null || a.icon != null && square == null) return a;
+            a.art = wide;
+            a.icon = square;
+            a.calm = a.composed = true;
+            a.iconComposed = square != null;
+            a.color = 0xFF9AA0A8;   // the light under it has no colour of its own either
+        } catch (RuntimeException | OutOfMemoryError e) { android.util.Log.w("UrTVHome", "an app's calm picture could not be made: " + e.getClass().getName()); }
+        return a;
+    }
+
+    private Drawable calmArt(Drawable d, boolean grey) {
+        if (d == null) return null;
+        Bitmap b = GlassArt.bitmapOf(d, 480);
+        int w = b.getWidth(), h = b.getHeight();
+        int[] px = new int[w * h];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        int[] out = grey ? CalmIcon.grey(px, w, h) : CalmIcon.calm(px, w, h);
+        return out == null ? null : new BitmapDrawable(getResources(), Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888));
     }
 
     /** «الألعاب» as a tile (GamesTile): a joystick with its name on a wide tile, alone in a square (GamesMark); a screen reader hears the name */
@@ -2516,9 +2642,10 @@ public class MainActivity extends Activity {
         a.named = given.containsKey(a.pkg);
         if (ownArt(a)) return a;   // R-1086: the person's picture before the app's own, in every look
         boolean drawn = OwnArt.is(a.pkg);   // R-1063: our own drawing for it, on the wide tile and the square
-        Drawable banner = artCache.get("b:" + a.pkg);
+        boolean arabic = S.en() && AppNames.SAVER.equals(a.pkg);   // R-1362: our screensaver's picture says «شاشة التوقف»: in English its icon and its English name
+        Drawable banner = arabic ? null : artCache.get("b:" + a.pkg);
         if (banner == null && drawn) artCache.put("b:" + a.pkg, banner = OwnArt.wide(this, Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f)));
-        if (banner == null) {
+        if (banner == null && !arabic) {
             banner = ai.loadBanner(pm);
             if (banner == null) banner = ai.applicationInfo.loadBanner(pm);
             if (banner != null) artCache.put("b:" + a.pkg, banner = fitted(banner, true));
@@ -2748,7 +2875,7 @@ public class MainActivity extends Activity {
             for (App d : dock) have.add(d.pkg);
             for (App x : rest) other.add(x.pkg);
             other.remove(GamesTile.PKG);   // the person took it out: it never fills the row
-            int least = tv != null && !Dock.chosen(this) ? TvosPlan.TILES : GamesTile.floor(have, java.util.Arrays.asList(wanted), Dock.gamesPlaced(this), MIN_DOCK);   // R-1075: nor does another app in its place
+            int least = tv != null && !Dock.chosen(this) ? TvosPlan.tiles() : GamesTile.floor(have, java.util.Arrays.asList(wanted), Dock.gamesPlaced(this), MIN_DOCK);   // R-1075: nor does another app in its place
             for (String p : AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), least))) for (App x : new ArrayList<>(rest)) if (x.pkg.equals(p)) { rest.remove(x); dock.add(x); }   // AppsEdit.topUp: by package, not by label
         }
         dockAll = new ArrayList<>();
@@ -2892,14 +3019,14 @@ public class MainActivity extends Activity {
             return p;
         }
         if (tv != null) {   // «tvOS»: always the same wide tile
-            gap = bar(TvosPlan.TILE_GAP);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(bar(TvosPlan.TILE_W), -2);
+            gap = bar(TvosPlan.tileGap());
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(bar(TvosPlan.tileW()), -2);
             p.setMarginStart(i == 0 ? 0 : gap / 2);
             p.setMarginEnd(i == n - 1 ? 0 : gap - gap / 2);
             return p;
         }
         if (couch != null && way.equals(appsLook)) gap = bar(CouchPlan.tray(n, couch.cardsInRow())[2]);   // «كنبة»: the icons spread over the tray's width
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(FavBar.cellW(way, h, FavBar.shown(barSetting, favs), i), -2);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(couch != null && FavBar.ICONS.equals(way) ? bar(CouchPlan.icon()) : FavBar.cellW(way, h, FavBar.seated(FavBar.shown(barSetting, favs)), i), -2);   // «كنبة»: the icon its tray is measured for
         p.setMarginStart(i == 0 ? 0 : gap / 2);
         p.setMarginEnd(i == n - 1 ? 0 : gap - gap / 2);
         return p;
@@ -2908,7 +3035,7 @@ public class MainActivity extends Activity {
     /** «تطبيقات في الشريط» (the screensaver's setting, read with the rest): how many tiles the tray shows whole; the count of favourites matters for "all" */
     private String barSetting = "5";
 
-    private int barShown() { return tv != null ? TvosPlan.TILES : FavBar.shown(barSetting, dockCards.size()); }
+    private int barShown() { return tv != null ? TvosPlan.tiles() : FavBar.seated(FavBar.shown(barSetting, dockCards.size())); }
 
     private int lift() { return FavBar.lift(getResources().getDisplayMetrics().heightPixels, barShown()); }
 
@@ -2943,7 +3070,7 @@ public class MainActivity extends Activity {
 
     private LinearLayout.LayoutParams rowCell(int i, int n, int height) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, height, 1f);
-        int half = tv != null ? bar(TvosPlan.TILE_GAP / 2f) : dp(6);   // «tvOS»: under the tray's own tiles
+        int half = tv != null ? bar(TvosPlan.tileGap() / 2f) : dp(6);   // «tvOS»: under the tray's own tiles
         p.setMarginStart(i == 0 ? 0 : half);   // 6 + 6 dp = 24 px apart at 1080p: the same gap as the favourites tray (FavBar.GAP)
         p.setMarginEnd(i == n - 1 ? 0 : half);
         return p;
@@ -2986,7 +3113,7 @@ public class MainActivity extends Activity {
             }
         });
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(app.isBanner && !icons ? 0xFF1C1C1E : app.composed && !icons || icons && app.iconComposed ? 0 : TileArt.LIGHT);   // 4.4 beta 2 (the owner): never a dark tint of the app's colour
+        bg.setColor(app.isBanner && !icons && !app.calm ? 0xFF1C1C1E : app.composed && !icons || icons && app.iconComposed ? 0 : TileArt.LIGHT);   // 4.4 beta 2 (the owner): never a dark tint of the app's colour
         if (glassy) bg.setColor(0);   // the squircle has its own colour
         card.setBackground(bg);
 
@@ -3023,6 +3150,7 @@ public class MainActivity extends Activity {
         shine.setAlpha(0f);
         card.addView(shine, new FrameLayout.LayoutParams(-1, -1));
         addEditMarks(card, ring, shine);   // the × of «تعديل المفضلة» and «تعديل التطبيقات», shown only in the mode
+        if (inDock && guests == null && app.pkg.equals(StartApp.chosen(this)) && !Parental.state(this).kids) card.addView(startMark(app), lp(bar(34), bar(34), Gravity.TOP | Gravity.END, bar(7), bar(7), bar(7), 0));   // 4.5: a small quiet sign: this one opens when the TV starts
         if (inDock && !glassy && couch == null && (tv == null || tv.light())) {   // LAYOUT.md §5: every tile has an edge, so a white tile (Netflix) on the light dock is still a tile
             GradientDrawable edge = new GradientDrawable();
             edge.setCornerRadius(corner);
@@ -3095,13 +3223,26 @@ public class MainActivity extends Activity {
         return box;
     }
 
+    private View startMark(App app) {
+        ImageView m = new ImageView(this);
+        GradientDrawable round = new GradientDrawable();
+        round.setShape(GradientDrawable.OVAL);
+        round.setColor(0xA6101318);
+        m.setBackground(round);
+        m.setImageResource(R.drawable.ic_power);
+        m.setColorFilter(0xF2FFFDF6);
+        m.setPadding(bar(8), bar(8), bar(8), bar(8));
+        m.setContentDescription(S.t("يفتح أول ما يشتغل التلفزيون"));
+        return m;
+    }
+
     /** «كنبة»: the focused icon grows, comes up a little and has a white ring; its name under the tray (LAYOUT.md §10) */
     private void couchFocus(View v, boolean has) {
         final CouchRing ring = CouchRing.of(v, sh());
         long ms = Motion.move(this) == 0 || !motionOn() ? 0 : CouchPlan.FOCUS_MS;
         float s = has ? CouchPlan.FOCUS : 1f;
         scaleSprings.remove(v);   // one mover at a time: this animation here, the spring while a tile is carried (scaleTo)
-        v.animate().scaleX(s).scaleY(s).translationY(has ? -bar(CouchPlan.LIFT) : 0).translationZ(has ? dp(2 * GlowLook.LIFT_DP) : 0)
+        v.animate().scaleX(s).scaleY(s).translationY(has ? -bar(CouchPlan.lift()) : 0).translationZ(has ? dp(2 * GlowLook.LIFT_DP) : 0)
                 .setInterpolator(Motion.ease()).setStartDelay(0).setDuration(ms).setUpdateListener(a -> ring.show(has ? a.getAnimatedFraction() : 1f - a.getAnimatedFraction()))
                 .withEndAction(() -> { v.animate().setUpdateListener(null); ring.show(v.hasFocus() ? 1f : 0f); if (has) placeName(); }).start();
         if (!has) return;
@@ -3794,7 +3935,7 @@ public class MainActivity extends Activity {
             @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(10)); }
         });
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(app.isBanner ? 0xFF1C1C1E : app.composed ? 0 : TileArt.LIGHT);   // as the apps' own tiles
+        bg.setColor(app.isBanner && !app.calm ? 0xFF1C1C1E : app.composed ? 0 : TileArt.LIGHT);   // as the apps' own tiles
         card.setBackground(bg);
         Drawable.ConstantState cs = app.art == null ? null : app.art.getConstantState();
         Drawable art = cs == null ? null : cs.newDrawable(getResources());
@@ -4072,6 +4213,7 @@ public class MainActivity extends Activity {
                 else guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("إعداد تلفزيوني"), () -> launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class)));
                 return;
             }
+            if (nudgeIsLost) { SetupGate.guard(this, this::homeBack, () -> { }); return; }   // R-1440
             if (nudgeIsOverlay) { launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, Extras.intent(this, overlayForKey ? "settingskey" : "overlay"), "إضافات تلفزيونك"); overlayAfterOffer(); return; }   // 4.4: the add-on's own offer for «فوق تطبيق آخر»; the bar is done either way
             if (nudgeIsExtras) {   // 4.4: we heal it where we may write the list; else the TV's accessibility settings, behind the sleep lock
                 if (A11yHeal.canHeal(this)) { A11yHeal.check(getApplicationContext(), "fix-nudge"); Say.make(this, S.t("شغّلنا إضافات تلفزيونك من جديد"), android.widget.Toast.LENGTH_LONG).show(); handler.postDelayed(() -> updateHomeNudge(false), 4000); return; }
@@ -4198,6 +4340,7 @@ public class MainActivity extends Activity {
     private void snoozeNudge() {
         if (nudgeIsNotice) { if (!noticeFixed) dismissNotice(); return; }   // 4.3.3: Back on a notice is «تم»
         if (nudgeIsDoctor) { DoctorOfferStore.dismiss(this, BuildConfig.VERSION_CODE); doctorCodeShown = false; updateHomeNudge(false); return; }   // 4.3.7: «لاحقاً» = never again for this build
+        if (nudgeIsLost) { if (!lostWorks) { lostSaid(true); updateHomeNudge(false); } return; }   // R-1440 «لاحقاً»: not for this loss again
         if (nudgeIsHome) { homeDue = homeOnScreen = false; homeOffered(true); updateHomeNudge(false); return; }   // R-1018 «لا» (or Back on it)
         if (nudgeIsLite) { liteAnswer(false); return; }   // «مو الحين»: never asked again (Back on it too)
         if (nudgeIsWhatsNew) { whatsNewAnswered(); return; }   // 4.4 «لاحقاً»: never again for this build; the settings' row stays the way in
@@ -4211,6 +4354,66 @@ public class MainActivity extends Activity {
         int presses = sp.getInt(k + "later_count", 0);
         sp.edit().putLong(k + "later_until", HomeNudgeRule.laterUntil(System.currentTimeMillis(), presses)).putInt(k + "later_count", presses + 1).apply();
         updateHomeNudge(false);
+    }
+
+    // R-1440: our home was the TV's home and is not now, or its step was cut half way (HomeLost): said once per loss, one button
+    private boolean nudgeIsLost, lostLooks, lostLooked, lostWorks, lostChose;
+    private int lost;
+    private long lostShownAt;
+
+    private void checkLost() {
+        if (!resumed || lostLooks) return;
+        lostLooks = true;
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            final int found = sa.urtv.home.setup.SetupHook.lookLost(app);
+            runOnUiThread(() -> {
+                lostLooks = false;
+                lostLooked = true;
+                if (!resumed || isDestroyed() || isFinishing()) return;
+                if (lost != found) { lost = found; updateHomeNudge(found != 0 && !keyedSinceHome); }
+                if (RoleNotice.pending() != null) { if (nudgeIsLost) RoleNotice.shown(); else roleNotice(); }   // the bar says the same, with the button
+            });
+        }, "home-lost").start();
+    }
+
+    /** on its bar long enough to be read, and left without an answer: said */
+    private void lostLeft() {
+        if (lost != 0 && lostShownAt != 0 && !lostChose && !lostWorks && SystemClock.elapsedRealtime() - lostShownAt >= 4000) lostSaid(false);
+        lostShownAt = 0;
+    }
+
+    private void lostSaid(boolean no) { lost = 0; sa.urtv.home.setup.SetupHook.lostTold(this, no); }
+
+    /** «رجّع تلفزيونك» */
+    private void homeBack() {
+        if (lostWorks) return;
+        final Runnable setup = () -> guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("إعداد تلفزيوني"), () -> { lostSaid(false); launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class)); });
+        if (lost == sa.urtv.home.setup.SetupHook.HALF_WAY || lostChose) { lostChose = false; setup.run(); return; }
+        lostWorks = true;
+        updateHomeNudge(false);
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            final int way = sa.urtv.home.setup.SetupHook.homeBack(app);
+            runOnUiThread(() -> {
+                lostWorks = false;
+                if (isDestroyed() || isFinishing()) return;
+                Intent homes = new Intent(android.provider.Settings.ACTION_HOME_SETTINGS);
+                if (way == sa.urtv.home.setup.SetupHook.HERE || way == sa.urtv.home.setup.SetupHook.AT_PRESS) {
+                    lostSaid(false);
+                    Say.make(this, way == sa.urtv.home.setup.SetupHook.HERE ? S.t("رجع تلفزيونك، وإعداداتك مثل ما هي") : S.t("اضغط زر الرئيسية، ويفتح لك تلفزيونك"), android.widget.Toast.LENGTH_LONG).show();
+                } else if (way == sa.urtv.home.setup.SetupHook.WATCH && resumed) {   // R-1445: this TV takes Home back at every start: the add-on's page says why, and turns the watch on when they want it
+                    lostSaid(false);
+                    launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, Extras.intent(this, "home"), "إضافات تلفزيونك");
+                } else if (!resumed) { }   // they went on: it is asked at the next return
+                else if (way == sa.urtv.home.setup.SetupHook.CHOOSE && getPackageManager().resolveActivity(homes, 0) != null) {
+                    lostChose = true;   // still another home when they are back: the button opens the setup
+                    Say.make(this, S.t("اختر تلفزيونك من القائمة"), android.widget.Toast.LENGTH_LONG).show();
+                    launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, homes, "إعدادات التلفزيون");   // the TV's settings, behind their own lock
+                } else setup.run();
+                if (resumed) updateHomeNudge(false);
+            });
+        }, "home-back").start();
     }
 
     private boolean nudgeIsDoctor;    // 4.3.7: the bar offers «فحص تلفزيونك» after an update (DoctorOfferRule); OK says Downloader's code
@@ -4276,7 +4479,7 @@ public class MainActivity extends Activity {
 
     /** nothing is in front of the home and nothing asks, speaks or runs: no adhan, no recitation, no setup, no dialog or number pad (they take the window's focus), no question, no arranging */
     private boolean whatsNewCalm() {
-        return resumed && hasWindowFocus() && !LightStart.on() && !isDestroyed() && !isFinishing() && appsShown && snapOverlay == null && !cleanShown && edit == null && appsEdit == null
+        return resumed && hasWindowFocus() && !LightStart.on() && !StartRule.waits(StartApp.wake()) && !isDestroyed() && !isFinishing() && appsShown && snapOverlay == null && !cleanShown && edit == null && appsEdit == null
             && !Parental.state(this).kids && !sa.urtv.home.tilawah.MusicService.carryOurPlaying() && !sa.urtv.home.tilawah.NowPlaying.adhanLive()
             && !sa.urtv.home.setup.SetupHold.on() && !KickoffOverlay.showing() && !(control != null && control.showing()) && noticeOnScreen == null
             && RoleNotice.pending() == null && sa.urtv.home.setup.SaverKeep.pending() == null && (nudge == null || nudge.getVisibility() != View.VISIBLE);
@@ -4447,9 +4650,9 @@ public class MainActivity extends Activity {
         }, HomeNudgeRule.MOUSE_ONLY_MS + 500);
     }
 
-    @Override public boolean dispatchGenericMotionEvent(MotionEvent e) { mouseUsed(e); return super.dispatchGenericMotionEvent(e); }
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent e) { mouseUsed(e); return start != null && start.touch(e) || super.dispatchGenericMotionEvent(e); }
 
-    @Override public boolean dispatchTouchEvent(MotionEvent e) { mouseUsed(e); return super.dispatchTouchEvent(e); }
+    @Override public boolean dispatchTouchEvent(MotionEvent e) { mouseUsed(e); return start != null && start.touch(e) || super.dispatchTouchEvent(e); }
 
     private boolean nudgeIsStock;     // 4.4: the bar offers «رجّع الواجهة الأصلية» after two bad boots of ours (SetupHook.stockBackOffered)
     private boolean nudgeIsOverlay;   // 4.4: the bar offers the add-on for «فوق تطبيق آخر» once (OverlayOfferRule)
@@ -4459,6 +4662,17 @@ public class MainActivity extends Activity {
     private static final java.util.concurrent.atomic.AtomicBoolean overlayChecking = new java.util.concurrent.atomic.AtomicBoolean();
     private long overlayShownAt;   // when this visit first showed the bar (elapsedRealtime)
     private boolean overlayOnScreen;   // this visit shows the offer (it was marked seen as it first appeared)
+    private static long stuckSince;   // the first look that found the add-on's service stopped (elapsedRealtime), 0: it runs
+    private final Runnable stuckLook = () -> { if (this.resumed && !isDestroyed()) Extras.ask(() -> { if (this.resumed && !isDestroyed()) updateHomeNudge(false); }); };
+    /** R-1366: only when a second look two minutes later finds it so too (after an update the TV starts it by itself, a little late); the line goes as soon as it runs */
+    private boolean stuckStill(boolean kids, long upMs) {
+        boolean fresh = Extras.fresh();
+        stuckSince = HomeNudgeRule.stuckSince(stuckSince, !kids && android.os.SystemClock.elapsedRealtime() > 90_000 && A11yHeal.stuck(this), upMs);
+        boolean says = HomeNudgeRule.stuckSays(stuckSince, fresh || nudgeIsExtras, upMs);
+        handler.removeCallbacks(stuckLook);
+        if (stuckSince > 0) handler.postDelayed(stuckLook, HomeNudgeRule.stuckLookIn(stuckSince, fresh, says, upMs));
+        return says;
+    }
     private boolean nudgeIsExtras;    // 4.4: the bar says «إضافات تلفزيونك» is on but not running (A11yHeal.stuck), OK fixes it
     private long updateCardOnScreen = -1;   // 4.4: the build the card asks for while this visit shows it (-1: none); it stays up for the visit, then it was seen
     private boolean nudgeIsNotice, noticeFixed;   // 4.3.3: the bar shows a published notice (NoticeRule); fixed: one that is not dismissible (no button)
@@ -4520,8 +4734,8 @@ public class MainActivity extends Activity {
         int pill0 = first != nudgeCard ? first.getId() : dockCards.isEmpty() ? View.NO_ID : dockCards.get(0).getId();   // R-1246: no button on the top row: the apps
         nudgeCard.setOnKeyListener(null);
         nudgeLater.setOnKeyListener(null);
-        nudgeCard.setNextFocusUpId(nudgeCard.getId());
-        nudgeLater.setNextFocusUpId(nudgeLater.getId());
+        nudgeCard.setNextFocusUpId(first == nudgeCard ? nudgeCard.getId() : pill0);   // R-1364: ▲ too, whether the strip stands beside the buttons or under them
+        nudgeLater.setNextFocusUpId(first == nudgeCard ? nudgeLater.getId() : pill0);
         nudgeCard.setNextFocusDownId(pill0);
         nudgeLater.setNextFocusDownId(pill0);
         boolean rtl = Dir.rtl();   // the card is first in the row: at the start side (the right in Arabic)
@@ -4633,12 +4847,14 @@ public class MainActivity extends Activity {
         if (cutWords) handler.postDelayed(cutsOver, sa.urtv.home.setup.HomeState.CUTS_MS - upMs + 500);
         nudgeIsRemote = (remoteAsk || cutWords) && !remoteKeyed;   // 4.4 (R-594): a mouse, and no key ever: the same bar and place, its own words and page
         askStock |= nudgeIsRemote;
+        nudgeIsLost = lost != 0 && !askStock && !kids && !quiet && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHold.on();   // R-1440: before everything but a home that does not open
+        if (nudgeIsLost && lostShownAt == 0) lostShownAt = upMs;
+        askStock |= nudgeIsLost;   // the same place in the order
         UpdateNotice.Card card = kids || quiet || askStock ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
         boolean askUpdate = card != null;
         if (card != null && updateCardOnScreen != card.target) { updateCardOnScreen = card.target; UpdateNotice.shown(this, card.target, nowMs); }
         // 4.4: «إضافات تلفزيونك» turned on but Android does not run it (a TCL refused the bind; a force-stop): the one-line fix, once the TV has been up a while
-        boolean askExtras = !askStock && !askUpdate && !kids && android.os.SystemClock.elapsedRealtime() > 90_000 && A11yHeal.stuck(this)
-            && HomeNudgeRule.show(false, false, np.getLong("extras_later_until", 0), nowMs);
+        boolean askExtras = stuckStill(kids, upMs) && !askStock && !askUpdate && HomeNudgeRule.show(false, false, np.getLong("extras_later_until", 0), nowMs);
         // 4.4: «فوق تطبيق آخر» moved to the add-on: offered once to whoever used it (checkOverlayOffer), after the problems above, before the city
         boolean askOverlay = (overlayDue || overlayOnScreen) && !askStock && !askUpdate && !askExtras && !kids && !quiet && !sa.urtv.home.setup.SetupHold.on();
         if (askOverlay && !overlayOnScreen) { overlayOnScreen = true; overlayShownAt = android.os.SystemClock.elapsedRealtime(); }   // marked seen when the person answers it or leaves after a few seconds of seeing it (onPause), not on first appearance
@@ -4664,7 +4880,7 @@ public class MainActivity extends Activity {
         nudgeIsExtras = askExtras;
         nudgeIsOverlay = askOverlay;
         nudgeIsResume = askResume;
-        nudgeIsStock = askStock;
+        nudgeIsStock = askStock && !nudgeIsLost;
         nudgeIsDoctor = askDoctor;
         nudgeIsWhatsNew = askWhatsNew;
         nudgeIsLite = askLite;
@@ -4673,10 +4889,11 @@ public class MainActivity extends Activity {
         if (!askDoctor) doctorCodeShown = false;
         nudgeIsNotice = notice != null;
         noticeFixed = notice != null && !notice.dismissible || cutWords;
-        nudgeCard.setText(notice != null ? S.t("تم") : askHome ? S.t("إيه، خلّه") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askLite ? S.tv(LiteOfferStore.YES) : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
+        nudgeCard.setText(notice != null ? S.t("تم") : askHome ? S.t("إيه، خلّه") : nudgeIsLost ? lostWorks ? S.t("لحظة…") : lost == sa.urtv.home.setup.SetupHook.HALF_WAY ? S.t("كمّل") : S.t("رجّع تلفزيونك") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askLite ? S.tv(LiteOfferStore.YES) : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
         if (notice != null) nudgeAsk.setText(notice.text(S.en()));
         else if (cutWords) nudgeAsk.setText(remoteCuts > 1 ? S.t("ريموتك ما يشتغل؟ افصل كهرباء التلفزيون وشغّله مرتين، وترجع شاشته الأصلية وحدها") : S.t("ريموتك ما يشتغل؟ افصل كهرباء التلفزيون وشغّله مرة ثانية، وترجع شاشته الأصلية وحدها"));
         else if (nudgeIsRemote) nudgeAsk.setText(S.t("ريموتك ما يشتغل؟"));
+        else if (nudgeIsLost) nudgeAsk.setText((lost == sa.urtv.home.setup.SetupHook.HALF_WAY ? S.t("ما اكتملت خطوة الشاشة الرئيسية. إعداداتك محفوظة.") : S.t("التلفزيون رجع لواجهة المصنع. إعداداتك محفوظة.")).replaceFirst("\\. ", ".\n"));   // two short sentences, a line each
         else if (askStock) nudgeAsk.setText(S.t("تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون"));
         else if (askResume) nudgeAsk.setText(sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("وقفت الإذاعة") : S.t("وقفت التلاوة"));
         else if (askDoctor) nudgeAsk.setText(doctorCodeShown ? S.t("افتح Downloader واكتب الرمز") + " " + doctorOn.code : S.t("ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني"));
@@ -5408,7 +5625,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAppMenu(View anchor, String pkg, boolean inDock) {
-        if (InputFav.isInput(pkg)) return;   // a favourite input has no app menu: it is taken off in «أسماء المصادر» or «تعديل المفضلة»
+        if (InputFav.GUESTS.equals(pkg) || InputFav.isInput(pkg) && Parental.state(this).kids) return;   // no source and no app: its own page has its switch
         guarded(ParentalPolicy.MENU, null, S.t("قائمة التطبيق"), () -> showAppMenuNow(anchor, pkg, inDock));
     }
 
@@ -5421,12 +5638,13 @@ public class MainActivity extends Activity {
     private void showAppMenuNow(View anchor, String pkg, boolean inDock) {
         List<String> dock = dockPackages();
         int i = dock.indexOf(pkg);
-        boolean kids = Parental.state(this).kids, games = GamesTile.is(pkg);   // «الألعاب» is no app: no details, lock (it has the settings' own), store or icon
+        boolean kids = Parental.state(this).kids, games = GamesTile.is(pkg), source = InputFav.isInput(pkg), app = !games && !source;   // 4.4: a source is moved, taken out of the favourites and opened when the TV starts, and has nothing else of an app. «الألعاب» is no app: no details, lock (it has the settings' own), store or icon
         AppOptions.Spec o = new AppOptions.Spec();
+        if (!kids && !games && guests == null && (inDock || pkg.equals(StartApp.chosen(this)))) startChoice(o, pkg, anchor.getTag() instanceof App ? ((App) anchor.getTag()).label : labelOf(pkg));   // 4.4 «يفتح على طول»
         if (!kids) {
             if (simpleApps > 0) o.allApps = this::openAllApps;   // «الوضع البسيط»: the way to the others
             else o.move = () -> { if (inDock) beginEdit(pkg); else beginAppsEdit(pkg); };
-            o.hide = () -> {
+            if (!source) o.hide = () -> {
                 if (inDock && !GamesTile.mayGo(dock, pkg, MIN_DOCK)) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
                 if (inDock) { dock.remove(pkg); saveDock(dock, GamesTile.beside(dock, i)); }
                 Dock.hideOrShow(this, Collections.singletonList(pkg), true);   // back from «تعديل التطبيقات» ← «المخفية»
@@ -5435,7 +5653,7 @@ public class MainActivity extends Activity {
         }
         ParentalPolicy.State family = Parental.state(this);
         o.locked = family.locked.contains(pkg);
-        if (!games) o.lock = () -> {
+        if (app) o.lock = () -> {
             if (!Parental.state(this).pinSet) {   // no PIN yet: the family lock's own page sets one first
                 launchGuarded(ParentalPolicy.PARENTAL_SCREEN, new Intent(this, ParentalActivity.class), "الرقابة الأبوية");
                 return;
@@ -5464,14 +5682,14 @@ public class MainActivity extends Activity {
             }
         };
         Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null));
-        if (!games) o.info = () -> guarded(ParentalPolicy.MENU_APP, pkg, AppActions.DETAILS, () -> launch(details));
-        if (!kids && !games && AppStore.canUninstall(this, pkg)) {   // «إلغاء التثبيت»: Android's own question (never for a system app, ours, or in kids mode); the family PIN first when it asks
+        if (app) o.info = () -> guarded(ParentalPolicy.MENU_APP, pkg, AppActions.DETAILS, () -> launch(details));
+        if (!kids && app && AppStore.canUninstall(this, pkg)) {   // «إلغاء التثبيت»: Android's own question (never for a system app, ours, or in kids mode); the family PIN first when it asks
             Intent del = new Intent(Intent.ACTION_DELETE, Uri.fromParts("package", pkg, null)).putExtra(Intent.EXTRA_RETURN_RESULT, false);
             o.uninstall = () -> guarded(ParentalPolicy.MENU_APP, pkg, S.t("إلغاء التثبيت"), () -> launch(del));
         }
-        Intent shop = games ? null : AppStore.storeIntent(this, pkg);
+        Intent shop = !app ? null : AppStore.storeIntent(this, pkg);
         if (!kids && shop != null) o.store = () -> guarded(ParentalPolicy.MENU_APP, pkg, S.t("صفحته في المتجر"), () -> launch(shop));
-        if (!kids && !games) o.icon = () -> editIcon(pkg);   // «الاسم والأيقونة»: R-1086, in every look and every kind of row
+        if (!kids && app) o.icon = () -> editIcon(pkg);   // «الاسم والأيقونة»: R-1086, in every look and every kind of row
         if (appOptions != null) appOptions.dismiss();
         appOptions = AppOptions.show(this, anchor, inDock ? 1.12f : 1.1f, homeGlass(), font("sans-serif-medium"), o);
     }
@@ -5564,6 +5782,7 @@ public class MainActivity extends Activity {
     private volatile boolean appsZoom;
     /** 4.4 «شكل التطبيقات»: FavBar.BANNERS, ICONS or TILES (today's tray); read off the main thread by appOf */
     private volatile String appsLook = FavBar.TILES;
+    private volatile boolean iconsCalm;   // «ألوان الأيقونات»: CalmIcon
 
     /** A and B have no tray (the row stands on the photo); C wears the home's material as always; the row's height is the way's own */
     private void applyAppsLook() {
@@ -5587,8 +5806,8 @@ public class MainActivity extends Activity {
         } else if (dockRow != null) {
             dockRow.glass(null, 1, 0, 0, 0);
             dockRow.setPadding(side, bar(FavBar.PAD_TOP), side, bar(FavBar.PAD_TOP));
-            if (couch != null) dockRow.setPadding(bar(CouchPlan.TRAY_X), bar(CouchPlan.TRAY_Y), bar(CouchPlan.TRAY_X), bar(CouchPlan.TRAY_Y));
-            if (tv != null) dockRow.setPadding(bar(TvosPlan.TRAY_X), bar(TvosPlan.TRAY_Y), bar(TvosPlan.TRAY_X), bar(TvosPlan.TRAY_Y));
+            if (couch != null) dockRow.setPadding(bar(CouchPlan.TRAY_X), bar(CouchPlan.trayY()), bar(CouchPlan.TRAY_X), bar(CouchPlan.trayY()));
+            if (tv != null) dockRow.setPadding(bar(TvosPlan.TRAY_X), bar(TvosPlan.trayY()), bar(TvosPlan.TRAY_X), bar(TvosPlan.trayY()));
         }
         applyTrayHeight();
         fitTray();
@@ -5872,7 +6091,7 @@ public class MainActivity extends Activity {
         if (f == null) { if (zoomName != null && zoomName.getAlpha() > 0f) zoomName.animate().alpha(0f).setDuration(FavBar.MS).start(); return; }
         if (zoomName == null) {
             zoomName = text(24, "sans-serif-medium", Color.WHITE);
-            zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX) * 0.8f);
+            zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX * SitSize.words(S.sit())) * 0.8f);
             zoomLabel(lightNow);
             zoomName.setSingleLine(true);
             zoomName.setAlpha(0f);
@@ -5890,9 +6109,10 @@ public class MainActivity extends Activity {
         String said = tag instanceof App ? ((App) tag).label : f == allAppsCard ? S.t("كل التطبيقات") : f == settingsCard ? S.t("الإعدادات") : null;
         boolean fixed = nameBox();
         if (said != null && !said.contentEquals(zoomName.getText())) zoomName.setText(said);
-        zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(stage() != null ? CouchPlan.NAME * CouchHome.big(getResources().getConfiguration().fontScale) : FavBar.NAME_PX * 0.8f));
+        zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(stage() != null ? CouchPlan.NAME * CouchHome.big(getResources().getConfiguration().fontScale) : FavBar.NAME_PX * 0.8f * SitSize.words(S.sit())));
         zoomName.setIncludeFontPadding(stage() == null);
         nameBack();
+        if (fixed && zoomName.getWidth() != zoomName.getLayoutParams().width) zoomName.post(() -> { if (zoomName.getWidth() != zoomName.getLayoutParams().width) zoomName.requestLayout(); });   // R-1256: asked for inside a layout pass the box's width was lost, and the name stood letter under letter
         if (!fixed) zoomName.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         int[] a = new int[2], h = new int[2], t = new int[2];
         f.getLocationInWindow(a);
@@ -6316,6 +6536,7 @@ public class MainActivity extends Activity {
         if (stage() != null) { if (ownLight() != light) { ownLight(light); handler.post(this::relight); } light = false; }   // LAYOUT.md §10: only its glass turns light; the photo, the clock and the words over it stay
         if (light == lightNow && key.equals(paletteLook)) return;
         applyGlowMode();
+        if (stage() != null) ownLight(cardsLight);   // R-1420: the cards' own glass may be another one: they and their words are drawn again
         boolean lightTurned = light != lightNow;
         if (asideGround != null) GlassSource.behindBox(this, getWindow().getDecorView());   // R-981: a look kept in the panel may turn the light of what stands round the smaller home too
         lightNow = light;
@@ -6349,7 +6570,7 @@ public class MainActivity extends Activity {
         if (wallDimView != null) wallDimView.setAlpha(GlassStyle.dimPercent() / 100f);
         shadeWords(350);
         for (View c : dockCards) { GradientDrawable r = ringByCard.get(c); if (r != null) r.setStroke(trayRingW(), trayRing()); }
-        if (homeCard != null) { homeCard.look(lookNow); homeCard.light(light); if (stage() != null) homeCard.light(cardsLight); if (resumed) homeCard.refresh(); }   // the cards' page takes the new material now (its address changed), not at the next return   // the football home's widgets: the same light or dark glass
+        if (homeCard != null) { homeCard.look(lookNow); homeCard.light(light); if (stage() != null) homeCard.light(cardsLight); homeCard.photo(); if (resumed) homeCard.refresh(); }   // the cards' page takes the new material now (its address changed), not at the next return   // the football home's widgets: the same light or dark glass
         updateNetIcon();   // its colour is the look's secondary ink
         paintAdhanBar();
     }
@@ -6612,6 +6833,7 @@ public class MainActivity extends Activity {
                 @Override public void digitsMoved() { if (couch != null && pillBar != null) pillBar.digits(couch.stage.digits()); }
                 @Override public void rowChanged() { handler.post(() -> { if (couch == null || isDestroyed()) return; if (homeCard != null) homeCard.fit(); if (dockRow != null) relayDock(); fitTray(); wireFocus(); }); }
                 @Override public int cards() { return homeCard == null || cleanShown ? 0 : homeCard.shownCards(); }
+                @Override public void ground(View host, CardGlass glass, float[][] cards) { if (homeCard != null) homeCard.ground(host, glass, cards); }
             });
             if (couch != null) { couch.noticeIn(nudge); couchAway(scroll.getScrollY()); }
             stage().night(nightOn);   // R-638: before its first photo, or that one has the day's glass and words
@@ -6636,6 +6858,7 @@ public class MainActivity extends Activity {
         Bitmap last = stage().picture();
         boolean photo = wallFront.getDrawable() != null;
         if (couch != null) couch.shutdown(); else tvLeave();
+        if (homeCard != null) homeCard.ground(null, null, new float[0][]);
         couch = null;
         tv = null;
         scenesOn = false;
@@ -6649,10 +6872,11 @@ public class MainActivity extends Activity {
     private void tvEnter() {
         tv = new TvosHome(this, hero, sceneBackdrop, sceneBackdrop.indexOfChild(wallFront) + 1, font("regular"), font("medium"), new TvosHome.Host() {
             @Override public void photos(boolean wanted) { couchPhotos(wanted); }
+            @Override public void ground(View host, CardGlass glass, float[][] cards) { if (homeCard != null) homeCard.ground(host, glass, cards); }
             @Override public void clockMoved(int side) { if (tv != null && pillBar != null) { pillBar.at(TvosPlan.BAR, side, TvosPlan.TOP); keepNudgeClear(); } }
         });
         homeCard.around(tv);
-        cols = TvosPlan.TILES;
+        cols = TvosPlan.tiles();
         appsGrid(bar(TvosPlan.SIDE + TvosPlan.TRAY_X), -bar(1080 - TvosPlan.ROW2_TOP), bar(TvosPlan.TRAY_X));
     }
 
@@ -6979,8 +7203,8 @@ public class MainActivity extends Activity {
         String tvTz = java.util.TimeZone.getDefault().getID();
         // one read of the screensaver's settings (its ConfigProvider, same signing key) for the whole tick; null zone = it is missing: the TV's own
         Digits.remember(this, cfg);   // a change of the setting reaches the next tick
-        if (langBuilt != null && !langBuilt.equals(S.lang())) {   // «اللغة» changed while this screen was up (tester step 20: the words, the
-            langBuilt = S.lang();                                 // favourites' direction and the names stayed as built): built again in it
+        if (langBuilt != null && !langBuilt.equals(S.made())) {   // «اللغة» changed while this screen was up (tester step 20: the words, the
+            langBuilt = S.made();                                 // favourites' direction and the names stayed as built): built again in it
             recreate();
             return;
         }
@@ -7011,7 +7235,7 @@ public class MainActivity extends Activity {
             if (guestsUp() && getCurrentFocus() == null) focusTop();
             askGuestsGone(ZoneFix.zone(tz));
         }
-        if (eid != null) eid.tick(cfg, now, tz);
+        if (eid != null) { school.tick(cfg, now); eid.tick(cfg, now, tz); }
         khatmaEnd(cfg);
         if (stage() != null) couchMinute(cfg); else sceneTick(cfg);
         if (photoGlass != null) photoGlass.soft(nightOn ? NightPics.INK : 0);
@@ -7022,19 +7246,21 @@ public class MainActivity extends Activity {
         boolean gearNew = couchNow != appsCouch;   // the layout turned «كنبة» (or left it): «الإعدادات» joins the row's end (or leaves it)
         appsCouch = couchNow;
         gearNew |= gamesTurned();   // «الألعاب» came to the row or left it
-        float kNow = FavBar.glassK(cfg.glassSize);
+        float kNow = FavBar.sized(cfg.glassSize);
         int rowsNow = FavBar.glassRowsFit(getResources().getDisplayMetrics().heightPixels, kNow, FavBar.glassRows(cfg.glassRows));   // as many as fit at this size
         boolean glassNew = FavBar.GLASS.equals(wayNow) && wayNow.equals(appsLook) && (kNow != glassK || rowsNow != glassRowsN);   // 4.5 «زجاجي»: another size or rows
         glassK = kNow;
         glassRowsN = rowsNow;
         if (couchTurned) appsLook = "";   // the row, its tray and its place made again
+        boolean calmNew = iconsCalm != CalmIcon.on(cfg.fragment);   // «ألوان الأيقونات» turned: the row's art again
+        iconsCalm = CalmIcon.on(cfg.fragment);
         int few = fewApps(cfg);   // «الوضع البسيط» came, went or has another number of apps
         boolean fewNew = few != simpleApps;
         simpleApps = few;
         if (glassNew || fewNew && wayNow.equals(appsLook)) {
             applyAppsLook();
             buildApps();
-        } else if (gearNew && wayNow.equals(appsLook)) {
+        } else if ((gearNew || calmNew) && wayNow.equals(appsLook)) {
             buildApps();
         } else if (!wayNow.equals(appsLook)) {   // 4.4 «شكل التطبيقات»: another way of the row: its tray, its cells and their art made again
             appsLook = wayNow;
@@ -7144,6 +7370,7 @@ public class MainActivity extends Activity {
         // any key stops the adhan (AdhanKeys) and the focus stays where it was; with «إيقاف الأذان بأي زر» off the bar is focusable (UP reaches it) and OK on it stops it
         adhanBar.setFocusable(words != null && AdhanBar.playing(cfg));
         showDuaAfter(cfg);
+        showTakbeer(cfg);
         if (duaCard != null) duaCard.show(NowPlaying.duaName(), getCurrentFocus());   // 4.4: a dua's card, with the focus on «إيقاف»
         if (homeRests && getCurrentFocus() == null) focusTop();   // the bar or the card that had it went
     }
@@ -7151,6 +7378,7 @@ public class MainActivity extends Activity {
     /** 4.4 «دعاء الوسيلة» for a few minutes after the adhan (DuaAfter; off by default): not in kids mode, not while the adhan or a dua plays, not for a prayer that does not show */
     private void showDuaAfter(ConfigSnapshot cfg) {
         boolean plays = NowPlaying.adhanLive();
+        if (plays && schoolUp()) school.hush();
         if (plays && eidUp()) eid.hush();   // the home itself while the adhan plays, its bar and what stops it
         DuaAfter.heard(plays && NowPlaying.duaName() == null ? NowPlaying.adhanPrayer() : -1, System.currentTimeMillis());
         if (reminder == null) return;
@@ -7161,6 +7389,26 @@ public class MainActivity extends Activity {
             if (due != null) reminder.dua(due, AdhanBarText.prayer(DuaAfter.prayer(due), d.friday));
         } catch (RuntimeException ignored) { }
         if (due == null) reminder.dua(null, null);
+    }
+
+    /**
+     * 4.5 «تكبير العيد» after the prayer (Takbeer; off by default), once a minute with the clock: over the home, the guests' screen or «الوضع البسيط», never over an adhan, another card, a goal, the
+     * iftar's or the children's page, and it comes only when nobody is in the middle of something. The Eid's greeting steps down for it, as for the adhan, and is back at a quiet minute after it.
+     */
+    private void showTakbeer(ConfigSnapshot cfg) {
+        if (eid == null) return;   // a light start has none
+        final boolean up = takbeer != null && takbeer.up();
+        int top = overHome();
+        boolean may = resumed && top != OverHome.IFTAR && top != OverHome.MOON && !NowPlaying.adhanLive() && !reminder.showing() && !KickoffOverlay.showing()
+                && (up || eid.still() && hasWindowFocus() && edit == null && appsEdit == null && lookPreview == null && snapOverlay == null && !sa.urtv.home.setup.SetupHook.setupRunning());
+        String due = null;
+        if (may) try { due = Takbeer.due(this, cfg); } catch (RuntimeException ignored) { }
+        String words = due == null ? "" : Takbeer.text(this, clockReads, () -> handler.post(() -> { if (lastCfg != null && !isDestroyed()) showTakbeer(lastCfg); }));
+        if (words == null) return;   // it comes when they are read
+        if (words.isEmpty()) { if (up) takbeer.hide(); return; }
+        if (takbeer == null) takbeer = new TakbeerCard(this, homeRoot, homeRoot.indexOfChild(eid.slot) + 1, font("display"), font("medium"));
+        takbeer.show(due, words);
+        if (eidUp()) eid.hush();
     }
 
     /**
@@ -7493,7 +7741,7 @@ public class MainActivity extends Activity {
 
     /** the quick buttons' look with the soft words */
     private GlassStyle.Look nightGlass(GlassStyle.Look l) {
-        return !nightOn ? l : new GlassStyle.Look(l.light, l.base, l.scrim, l.scrimMin, NightPics.INK, NightPics.SOFT, NightPics.INK, l.warn, l.panel, l.line, l.dialog, l.focus, l.onFocus, l.onFocusSub, l.hint, l.ring);
+        return !nightOn ? l : new GlassStyle.Look(l.light, l.base, l.scrim, l.scrimMin, NightPics.INK, NightPics.SOFT, NightPics.INK, l.warn, l.panel, l.line, l.dialog, l.focus, l.onFocus, l.onFocusSub, l.hint);
     }
 
     /** nextWallpaper at night: our dark photos (in the app) and the person's own that are dark; theirs alone when they asked for theirs only and enough are (NightPics.alone) */
@@ -8230,6 +8478,7 @@ public class MainActivity extends Activity {
     private void roleNotice() {
         String text = RoleNotice.pending();
         if (text == null || !resumed || guests != null || isDestroyed() || isFinishing()) return;
+        if (!lostLooked) return;   // R-1440: checkLost first: its bar says the same, with the button
         if (NowPlaying.adhanLive() || KickoffOverlay.showing()) return;
         if (HomeNotice.show(homeRoot, text, font("regular"), Ram.low(this))) RoleNotice.shown();
     }
@@ -8362,7 +8611,7 @@ public class MainActivity extends Activity {
         if (!remoteKeyed) { remoteKeyed = true; if (nudgeIsRemote) updateHomeNudge(false); }   // 4.4 (R-594): a key came: the remote lives
         CouchStage.keyAt = e.getEventTime();   // R-775: a scene does not change under a walking hand
         if (e.getAction() == KeyEvent.ACTION_DOWN) keyedSinceHome = true;   // the person has moved: their place is kept from now on
-        if (eid != null) eid.pressed();   // somebody is doing something: the greeting waits for a quiet moment
+        if (eid != null) { eid.pressed(); school.pressed(); }   // somebody is doing something: the greeting waits for a quiet moment
         if (e.getAction() != KeyEvent.ACTION_DOWN || !DebugFlags.on(this, "keytrace")) return dispatchKey(e);
         KeyTrace trace = KeyTrace.begin(this, e);   // debug only: where the time of this key goes (dock.sh debug keytrace on)
         boolean r = dispatchKey(e);
@@ -8373,7 +8622,9 @@ public class MainActivity extends Activity {
     private boolean dispatchKey(KeyEvent e) {
         // while the adhan plays: OK on its bar stops it, and with «إيقاف الأذان بأي زر» any key does; that press is consumed whole
         if (adhanTakes(e)) return true;
+        if (start != null && start.key(e)) return true;   // 4.4 «يفتح على طول»: any button keeps the home, and that press does nothing else
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's
+        if (takbeer != null && takbeer.key(e)) return true;   // «تكبير العيد»: any key puts it away until the next prayer
         if (iftar != null && iftar.key(e)) return true;   // 4.5: the iftar's screen has the arrows, OK and Back while it is up
         if (cardKey(e)) return true;   // «كنبة»: a card is in the hand
         if (upEarly(e)) return true;   // «كنبة»: ▲ before the cards are there
@@ -8420,7 +8671,7 @@ public class MainActivity extends Activity {
             }
             return true;
         }
-        if (eid != null && eid.key(e, above())) return true;   // «العيد»: the greeting's arrows and Back; every other key as it was
+        if (eid != null && (school.key(e, above()) || eid.key(e, above()))) return true;   // «العيد» and «صباح المدرسة»: the greeting's arrows and Back; every other key as it was
         if (guestsUp()) {   // «وضع الضيوف»: the guests' screen has the arrows, OK and Back only
             if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && backExitTakes(e)) return true;
             return guests.key(e) || guests.arrow(e, above()) || super.dispatchKeyEvent(e);
@@ -8624,6 +8875,10 @@ public class MainActivity extends Activity {
         boolean rtl = row.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;   // the row as it is drawn (Dir.layout() when it was built)
         int next = FavBar.sideStep(index, row.getChildCount(), right, rtl);
         if (row instanceof DockGrid && ((DockGrid) row).rows() > 1) next = FavBar.glassSideStep(index, row.getChildCount(), ((DockGrid) row).rows(), right, rtl);   // «زجاجي» in rows: never round to the next row
+        if ((row == pillRow || row == nudge) && couch == null) {   // R-1364: past what is not there (the «يُتلى الآن» card) and the strip's own words, to the other of the two
+            while (next >= 0 && (row.getChildAt(next).getVisibility() == View.GONE || row == nudge && !row.getChildAt(next).isFocusable())) next = FavBar.sideStep(next, row.getChildCount(), right, rtl);
+            if (next < 0) { View over = overTheEnd(row == nudge, right); if (over != null) over.requestFocus(); return true; }
+        }
         if (next < 0) return true;   // the edge of the row: stay put
         View target = row.getChildAt(next);
         if (target == null || target.getVisibility() != View.VISIBLE) return true;
@@ -8641,6 +8896,26 @@ public class MainActivity extends Activity {
         if (!toFocus.isFocusable() || toFocus.getVisibility() != View.VISIBLE) return true;
         toFocus.requestFocus();
         return true;
+    }
+
+    /** R-1364: the button of the other one, the strip or the row of buttons, that ◀ ▶ goes on to; null: there is none this way */
+    private View overTheEnd(boolean fromStrip, boolean right) {
+        if (nudge == null || pillRow == null || nudge.getVisibility() != View.VISIBLE || noticeFixed || pillBar.getVisibility() != View.VISIBLE) return null;
+        float[] bar = across(pillBar);
+        boolean barLeft = (bar[0] + bar[1]) / 2 < getResources().getDisplayMetrics().widthPixels / 2f;   // as keepNudgeClear
+        if (!NudgeFit.toward(fromStrip, barLeft, right)) return null;
+        LinearLayout to = fromStrip ? pillRow : nudge;
+        int n = to.getChildCount();
+        float[] x = new float[n];
+        boolean[] can = new boolean[n];
+        for (int i = 0; i < n; i++) {
+            View v = to.getChildAt(i);
+            float[] at = across(v);
+            x[i] = (at[0] + at[1]) / 2;
+            can[i] = v.isFocusable() && v.getVisibility() == View.VISIBLE;   // a button of the closed row cannot (PillBar.shape)
+        }
+        int door = NudgeFit.door(x, can, right);
+        return door < 0 ? null : to.getChildAt(door);
     }
 
     /** 16:9 container. */

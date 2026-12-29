@@ -101,6 +101,9 @@ check("§6 the settings' list fades at an edge with more beyond it (every style:
 check("§7 the big clock's digits follow the picture behind them (a pale sky: solid ink; a night sky: an opaque near-white frost), opaque, in both lights",
       "dark ? ink() : frost(false)" in read(HOME / "SceneClock.java") and "fill.setAlpha(0xFF);" in read(HOME / "SceneClock.java")
       and "scenes.light(light)" in main and "photoClock.light(light)" in main)
+bar = read(HOME / "PillBar.java")
+check("R-1391: the buttons' panel ends on the grid's own edge, as the cards under it: the air after the last button (its margin, the shut ones') does not push it in, in both directions",
+      "if (couch == null) setTranslationX(Dir.rtl() ? -air() : air());" in bar and "Dir.rtl() ? v.getLeft() : getWidth() - v.getRight()" in bar and "barLp.setMarginEnd(dp(4));" in main)
 check("the layout check's lines are a debug build's only, positions only", "if (!BuildConfig.DEBUG" in probe and "if (BuildConfig.DEBUG) {   // docs/design/LAYOUT.md's check" in main
       and "if (BuildConfig.DEBUG) scroll.getViewTreeObserver().addOnGlobalFocusChangeListener(this::probeFocus);" in settings)
 print("all passed" if not failed else f"{failed} failed")

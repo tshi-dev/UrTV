@@ -53,10 +53,14 @@ final class GameHowToView extends FrameLayout {
         addView(body, a.at(-1, BODY_H, 0, BODY_Y));
         more = cue("▼"); less = cue("▲");
         addView(more, a.at(68, 52, 1134, BODY_Y + BODY_H - 60)); addView(less, a.at(68, 52, 1134, BODY_Y + 8));   // between the two columns, over no words
-        body.setOnScrollChangeListener((v, x, y, ox, oy) -> cues());
-        body.getViewTreeObserver().addOnGlobalLayoutListener(this::cues);
         cues();
     }
+
+    // the window's own list of listeners: whoever is put into it stays there, with this whole panel, until the page ends (R-1330). Not View's own scroll listener: Android 6 (R-1260)
+    private final android.view.ViewTreeObserver.OnScrollChangedListener scrolled = this::cues;
+    private final android.view.ViewTreeObserver.OnGlobalLayoutListener laid = this::cues;
+    @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); getViewTreeObserver().addOnScrollChangedListener(scrolled); getViewTreeObserver().addOnGlobalLayoutListener(laid); }
+    @Override protected void onDetachedFromWindow() { getViewTreeObserver().removeOnScrollChangedListener(scrolled); getViewTreeObserver().removeOnGlobalLayoutListener(laid); super.onDetachedFromWindow(); }
 
     // ---------------------------------------------------------------- what the host calls
 

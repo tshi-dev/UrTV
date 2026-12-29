@@ -17,7 +17,7 @@ snap = (HOME / "HomeSnapshot.java").read_text(encoding="utf-8")
 main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
 card = (HOME / "HomeCard.java").read_text(encoding="utf-8")
 check("the key is the look, light or dark, the screen size and the language: any change and the picture is not used",
-      'GlassSource.lookName(c) + "|" + (GlassSource.light(c) ? "l" : "d") + "|" + w + "x" + h + "|" + S.lang()' in snap and "madeKey.equals(nowKey)" in snap)
+      'GlassSource.lookName(c) + "|" + (GlassSource.light(c) ? "l" : "d") + "|" + w + "x" + h + "|" + S.made()' in snap and "madeKey.equals(nowKey)" in snap)
 check("stale guard: older than 24 h (or from the future) is not drawn, the skeleton is", "MAX_AGE_MS = 24L * 60 * 60 * 1000" in snap and "now - madeAt <= MAX_AGE_MS" in snap and "now - madeAt >= 0" in snap)
 check("half size, WebP, at most 300 KB (the quality steps down; too heavy at the lowest means nothing is kept)",
       "SCALE = 0.5f" in snap and "CompressFormat.WEBP" in snap and "MAX_BYTES = 300 * 1024" in snap and "best.length > MAX_BYTES) {" in snap)
@@ -27,7 +27,7 @@ check("hotfix 4.3: a cold start draws the picture when there is a good one; with
       "HomeSnapshot.skeleton(" not in main and "root.setBackgroundColor(GlassSource.look(this).base)" in main and "root.setBackgroundColor(Color.BLACK)" not in main and "if (b == null || SystemClock.elapsedRealtime() - asked > SNAP_LATE_MS) {" in main)
 check("hotfix 4.3: drawn at once at a cold start only; coming back from another app (the Activity only stopped) shows NO overlay: its live views are still there", "showSnapshot();   // a cold start" in main and main.count("showSnapshot();") == 1 and "protected void onRestart()" in main)
 check("a new picture when the home goes to the background (not while the stand-in is in front, never the guests' home) and every ten minutes while it is idle in front",
-      "if (guests == null && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), null);" in main and "IDLE_MS = 10 * 60 * 1000" in snap and "handler.postDelayed(snapTick, HomeSnapshot.IDLE_MS)" in main)
+      "if (guests == null && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), lookId(), null);" in main and "IDLE_MS = 10 * 60 * 1000" in snap and "handler.postDelayed(snapTick, HomeSnapshot.IDLE_MS)" in main)
 check("it stays until the live views have painted (no page loading, at least 400 ms), at most 2.5 s, then a 220 ms fade; never a gap in between",
       "!(homeCard != null && homeCard.loading())" in main and "MIN_MS = 400" in snap and "LIVE_WAIT_MS = 2500" in snap and "FADE_MS = 220" in snap and "animate().alpha(0f).setDuration(HomeSnapshot.FADE_MS)" in main
       and "loading = true;" in card and "loading = false;" in card.split("public void onPageFinished")[1][:80])

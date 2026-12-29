@@ -87,6 +87,7 @@ public class ScreenDream extends DreamService {
         setFullscreen(true);
         setScreenBright(true);
         attached = true;
+        if (getWindow() != null) AsleepVeil.window((android.view.ViewGroup) getWindow().getDecorView(), true);   // «البيت نايم»: a step darker, from the first frame
         started = false;
         shownAt = android.os.SystemClock.elapsedRealtime(); dreamKeyed = false; ownEnd = false;   // 4.4 #42 (R-473): how this dream ends (OverlayNeed)
         if (getWindow() != null) getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF040E09));   // the page's ground while the launcher answers
@@ -192,7 +193,7 @@ public class ScreenDream extends DreamService {
         @Override public void run() {
             // not while a reminder's card is up (it would come back with the next start's first frame)
             if (!attached || ++snapTries > SaverSnapshot.TRIES) return;
-            if (web != null && !net.covered() && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(ScreenDream.this, getWindow(), shownUrl, web, ok -> {
+            if (web != null && !net.covered() && !NowPlayingBridge.reminderCard() && !Asleep.on(ScreenDream.this) && SaverSnapshot.capture(ScreenDream.this, getWindow(), shownUrl, web, ok -> {
                 if (ok || !attached) return;
                 snapHandler.removeCallbacks(this);
                 snapHandler.postDelayed(this, SaverSnapshot.AGAIN_MS);   // nothing was saved: again, TRIES at most
@@ -210,7 +211,7 @@ public class ScreenDream extends DreamService {
         if (getWindow() != null) getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF040E09));   // the page's ground, under the view until it has painted
         SaverStart.begin(new SaverStart.Host() {
             @Override public Context context() { return ScreenDream.this; }
-            @Override public void setContent(android.view.View v) { setContentView(v); net.contentSet(); }
+            @Override public void setContent(android.view.View v) { setContentView(v); AsleepVeil.changed(); net.contentSet(); }
             @Override public void noPage(Throwable why) { gate.created(token); net.noPage(why); }
             @Override public WebView createPage() {
                 shownUrl = new Prefs(ScreenDream.this).screenUrl(ScreenDream.this, false);
@@ -248,6 +249,7 @@ public class ScreenDream extends DreamService {
         if (entered) Showing.leave();
         entered = false;
         attached = false;
+        if (getWindow() != null) AsleepVeil.window((android.view.ViewGroup) getWindow().getDecorView(), false);
         net.stop();
         snapHandler.removeCallbacks(holdWait);
         gate.cancel();

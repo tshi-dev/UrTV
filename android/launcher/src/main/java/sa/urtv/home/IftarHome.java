@@ -64,6 +64,13 @@ final class IftarHome {
     void pause() { resumed = false; handler.removeCallbacks(look); handler.removeCallbacks(second); }
     void destroy() { pause(); if (screen != null) screen.close(); screen = null; }
 
+    /** its time is there and nobody closed it this evening: it is up, or comes at the first quiet moment (what would open by itself meanwhile waits: StartHome) */
+    boolean due() {
+        if (screen != null) return true;
+        int p = now(System.currentTimeMillis());
+        return p != IftarPlan.OFF && !IftarPlan.key(day.date, p == IftarPlan.SUHOOR).equals(IftarClosed.get(a));
+    }
+
     /** Home was pressed: the home itself, for this evening */
     void home() { if (screen != null) close(true); }
 
@@ -112,7 +119,7 @@ final class IftarHome {
         boolean h24 = cfg.clock24(), latin = Digits.latin();
         String[] air = Greeting.now(a, cfg), zone = cfg.cityZone();
         String city = zone == null ? "" : S.tv(zone[0]);
-        screen.top(IftarText.date(day.day, day.year, latin), air == null ? city : city + S.sep() + air[0]);
+        screen.top(IftarText.date(day.day, day.year, latin), air == null ? city : GreetingText.isolate(city) + S.sep() + air[0]);
         screen.show(p, IftarText.label(p), IftarText.line(p, day.fajrClock, day.maghribClock, h24, latin),
                 IftarText.boxes(p, p == IftarPlan.SUHOOR ? day.fajrClock : day.nextFajrClock, day.maghribClock, day.ishaClock, IftarPlan.taraweeh(cfg.fragment), day.day, IftarPlan.lastEvening(day.tomorrowsMonth), khatma(), h24, latin));
     }

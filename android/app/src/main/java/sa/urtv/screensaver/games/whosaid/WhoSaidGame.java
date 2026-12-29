@@ -25,12 +25,12 @@ public final class WhoSaidGame {
 
     public static final class Item {
         public final String id, words, who, about; public final int kind, ask; public final List<String> wrong;
-        Item(String id, int kind, int ask, String words, String who, List<String> wrong, String about) { this.id = id; this.kind = kind; this.ask = ask; this.words = words; this.who = who; this.wrong = wrong; this.about = about; }
+        public Item(String id, int kind, int ask, String words, String who, List<String> wrong, String about) { this.id = id; this.kind = kind; this.ask = ask; this.words = words; this.who = who; this.wrong = wrong; this.about = about; }
     }
     /** an item and its four names in the order they are shown */
     public static final class Question {
         public final Item item; public final List<String> options; public final int right;
-        Question(Item item, List<String> options, int right) { this.item = item; this.options = options; this.right = right; }
+        public Question(Item item, List<String> options, int right) { this.item = item; this.options = options; this.right = right; }
     }
 
     private static String text(Object o, int max) {

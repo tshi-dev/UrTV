@@ -23,6 +23,9 @@ CHOICES = {
     "الخلفية": ("HOME_BGS", "HOME_BG_NAMES", "homeBg"),
     "الساعة": ("HOME_CLOCKS", "HOME_CLOCK_NAMES", "homeClock"),
     "شكل التطبيقات": ("HOME_APPS", "HOME_APPS_NAMES", "appsStyle"),
+    "مكان جلوسك": ("SITS", "SIT_NAMES", "sit"),
+    "ألوان الأيقونات": ("ICON_LOOKS", "ICON_LOOK_NAMES", None),
+    "زجاج البطاقات": ("CARD_GLASS", "CARD_GLASS_NAMES", "cardGlass"),
     "حجم الشريط الزجاجي": ("GLASS_SIZES", None, "glassSize"),
     "صفوف الشريط الزجاجي": ("GLASS_ROWS", "GLASS_ROWS_NAMES", "glassRows"),
     "حزم الآفاق": ("SCENE_PACKS", None, None),
@@ -51,9 +54,9 @@ CHOICES = {
 # the phone page's «set» keys (phone/Schema.java) and the row each one changes; None: not a row of the settings (a one-off action)
 PHONE = {"city": "المدينة", "home_cards": "البطاقة الأولى", "adhan_on": "الأذان", "adhan_short": "الأذان", "adhan_stopkey": "الأذان", "adhan_voice": "الأذان",
          "adhan_fajr_voice": "الأذان", "adhan_volume": "الأذان", "adhan_prayers": "الأذان لكل صلاة", "sleep_minutes": None, "saver_idle": "بدء شاشة التوقف بعد", "lang": "اللغة",
-         "fav_bar": "تطبيقات في الشريط"}
+         "fav_bar": "تطبيقات في الشريط", "card_glass": "زجاج البطاقات"}
 # the control centre's blocks (ControlShape.BIG and SMALL) that open a setting's row; the others are actions or screens of their own
-CONTROL = {"games": None, "matches": None, "saver": None, "settings": None, "net": None, "sound": None, "bluetooth": None, "sleep": None, "speed": None, "city": "المدينة", "tv": None, "guests": "وضع الضيوف", "off": None,
+CONTROL = {"games": None, "matches": None, "saver": None, "settings": None, "net": None, "sound": None, "bluetooth": None, "sleep": None, "speed": None, "city": "المدينة", "tv": None, "guests": "وضع الضيوف", "asleep": "البيت نايم", "off": None,
            "adhan": None, "mirror": None, "restart": None, "apps": None}
 YES, NO = "مفعّل", "متوقف"
 # a row's command where docs/SETTINGS.md names its place another way: an example each (the subcommand must be a case of optimize/saver.sh: checked)
@@ -78,11 +81,12 @@ for _id, _title in re.findall(r'b\("([a-z]+)", "([^"]+)"', (ROOT / "android/app/
 # rows that are an action or open a screen of their own, not a value to set (nothing for a command to set)
 ACTIONS = {"أذاني من ملف", "الأدعية والتذكيرات", "صوتياتي", "أضف صوري من الجوال", "احذف صورة", "التطبيقات المخفية", "المظهر على الرئيسية", "جرّب التنبيه", "تخلّص من واجهة المصنع", "رجّع واجهة المصنع", "قبل ما تحذف التطبيق", "تفاصيل التطبيقات", "افتح تلاوة وأذان",
            "مباريات اليوم", "افتح صفحة الأسواق", "معاينة الشاشة", "تحديث تلفزيوني", "إعداد تلفزيوني", "مسح الملفات المؤقتة", "أرسل تقرير", "ادعم UrTV", "أرسل ملاحظة عن النسخة التجريبية", "مركز التحكم", "بحث في الإعدادات",
-           "تعديل المفضلة", "ترتيب المفضلة", "ترتيب كل التطبيقات", "أسماء المصادر", "وضع الضيوف", "تهنئة العيد", "ختمة البيت", "وقت الأطفال كل يوم"}
+           "تعديل المفضلة", "ترتيب المفضلة", "ترتيب كل التطبيقات", "أسماء المصادر", "وضع الضيوف", "تهنئة العيد", "ختمة البيت", "وقت الأطفال كل يوم", "دور مين؟"}
 # rows the code gives no command (no saver.sh case, no receiver extra): set from the TV only
-TV_ONLY = {"أرقام البيت", "مسلسلات مختارة", "إحصائية الاستخدام", "التحديث التلقائي للصفحة"}
+TV_ONLY = {"أرقام البيت", "أول ما يشتغل التلفزيون", "مسلسلات مختارة", "إحصائية الاستخدام", "التحديث التلقائي للصفحة"}
 # what a row's choices cannot say by themselves
-NOTES = {"شكل كنبة": "تشغيله يضبط مرة وحدة: التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، شكل التطبيقات أيقونات، ويحفظ اختياراتك؛ وإيقافه يرجّعها كما كانت. وتغيير أي واحد منها وهو مفعّل يبقيه مفعّلًا ويقول «مخصّص»"}
+NOTES = {"زجاج البطاقات": "قبل الاختيار: المباريات شفاف، وباقي الأشكال مثل ما هي",
+         "شكل كنبة": "تشغيله يضبط مرة وحدة: التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، شكل التطبيقات أيقونات، ويحفظ اختياراتك؛ وإيقافه يرجّعها كما كانت. وتغيير أي واحد منها وهو مفعّل يبقيه مفعّلًا ويقول «مخصّص»"}
 
 
 def read(p):

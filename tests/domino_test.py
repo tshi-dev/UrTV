@@ -60,7 +60,7 @@ arrow = table_keys[table_keys.index("if (c == DominoTable.FOCUS) {"):table_keys.
 check("an arrow key is light: at the table it never calls redraw(), and when only the focus moved it restyles the two tiles (or lays the two ends again) and returns",
       "redraw()" not in table_keys and "handTiles.get(focus).style(PLAIN); handTiles.get(tb.focus()).style(FOCUSED);" in arrow and arrow.rstrip().endswith("return;\n        }")
       and not re.search(r"\b(bar|hand|row|keys|changed|group)\(", arrow) and "addView" not in arrow)
-check("a restyled tile redraws only when its style really changed", "void style(int s) { if (s != style) { style = s; invalidate(); } }" in ac)
+check("a restyled tile redraws only when its style really changed", "void style(int s) { if (s != style) { style = s; lift(); invalidate(); } }" in ac)
 check("the table is built once; a move replaces only the groups that changed (the people with their counts on any change, the hand when the change says HAND)",
       "if (c != DominoTable.NOTHING) bar();" in ac and "if ((c & DominoTable.HAND) != 0) hand();" in ac and "removeAllViews" not in ac)
 check("the played tile slides for 250 ms while the chain leaves that place empty, and the table glides in the same time when it needs smaller tiles; both through the scene, so they stop with it; a computer waits 350 ms first (600 ms in all); OK skips",
@@ -75,10 +75,10 @@ check("a hand never stays on the screen behind the pause card or when the app le
       "protected void onPause() { if (tb != null && screen == Screen.PLAY) tb.hide(); super.onPause(); }" in ac and "if (tb != null && screen == Screen.PLAY) tb.hide(); }" in ac.split("onPauseChanged")[1][:300]
       and "if (st == DominoTable.State.HANDOVER) {" in ac and "new TileView" not in ac.split("if (st == DominoTable.State.HANDOVER) {")[1].split("return;")[0])
 check("Back at the table opens the pause card (or leaves the choice of the end); the screen draws no rule of its own: every move goes through DominoTable",
-      "if (tb.back()) { chain.sync(); keys(); } else openPause();" in ac and not re.search(r"\.play\(\w+, |\.draw\(\w+\)|\.pass\(", ac.replace("play(QuizSound", "")))
-check("the three tables on the screen are the ones the snake was tested on: 1728 x 440 at 132 (the remote), 440 at 140 (phones), 560 at 160 (phones, the simple look)", "TABLE_H = 440" in ac and "UNIT = 132" in ac and "PHONE_H = 440" in ac and "PHONE_UNIT = 140" in ac and "SIMPLE_H = 560" in ac and "SIMPLE_UNIT = 160" in ac and "Snake.lay(list, anchor, px(1728), px(high), px(most))" in ac
-      and "{{440, 140, 56}, {560, 160, 68}}" in (ROOT / "tests/DominoTest.java").read_text(encoding="utf-8")
-      and "H = 440" in (ROOT / "tests/DominoTest.java").read_text(encoding="utf-8"))
+      "if (tb.back()) { chain.invalidate(); row(); } else openPause();" in ac and not re.search(r"\.play\(\w+, |\.draw\(\w+\)|\.pass\(", ac.replace("play(QuizSound", "")))
+check("the two tables on the screen are the ones the snake was tested on: 1728 x 460 at 132 (the remote), 600 at 160 (phones)", "TABLE_H = 460" in ac and "UNIT = 132" in ac and "PHONE_H = 600" in ac and "PHONE_UNIT = 160" in ac and "Snake.open(g.chain(), g.anchor(), px(1728), px(high), px(most))" in ac
+      and "{{600, 160, 72}}" in (ROOT / "tests/DominoTest.java").read_text(encoding="utf-8")
+      and "H = 460" in (ROOT / "tests/DominoTest.java").read_text(encoding="utf-8"))
 check("every number through the person's digits (num), every word through S.t; nothing kept about the players", not re.search(r'String\.valueOf|Integer\.toString|"\s*\+\s*g\.count|getSharedPreferences|FileOutputStream', ac) and "countWord(tb.game.count(i))" in ac and 'S.t("%s أحجار", num(n))' in ac)
 check("no «·» or «•» on the screen", not re.search("[·•]", ac))
 sys.exit(1 if failed else 0)

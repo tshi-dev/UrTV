@@ -188,6 +188,23 @@ public class Word5Activity extends GameActivity {
     /** the character a key shows and types on the tile: the letter, or one of ة ى ء as typed */
     private static String shownOf(int k) { return k < Word5Keys.LETTERS ? String.valueOf(Word5Text.ALPHABET.charAt(k)) : String.valueOf(EXTRA.charAt(k - Word5Keys.TAA)); }
 
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    @Override protected int[][] howtoRemote() { return new int[][] {{3000}, {600, 500, 500, 500, 500, 500, 700, 1000}, {2400, 900, 2400}}; }
+    private void showWord(String word, int n) { for (int i = 0; i < n; i++) { char c = word.charAt(i); int k = Word5Text.ALPHABET.indexOf(c); game.type(letterOf(k < 0 ? Word5Keys.TAA : k), c); } }
+    private static int keyOf(char c) { int k = Word5Text.ALPHABET.indexOf(c); return k < 0 ? Word5Keys.TAA : k; }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        Word5Game g = game; Word5Words.Answer a = answer; Screen on = screen; int k = keys.key(), se = sel, b = s.beat; String m = message, mo = more; boolean sh = shake, ph = s.way.equals(HowToScript.PHONES);
+        View[] f = faces, kv = keyView; java.util.List<View>[] rv = rowViews; TextView lv = lineView; View hr = hintsRow; float[] z = {tile, gridW, keyX, keyW};
+        try {
+            answer = new Word5Words.Answer(HowToShow.HIDDEN.replace('ة', 'ه'), HowToShow.HIDDEN, "car", 1, true); game = new Word5Game(words, answer.word, Word5Game.TRIES[0]); screen = Screen.PLAY; message = ""; more = null; shake = false; sel = 0; keys.set(0);
+            int typed = s.step == 1 ? Math.min(5, b) : 0; if (s.step == 1 && typed > 0) keys.set(b >= 6 ? Word5Keys.ENTER : keyOf(HowToShow.TRY.charAt(typed - 1)));
+            if (s.step == 1) { showWord(HowToShow.TRY, typed); if (b == 7) { game.enter(); keys.set(0); } }
+            if (s.step == 2) { showWord(HowToShow.TRY, 5); game.enter(); if (b > 0) { showWord(HowToShow.HIDDEN, 5); keys.set(Word5Keys.ENTER); } if (b == 2) { game.enter(); screen = Screen.END; } }
+            if (!ph) v.remote(s.step == 1 && b > 0 && b < 7 || s.step == 2 && b == 1 ? HowToScene.OK : HowToScene.NONE); draw();
+        } finally { game = g; answer = a; screen = on; keys.set(k); sel = se; message = m; more = mo; shake = sh; faces = f; keyView = kv; rowViews = rv; lineView = lv; hintsRow = hr; tile = z[0]; gridW = z[1]; keyX = z[2]; keyW = z[3]; }
+    }
+
     // ---------------------------------------------------------------- the screens
 
     /** x of column `i` of an Arabic row (column 0 at the right in both languages), from the start edge of a block `width` wide */
@@ -239,9 +256,9 @@ public class Word5Activity extends GameActivity {
         int[] cs = r < game.row() ? game.colours(r) : null;
         boolean current = r == game.row() && !end;
         for (int i = 0; i < 5; i++) {
-            boolean filled = i < shown.length(); int fill = cs != null ? fill(cs[i]) : filled ? GameLook.CARD : GameLook.soft(GameLook.WORD, current ? 0x73 : 0x40);
+            boolean filled = i < shown.length(); int fill = cs != null ? fill(cs[i]) : filled ? GameLook.CARD : current && i == shown.length() ? GameLook.STONE : GameLook.soft(GameLook.WHITE, current ? 0x66 : 0x30);   // an empty tile is light: the page is not a dark wall, and a letter that is not in the word stays the only dark one
             final FrameLayout t = cell(fill, current && i == shown.length(), 26);
-            if (filled) t.addView(glyph(String.valueOf(shown.charAt(i)), tile * .56f, cs == null ? GameLook.WORD : ink(cs[i])), new FrameLayout.LayoutParams(-1, -1));
+            if (filled) t.addView(glyph(String.valueOf(shown.charAt(i)), tile * .66f, cs == null ? GameLook.WORD : ink(cs[i])), new FrameLayout.LayoutParams(-1, -1));
             root.addView(t, at(tile, tile, 96 + col(i, tile, gridW, 5), 96 + r * tile));
             rowViews[r].add(t);
             if (current && shake && animate) t.animate().translationX(px(16)).setDuration(60).withEndAction(() -> t.animate().translationX(-px(16)).setDuration(90).withEndAction(() -> t.animate().translationX(0).setDuration(60)));

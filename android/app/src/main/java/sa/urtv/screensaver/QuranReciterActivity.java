@@ -41,7 +41,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     private Runnable waiting; private int need;   // what starts when enough clips have come
     private int seen; private long triedAt; private boolean renewing, wantNew;   // `wantNew`: «نزّل الجديدة» was pressed; until the new hundred has taken the place of the old one, going on is asking for it again
     private boolean asksNew() { return store.pack.finished() || wantNew && store.pack.complete(); }
-    private Wave wave; private TimeBar bar; private String sent = ""; private int answers = -1; private VerseGate.State drawnState; private boolean drawnAdhan, cut;
+    private Wave wave; private TimeBar bar; private String sent = ""; private int answers = -1; private VerseGate.State drawnState; private boolean drawnAdhan, drawnAsleep, cut;
 
     @Override protected String id() { return "reciter"; }
     @Override protected boolean inPlay() { return screen == Screen.LISTEN || screen == Screen.ANSWER; }
@@ -152,7 +152,7 @@ public class QuranReciterActivity extends ChoiceActivity {
 
     // ---------------------------------------------------------------- a question
 
-    private String reciter(String id) { return store.reciters.get(id).name(en); }
+    private String reciter(String id) { return showHeard >= 0 ? id : store.reciters.get(id).name(en); }
     private void ask(ReciterGame.Question again) {
         if (again == null) {
             ReciterClips.Clip c = store.pack.take(easy(), Collections.<String>emptyList(), lastReciter);
@@ -242,7 +242,7 @@ public class QuranReciterActivity extends ChoiceActivity {
                 if (voice.broken()) { bad(); return; }
                 if (voice.state() == VerseGate.State.OVER) { over(now); return; }
                 if (voice.state() != drawnState) cut = drawnState == VerseGate.State.PLAYING && voice.state() == VerseGate.State.WAIT;
-                if (voice.state() != drawnState || voice.adhan() != drawnAdhan) redraw(); else if (wave != null) wave.at(voice.progress());
+                if (voice.state() != drawnState || voice.adhan() != drawnAdhan || voice.asleep() != drawnAsleep) redraw(); else if (wave != null) wave.at(voice.progress());
             } else if (voice.busy()) heardAt += 100;   // an adhan while they think: their time stands still
             else if (askMs > 0) {
                 long left = Math.max(0, askMs - (now - heardAt)); if (bar != null) bar.set(left);
@@ -273,6 +273,14 @@ public class QuranReciterActivity extends ChoiceActivity {
 
     @Override protected int dark() { return DARK; }
     private String round1() { return S.t("المقطع %s من %s", num(number()), num(total)); }
+    // the moving «طريقة اللعب»: a verse is heard for show (no sound, no word of it on the screen), then the four names of HowToShow
+    private float showHeard = -1; private long showFrom;
+    @Override protected Runnable keepScreen() { final Screen on = screen; final ReciterGame.Question was = q; final long ms = askMs, at = heardAt; final boolean h = heard, r = repeated, rp = replay, c = cut; final VerseGate.State d = drawnState; final boolean da = drawnAdhan; return () -> { screen = on; q = was; askMs = ms; heardAt = at; heard = h; repeated = r; replay = rp; cut = c; showHeard = -1; drawnState = d; drawnAdhan = da; }; }
+    @Override protected void showScreen(int what, int nth, HowToScript s) {
+        HowToShow.Ask a = HowToShow.question(id(), nth == 1, S::tv); java.util.List<String> o = java.util.Arrays.asList(a.opts()); q = new ReciterGame.Question(new sa.urtv.screensaver.games.reciter.ReciterClips.Clip(o.get(a.right), true, 112, 1, 0, 1, 1, 0, 1, 1), o);
+        screen = what == 0 ? Screen.LISTEN : what == 1 ? Screen.ANSWER : Screen.END; showFrom = s.before(true); heard = s.step > 0; repeated = true; replay = cut = false; askMs = 20_000; heardAt = System.currentTimeMillis() - s.before(false); showHeard = heard ? 1 : showFrom / 4000f;
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) { if (s.step == 0 && wave != null) wave.at(Math.min(1, (showFrom + ms) / 4000f)); else if (s.step == 1 && bar != null) bar.set(Math.max(0, 20_000 - s.before(false) - ms)); }
     private void badge() {
         if (turns != null && turns.draw()) return;
         badge(round1());
@@ -281,12 +289,13 @@ public class QuranReciterActivity extends ChoiceActivity {
     private String now() {
         boolean wait = voice.state() == VerseGate.State.WAIT;
         if (!heard && voice.needsOk()) return S.t("الصوت عند تطبيق ثاني. اضغط اختيار ونعيدها");
+        if (!heard && voice.asleep()) return S.t("البيت نايم، ونسمّعكم الآية إذا صحي");
         if (!heard && voice.adhan()) return S.t("الأذان الحين، ونعيد الآية بعده");
         if (!heard && wait && cut) return S.t("نعيد الآية بعد شوي");
         if (turns != null) return turns.locked() ? S.t("الجواب بعد ما تخلص الآية") : turns.marked >= 0 ? S.t("اضغط اختيار مرة ثانية للتأكيد") : heard ? alone() ? S.t("من القارئ؟") : S.t("تشاوروا واختاروا") : S.t("استمعوا للآية");
         return heard ? S.t("جاوب %s من %s", num(game.answers()), num(game.players)) : S.t("استمعوا للآية، واختاروا من جوالاتكم");
     }
-    private void waveAt(float w, float h, float x, float y) { wave = new Wave(this); wave.at(heard ? 1 : voice.progress()); root.addView(wave, scene.box(w, h, x, y)); }
+    private void waveAt(float w, float h, float x, float y) { wave = new Wave(this); wave.at(showHeard >= 0 ? showHeard : heard ? 1 : voice.progress()); root.addView(wave, scene.box(w, h, x, y)); }
     private void timeAt(float x, float y) { if (askMs > 0 && heard && !replay) { bar = new TimeBar(640, 20, scene.box(640, 20, x, y), GameLook.soft(GameLook.WHITE, 0x33), askMs); bar.set(Math.max(0, askMs - (System.currentTimeMillis() - heardAt))); } }
 
     @Override protected void draw() {
@@ -305,7 +314,7 @@ public class QuranReciterActivity extends ChoiceActivity {
             case ANSWER: if (turns != null) turnsAnswer(); else phonesAnswer(); break;
             default: endScreen();
         }
-        drawnState = voice.state(); drawnAdhan = voice.adhan();
+        drawnState = voice.state(); drawnAdhan = voice.adhan(); drawnAsleep = voice.asleep();
     }
     private void turnsAsk() {
         gameGround(); String[] o = new String[q.options.size()]; for (int i = 0; i < o.length; i++) o[i] = reciter(q.options.get(i));

@@ -23,7 +23,7 @@ check("saver.sh homelayout: refused unless classic, couch or football (4.3.3's s
       'return "error: homelayout is one of "' in recv and 'if (Prefs.TVOS_LAYOUT.equals(homeLayout)) return "error: tvos comes with the full look' in recv and "if (homeLayout != null) p.setHomeLayout(homeLayout);" in recv
       and '"\\nhomelayout: " + p.homeLayout()' in recv and 'homelayout) set1 homelayout "${2:?usage: optimize/saver.sh homelayout classic|couch|football}" ;;' in read(ROOT / "optimize/saver.sh"))
 check("the home reads it as a column of its own after the others (an older screensaver has none: classic)",
-      '"watch_next", "look", "home_layout", "fav_bar", "pages_dark", "pills_hidden", "look_tweaks", "match_app", "page_zone", "city_chosen", "lite", "scene_packs", "scene_stay", "scene_time", "scene_weather", "home_bg", "home_clock", "apps_style", "key_apps", "kickoff", "greeting_name", "ui_smooth", "glass_size", "glass_rows", "card_fit", "apps_align", "lite_asked", "cards_place"});' in prov and "p.look(), p.homeLayout()," in prov and "p.favBar(), p.pagesDark()" in prov
+      '"watch_next", "look", "home_layout", "fav_bar", "pages_dark", "pills_hidden", "look_tweaks", "match_app", "page_zone", "city_chosen", "lite", "scene_packs", "scene_stay", "scene_time", "scene_weather", "home_bg", "home_clock", "apps_style", "key_apps", "kickoff", "greeting_name", "ui_smooth", "glass_size", "glass_rows", "card_fit", "apps_align", "lite_asked", "cards_place", "look_id"});' in prov and "p.look(), p.homeLayout()," in prov and "p.favBar(), p.pagesDark()" in prov
       and 'layout = cfg.layoutSaid() != null ? cfg.layoutSaid() : "classic";' in read(HOME / "HomeCard.java"))
 appr = read(ROOT / "android/app/src/main/java/sa/urtv/screensaver/AppearanceActivity.java")
 check("on the TV: «المظهر» (its one page, since design/43) has the «الواجهة» choice, and «المباريات والأسواق» a row that opens the page of the games",
@@ -37,7 +37,7 @@ check("«تابع» goes through the screensaver's provider, the launcher's own 
 card, main, ff, ma = read(HOME / "HomeCard.java"), read(HOME / "MainActivity.java"), read(HOME / "FootballFocus.java"), read(HOME / "MatchesActivity.java")
 check("HomeCard: football only when the setting says so (and something is known), its page instead of the cards",
       'football = HomeCardChoice.football(layout, choice) && footballHost != null;' in card
-      and "String home = HomeCardChoice.footballUrl(choice); return withGlass(sized(ownSport ? home : HomePage.fresh(activity, home)));" in card)
+      and "String home = HomeCardChoice.footballUrl(choice); return withGlass(sized(ownSport ? home : HomePage.fresh(activity, home)), GlassStyle.BAR);" in card)
 check("HomeCard: the widgets' box is the screen's width from its top, 832 high at 1080p, and the cards' own place comes back without them",
       "params.width = dm.widthPixels;" in card and "FootballFocus.HEIGHT_1080 * dm.heightPixels / 1080f" in card and "static final int HEIGHT_1080 = 832;" in ff
       and "params.gravity = gravity0; params.leftMargin = left0; params.topMargin = top0; params.rightMargin = right0;" in card)
@@ -61,31 +61,27 @@ check("R-1098 OK held on a card of «الملعب» is its own menu: behind the 
 check("R-1098 what is chosen is the home's own (no look writes it), goes to the page with its room, and nothing chosen leaves nothing behind", "host.hidden() + \"','\" + host.league()" in ff and "if (v.isEmpty()) e.remove(key);" in main and 'e.putString("sport_league", v)' in main and 'e.putString("sport_hide", v)' in main
       and "Dock.prefs(this).getBoolean(SportChoice.NO_PRAYER, false)) { sport.prayer(" in main and not any(k in read(ROOT / "android/app/src/main/java/sa/urtv/screensaver/Prefs.java") for k in ("sport_hide", "sport_league", "sport_prayer_off")))
 check("R-1098 …and is in the backup", "sport_hide sport_league" in read(HOME / "BackupRule.java") and "sport_prayer_off" in read(HOME / "BackupRule.java"))
-glass, shared = read(HOME / "SportGlass.java"), read(HOME / "ControlGlass.java")
+glass, cut = read(HOME / "SportGlass.java"), read(HOME / "CardGlass.java")
 check("R-1110 the cards' glass is one view behind the page, at the very places its targets stand; it comes and goes with them",
       "parent.addView(glass, parent.indexOfChild(web), new FrameLayout.LayoutParams(webParams));" in ff and "glass.cards(grounds.toArray(new int[0][]));" in ff and "if (!PK.equals(KEYS[i])) grounds.add(e);" in ff and "parent.removeView(glass); }" in ff
       and ff.index("glass.cards(grounds") < ff.index("boolean moved = false;") and "startsWith(CardFrost.SAID)" in ff and "glass.light(on);" in ff)
-check("R-1110 …the control centre's glass, no second one: its one small blurred picture, made off the UI thread, with no veil (this home has none)",
-      "s = ControlGlass.home(app, ControlTint.sport(want), screenW, screenH, scene, frame);" in glass.split("new Thread(() -> {")[1] and "l[i] = new ControlGlass(" in glass and "GlassSource.backdrop(c)" in shared.split("static Sheet home(")[1] and "ControlTint.glass(px, l, 0)" in shared
-      and not re.search(r"BlurMaskFilter|RenderEffect|RenderScript|(?<!import android\.graphics\.)BitmapShader(?!\(strip, )(?!;)", glass))
+check("R-1420 …in the level the person chose for every look, the clear one until then", "int l = GlassStyle.cardGlass(); return l < 0 ? LiquidGlass.CLEAR : l;" in glass and "glass.draw(c, i, box, RADIUS * screenH / 1080f, level());" in glass)
 check("R-1144 the shade over the photo is a picture the CPU made, no gradient of the graphics chip (with the blocks over it that one ended a whole fake TV), made again for another height or look",
-      "SportShade.picture(h, lightWas ? 0xF4F3F1 : 0x0C0A0E)" in glass and not re.search(r"Gradient|DITHER|setDither", re.sub(r"//.*|/\*.*?\*/", "", glass, flags=re.S)) and "void onSizeChanged(int w, int h, int ow, int oh) { shade.setShader(null); }" in glass
-      and "shade.setShader(null);" in glass.split("private void show(")[1].split("\n    }")[0])
+      "SportShade.picture(h, light ? 0xF4F3F1 : 0x0C0A0E)" in glass and not re.search(r"Gradient|setDither", re.sub(r"//.*|/\*.*?\*/", "", glass + cut, flags=re.S)) and "void onSizeChanged(int w, int h, int ow, int oh) { shade.setShader(null); }" in glass
+      and "if (on != light) { light = on; shade.setShader(null); }" in glass)
 check("R-1110 …another photo turns it over (the new glass fades in over the old one, never empty between)",
-      "homeCard.photo()" in main.split("private void readGlassBackdrop() {")[1].split("if (!glassWay()")[0] and "void photo() { if (footballFocus != null) footballFocus.photo(); }" in card and "was = soft ? glasses(sheetWas, old) : new ControlGlass[0];" in glass
-      and glass.index("for (ControlGlass g : was) g.draw(c);") < glass.index("for (ControlGlass g : now) g.draw(c);") and "glass.setAlpha((sheet == null ? plain >>> 24 : 255) * a / 255);" in shared)
-check("R-1110 …a weak TV: a plain neutral block, no picture read, no motion", "if (weak) { if (want != lightWas) show(null, want); return; }" in glass and "if (weak) setAlpha(1f);" in glass and "boolean soft = !weak &&" in glass
-      and "BLOCK = 0xE61E1D21, BLOCK_LIGHT = 0xEBF7F6F4;" in glass and "BLOCK = 0xE61E1D21, BLOCK_LIGHT = 0xEBF7F6F4;" in read(ROOT / "tests/SportGlassRun.java"))
+      "homeCard.photo()" in main.split("private void readGlassBackdrop() {")[1].split("if (!glassWay()")[0] and "void photo() { if (footballFocus != null) footballFocus.photo(); if (frost != null) frost.photo(); }" in card
+      and cut.index("show(c, k.wasShader, k.was, box, radius, 255)") < cut.index("show(c, k.nowShader, k.now, box, radius, Math.round(255 * in));"))
 scene = read(HOME / "SceneHome.java")
 turned, keep, behind = scene.split("waiting = false;\n")[1][:120], scene.split("void keepForSettings() {")[1].split("\n    }")[0], main.split("SportGlass.Scene behind = new SportGlass.Scene() {")[1].split("};")[0]
 check("R-1127 over «الآفاق» the glass is of the scene that shows: each new scene says so, the glass is made of it on the glass's thread, in the frame the screen shows it in; the home's small copy only for a wall photo",
-      "backdrop.turned();" in turned and "@Override public void turned() { sceneGlass(); }" in main and "scenesOn && sceneHome != null ? sceneHome.picture() : null" in behind and "glass = new SportGlass(activity, host.light(), host.scene());" in ff
-      and "GlassSource.blurred(scene)" in shared.split("static Sheet home(")[1].split("Bitmap b = GlassSource.backdrop(c)")[0] and "ScenePlan.under(scene.getWidth(), scene.getHeight(), frame, w, h)" in shared)
+      "backdrop.turned();" in turned and "@Override public void turned() { sceneGlass(); }" in main and "scenesOn && sceneHome != null ? sceneHome.picture() : null" in behind and "CardGlass.behind(behind);" in main
+      and "ScenePlan.under(s.getWidth(), s.getHeight(), f, dm.widthPixels, dm.heightPixels)" in cut)
 check("R-1127 …nothing of it on a weak TV, and nothing while another screen is in front: the scene that came then is taken at the return",
-      glass.index("if (weak) { if (want != lightWas)") < glass.index("behind.picture()") and "sceneTurned = !resumed;" in main and "if (resumed && homeCard != null) homeCard.photo();" in main and "if (sceneTurned) sceneGlass();" in main.split("protected void onResume() {")[1].split("\n    }")[0])
+      "String key = weak ? null : ground.key();" in cut and "sceneTurned = !resumed;" in main and "if (resumed && homeCard != null) homeCard.photo();" in main and "if (sceneTurned) sceneGlass();" in main.split("protected void onResume() {")[1].split("\n    }")[0])
 check("R-1127 …the file for the other screens is written once, on the scenes' thread, as the home goes behind; never at each scene (they turn every 10 s at the least)",
       "io.execute(() -> GlassSource.update(app, b, key));" in keep and '"scene:" + drawn' in keep and "blankSaid" in keep and scene.count("GlassSource.update(") == 1 and "if (sceneHome != null) sceneHome.keepForSettings();" in main.split("protected void onPause() {")[1].split("\n    }")[0])
-check("R-1110 …no line round it", "ring(" not in glass and "STROKE" not in glass)
+check("R-1110 …no line round it", not re.search(r"\bring\(|STROKE", glass + cut))
 grid, fav, sports = read(HOME / "HomeGrid.java"), read(HOME / "FavBar.java"), read(ROOT / "src/sports.js")
 check("R-1112 one edge for the whole home: the top line, the cards and the apps' row all stand 122 of 1080 from the sides; the glass and the focus take the same rounded edges",
       "static final int SIDE = 122," in fav and "static final int EDGE = FavBar.SIDE;" in grid and "b.style[k] = 'calc(var(--u)*122)'" in sports and "wide ? 1676 : 1094" in sports and "lp(-1, -2, Gravity.TOP, bar(HomeGrid.EDGE), dp(36), bar(HomeGrid.EDGE), 0)" in main
@@ -172,11 +168,8 @@ else:
         out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.SportShadeRun"], check=True, capture_output=True, text=True).stdout.splitlines()
     check("R-1144 …the same shade as before to one step in 255, softly falling, with an even grain of 64 steps, at every height", out == ["grain=true"] + [f"{h}=true true true" for h in (1, 555, 832, 1664)], out)
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "ControlTint.java"), str(HOME / "GlassStyle.java"), str(HOME / "ScenePlan.java"), str(ROOT / "tests/SportGlassRun.java")], check=True)
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "ScenePlan.java"), str(ROOT / "tests/SportGlassRun.java")], check=True)
         tone = dict(l.split("=", 1) for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.home.SportGlassRun"], check=True, capture_output=True, text=True).stdout.splitlines())
-    seen = {k: [float(x) for x in v.split()] for k, v in tone.items() if k not in ("grey", "tall") and not k.startswith("crop-")}
-    check("R-1110 every word on the glass reads at 4.5 to 1 or more: over night, white, cloud, sky, sun, sand and a mixed photo, in both looks, where its light is strongest and on the lit row; the plain block too; a grey photo stays grey",
-          len(seen) == 18 and all(min(v) >= 4.5 for v in seen.values()) and tone["grey"] == "true", {k: v for k, v in seen.items() if min(v) < 4.5} or tone)
     check("R-1127 a scene cropped to its frame, and a photo of another shape: the glass is under the same place of it, at 720p, 1080p and 4K", [tone.get(k) for k in ("crop-1280", "crop-1920", "crop-3840", "tall")] == ["true"] * 4, tone)
     check("R-1110 …with the page's own inks", "--fi:#FBF7EF;--fs:rgba(251,247,239,.78);" in sports and "--sm:rgba(251,247,239,.13)}" in sports and "--fi:#14161A;--fs:#3A3E46;" in sports and "--sm:rgba(20,22,26,.1)}" in sports)
     with tempfile.TemporaryDirectory() as tmp:

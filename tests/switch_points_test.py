@@ -19,7 +19,7 @@ if not shutil.which("javac"):
     print("SKIP switch points: no javac"); sys.exit(1)
 with tempfile.TemporaryDirectory() as tmp:
     c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", tmp, "-sourcepath", str(APP.parents[2]), str(ROOT / "tests/SwitchPointsRun.java"),
-                        *(str(APP / f"{n}.java") for n in ("QuizRoom", "QuizTeams", "GamePhoneRoom", "PhoneRoom", "GamePeople", "DigitsText", "MiniJson"))], capture_output=True, text=True)
+                        *(str(APP / f"{n}.java") for n in ("QuizRoom", "QuizTeams", "GamePhoneRoom", "FirstPress", "PhoneRoom", "GamePeople", "DigitsText", "MiniJson"))], capture_output=True, text=True)
     check("the rules compile on a plain JVM", c.returncode == 0, c.stderr[-900:])
     if c.returncode == 0:
         r = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.SwitchPointsRun", str(ROOT / "assets/games/odd-one.json"), str(ROOT / "assets/games/charades.json")], capture_output=True, text=True)
@@ -53,7 +53,7 @@ check("domino: the card says that the tiles are dealt again, and only then are t
 check("odd-one: the card says that a new word comes, and only then does it", 'voting() ? S.t("بنفس النقاط، وكلمة جديدة")' in odd and "if (seats != null && voting()) { game.again(); deal(); }" in odd)
 check("a phone with a name of the round sits in that name's place, in every game", "protected String[] joinSeats(int min, int max) { phones.room.sit(places(min)); return takeSeats(min, max, null); }" in base and "in = joinSeats(n[0], n[1])" in base.replace("String[] ", ""))
 check("the quiz: its own room goes on with the names, the points and the question (goOn); a room that does not open leaves the round where it was", "room.goOn(asQuestions(round, rnd), over, places(n), g.points" in quiz and "if (turns != null) { closeRoom(); QuizBank.playing = true; return; }" in quiz)
-check("the quiz and the question games: more questions are never ones of this round", "rest.removeIf(it -> in.contains(it.id))" in quiz and "ids.size()" in body(ask, "private void toRemote()"))
+check("the quiz and the question games: more questions are never ones of this round", "if (!in.contains(it.id)) rest.add(it)" in quiz and "ids.size()" in body(ask, "private void toRemote()"))
 check("a round played both ways is no best result of one of them", "alone() && whole && before == 0" in ask and "big && had.length == 0 &&" in quiz and "more = !mixed &&" in code(src("GameTurns.java")))
 check("«على جبيني» and «بدون كلام»: the round goes with the screen, and comes back when no phone came", "carried.into(i)" in fore and "if (carried != null) toRemote(true);" in fore and "HeadRound.from(getIntent())" in cha)
 print("failed" if failed else "ok"); sys.exit(1 if failed else 0)

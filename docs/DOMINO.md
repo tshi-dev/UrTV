@@ -81,15 +81,26 @@ tiles it cannot see are dealt out again; and that the levels are levels.
 2 to 4 at the table is offered), «مستوى الكمبيوتر», «الهدف», «الصوت». The default is two people, no computer, to 100. People take the kit's names
 (الصقور، النجوم…), people first at the table, then the computer players.
 
-On the 1920 x 1080 design: the people at the table with their names, points and tile count in words (the one to play on saffron),
-the table (1728 x 440), the hand along the bottom (a half tile is 90 px; with more than 17 stones less, down to 73 px for the most a hand can hold, 21), then one row for the draw / pass button or what just happened («تمرير الدور: …»),
-with the target and the boneyard's count at the end side, and the kit's line of keys.
+The table is the owner's drawing of 27 Dec 2026 (R-1261): a real wooden table fills the screen, behind the setup, the pause card and the points too
+(there it is darker). The wood is the place «wood» in `assets/art/tables.json`, written by `.github/tools/make_game_tables.py`; the simple look keeps it
+and leaves only the people out (`GameScene.table`).
 
-- The hand-over is the game's own, lighter than the kit's secret screen: a green block where the hand would be, «دور <name>» and «الباقين: غطّوا عيونكم»;
+On the 1920 x 1080 design:
+
+- The people sit on cards along the top: person, name, tile count in words, points. The one to play is on saffron and says «دوركم». Between two players lie
+  the tiles still to draw, on their faces, with their number.
+- The chain lies on the wood itself (1728 x 460, a half tile 132 px at first; with phones 1728 x 600 at 160). Tiles are ivory with a side and a shadow.
+- The hand stands in a wooden tray at the foot: 112 px a half up to seven tiles, 90 up to seventeen, down to 73 for the most a hand can hold, 21. Tiles
+  that do not fit are dim; the chosen one is saffron all over and stands higher.
+- Beside the tray: what to do, at the start side (with the one button «سحب» or «تمرير» when no tile fits); what just happened and the target, at the end
+  side. With more than seven tiles these words stand in one line over the tray. No line of keys while playing.
+
+- The hand-over is the game's own, lighter than the kit's secret screen: the tray, wide, with «دور <name>» and «الباقين: غطّوا عيونكم»;
   OK shows the hand. The kit's `handOver` shows a word after a two-second count, which does not fit a hand of tiles played every turn.
-- The two open ends have a saffron frame. A tile that can go on two different ends is shown on the table at the end it would take; left and right move
-  it to the other end (as the eye sees the table, in both languages), OK lays it, Back returns to the hand.
-- A computer player waits 350 ms, then its tile slides for 250 ms from its place in the bar. OK skips to the next person's turn. A low-RAM TV, or
+- The two open ends are places in soft gold where the next tile goes (`Snake.open` keeps room for them, so nothing moves while a tile is chosen). A tile
+  that can go on two different ends lies in the place it would take; left and right move it to the other end (as the eye sees the table, in both
+  languages), OK lays it, Back returns to the hand.
+- A computer player waits 350 ms, then its tile slides for 250 ms from its card. OK skips to the next person's turn. A low-RAM TV, or
   animations off, gets no slide.
 - A round's end shows the table for a moment (OK skips), then the round's result and the board; the game's end is the kit's podium.
 - «إنهاء الجولة» on the pause card ends the game with the scores as they stand.
@@ -111,7 +122,7 @@ the same test. Not measured: frame times on a TV. That needs a real set.
 ## What needs a real TV
 
 - The frame time of a key on a weak TV (the arrows in a full hand of 21 tiles, a move with a three-row chain).
-- The look at 3 m: tile and pip sizes from 132 down to 68 px on the table and 90 px in the hand, the saffron frames on the open ends, the dimmed tiles.
+- The look at 3 m: tile and pip sizes from 132 down to 64 px on the table and 112 to 73 px in the hand, the gold places at the open ends, the dimmed tiles.
 - The slide's start and end points in Arabic and in English, and at 720p and 4K.
 - The hand-over with real people: is «دور <name>» enough, and is hiding the hand after each move quick enough with two.
 - A hand that grew to 15 or more tiles after drawing (the tiles close up; they should still be easy to tell apart).

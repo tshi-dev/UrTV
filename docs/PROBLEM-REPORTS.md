@@ -21,8 +21,9 @@ Code: `ProblemReport` (no Android in it), `ProblemSender`, `SetupRunner` (`Host.
 
 # The reports a person sends themselves · البلاغات اللي ترسلها أنت
 
-The QR code of «أرسل تقرير» and of the setup's last page, `optimize/share.sh`, and UrTV Player's code: the text travels in the link after the #, which no server sees, to `docs/share/`. The person reads it there, writes what
-happened and presses «أرسل». Only then it goes: one `POST https://c.urtv.tv/s` with the text and a random number of eight digits. `optimize/share.sh --send` posts to the same address. Google Forms is not used any more.
+The QR code of «أرسل تقرير» and of the setup's last page, `optimize/share.sh`, and UrTV Player's code: the text travels in the link after the #, which no server sees, to `docs/share/`, which hands it over to
+`https://urtv.tv/report` with everything behind the # kept. If urtv.tv does not answer within three seconds, the same small form stays there and sends by itself. Both are made in the website's repository
+(`tools/door.mjs`), never by hand here. The person reads the text, writes what happened and presses «أرسل». Only then it goes: one `POST https://c.urtv.tv/s` with the text and a random number of eight digits. `optimize/share.sh --send` posts to the same address. Google Forms is not used any more.
 
 **The service** takes the first lines it knows (a setup, a problem, an idea, UrTV Player's two), keeps the allowlist's lines only and scrubs everything: mails, phone numbers in any digits, network addresses, links, file paths, Wi-Fi names, serials, tokens. It
 stores the number, the day, the text and what the text is about (kind, version, TV, Android, the trouble in normalised words). No address, no country, no cookie, no log. 200 a day at most, three a minute from one house, each thrown away after 180 days.

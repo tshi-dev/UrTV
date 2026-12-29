@@ -52,6 +52,7 @@ class Prefs {
 class GuestsMask { static boolean on(Context c) { return false; } }
 class GuestsRule { static String strip(String u) { return u; } }
 class CleanMask { static int state(Context c) { return 0; } static String fragment(int s) { return ""; } }
+class AsleepVeil { static void changed() { } }
 class NowPlayingBridge { static void clearCard() { } static boolean kidsOn(Context c) { return false; } }
 class SaverSnapshot { static final long FIRST_MS = 1; }
 class ScreenView {

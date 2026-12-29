@@ -36,21 +36,29 @@ for gid, act in GAMES.items():
           and re.search(r'android:name="\.%s"\s+android:exported="false"\s+android:screenOrientation="landscape"' % act, manifest) is not None and re.search(rf"class {act} extends (GameActivity|AskActivity|PickActivity|PartyActivity)\b", a) is not None and "extends GameActivity" in a)
     check(f"{gid}: opens the phone room itself (the phones are the game), takes no socket of its own, writes no colour of its own",
           "openPhones()" in a and not re.search(r"ServerSocket|QuizServer|QuizRoom(?!\.Q\b)|java\.net\.", a) and not re.search(r"0x[0-9A-Fa-f]{8}|Color\.parseColor", a))
-fh = src("ForeheadActivity.java")
+def real(n):   # the screen without the moving «طريقة اللعب», whose round is only for show (tests/howto_test.py)
+    a, b = src(n).split("the moving «طريقة اللعب»: ", 1); return a + b.split("\n    // ----", 1)[1]
+fh = real("ForeheadActivity.java")
 check("forehead: the word is only ever on the phone (a tilt card), never drawn on the TV; the turns go round the phones of a team; the words are the charades bank and nothing repeats on this TV",
       "GamePhoneRoom.TILT" in fh and "game.word" in fh and fh.count("game.word") == 2 and "CharadesActivity.PUBLISHED" in fh and "GamePrefs.remember(this, id(), r)" in fh and "private int playerSeat()" in fh)
 check("the phone page: a tilt card with tilt down = right, up = skip, the two buttons too, permission asked on a tap (iOS); the room answers a tilt card as an action card",
       "c.kind === 'tilt'" in page and "z <= -7" in page and "z >= 7" in page and "requestPermission" in page and "case ACT: case TILT:" in room)
-au = src("AuthorActivity.java")
+au = real("AuthorActivity.java")
 check("author: the prompts come from the bundled bank (GameBundles), nothing repeats on this TV; the answers are typed on the phones (a text card); the vote is the same pick card on every phone, the writer's too, and never offers your own name",
       'GameBundles.load(this, "author")' in au and "GamePrefs.remember(this, id(), r)" in au and "GamePhoneRoom.TEXT" in au and "GamePhoneRoom.PICK" in au and "if (j != i) acts[k++] = j;" in au and "shownWriter" not in au and 'S.p("الإجابة لك؟ اختر أي اسم، وما ينحسب")' in au)
 check("the bundled banks are bundles, not plain text: assets/games/author.gb has no readable Arabic and no JSON",
       all(("سمك".encode() not in (ROOT / "assets/games" / f).read_bytes()) and (ROOT / "assets/games" / f).read_bytes()[:3] == b"GB1" for f in ("author.gb",)))
 cl = src("ClosestActivity.java")
 check("closest: the items come from the bundled bank, nothing repeats on this TV; the guesses are typed on the phones in a number card (a number pad) and read by the rules' own number parser; with one remote the nearest of four numbers is picked",
-      'GameBundles.load(this, "closest")' in cl and "GamePrefs.remember(this, id(), r)" in cl and "GamePhoneRoom.TEXT" in cl and "unit.isEmpty() ? S.p(\"رقم\") : unit}, null, 1)" in cl and "game.give(p, -1, t[0], now)" in cl and "ClosestGame.options(it.value, rnd)" in cl and "ClosestGame.nearest(o, it.value)" in cl and "inputmode', 'numeric'" in page)
+      'GameBundles.load(this, "closest")' in cl and "GamePrefs.remember(this, id(), r)" in cl and "GamePhoneRoom.TEXT" in cl and "unit.isEmpty() ? S.p(\"رقم\") : unit}, null, 1)" in cl and "game.give(p, -1, t[0], phones.room.repliedAt(p))" in cl and "ClosestGame.options(it.value, rnd)" in cl and "ClosestGame.nearest(o, it.value)" in cl and "inputmode', 'numeric'" in page)
 check("the bundled closest bank is a bundle (no readable Arabic, no JSON)", (ROOT / "assets/games/closest.gb").read_bytes()[:3] == b"GB1" and "مساحة".encode() not in (ROOT / "assets/games/closest.gb").read_bytes())
-li = src("LiarActivity.java")
+ask = (APP / "AskActivity.java").read_text(encoding="utf-8")
+check("the kinds and levels (R-1263): one form in every question game («الفئة», «المستوى» with the words of «الأسرع»); a chip with fewer questions than the round needs is switched off and says why; a level that has none left goes to «متنوع»",
+      'chips.add("kind", S.t("الفئة"), kinds(), 0).add("level", S.t("المستوى"), l, usual())' in ask and "QuizPick.LEVELS" in ask and "many(i, ANY) < need" in ask and "many(at, l.picked) < need) l.picked = ANY" in ask and "toast(offWhy(" in src("GameActivity.java")
+      and all("protected String[] kinds() { return new String[] {S.t(\"مزيج\")" in src(f + ".java") for f in ("MathActivity", "ClosestActivity", "EmojiActivity", "LogicActivity", "QuranVerseActivity")))
+check("the kinds and levels (R-1263): the bank is read before the page asks what there is enough of; a round keeps its kind and level however it goes on; everything keeps the best results it had",
+      "{ bank = load(); super.onCreate(b); }" in src("PickActivity.java") and 'GameBundles.load(this, "closest")); super.onCreate(b); }' in cl and "kind = chips.picked(\"kind\"); level =" in ask and 'kind == 0 && level == ANY ? ""' in ask and "chips.picked" not in "".join(src(f + ".java").split("deal(int n) {")[1].split("\n    }")[0].split("recent()")[0].replace('chips.picked("kids")', "") for f in ("MathActivity", "ClosestActivity")))
+li = real("LiarActivity.java")
 check("liar: the roles go only to the tellers' own phones (a secret card), the others hear the three names; the vote is the same pick card on every phone, never offering yourself; nothing on the TV names the liar before the reveal; nothing repeats on this TV",
       "GamePhoneRoom.SECRET, names[i], game.liarIs(i)" in li and li.count("liarIs(") == 2 and "handOver(names[p], game.liarIs(p)" in li and "if (t[j] != i) acts[k++] = j;" in li and li.count("game.liar()") == 2 and "game.reveal(); int l = game.liar();" in li and "case REVEAL: {\n                gameGround(); int l = game.liar();" in li and "GamePrefs.remember(this, id(), r)" in li and 'GameBundles.load(this, "liar")' in li)
 check("the bundled liar topics are a bundle", (ROOT / "assets/games/liar.gb").read_bytes()[:3] == b"GB1" and "موقف".encode() not in (ROOT / "assets/games/liar.gb").read_bytes())
@@ -60,9 +68,9 @@ check("emoji: the puzzles come from the bundled bank, nothing repeats on this TV
 check("the bundled emoji bank is a bundle", (ROOT / "assets/games/emoji.gb").read_bytes()[:3] == b"GB1" and "كبسة".encode() not in (ROOT / "assets/games/emoji.gb").read_bytes())
 lk = src("LinkActivity.java")
 check("link: the key goes only to the two captains' phones (a key card), the rest get the words to touch or a wait line; the TV shows the key only on the end screen; nothing repeats on this TV",
-      "GamePhoneRoom.KEY" in lk and "if (s == captains[team - 1])" in lk and "boolean open = key || game.shown[i]" in lk and len(re.findall(r"board\([^;]*, true\)", lk)) == 2 and "keep(); last = -1; turn();" in lk and 'GameBundles.load(this, "link")' in lk)
+      "GamePhoneRoom.KEY" in lk and "if (s == captains[team - 1])" in lk and "boolean open = key || game.shown[i]" in lk and len(re.findall(r"\bboard\(true\)", lk)) == 2 and "keep(); last = dealt = -1;" in lk and 'GameBundles.load(this, "link")' in lk)
 check("the phone page and room: a key card is a grid of the words coloured by the key, with number buttons only when the card offers them; it takes answers only for those numbers",
-      "c.kind === 'key'" in page and ".kc{" in page and "case KEY:" in room)
+      "c.kind === 'keys' ? linkPoint(c) : linkKey(c, got)" in page and "now = c.acts.length > 0" in page and "case KEY:" in room)
 check("the bundled link words are a bundle", (ROOT / "assets/games/link.gb").read_bytes()[:3] == b"GB1" and "بحر".encode() not in (ROOT / "assets/games/link.gb").read_bytes())
 ni = src("NightActivity.java")
 ncards = ni[ni.index("the phones' cards"):ni.index("// ---------------------------------------------------------------- the clock")]
@@ -78,12 +86,12 @@ check("night: the night ends for everyone together, a fixed while after the LAST
 check("night: a refused choice, or one that is being changed, holds the night open (within its 60 s), and the TV counts the refused one like any other: the number tells nothing",
       "screen == Screen.NIGHT ? game.stands(i) : phones.room.replied(i)" in ni and "if (!all()) allAt = 0; else if (allAt == 0) allAt = now;" in ni and "boolean ok = game.choose(p, target); chosen[p] = true;" in ni and "chosen[p] = false; game.change(p);" in ni)
 fh, ch, od = src("ForeheadActivity.java"), src("CharadesActivity.java"), src("OddOneActivity.java")
-check("link: the captains come from LinkCaptains, and whoever saw the key gets no words to touch for the rest of the round", "caps.settle(" in lk and "caps.tell(s);" in lk and lk.index("caps.knows(s)) phones.room.hold(") < lk.index("GamePhoneRoom.PICK") and "caps.round(); seats(); begin();" in lk)
+check("link: the captains come from LinkCaptains, and whoever saw the key gets no words to touch for the rest of the round", "caps.settle(" in lk and "caps.tell(s);" in lk and lk.index("caps.knows(s)) phones.room.hold(") < lk.index("GamePhoneRoom.KEYS") and "caps.round(nth, names.length);" in lk)
 check("forehead, charades: the turn goes past a phone that is not there (PhoneTurn), and past the one that has it when it does not come", "turns.next(mine, game.round())" in fh and "turns.gone(seat, now) && playerSeat() != seat" in fh and "turns.next(mine, nth / step)" in ch and "turns.gone(actor, now)" in ch and "phones.room.left(actor)" in ch)
 check("odd-one: «العب من جديد» goes on at once only when nobody has left; else the room opens again and nobody who is gone is dealt a word", "if (onPhones() && phones.room.active() == phones.room.count()) { begin(" in od)
 gu = src("GuessActivity.java")
 check("guess: every phone bids on a number pad (a text card, self = 1), only the top bid gets the typing fields, the others wait; the topics come from the bundled bank and nothing repeats on this TV; points only",
-      "GamePhoneRoom.TEXT" in gu and ", null, 1)" in gu and "phones.room.hold(i," in gu and 'GameBundles.load(this, "guess")' in gu and "GamePrefs.remember(this, id(), r)" in gu and "money" not in gu.lower())
+      "GamePhoneRoom.TEXT" in gu and ", null, 1)" in gu and "phones.room.others(game.winner, " in gu and 'GameBundles.load(this, "guess")' in gu and "GamePrefs.remember(this, id(), r)" in gu and "money" not in gu.lower())
 check("guess: built but HIDDEN (no registry entry, no filter entry) until its topic lists are checked against sources; the activity stays in the manifest", "GuessActivity" in manifest and "GuessActivity" not in reg and '"guess"' not in reg)
 check("the bundled guess topics are a bundle", (ROOT / "assets/games/guess.gb").read_bytes()[:3] == b"GB1" and "فواكه".encode() not in (ROOT / "assets/games/guess.gb").read_bytes())
 dr = src("DrawActivity.java"); srv = src("QuizServer.java")

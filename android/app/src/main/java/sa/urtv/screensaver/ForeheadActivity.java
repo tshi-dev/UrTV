@@ -82,19 +82,22 @@ public class ForeheadActivity extends PartyActivity {
         int team = game.team(), n = phones.room.count(); List<Integer> mine = new ArrayList<>(); for (int s = team; s < n; s += game.teams) mine.add(s);
         int s = turns.next(mine, game.round()); return s < 0 ? host() : s;
     }
-    private boolean own() { return seat % game.teams == game.team() && phones.room.active() > 1; }
+    private boolean own() { return phones != null && seat % game.teams == game.team() && phones.room.active() > 1; }
     private String turnLine() { return together() ? S.t("الدور %s من %s", num(Math.min(game.turn + 1, game.turns())), num(game.turns())) : S.t("دور %s", names[game.team()]); }
     private String phoneTurn() { return together() ? S.both(() -> turnLine()) : S.p("دور %s", phoneName(names[game.team()])); }
     private void sync() { for (int i = 0; i < game.teams; i++) score.points[i] = game.score[i]; }
 
+    /** every phone but the one on the forehead: whose turn it is, by name when it is that person's own phone */
+    private void rest(String s) { if (own()) phones.room.others(seat, S.p("الدور على"), s); else for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, s); }
+    @Override protected int speaker() { return onPhones() && screen != Screen.END && own() ? seat : -1; }
     private void ready() {
         seat = playerSeat(); String turn = phoneTurn();
-        for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, own() ? turn + ": " + phones.room.name(seat) : turn);
-        phones.room.card(seat, GamePhoneRoom.ACT, turn, S.p("حط الجوال على جبينك واضغط جاهز"), "", null, new int[] {GamePhoneRoom.ACT_READY}, -1);
+        rest(turn);
+        phones.room.card(seat, GamePhoneRoom.ACT, turn, S.p("حط الجوال على جبينك واضغط جاهز"), "", null, new int[] {GamePhoneRoom.ACT_READY}, -1); phones.room.lit(seat);
         turned(); go(Screen.READY);
     }
     private void count() {
-        game.ready(); for (int i = 0; i < phones.room.count(); i++) phones.room.hold(i, i == seat ? S.p("ثبّت الجوال على جبينك") : S.p("استعدوا، الوقت يبدأ"));
+        game.ready(); rest(S.p("استعدوا، الوقت يبدأ")); phones.room.lit(seat, S.p("دورك"), S.p("ثبّت الجوال على جبينك"));
         go(Screen.COUNT);
     }
     private void sendWord() { if (!game.word.isEmpty()) phones.room.card(seat, GamePhoneRoom.TILT, phoneTurn(), game.word, "", null, new int[] {GamePhoneRoom.ACT_OK, GamePhoneRoom.ACT_SKIP}, -1); }
@@ -111,7 +114,7 @@ public class ForeheadActivity extends PartyActivity {
         if (screen == Screen.READY) { if (phones.room.replied(seat)) count(); else if (turns.gone(seat, now) && playerSeat() != seat) ready(); return; }
         if (screen != Screen.COUNT && screen != Screen.PLAY) return;
         ForeheadGame.Phase was = game.phase; game.tick();
-        if (was == ForeheadGame.Phase.COUNT && game.phase == ForeheadGame.Phase.PLAY) { sendWord(); for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, S.p("وصّفوا الكلمة بدون ما تقولوها")); go(Screen.PLAY); return; }
+        if (was == ForeheadGame.Phase.COUNT && game.phase == ForeheadGame.Phase.PLAY) { sendWord(); rest(S.p("وصّفوا الكلمة بدون ما تقولوها")); go(Screen.PLAY); return; }
         if (game.phase == ForeheadGame.Phase.TURN_END) { sync(); play(QuizSound.CHIME); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.TURN_END); return; }
         if (screen != Screen.PLAY) return;
         if (away(seat) && phones.room.active() > 0) { seat = playerSeat(); sendWord(); }   // the turn goes on with another phone
@@ -135,6 +138,32 @@ public class ForeheadActivity extends PartyActivity {
 
     // ---- the screens
     private void setTime() { if (bar == null) return; bar.set(game.leftMs()); int n = (int) ((game.leftMs() + 999) / 1000); String v = num(n); if (!v.contentEquals(secs.getText())) { secs.setText(v); secs.setTextColor(n <= 5 ? L.pink : GameLook.WHITE); } }
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    private long showNow, showFrom; private ForeheadGame show;
+    @Override protected int[][] howtoRemote() { return new int[][] {{3600}, {2200, 700, 2100}, {2300, 2600}}; }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        ForeheadGame g = game; Screen on = screen; String m = more; boolean ph = s.way.equals(HowToScript.PHONES); int b = s.beat; Runnable back = aside(0);
+        try {
+            more = null; names = teamNames(2); who = cast(2, false); score = new GameScore(2); showNow = 0; final String[] w = {S.tv("قهوة"), S.tv("جمل"), S.tv("بحر"), S.tv("قهوة")}; final int[] at = {0};
+            game = show = new ForeheadGame(2, 1, 60, () -> w[at[0]++ % 4], () -> showNow); game.score[1] = 2;
+            if (s.step > 0 || ph && b == 2) { game.ready(); showNow = 3000; game.tick(); showNow += showFrom = s.step == 0 ? 0 : 1900 + s.before(false); showFrom = showNow; }
+            int got = s.step == 2 ? 3 : s.step == 1 && b > 0 ? ph || b == 2 ? 1 : 0 : 0; for (int i = 0; i < got; i++) game.right(); if (s.step == 2) { showNow = 90_000; game.tick(); }
+            screen = s.step == 2 ? b == 0 ? Screen.TURN_END : Screen.END : s.step == 0 && !(ph && b == 2) ? Screen.READY : Screen.PLAY; sync();
+            if (ph || s.step == 2) draw(); else behind(s.step == 0);
+            if (!ph) v.remote(s.step == 1 && b == 1 ? HowToScene.OK : HowToScene.NONE);
+        } finally { game = g; screen = on; more = m; back.run(); }
+    }
+    /** with one remote: the guesser's back is to the TV and the word is on it (CharadesActivity plays it) */
+    private void behind(boolean turn) {
+        bar = null; float[] m = middle(turn ? S.t("اللي يخمّن من %s", names[0]) : S.t("وصّفوها بدون ما تقولونها"), score, names, who, 0, GamePeople.THINK); float x = m[0], w = m[1]; String low = turn ? S.t("جاهزين، ابدأوا الوقت") : S.t("جبتوا %s", num(game.got));
+        root.addView(card(turn ? S.t("ولّ ظهرك للتلفزيون") : game.word, turn ? 120 : 190, turn ? GameLook.CARD : GameLook.GOLD, w, 350, 2), at(w, 350, x, 196));
+        if (turn) root.addView(pill(low, fitLine(low, 52, 560), true, true), at(640, 124, x + (w - 640) / 2, 700)); else root.addView(centered(low, 84, GameLook.WHITE, true), at(w, 130, x, 640));
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) { if (show == null || bar == null || secs == null || show.phase != ForeheadGame.Phase.PLAY) return; ForeheadGame g = game; game = show; showNow = showFrom + ms; try { setTime(); } finally { game = g; } }
+
+    // ---------------------------------------------------------------- the screens
+
     @Override protected void draw() {
         bar = null; secs = null;
         if (screen == Screen.SETUP) { setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); return; }

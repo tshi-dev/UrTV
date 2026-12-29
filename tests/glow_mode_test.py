@@ -42,7 +42,7 @@ else:
 prefs, rcv, st, a_act = text(SAVER / "Prefs.java"), text(SAVER / "SaverReceiver.java"), text(SAVER / "SettingsActivity.java"), text(SAVER / "AppearanceActivity.java")
 main, sh, mv = text(HOME / "MainActivity.java"), text(ROOT / "optimize/saver.sh"), text(ROOT / "optimize/settings_move.py")
 check("Prefs: the stored default is off, and only light/on count", 'getString("glowMode", "off")' in prefs and '"light".equals(v) ? v : "off"' in prefs)
-check("Prefs: an all-default look is still the empty string only while the glow is off", '"off".equals(glowMode())) return ""' in prefs and '";glow="' in prefs)
+check("Prefs: an all-default look is still the empty string only while the glow is off", '"off".equals(glowMode()) && glass.isEmpty()) return ""' in prefs and '";glow="' in prefs)
 check("saver.sh and SaverReceiver: glow off|light|on, shown by `show`", "glow) case" in sh and "off|light|on" in sh and '"glow: " + ' not in rcv and 'glow: " + p.glowMode()' in rcv)
 check("settings_move: the setting is exported and imported", '"glow"' in mv and 'es("glow", v)' in mv)
 check("a row in the settings and three tiles in «المظهر»", "توهّج لون التطبيق" in st and "Mock.GLOW" in a_act and '{"off", "light", "on"}' in a_act)

@@ -45,6 +45,7 @@ public final class Ask {
     public EditText field(String text, String hint) {
         field = new EditText(a);
         field.setId(View.generateViewId());
+        field.setTypeface(OurFace.of(a, OurFace.REGULAR));   // R-1368
         field.setSingleLine(true);
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);   // the person's own words are not for the keyboard's dictionary
         field.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.BODY_SP);

@@ -49,7 +49,7 @@ for name, s in (("ScreenDream", dream), ("MainActivity", act)):
           "public void again() { gone(web); }" in s and "net.plain();" in gone and "finish()" not in gone and gone.index("net.dropped(ScreenView.killed(dead));") < gone.index("ScreenView.release(dead);"))
     key = body(s, "public boolean dispatchKeyEvent(KeyEvent e) {")
     check(f"{name}: under the plain clock a key is no card's and no bar's: one press ends it", "cardKeys.took(e, net.covered() ? null : web," in key and "adhanBar() && !net.covered()" in key)
-    check(f"{name}: the plain clock is never kept as the page's last picture", "!net.covered() && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(" in s)
+    check(f"{name}: the plain clock is never kept as the page's last picture", re.search(r"!net\.covered\(\) && !NowPlayingBridge\.reminderCard\(\) && !Asleep\.on\(\w+\.this\) && SaverSnapshot\.capture\(", s))
 
 # ---- R-724 the starts that died
 att, ans = body(dream, "public void onAttachedToWindow() {"), body(dream, "private void holdAnswer(boolean answered, boolean held) {")
@@ -72,6 +72,7 @@ check("R-722: the welcome page is watched from its first line until it is gone",
 # ---- R-723 the page's questions to the home
 br = src("NowPlayingBridge.java")
 ask = [b.split("\n    }\n")[0] for b in br.split("@JavascriptInterface")[1:]]
+ask = [re.sub(r"new Thread\(\(\) -> \{.*?\}, \"school-press\"\)\.start\(\);", "", re.sub(r"SCHOOL\.ask\(\(\) -> \{.*?\n        \}, ASK_MS\);", "", b, flags=re.S), flags=re.S) for b in ask]   # «صباح المدرسة»: its question goes through ShortAsk, its press on a thread of its own
 check("R-723: no call of the page's asks the home but through ShortAsk", all("adhanState(" not in b.replace("ADHAN.ask(() -> { JSONObject a = adhanState(app);", "") and "getContentResolver" not in b for b in ask)
       and "PLAYING.ask(this::playing, ASK_MS)" in br and int(re.search(r"ASK_MS = (\d+)", br)[1]) <= 1500)
 

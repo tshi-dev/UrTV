@@ -1,7 +1,7 @@
 // 4.5 «تهنئة العيد» on the screensaver (docs/FEATURES.md; the home has the same one, EidScreen): the eve and the days of both Eids, over the whole page. Built into dist/eid.js (and
 // eid-en.js through i18n/en/page.tsv) by src/build.py, and read by the page (eidTick, besideJs) only in the days an Eid can be in: it adds nothing to tv.html's budget. It runs only beside
 // the page of its own build. The home has the same rule in Java (EidRule.java; tests/eid_rule_test.py runs the two side by side); which day it is in this house is the page's own houseHijri.
-// #eid=1: on, off without it; #eidoff=1448-10: turned off for that Eid; #eidsaid=YYYY-MM-DD: what they answered to «العيد بكرة؟», the first of Shawwal in this house.
+// #eid=1: on, off without it; #eidoff=1448-10: turned off for that Eid; #eidsaid=YYYY-MM-DD: what they answered to «العيد بكرة؟», the first of Shawwal in this house; #takbeer=1: «تكبير العيد» (below).
 const EID_STAMP = 'EID_BUILD:__BUILD__:';
 const EID_ON = _Q.get('eid') === '1', EID_OFF = _Q.get('eidoff') || '';
 // ---- the look: the photos wide and clear, a Najdi parapet (Fitr) or a Sadu weave (Adha) under them, and the words on plain ground. A layer of its own over the whole page, made when it
@@ -13,7 +13,7 @@ const EID_ON = _Q.get('eid') === '1', EID_OFF = _Q.get('eidoff') || '';
     .eid.on{opacity:1}
     html.lowram .eid{transition:none}
     html.eidup body>*{visibility:hidden!important}
-    html.eidup body>.eid,html.eidup body>.adbar,html.eidup body>.rm,html.eidup body>.dimmer{visibility:visible!important}
+    html.eidup body>.eid,html.eidup body>.adbar,html.eidup body>.rm,html.eidup body>.dimmer,html.eidup body>#spkick{visibility:visible!important}
     html.eidup .adbar,html.eidup .rm{z-index:9}
     .eid-band{position:absolute;top:0;left:0;right:0;height:58.9vh;display:flex;direction:ltr;background:var(--eg)}
     .eid-band i{display:block;flex:1 1 0;height:100%;background:50% 35%/cover no-repeat}
@@ -37,7 +37,21 @@ const EID_ON = _Q.get('eid') === '1', EID_OFF = _Q.get('eidoff') || '';
     html[lang=en] .eid-now{left:auto;right:10.2vh;text-align:right}
     html[lang=en] .eid-clock small{margin-right:0;margin-left:1.6vh}
     html .eid-clock small:empty{margin:0}
-    html[lang=en] .eid-next .pt{margin-right:0;margin-left:.35em}`;
+    html[lang=en] .eid-next .pt{margin-right:0;margin-left:.35em}
+    .tk .eid-band{height:44vh}
+    .tk .eid-ground{top:43.5vh}
+    .tk svg{top:37.2vh}
+    .tk-say{position:absolute;top:46.3vh;left:0;right:0;text-align:center;white-space:nowrap}
+    .tk-foot{position:absolute;bottom:5.9vh;left:10.2vh;right:10.2vh;display:flex;justify-content:space-between;align-items:baseline;font-size:3.35vh;color:var(--es)}
+    .tk-words{font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;white-space:pre}
+    .tk-say .tk-words{font-size:11.1vh;line-height:1.36;margin-top:2vh}
+    .tk-now{direction:ltr;display:flex;align-items:baseline}
+    .tk-now b{font-family:'ThmanyahDisplay','Thmanyah',sans-serif;font-weight:700;font-size:7.8vh;line-height:1;color:var(--ew);margin-right:1.3vh}
+    .rm.tk-card{border:0;background:rgb(30,33,39);color:#FFFDF6;border-radius:3.7vh;padding:3.5vh 5.2vh;gap:4.6vh}
+    .tk-card>div{flex:1}
+    .tk-card .tk-words{display:inline-block;text-align:right;font-size:5.9vh;line-height:1.45;margin-top:1.3vh}
+    .tk-name{font-size:3.15vh;color:#EBC77F}
+    .tk-card button{flex:0 0 auto;width:27.8vh;padding:3.7vh 0;border:0;border-radius:2.4vh;background:#FFFDF6;color:#17150F;font:inherit;font-weight:500;font-size:4.1vh}`;
   document.head.appendChild(st);
 })();
 // {eid: 10 | 12, y, n: which day of it (0 the eve, from Maghrib), first}, or null. The 29th of Ramadan is never the eve by itself: nobody knows yet
@@ -121,8 +135,8 @@ function eidDate(n, h){
 // greeting comes the moment they have gone (iftarHide)
 function eidDraw(p, n){
   const min = p.h * 60 + p.mi, set = sdMins('Maghrib'), rise = sdMins('Sunrise');
-  const e = !(IFTAR && IFTAR.up()) && CONFIG.occasion && !_Q.get('clean') && !clockOff() && min % EID_ROUND < EID_SHOW ? eidAt(n, min, set == null ? -1 : set) : null;
-  let el = document.querySelector('body > .eid');
+  const e = !(IFTAR && IFTAR.up()) && !(MORNING && MORNING.up()) && CONFIG.occasion && !_Q.get('clean') && !clockOff() && min % EID_ROUND < EID_SHOW ? eidAt(n, min, set == null ? -1 : set) : null;
+  let el = document.querySelector('body > .eid:not(.tk)');
   if(!e){
     if(!EID_UP) return;
     EID_UP = false;
@@ -166,4 +180,95 @@ function eidDraw(p, n){
   setText(q('clock').lastChild, t.u);
   setHTML(q('next'), np && !np.hidden ? '<b>' + esc(sdText('np-t')) + '</b>' : !e.n && min >= sdMins('Isha') ? '' : sdNext());   // the eve after Isha: its next prayer is the dawn beside it
 }
-EID = {tick: eidDraw};
+
+// ---- 4.5 «تكبير العيد» (#takbeer=1; the home has the same card, TakbeerCard): after the prayer a card where the dua of the adhan stands, for five minutes, and one turn of the whole page beside
+// the greeting's. The words are one file (assets/shared/takbeer.json, copied from binbaz.org.sa/fatwas/8774), put in here by src/build.py after the translation: the same in every language.
+const TAKBEER = __TAKBEER__, TK_STAY = 5, TK_TURN = 5, TK_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+let TK_NOW = '', TK_UP = false;
+// after which prayers (0 to 4 today's, 5 last night's Isha): TakbeerRule.counts; tests/takbeer_rule_test.py runs the two side by side
+function tkCounts(m, d, eve, i){
+  if(m === 12) return i === 5 ? d >= 10 && d <= 13 : d >= 9 && (d <= 12 || d === 13 && i <= 2);
+  return m === 10 ? d === 1 && (i === 0 || i === 5) : m === 9 && eve && (i === 3 || i === 4);
+}
+// when its card comes, in minutes of today: after the iqama and the prayer
+const tkAt = (i, times, friday) => i === 5 ? times[4] - 1440 + CONFIG.iqama.Isha + 10 : times[i] + (i === 1 && friday ? 40 : CONFIG.iqama[TK_PRAYERS[i]] + 10);
+const tkDue = (h, eve, min, times, friday, from = 0, stay = TK_STAY) => [0, 1, 2, 3, 4, 5].findIndex(i => tkCounts(h.m, h.d, eve, i) && min >= tkAt(i, times, friday) + from && min < tkAt(i, times, friday) + from + stay);
+// the page's turn: minutes 20 to 25 of the half hour, after the greeting's; the Fitr from Maghrib of its eve to 20 minutes after the sunrise, the Adha once after each prayer. Its small line, or ''
+function tkTurn(h, eve, min, times, rise, friday){
+  const at = min % EID_ROUND - EID_SHOW;
+  if(at < 0 || at >= TK_TURN) return '';
+  if(eve) return min >= times[3] ? 'ليلة العيد، وقت التكبير' : '';
+  if(h.m === 10) return h.d !== 1 || min >= rise + 20 ? '' : min < times[0] ? 'ليلة العيد، وقت التكبير' : 'صباح العيد، وقت التكبير';
+  const i = tkDue(h, eve, min - at, times, friday, TK_STAY, EID_ROUND);
+  return i < 0 ? '' : h.d === 9 && i < 3 ? 'يوم عرفة، بعد الصلاة' : h.d === 9 || h.d === 10 && i === 5 ? 'ليلة العيد، بعد الصلاة' : h.d === 10 ? 'يوم العيد، بعد الصلاة' : 'أيام التشريق، بعد الصلاة';
+}
+function tkHide(){
+  if(!TK_NOW) return;
+  TK_NOW = '';
+  document.querySelector('.tk-card').hidden = true;
+  remNative('reminderShown', false);
+  if(MORNING) MORNING.back();
+}
+function tkAway(){   // «تم», or any key: until the next prayer
+  try{ localStorage.setItem('tkShut', TK_NOW); }catch(e){}
+  tkHide();
+  return true;
+}
+function tkDraw(p, n){
+  const h = houseHijri(n), min = p.h * 60 + p.mi, times = TK_PRAYERS.map(k => { const x = PRAYERS.find(q => q.key === k); return x ? x.h * 60 + x.mi : NaN; }), rise = sdMins('Sunrise');
+  const may = CONFIG.takbeer && !CONFIG.widget && !ADHAN_LIVE && !(IFTAR && IFTAR.up()) && !clockOff(), e = may ? eidAt(n, 1439, 0, true, '') : null, eve = !!e && e.eid === 10 && !e.n;
+  const line = may && !_Q.get('clean') ? tkTurn(h, eve, min, times, rise == null ? 360 : rise, isFriday()) : '';
+  tkPage(line, h.m === 12, p);
+  const i = !may || line || REM_NOW || DUA_NOW ? -1 : tkDue(h, eve, min, times, isFriday()), k = i < 0 ? '' : TK_PRAYERS[Math.min(i, 4)], id = i < 0 ? '' : (i === 5 ? n - 1 : n) + '-' + k;
+  let shut = ''; try{ shut = localStorage.getItem('tkShut'); }catch(x){}
+  if(i < 0 || id === shut || adhanHidden(ADHAN_BIT[k])){ tkHide(); return; }
+  if(TK_NOW) return;
+  TK_NOW = id;
+  let el = document.querySelector('.tk-card');
+  if(!el){
+    el = document.createElement('div');
+    el.className = 'rm tk-card';
+    el.setAttribute('role', 'alertdialog');
+    el.innerHTML = '<div><div class="tk-name"></div><div class="tk-words" lang="ar" dir="rtl"></div></div><button type="button"></button>';
+    setText(el.querySelector('.tk-name'), 'تكبير العيد');
+    setText(el.querySelector('.tk-words'), TAKBEER);
+    setText(el.querySelector('button'), 'تم');
+    el.querySelector('button').onclick = tkAway;
+    document.body.appendChild(el);
+  }
+  el.hidden = false;
+  remNative('reminderShown', true);
+}
+function tkPage(line, adha, p){
+  let el = document.querySelector('.eid.tk');
+  if(!line){
+    if(!TK_UP) return;
+    TK_UP = false;
+    if(!EID_UP) document.documentElement.classList.remove('eidup');
+    if(el){ el.classList.remove('on'); setTimeout(() => el.remove(), CONFIG.lowram ? 0 : 900); }
+    return;
+  }
+  if(!TK_UP || !el){
+    if(el) el.remove();
+    el = document.createElement('div');
+    el.className = 'eid tk';
+    el.innerHTML = '<div class="eid-band"><i></i></div><div class="eid-ground"></div>' + eidEdge(adha ? 12 : 10, true) + '<div class="eid-in"><div class="tk-say"><div class="eid-over"></div><div class="tk-words" lang="ar" dir="rtl"></div></div><div class="tk-foot"><span></span><div class="tk-now"><b></b><span></span></div></div></div>';
+    ['--eg', '--ew', '--ek', '--es'].forEach((v, i) => el.style.setProperty(v, EID_LOOK[adha ? 12 : 10][1][i]));
+    const photo = BGS.concat(NIGHTS).find(b => b.u.includes((adha ? EID_PHOTOS.evening : EID_PHOTOS[10][0]) + '.')), band = el.querySelector('i');
+    band.style.backgroundImage = photo ? `url('${photo.u}')` : (document.querySelector('.photo') || {style: {}}).style.backgroundImage || '';
+    band.style.backgroundPosition = adha ? '50% 66%' : '50% 78%';
+    setText(el.querySelector('.tk-words'), TAKBEER);
+    document.body.appendChild(el);
+    TK_UP = true;
+    void el.offsetWidth;
+    el.classList.add('on');
+    setTimeout(() => { if(TK_UP) document.documentElement.classList.add('eidup'); }, CONFIG.lowram ? 0 : 850);
+  }
+  const t = timeParts(p.h, p.mi);
+  setText(el.querySelector('.eid-over'), line);
+  setText(el.querySelector('.tk-foot').firstChild, adha ? 'من فجر عرفة إلى عصر اليوم الثالث عشر' : 'إلى صلاة العيد');
+  setText(el.querySelector('.tk-now b'), t.t);
+  setText(el.querySelector('.tk-now span'), t.u);
+  el.querySelector('.eid-in').style.transform = (document.querySelector('.stage') || {style: {}}).style.transform || '';
+}
+EID = {tick: (p, n) => { eidDraw(p, n); tkDraw(p, n); }, up: () => !!TK_NOW, hush: tkHide, away: tkAway};

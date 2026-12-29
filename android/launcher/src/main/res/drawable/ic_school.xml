@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4.5 «صباح المدرسة»: our own drawing, a school bag -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M9,5V4.5A2.5,2.5 0,0 1,11.5 2h1A2.5,2.5 0,0 1,15 4.5V5a6,6 0,0 1,4 5.7V20a2,2 0,0 1,-2 2H7a2,2 0,0 1,-2 -2v-9.300A6,6 0,0 1,9 5zM10.600,4.600h2.800a0.900,0.900 0,0 0,-0.900 -1h-1a0.900,0.900 0,0 0,-0.900 1zM9,9.200v1.600h6V9.200zM7.500,14v5.500h9V14h-3v1.800h-3V14z"/>
+</vector>

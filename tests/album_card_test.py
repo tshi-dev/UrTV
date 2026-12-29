@@ -58,7 +58,11 @@ check("photos mode «album» (4.3.1): the photos are the album card's alone: Own
       and "Own.ALBUM" in text(SAVER / "AppearanceActivity.java") and "للألبوم فقط، خارج دوران الصور" in settings)
 check("saver: PhotoCache answers photos 1..50, a size, and dates.json; the page cap is not stale",
       "[1-4][0-9]|50" in cache and "dates.json" in cache and "PhotoShrink.toSize" in cache and "([1-9]|10)" not in cache)
-check("saver: the provider gives the dates and Own knows the day a photo was added", '"dates"' in prov and "static String date(" in ownj)
+date = ownj.split("static String date(", 1)[1].split("\n    }", 1)[0]
+check("R-863: the date under a photo is the day it was TAKEN, as the phone that sent it read it, kept beside it; none when nobody knew: never the day it was added (the file's time)",
+      '"dates"' in prov and "day(c, n)" in date and "lastModified" not in date and 'return "";' in date and 'n + ".day"' in ownj
+      and "day(c, n).delete();\n        for" in ownj and "day(c, k).renameTo(day(c, k - 1))" in ownj and 'taken.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")' in ownj)
+check("R-863: a photo whose day nobody knew keeps its place in the list the home's card reads", """all[k].matches("[0-9-]{10}") ? all[k] : "\"""" in card)
 check("home: the card answers the album's photos and dates from the screensaver app, read-only, size-limited",
       "own.urtv.invalid" in card and "config/own" in card and "PhotoShrink.toSize" in card and "[1-4][0-9]|50" in card and "[0-9-]{10}" in card)
 check("both PhotoShrink copies are the same code", shrink.replace("package sa.urtv.screensaver", "") == text(HOME / "PhotoShrink.java").replace("package sa.urtv.home", ""))

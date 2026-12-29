@@ -47,8 +47,10 @@ final class QuizBank {
         return v == null ? new ArrayList<>() : v;
     }
 
+    /** gets the whole bank (Android 5 has no java.util.function, R-1260) */
+    interface Ready { void accept(List<QuizPick.Item> bank); }
     /** a thread adds the installed packs of questions to `base` and `ready` runs on the main thread with the whole bank (not at all when there is no pack: the screen has what it needs). */
-    static void withExtras(Context c, final List<QuizPick.Item> base, final java.util.function.Consumer<List<QuizPick.Item>> ready) {
+    static void withExtras(Context c, final List<QuizPick.Item> base, final Ready ready) {
         final Context app = c.getApplicationContext();
         Thread t = new Thread(() -> {
             try {
@@ -150,7 +152,7 @@ final class QuizBank {
     private static byte[] fetch(String url) {
         try {
             Net.Reply r = DataHost.get(url, 15000, 20000, QuizBankCheck.BYTES_MAX);   // urtv-data, then the old branch (DataHost); no redirect, a size cap, IPv4 first (Net)
-            if (r.status != 200) return null;
+            if (r.status != 200 || DataHost.fromDoor(r)) return null;   // a bank does not say its revision: the copy at data.urtv.tv may be an older one than rev.txt says
             List<QuizPick.Item> v = QuizBankCheck.parse(r.body);
             return v == null || v.size() < QuizPick.MIN_ITEMS ? null : r.body;
         } catch (Exception e) { return null; }

@@ -57,7 +57,7 @@ check("تلاوة: the adhan switch says on or off; the time left is on the next
       "toggle += sa.urtv.home.S.sep()" not in til and "if (isNext) detail += sa.urtv.home.S.sep() + PrayerTimes.remaining(" in til)
 check("تلاوة: the surah grid has its own hint (no «الأقسام» on a screen without them)",
       'android:text="@string/hint_surah"' in read(ROOT / "android/launcher/src/main/res/layout/activity_surah.xml")
-      and '<string name="hint_surah">اختيار يشغّل السورة، رجوع للقرّاء</string>' in read(ROOT / "android/launcher/src/main/res/values/strings.xml"))
+      and '<string name="hint_surah">اختيار يشغّل السورة، ومطوّل يضيفها لوقت لاحق، رجوع للقرّاء</string>' in read(ROOT / "android/launcher/src/main/res/values/strings.xml"))
 
 # ---- the phone page
 check("phone page: the login says the one thing to do", '<p id="loginInfo">اكتب الرمز الظاهر على التلفزيون.</p>' in page)

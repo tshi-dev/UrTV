@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1e2126">
 <title>الأذان لكل صلاة</title>
 <style>
 /* 4.4 beta 4 «الأذان لكل صلاة» from the phone: its own small page (the main page is at its size limit). The five prayers, each with its sound and its
@@ -32,7 +33,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .use button{flex:1;min-width:30%;min-height:40px;font:inherit;font-size:14px;color:var(--text);background:var(--tile);border:0;border-radius:10px}
 .use button.on{background:var(--acc);color:var(--ink);font-weight:700}
 .use button.del{flex:0 0 auto;min-width:64px;color:var(--bad)}
-a{color:var(--acc)}
+a{color:var(--acc);text-decoration:none}
+#none{margin:22vh 0 0;margin:22dvh 0 0;text-align:center;font-size:17px}#none a{display:block;min-height:56px;line-height:56px;margin:24px 0 0;background:var(--acc);color:var(--ink);font-weight:700;border-radius:16px;text-decoration:none}   /* R-1370: a phone the TV does not know: its one line in the middle and one button */
 </style>
 </head>
 <body>
@@ -43,7 +45,7 @@ a{color:var(--acc)}
 <p id="none" class="hidden"><span id="t4">اضغط زر أسهل من الجوال في التلفزيون وامسح الرمز، ثم ارجع إلى هنا.</span> <a href="/" id="t5">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
-  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') { document.documentElement.setAttribute('data-theme', th); document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#ecedef' : '#1e2126'; } } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'Adhan for each prayer', t2: 'For each prayer pick: sound and screen, sound only, screen only, or none.',

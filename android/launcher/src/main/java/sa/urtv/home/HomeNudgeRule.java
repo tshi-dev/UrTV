@@ -37,6 +37,20 @@ final class HomeNudgeRule {
     /** @param offered how many visits showed it, or {@link #REFUSED}   @param laterUntil the wait 4.3's «لاحقاً» left   @param untried no trial of our home was ever begun here (HomeTrust NONE) */
     static boolean offer(boolean isDefaultHome, boolean untried, int offered, long laterUntil) { return !isDefaultHome && untried && offered >= 0 && offered < OFFERS && laterUntil != NEVER; }
 
+    /**
+     * R-1366: after an update Android binds our add-on's service some minutes later by itself: «the TV did not start it» is said only when a second look, this long
+     * after the first, still finds it stopped, and that look has a new answer. {@code since}: the first look that found it so (0: it runs)
+     */
+    static final long STUCK_MS = 120_000L, STUCK_SHOWN_MS = 5_000L, STUCK_REST_MS = 60_000L;
+    static long stuckSince(long since, boolean stuck, long now) { return !stuck ? 0 : since > 0 ? since : Math.max(1, now); }
+    static boolean stuckSays(long since, boolean fresh, long now) { return since > 0 && fresh && now - since >= STUCK_MS; }
+
+    /** when to look again: as soon as the two minutes are over, at once for a new answer, every few seconds while the line stands (it goes as soon as the service runs), else each minute */
+    static long stuckLookIn(long since, boolean fresh, boolean shown, long now) {
+        long left = since + STUCK_MS - now;
+        return left > 0 ? left : !fresh ? 200 : shown ? STUCK_SHOWN_MS : STUCK_REST_MS;
+    }
+
     /** the first press */
     static long laterUntil(long now) { return laterUntil(now, 0); }
 }

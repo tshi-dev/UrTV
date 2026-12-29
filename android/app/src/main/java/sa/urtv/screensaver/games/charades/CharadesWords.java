@@ -19,7 +19,7 @@ public final class CharadesWords {
 
     public static final class Word {
         public final String id, cat; public final String[] text; public final int diff; public final boolean kids, act, describe;
-        Word(String id, String ar, String en, String cat, int diff, boolean kids, int modes) {
+        public Word(String id, String ar, String en, String cat, int diff, boolean kids, int modes) {
             this.id = id; this.text = new String[] {ar, en}; this.cat = cat; this.diff = diff; this.kids = kids; act = (modes & 1) != 0; describe = (modes & 2) != 0;
         }
         public String text(boolean en) { return text[en ? 1 : 0]; }

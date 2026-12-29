@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.concurrent.Executor;
 
 /**
- * 4.4 «شاشتك»: one place for the home and the screensaver (the owner approved its three pictures, 27 Dec 2026: test44/settings45). Two doors, each with its real screen; in a room six rows at the
+ * 4.4 «شاشتك»: one place for the home and the screensaver (the owner approved its three pictures, 27 Dec 2026: test44/settings45). Two doors, each with its real screen; in a room six or seven rows at the
  * start side, the screen large beside them, and under it the choices of the row in hand as pictures, with one plain line. The rare rows are behind the last picture, «خيارات أكثر».
  * What is in which room and where each key goes is ScreenRooms' table; the choices are RoomChoices'; every row's value and what it does stay SettingsActivity's (Host): this only draws and asks.
  * Drawn in 1920 x 1080 units over the whole screen. Every place is laid out once: a choice changes colours and pictures, never a size or a place. The pictures are read small, on the pictures'
@@ -78,7 +78,7 @@ final class ScreenPage {
         this.a = a; this.prefs = prefs; this.io = io; this.host = host; this.display = display; this.regular = regular; this.medium = medium;
         android.util.DisplayMetrics m = a.getResources().getDisplayMetrics();
         k = Math.min(m.widthPixels / 1920f, m.heightPixels / 1080f);
-        letters = Math.min(1.3f, Math.max(1f, a.getApplicationContext().getResources().getConfiguration().fontScale));
+        letters = Math.min(1.3f, Math.max(1f, S.letters(a)));
         calm = Motion.lite(a);
     }
 
@@ -110,7 +110,7 @@ final class ScreenPage {
         build();
         if (to != null || doorCount == 1) enter(doorCount == 1 ? ScreenRooms.HOME : to, want); else go(ScreenRooms.DOORS, 0);
         dialog.setOnShowListener(d -> focus());
-        dialog.setOnDismissListener(d -> { closed = true; h.removeCallbacksAndMessages(null); asked++; dropWeb(); letGo(); SMALL.evictAll(); });
+        dialog.setOnDismissListener(d -> { closed = true; a.sitSeen(); h.removeCallbacksAndMessages(null); asked++; dropWeb(); letGo(); SMALL.evictAll(); });
         dialog.show();
     }
 
@@ -153,7 +153,7 @@ final class ScreenPage {
         put(room, title, 1700, -2, EDGE, 58);
         rowsBox = new FrameLayout(a);
         rowsBox.setClipChildren(false);
-        put(room, rowsBox, ROW_W, PITCH * SHOWN, EDGE, TOP);
+        put(room, rowsBox, ROW_W, PITCH * (SHOWN + 1), EDGE, TOP);
         moreBox = new FrameLayout(a);
         FrameLayout window = new FrameLayout(a);   // the rare rows go on under this edge
         window.addView(moreBox, new FrameLayout.LayoutParams(-1, -2));
@@ -169,7 +169,7 @@ final class ScreenPage {
         put(room, stage, STAGE_W, STAGE_H, EDGE + ROW_W + 50, TOP);
         line = one("", 29, look.text, regular, STAGE_W, 22);
         line.setGravity(Dir.start() | Gravity.CENTER_VERTICAL);
-        put(room, line, STAGE_W, 54, EDGE + ROW_W + 50, LINE_Y);
+        put(room, line, STAGE_W, 62, EDGE + ROW_W + 50, LINE_Y - 4);   // R-1254: as high as the largest letters, its middle where it was
         strip = new FrameLayout(a);
         strip.setClipChildren(false);
         put(room, strip, STAGE_W, 190, EDGE + ROW_W + 50, STRIP_Y - 10);
@@ -387,7 +387,7 @@ final class ScreenPage {
         for (int i = 0; i < choices.size(); i++) {
             View t = tile(i, w);
             tileViews.add(t);
-            put(strip, t, w + 20, 176, i * (w + 20) - 10, 0);
+            put(strip, t, w + 20, 176 + Math.round((letters - 1f) * 47), i * (w + 20) - 10, 0);   // R-1254: the tail of a large name was cut
         }
         if (had && mode == ScreenRooms.STRIP && !tileViews.isEmpty()) { at = Math.min(at, tileViews.size() - 1); slide(); tileViews.get(at).requestFocus(); }
         else if (had && mode == ScreenRooms.STRIP) go(ScreenRooms.LIST, row);   // its last picture went: the focus back on the row
@@ -546,8 +546,9 @@ final class ScreenPage {
     private void slide() {
         if (mode == ScreenRooms.STRIP) {
             int w = tileW() + 20, whole = (STAGE_W + 20) / w, off = Math.max(0, at - whole + 1);
+            for (int i = 0; i < tileViews.size(); i++) tileViews.get(i).setAlpha(i < off ? 0f : 1f);   // R-1255: what the strip has passed never lies on the rows
             move(strip, px(off * w) * (Dir.rtl() ? 1 : -1), true);
-        } else if (mode == ScreenRooms.LIST) move(strip, 0, true);
+        } else if (mode == ScreenRooms.LIST) { for (View t : tileViews) t.setAlpha(1f); move(strip, 0, true); }
         else if (mode == ScreenRooms.MORE) move(moreBox, -px(Math.max(0, at - SHOWN) * PITCH), false);
     }
 
@@ -575,6 +576,12 @@ final class ScreenPage {
         } else s = c != null ? SettingsActivity.conv(c.line) : rows.isEmpty() ? "" : rows.get(row).main.isEmpty() ? Words.of(RoomChoices.about(rows.get(row).id)) : host.value(rows.get(row).main);
         line.setText(s);
         line.setSingleLine(true);
+        if (c != null && c.seat != null && mode != ScreenRooms.MORE) {   // the live example in its true size: this line as every page will write it from there
+            float t = 29 * Math.min(1.3f, SitSize.font(a.getApplicationContext().getResources().getConfiguration().fontScale, c.seat));
+            line.setTextSize(TypedValue.COMPLEX_UNIT_PX, t * k);
+            while (line.getPaint().measureText(s) > px(STAGE_W) && t > 22) line.setTextSize(TypedValue.COMPLEX_UNIT_PX, --t * k);
+            return;
+        }
         fit(line, 29, STAGE_W, 22);
         if (line.getPaint().measureText(s) > px(STAGE_W)) { line.setSingleLine(false); line.setMaxLines(2); line.setTextSize(TypedValue.COMPLEX_UNIT_PX, 20 * k); }
     }

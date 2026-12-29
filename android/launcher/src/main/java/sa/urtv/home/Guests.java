@@ -13,7 +13,7 @@ import android.os.Bundle;
 final class Guests {
     private Guests() { }
 
-    static final String PREFS = "guests", ON = "on", SINCE = "since", ASKED = "asked";
+    static final String PREFS = "guests", ON = "on", SINCE = "since", ASKED = "asked", PHOTOS = "photos";
 
     private static volatile Boolean on;   // the file read once for the process: known() is asked at every key and every tick
 
@@ -41,6 +41,11 @@ final class Guests {
         SharedPreferences p = prefs(c);
         return GuestsRule.asks(on(c), p.getLong(SINCE, 0), p.getBoolean(ASKED, false), System.currentTimeMillis(), tz);
     }
+
+    /** 4.4 «اعرضها على التلفزيون»: may a guest show photos from their own phone (ShowActivity)? Off until the family says yes; it stays as chosen for the next guests */
+    static boolean photos(Context c) { return prefs(c).getBoolean(PHOTOS, false); }
+
+    static void photos(Context c, boolean yes) { prefs(c).edit().putBoolean(PHOTOS, yes).apply(); }
 
     static void asked(Context c) { prefs(c).edit().putBoolean(ASKED, true).apply(); }
 

@@ -61,6 +61,7 @@ public class DrawActivity extends PartyActivity {
             if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.p("ارسم"), w.text(en), S.p("لا تكتب حروفًا ولا أرقامًا"), null, null, -1);
             else guessCard(i, "");
         }
+        phones.room.lit(d);
         turned(); go(Screen.DRAW);
     }
     private String word() { return en && !game.alt.isEmpty() ? game.alt : game.word; }
@@ -103,15 +104,31 @@ public class DrawActivity extends PartyActivity {
     }
 
     // ---- the screens
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        DrawGame g = game; Screen on = screen; long ms = roundMs; List<int[]> was = ink; int rev = shownRev; Board b = board; Runnable back = aside(s.step < 2 ? s.before(false) + 5000 : 0);
+        try {
+            game = new DrawGame(3, 1); roundMs = 60_000; screen = s.step < 2 ? Screen.DRAW : s.beat == 0 ? Screen.REVEAL : Screen.BOARD;
+            if (s.step == 0) ink = HowToShow.ink(HowToShow.SUN, new int[] {0, 1, 4, 7, 9}[s.beat]);
+            else {   // the second round: another one draws
+                game.endRound(); game.next(); String w = S.tv("بيت"); game.setWord(w, w); ink = HowToShow.ink(HowToShow.HOUSE, s.step == 1 && s.beat == 0 ? 2 : 4); if (s.step == 2 || s.beat == 3) game.guess(0, w);
+                if (s.step == 2) { game.guess(2, w); game.endRound(); for (int i = 0; i < 3; i++) score.add(i, game.gained[i]); }
+            }
+            draw();
+        } finally { game = g; screen = on; roundMs = ms; ink = was; shownRev = rev; board = b; back.run(); }
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) { if (s.step < 2) showBar(60_000, ms); }
+
+    // ---------------------------------------------------------------- the screens
+
     @Override protected void draw() {
         bar = null; board = null;
         switch (screen) {
             case SETUP: setup(chips, S.t("افتح الغرفة")); return;
             case LOBBY: drawPhoneLobby(DrawGame.MIN_PLAYERS, DrawGame.MAX_PLAYERS); return;
             case DRAW: {
-                paper(ink); int d = game.drawer(); boolean full = scene.on();
-                line(S.t("الرسم عند %s", names[d]), 62, GameLook.LAMP, 78, 92); line(S.t("خمّنوا من جوالاتكم"), 42, GameLook.WHITE, 158, 64);
-                people(new int[] {d}, LEFT, ROOM, full ? 470 : 330, 250, GamePeople.CALM, null, null, null); guessers(d, game::isRight, null);
+                paper(ink); int d = game.drawer(); drawer(d); guessers(d, game::isRight, null);
                 time(1004, ROOM, 922, roundMs);
                 hints(S.t("اختيار"), S.t("اكشف الكلمة"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }

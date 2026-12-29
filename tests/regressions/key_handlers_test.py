@@ -28,6 +28,10 @@ KEEPS_ALL = {
     "launcher:SafePage.dispatchKeyEvent": "4.4 the page after a failed home: only the four arrows reach its end (SafePlan.go walks the page); every other key, Back included, went on before",
     "launcher:MarketRoom.dispatchKeyEvent": "4.4 «أسهمي» (R-1100): only the four arrows reach its end (they walk the room's places by hand); every other key, Back included, went on before, and OK and Back are taken only while a stock is carried",
     "launcher:DockActivity.dispatchKeyEvent": "«ترتيب المفضلة» while an app is moved: its own keys end in return true, any other key went on before (FavEdit.owns, QA-5 fixed in 4.3.4)",
+    "saver:PlayPickActivity.dispatchKeyEvent": "4.4 «وش نلعب؟»: only the four arrows reach its end (they walk the boxes by hand); every other key, Back included, went on before",
+    "launcher:EidGiftsActivity.onKeyDown": "4.4 «ظرف العيدية»: only the one arrow back to the envelope they came from reaches its end; every other key went on before",
+    "launcher:ShowActivity.onKeyDown": "4.4 «اعرض صورك على التلفزيون»: only OK, the arrows and the media keys that turn the photos reach its end; every other key, Back included, went on before",
+    "launcher:TurnActivity.dispatchKeyEvent": "4.4 «دور مين؟»: only up and down on its first page reach its end (they choose whose turn it is); every other key, Back included, went on before",
 }
 failed = 0
 def check(name, ok, detail=""):

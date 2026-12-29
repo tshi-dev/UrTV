@@ -18,7 +18,7 @@ import java.util.Comparator;
  */
 final class PhotoCache {
     static final String REPO = "https://raw.githubusercontent.com/tshi-dev/UrTV/" + BuildConfig.BRANCH + "/";
-    private static final String BUNDLED = REPO + "assets/backgrounds/", NIGHT = REPO + "assets/night/", HOSTED = REPO + "photos/",
+    private static final String BUNDLED = REPO + "assets/backgrounds/", NIGHT = REPO + "assets/night/", SCHOOL = REPO + "assets/school/", HOSTED = REPO + "photos/",
         FONTS = REPO + "assets/fonts/", PARTS = REPO + "dist/";
     /** the owner's own photos (Own): not a real address, the page asks for N.jpg here and only this app answers */
     static final String OWN = "https://own.urtv.invalid/";
@@ -70,6 +70,10 @@ final class PhotoCache {
                 String name = safeName(url.substring(NIGHT.length()));
                 return name == null ? null : jpeg(c.getAssets().open("night/" + name));
             }
+            if (url.startsWith(SCHOOL)) {   // 4.5 «صباح المدرسة»
+                String name = safeName(url.substring(SCHOOL.length()));
+                return name == null ? null : jpeg(c.getAssets().open("school/" + name));
+            }
             if (url.startsWith(HOSTED)) {
                 String name = safeName(url.substring(HOSTED.length()));
                 if (name == null) return null;   // index.json and anything else go to the network
@@ -110,7 +114,7 @@ final class PhotoCache {
         return new WebResourceResponse("image/jpeg", null, 404, "Not Found", new java.util.HashMap<String, String>(), new java.io.ByteArrayInputStream(new byte[0]));
     }
 
-    /** dates.json: ["2026-03-14", ...], the day each own photo was added (Own.date), in the list's order; the album card shows it under the photo */
+    /** dates.json: ["2026-03-14", ...], the day each own photo was taken (Own.date; "" when not known), in the list's order; the album card shows it under the photo */
     private static WebResourceResponse ownDates(Context c) {
         StringBuilder b = new StringBuilder("[");
         int n = Own.count(c);

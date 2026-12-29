@@ -20,6 +20,7 @@ final class RoomChoices {
         ScreenSketch.Spec sketch;    // a drawn home, or
         String word;                 // a large word, or
         int icon;                    // an icon over the picture
+        String seat;                 // «مكان جلوسك»: its line is written in the very letters it gives, to be read from the seat
         String page;                 // the screensaver's page with this in its address
         Choice(String name, String line) { this.name = name; this.line = line; }
         Choice now(boolean v) { now = v; return this; }
@@ -29,6 +30,7 @@ final class RoomChoices {
         Choice sketch(ScreenSketch.Spec v) { sketch = v; return this; }
         Choice word(String v) { word = v; return this; }
         Choice icon(int v) { icon = v; return this; }
+        Choice seat(String v) { seat = v; return this; }
         Choice page(String v) { page = v; return this; }
     }
 
@@ -65,6 +67,23 @@ final class RoomChoices {
                     ScreenSketch.Spec s = spec(a, p);
                     s.light = v;
                     out.add(new Choice(Prefs.appearanceLabel(v).split("، ")[0], LIGHT_LINES[i]).now(v.equals(p.appearance())).sketch(s).pick(() -> { p.setAppearance(v); a.lookSeen(); }));
+                }
+                break;
+            case "home/glass":
+                for (int i = 0; i < Prefs.CARD_GLASS.length; i++) {
+                    final String v = Prefs.CARD_GLASS[i];
+                    ScreenSketch.Spec s = spec(a, p);
+                    s.glass = i;
+                    if (s.cards.length == 0) s.cards = new String[] {SettingsActivity.conv(Prefs.panelName("prayers")), SettingsActivity.conv(Prefs.panelName("hourly"))};   // a home with no cards now still shows what the glass is
+                    out.add(new Choice(Prefs.CARD_GLASS_NAMES[i], (Prefs.lowRam(a) ? Prefs.CARD_GLASS_WEAK : Prefs.CARD_GLASS_LINES)[i]).now(v.equals(p.cardGlass())).sketch(s).pick(() -> { p.setCardGlass(v); a.redraw(); }));
+                }
+                break;
+            case "home/sit":
+                for (int i = 0; i < Prefs.SITS.length; i++) {
+                    final String v = Prefs.SITS[i];
+                    ScreenSketch.Spec s = spec(a, p);
+                    s.sit = v;
+                    out.add(new Choice(Prefs.SIT_NAMES[i], Prefs.SIT_LINES[i]).now(v.equals(p.sit())).sketch(s).seat(v).pick(() -> { p.setSit(v); a.redraw(); }));
                 }
                 break;
             case "saver/design":
@@ -148,6 +167,9 @@ final class RoomChoices {
         List<String> cards = new ArrayList<>();
         for (int i = 0; i < Prefs.HOME_CARDS; i++) { String v = p.homePanelAt(i); if (!"none".equals(v)) cards.add(SettingsActivity.conv(Prefs.panelName(v))); }
         s.cards = cards.toArray(new String[0]);
+        s.glass = GlassStyle.cardGlass(p.cardGlass());
+        if (s.glass < 0 && "football".equals(s.layout)) s.glass = LiquidGlass.CLEAR;
+        s.sit = p.sit(); s.calm = p.iconsCalm();
         s.time = SettingsActivity.conv("11:15");
         return s;
     }

@@ -41,6 +41,7 @@ public class QuizActivity extends GameActivity {
     enum Screen { SETUP, LOBBY, INTRO, QUESTION, REVEAL, BOARD, END, LIST, TASK, RESULT }
 
     private List<QuizPick.Item> bank = new ArrayList<>(); private GameChips chips;
+    private final HomesScreen homes = new HomesScreen(this);
     private Screen screen = Screen.SETUP; private int sel;
     // the choices
     private String cat; private int level, countIdx; private boolean kids;
@@ -81,7 +82,7 @@ public class QuizActivity extends GameActivity {
         });
         QuizBank.refresh(this);
         useMeta();   // games/meta.json: the chips' names and groups from the data (the built-in lists are the offline default)
-        cat = QuizBank.category(this); level = QuizBank.level(this); countIdx = QuizBank.count(this); kids = QuizBank.kids(this);
+        cat = QuizBank.category(this); level = QuizBank.level(this); countIdx = QuizBank.count(this); kids = getIntent().getBooleanExtra(PlayRule.LITTLE, getIntent().hasExtra(PlayRule.PEOPLE) ? false : QuizBank.kids(this));   // «وش نلعب؟» has asked it
         String[] times = new String[TIMES.length];
         for (int i = 0; i < times.length; i++) times[i] = TIMES[i] == 0 ? S.t("بدون وقت") : S.t("%s ثانية", num(TIMES[i]));
         chips = new GameChips(); GameTurns.rows(this, chips);
@@ -89,11 +90,13 @@ public class QuizActivity extends GameActivity {
             .add("time", S.t("الوقت"), times, 1).add("kids", S.t("للأطفال"), new String[] {S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, kids ? 1 : 0);
         modeChip(chips, 1);
         remembered(soundChip(chips));
-        chips.get("cat").picked = catIndex(); chips.get("level").picked = level; chips.get("count").picked = countIdx; chips.get("kids").picked = kids ? 1 : 0;   // the questions' choices are kept with the bank (QuizBank), the category by its key
+        chips.get("cat").picked = catIndex(); chips.get("level").picked = level; chips.get("count").picked = countIdx; chips.get("kids").picked = kids ? 1 : 0; chips.get("kids").kept = getIntent().hasExtra(PlayRule.PEOPLE) ? QuizBank.kids(this) ? 1 : 0 : -1;   // the questions' choices are kept with the bank (QuizBank), the category by its key
         offers();
     }
+    @Override protected void onResume() { super.onResume(); if (screen == Screen.SETUP) homes.resume(chips); }
+    @Override protected GameHowTo.Content howtoContent() { return homes.active() ? null : super.howtoContent(); }
     @Override protected void onDestroy() { closeRoom(); super.onDestroy(); }
-    @Override protected void onPause() { super.onPause(); asked(); }   // the screen may not come back
+    @Override protected void onPause() { homes.pause(); super.onPause(); asked(); }   // the screen may not come back
 
     // ---------------------------------------------------------------- the choices
 
@@ -115,7 +118,7 @@ public class QuizActivity extends GameActivity {
     }
     @Override protected void onChips(GameChips c) {
         cat = cats[c.picked("cat")][0]; level = c.picked("level"); countIdx = c.picked("count"); kids = c.picked("kids") == 1; offers();
-        QuizBank.save(this, cat, level, countIdx, kids, sound);
+        QuizBank.save(this, cat, level, countIdx, c.kept("kids") == 1, sound);   // what «وش نلعب؟» was told is for this time only
     }
 
     /** the category chips: «مزيج» and the built-in ones, or, when games/meta.json is on the TV, the groups and categories it names (the data's names in UrTV's language) */
@@ -193,7 +196,7 @@ public class QuizActivity extends GameActivity {
     /** `n` more questions for this round, none that is in it already */
     private void more(int n, Random rnd) {
         if (n <= 0) return; java.util.Set<String> in = new java.util.HashSet<>(); for (QuizPick.Item it : remembered) in.add(it.id);
-        List<QuizPick.Item> rest = new ArrayList<>(bank); rest.removeIf(it -> in.contains(it.id));
+        List<QuizPick.Item> rest = new ArrayList<>(); for (QuizPick.Item it : bank) if (!in.contains(it.id)) rest.add(it);
         remembered = new ArrayList<>(remembered); remembered.addAll(QuizPick.pick(rest, cat, levelValue(), kids, n, QuizBank.recent(this), rnd));
     }
     @Override protected int[] phonesHere() {
@@ -205,7 +208,7 @@ public class QuizActivity extends GameActivity {
         if (room != null) { if (paused) room.pause(); else room.resume(); } else if (turns != null) { if (paused) turns.g.pause(); else turns.g.resume(); }
     }
     @Override protected void onEndRound() { if (room != null) { room.finish(); shownPhase = room.phase; ended(); } else if (turns != null) { turns.g.finish(); result(); } }
-    private void show(Screen s) { if (s != screen) sel = 0; screen = s; redraw(); }
+    private void show(Screen s) { if (s != screen) { sel = 0; if (s == Screen.SETUP) homes.resume(chips); } screen = s; redraw(); }
     private void start() { if (remoteOn(chips)) startTeams(); else openRoom(); }
 
     private List<QuizPick.Item> picks(int n, Random rnd) { return QuizPick.pick(bank, cat, levelValue(), kids, n, QuizBank.recent(this), rnd); }
@@ -226,8 +229,10 @@ public class QuizActivity extends GameActivity {
         room = new QuizRoom(QuizRoom.freshCode(rnd, System.currentTimeMillis()), System::currentTimeMillis, rnd);
         room.latinDigits = latin;   // «سارة 2», not «سارة ٢», when the person's digits are Latin
         room.simple(GamePrefs.simple(this)); room.homes(HomeStore.homes(this)); final Context app = getApplicationContext();
+        final GameHowTo.Content words = howtoContent();
         server = new QuizServer(room, new QuizServer.Assets() {
-            @Override public byte[] page() { return GamePeople.page(asset(app, "quiz/play.html"), asset(app, "art/people.json"), HomeStore.json(app), GamePrefs.simple(app), ""); }
+            @Override public byte[] page() { return PhoneHowTo.mark(GamePeople.page(asset(app, "quiz/play.html"), asset(app, "art/people.json"), HomeStore.json(app), GamePrefs.simple(app), ""), "quiz"); }
+            @Override public byte[] howto() { return PhonePlay.howto(app, "quiz", words); }
             @Override public byte[] font(String n) { return asset(app, "fonts/" + n + ".woff2"); }
         }, true);
         try {
@@ -239,7 +244,7 @@ public class QuizActivity extends GameActivity {
     }
     /** it did not open: the setup page is drawn again, also when the pause card was on the screen (the switch in the middle of a round) */
     private void noRoom(String why) { closeRoom(); toast(why); show(Screen.SETUP); }
-    private static byte[] asset(Context c, String name) {
+    static byte[] asset(Context c, String name) {
         try (java.io.InputStream in = c.getAssets().open(name)) { return Bounded.readAll(in, 4 << 20); } catch (Exception e) { return null; }
     }
     /** the TV hangs on a cable: the phones are then on the home's Wi-Fi, not on «the TV's» */
@@ -263,7 +268,8 @@ public class QuizActivity extends GameActivity {
             return any;
         } catch (java.net.SocketException e) { return null; }
     }
-    private void closeRoom() {
+    void closeRoom() {
+        homes.close();
         QuizBank.playing = false; lobbyBtn = 0;
         if (room != null) { room.close(); room = null; }   // first the room: the phones hear that it is closed before nobody answers them
         if (server != null) { server.stopSoon(); server = null; } closeOutside();
@@ -273,7 +279,7 @@ public class QuizActivity extends GameActivity {
     private int seat = -1; private String armedKick = "";
     @Override protected QuizServer roomServer() { return server; }
     @Override protected boolean quizPage() { return true; }
-    private List<QuizRoom.Player> inRoom() { List<QuizRoom.Player> v = room.players(); v.removeIf(p -> p.left); return v; }
+    private List<QuizRoom.Player> inRoom() { List<QuizRoom.Player> v = new ArrayList<>(); for (QuizRoom.Player p : room.players()) if (!p.left) v.add(p); return v; }
     private void drawLobby() {
         shownVersion = room.version(); List<QuizRoom.Player> ps = inRoom(); if (seat >= ps.size()) { seat = -1; armedKick = ""; }
         List<Sitter> in = sitters(ps);
@@ -313,6 +319,8 @@ public class QuizActivity extends GameActivity {
         QuizBank.playing = true;   // a round is on: the background bank download waits
         shownPhase = null;   // onTick draws the first question
     }
+    /** the same for the page with another home */
+    QuizRoom.Q ownDigits(QuizRoom.Q q) { return digits(q); }
     /** the bank's Arabic text stores Arabic-Indic digits: with Latin digits set, the question and the four answers (on the TV and on the phones) use 0-9; a sum inside the Arabic sentence is isolated left to right */
     private QuizRoom.Q digits(QuizRoom.Q q) {
         String[] tx = {fixAr(q.texts[0]), q.texts[1]};   // the English text is left as it is
@@ -327,6 +335,7 @@ public class QuizActivity extends GameActivity {
 
     private long netCheckAt;
     @Override protected void onTick(long now) {
+        if (homes.active()) { homes.tick(); return; }
         if (screen == Screen.TASK && turns != null) { turns.tick(); return; }
         if (room == null) return;
         if (now - netCheckAt > 2000) {   // the TV lost its local network: the room closes (the phones cannot reach it any more and say so)
@@ -359,6 +368,7 @@ public class QuizActivity extends GameActivity {
     // ---------------------------------------------------------------- keys
 
     @Override protected void onKey(boolean back, boolean ok, int dx, int dy) {
+        if (screen == Screen.SETUP && homes.key(chips, back, ok, dx, dy)) return;
         switch (screen) {
             case SETUP: if (keySetup(chips, back, ok, dx, dy)) start(); break;
             case LOBBY: keyLobby(back, ok, dx, dy); break;
@@ -386,7 +396,7 @@ public class QuizActivity extends GameActivity {
     @Override protected void draw() {
         bar = null; secs = null; shownSecs = -1; strip.clear(); stripOf.clear();
         switch (screen) {
-            case SETUP: setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); break;
+            case SETUP: if (homes.active()) { homes.draw(); break; } setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); break;
             case LOBBY: drawLobby(); break;
             case INTRO: drawIntro(); break;
             case QUESTION: drawQuestion(false); break;
@@ -399,6 +409,40 @@ public class QuizActivity extends GameActivity {
         }
     }
     private static int look(QuizRoom.Player p) { return GamePeople.look(p.person, p.tone); }
+
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    private QuizRoom show; private long showAt, showFrom;
+    @Override protected int[][] howtoRemote() { return HowToScript.TURNS; }
+    private static QuizRoom.Q showQ(String q, int right, String... o) {
+        String[][] by = new String[2][4]; for (int i = 0; i < 4; i++) { String[] h = halves(o[i]); by[0][i] = h[0]; by[1][i] = h[1]; } return new QuizRoom.Q(halves(q), by, right);
+    }
+    private static QuizRoom.Q capital() { return showQ(S.p("وش عاصمة السعودية؟"), 1, S.p("جدة"), S.p("الرياض"), S.p("الدمام"), S.p("أبها")); }
+    /** a room of three with the question open, `now` milliseconds after it came: they answer after 5, 7 and 7.6 seconds */
+    private QuizRoom showRoom(long now) {
+        showAt = 1000; QuizRoom r = new QuizRoom("0000", () -> showAt, new Random(4)); r.simple(true); String[] who = {S.t("سارة"), S.t("فهد"), S.t("نورة")}, t = new String[3];
+        for (int i = 0; i < 3; i++) t[i] = r.join("0000", who[i], i, null).player.token;
+        List<QuizRoom.Q> qs = new ArrayList<>(); for (int i = 0; i < 5; i++) qs.add(capital()); r.start(qs); long from = showAt; int[] at = {5000, 7000, 7600}, says = {1, 1, 0};
+        for (int i = 0; i < 3 && at[i] <= now; i++) { showAt = from + at[i]; r.answer(t[i], 0, says[i]); } showAt = from + now; if (now < at[2]) r.tick(); return r;
+    }
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        QuizRoom r = room; GameTurns t = turns; Screen on = screen; int k = sel; String m = more;
+        try { sel = 0; more = null; if (s.way.equals(HowToScript.PHONES)) showPhones(s, v); else showRemote(s, v); } finally { room = r; turns = t; screen = on; sel = k; more = m; }
+    }
+    private void showPhones(HowToScript s, HowToScene v) {
+        turns = null; room = show = showRoom(s.step == 2 ? 7600 : s.before(true)); showFrom = showAt; screen = s.step < 2 ? Screen.QUESTION : s.beat == 0 ? Screen.REVEAL : Screen.BOARD; draw();
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) {
+        if (s.step == 2 || show == null || !s.way.equals(HowToScript.PHONES)) return;
+        QuizRoom r = room; room = show; showAt = showFrom + ms; try { live(); } finally { room = r; }
+    }
+    private void showRemote(HowToScript s, HowToScene v) {
+        List<QuizRoom.Q> qs = new ArrayList<>(); qs.add(capital()); qs.add(showQ(S.p("كم يوم في الأسبوع؟"), 0, num(7), num(5), num(6), num(8)));
+        room = null; turns = GameTurns.show(this, s, v, qs, new GameTurns.Look() { }); screen = turns.empty() ? Screen.RESULT : Screen.TASK;
+        draw();
+    }
+
+    // ---------------------------------------------------------------- the screens
 
     private void drawIntro() {
         gameGround(); List<QuizRoom.Player> ps = inRoom(); int n = ps.size();
@@ -414,17 +458,16 @@ public class QuizActivity extends GameActivity {
         gameGround(); boolean full = scene.on(); QuizRoom.Player fast = reveal ? room.fastest() : null; boolean beside = fast != null && full; float cw = beside ? 1290 : 1728;
         String mt = room.draw() ? S.t("سؤال كسر التعادل") : S.t("السؤال %s من %s", num(room.index + 1), num(room.total()));
         if (fast != null) {
-            String sec = DigitsText.convert(String.format(java.util.Locale.US, "%.1f", fast.answerMs / 1000.0), latin); if (!latin) sec = sec.replace('.', '٫');
-            mt = S.t("الأسرع: %s، %s ثانية", fast.name, sec);
+            fastest(fast.name, fast.answerMs, look(fast), colour(fast), 1920 - 96 - cw, 58, cw, 126); mt = null;
         } else if (reveal) mt = room.endedEarly ? S.t("الكل جاوب") : S.t("خلص الوقت");   // all answered early: not «time's up»
-        root.addView(text(mt, fitLine(mt, 58, reveal ? cw : 1400), GameLook.LAMP, true), at(reveal ? cw : 1400, 92, 96, 92));
+        if (mt != null) root.addView(text(mt, fitLine(mt, 58, reveal ? cw : 1400), GameLook.LAMP, true), at(reveal ? cw : 1400, 92, 96, 92));
         String qText = q.text(en);   // the TV's own language: English UrTV, English question
         root.addView(card(qText, 92, GameLook.CARD, cw, 262, 3), at(cw, 262, 96, 196));
         if (!reveal) {
             secs = boxed("", 72, GameLook.WORD); secs.setBackground(round(GameLook.GOLD, 28)); root.addView(secs, atEnd(170, 96, 96, 82));
             bar = new TimeBar(1728, 20, scene.box(1728, 20, 96, 476), GameLook.soft(GameLook.WORD, 0x66), QuizRoom.QUESTION_MS);
         } else if (beside) {
-            scene.man(look(fast), GamePeople.WON, 150, 84, 300, GameScene.ACT); root.addView(plate(fast.name, 48, true, 390), scene.box(390, 84, 105, 402));
+            scene.man(look(fast), GamePeople.WON, 150, 84, 300, GameScene.ACT); root.addView(plate(fast.name, 60, true, 390), scene.box(390, 84, 105, 402));
         }
         List<QuizRoom.Player> ps = room.players(); float tw = 864, th = 172;
         for (int i = 0; i < 4; i++) {
@@ -465,7 +508,7 @@ public class QuizActivity extends GameActivity {
             for (int s : room.teamScore) if (s > t.score) t.rank++;
             for (int k = i; k < ps.size(); k += room.teams) t.lastPoints = Math.max(t.lastPoints, ps.get(k).lastPoints);
         }
-        v.sort(java.util.Comparator.comparingInt(p -> p.rank)); return v;
+        java.util.Collections.sort(v, (a, b) -> Integer.compare(a.rank, b.rank)); return v;
     }
     private void drawBoard() {
         gameGround(); List<QuizRoom.Player> r = standing(); int n = Math.min(BOARD_ROWS, r.size());

@@ -28,6 +28,7 @@ Verdicts: **ok** = already held the rule · **fixed** = changed by this audit ·
 | A setup that failed, stopped or was cut (`ProblemSender`, docs/PROBLEM-REPORTS.md) | c.urtv.tv | the end of such a run, and the next opening of the setup's page while one waits; only with the box over «ابدأ» ticked | the setup's page is on the screen | the TV's model and firmware, the setup's steps and what went wrong, a random number of the report | ok |
 | Phones from outside in a game's room (`OutsideRoom`, `RelayLink`, docs/LINK.md) | urtv.tv (one WebSocket out) | the person turns on «جوالات من برا البيت بعد» in the room, each time anew; never in kids mode or behind the family lock | while the room is open; closed with it, by the same choice, or five minutes after another app came in front | the game's own messages (what the players typed: names, answers, drawings), closed with a key that is only in the code on the screen; the relay sees that a room exists, how many phones, sizes and times | ok |
 | The supporter page (`SupportActivity`, docs/SUPPORT.md) | urtv.tv (`Support.SITE`) | only while that page is on the screen: every 3 seconds, 15 minutes at most, and once for a typed code | the page stops asking when it leaves the screen | random numbers only, or the typed code | ok |
+| The data files' last door (`DataHost`, both apps; the page's `fetchData`; docs/DATA-HOST.md) | data.urtv.tv | a data file of urtv-data was asked and GitHub failed at every address (no answer, 403, 429, 5xx, no JSON); never after a 404 | as the request it stands in for: no request of its own | nothing (a plain GET of a public file) | ok |
 | The next match's line (`NextMatch`): «تلفزيونك» and the home's «الوضع البسيط» | www.thesportsdb.com | «تلفزيونك» opens, or the simple home asks for its line; kept 30 min | only with the display on; only when a team is followed | the followed teams' ids (3 at most) | ok |
 | `UpdateJob` (JobScheduler, every 6 hours, persisted) | none | the system | wakes the process and returns; no request (kept for TVs that need the process started at boot) | none | ok |
 | Forced check (settings button, `saver.sh update`) | as the page and version check | the owner or the agent asked | at once, by request | nothing | exempt (the owner asked) |
@@ -35,10 +36,11 @@ Verdicts: **ok** = already held the rule · **fixed** = changed by this audit ·
 | Settings previews (`ScreenView.createPreview`) | the card's data hosts | the settings' pickers | while the settings screen is open | as the card | ok |
 | Phone remote update (`PhoneUpdater`, `UpdateFlow`) | github.com release files (`version.txt`, the APKs) | the owner pressed «افحص التحديث» / «ثبّت» on the phone | by request, with the screen on (a confirm on the TV) | nothing | exempt (the owner started it) |
 | Family DNS check (`FamilyDnsAndroid`) | connectivitycheck.gstatic.com | the owner turned it on | by request, up to about 40 s | nothing (the 204 check of Android) | ok |
+| Is there really internet (`NetSign`, `NetGateAndroid.network`): the home's internet sign, and an app that opens when the TV starts (`StartHome`) | none | Android's own word for the network (validated or not) is read | the home in front; no request of ours | none | ok |
 | Sleep timer (`SleepTimer`, AlarmManager) | none | the owner set it | an alarm; no request | none | ok |
 | Adhan alarm (`AdhanScheduler`, AlarmManager) | none | computed times | rings with the display on, network or not; scheduling never waits for a request | none | ok |
 
-**Counts:** 25 rows: 16 ok, 5 fixed, 4 exempt.
+**Counts:** 27 rows: 18 ok, 5 fixed, 4 exempt.
 
 **Behaviour changes of this audit** (nothing new is asked, nothing sent changed): the weather and dust, the hosted photo list and photos, the
 Aladhan refinement, the adhan recordings' prefetch and the page and version check now wait for «display on» (and, for the weather and the

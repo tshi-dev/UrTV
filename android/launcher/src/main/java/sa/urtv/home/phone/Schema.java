@@ -16,6 +16,8 @@ public final class Schema {
     public static final String[] KEYS = {"up", "down", "left", "right", "ok", "back", "home", "vol_up", "vol_down", "mute", "play_pause"};
     public static final String[] QURAN_OPS = {"play", "pause", "resume", "toggle", "next", "prev", "stop", "sleep"};
     /** 4.4 «صوتياتي»: what a file may be used for ("dua" comes with «الأدعية والتذكيرات») */
+    /** «الجوال والأذان»: the orders of its page (tilawah.AdhanPhone) */
+    public static final String[] ADHAN_OPS = {"get", "ask", "save", "undo", "piece", "name", "delete", "reciters", "later", "play", "player"};
     public static final String[] AUDIO_USES = {"own", "own_fajr", "dua", "none"};
     public static final int MAX_TEXT = 120, MAX_CITY = 40, MAX_QUERY = 30, MAX_HOME_CARDS = 3, SURAHS = 114;
     /** AdhanVoices.COUNT: the number of adhan recordings of ours (tests/phone_test.py checks they agree) */
@@ -129,6 +131,26 @@ public final class Schema {
                 if (body.containsKey("as") && !Arrays.asList(AUDIO_USES).contains(body.get("as"))) return no("bad as");
                 return c;
             }
+            case "adhan": {   // «الجوال والأذان»: one flat order (tilawah.AdhanPhoneRule judges its values again)
+                Clean c = only(body, "op", "adj", "iqama", "vol", "sound", "id", "name", "list", "item", "do", "at", "size", "d", "pin");
+                if (!c.ok()) return c;
+                if (!pin(body)) return no("bad pin");
+                Object op = body.get("op");
+                if (!Arrays.asList(ADHAN_OPS).contains(op)) return no("bad op");
+                List<String> own = "save".equals(op) ? Arrays.asList("adj", "iqama", "vol", "sound") : "name".equals(op) ? Arrays.asList("id", "name") : "delete".equals(op) ? Arrays.asList("id")
+                    : "later".equals(op) ? Arrays.asList("list") : "play".equals(op) ? Arrays.asList("item") : "player".equals(op) ? Arrays.asList("do") : "piece".equals(op) ? Arrays.asList("at", "size", "name", "d") : new ArrayList<String>();
+                for (String k : body.keySet()) if (!k.equals("op") && !k.equals("pin") && !own.contains(k)) return no(k + " is not of this op");
+                if (!"save".equals(op)) for (String k : own) if (!body.containsKey(k)) return no("no " + k);
+                for (String k : new String[] {"adj", "iqama", "vol", "sound"}) if (body.containsKey(k) && !(body.get(k) instanceof String && ((String) body.get(k)).matches("[a-z0-9,_-]{4,60}"))) return no("bad " + k);
+                if (body.containsKey("id") && !range(body.get("id"), 1, 1_000_000)) return no("bad id");
+                if (body.containsKey("name") && !plainText(body.get("name"), 80, true, true)) return no("bad name");
+                if (body.containsKey("list") && !(body.get("list") instanceof String && ((String) body.get("list")).matches("[A-Za-z0-9:|_-]{0,1200}"))) return no("bad list");
+                if (body.containsKey("item") && !(body.get("item") instanceof String && ((String) body.get("item")).matches("[A-Za-z0-9:_-]{1,60}"))) return no("bad item");
+                if (body.containsKey("do") && !Arrays.asList("pause", "resume", "next", "stop").contains(body.get("do"))) return no("bad do");
+                for (String k : new String[] {"at", "size"}) if (body.containsKey(k) && !range(body.get(k), k.equals("size") ? 1 : 0, 60_000_000)) return no("bad " + k);
+                if (body.containsKey("d") && !(body.get("d") instanceof String && ((String) body.get("d")).length() <= 3700)) return no("bad piece");
+                return c;
+            }
             case "photodel": {   // 4.4 «صوري»: {"id":"3:1763300000000"}, a pick of one photo (OwnPick in the screensaver app)
                 Clean c = only(body, "id", "pin");
                 if (!c.ok()) return c;
@@ -176,6 +198,14 @@ public final class Schema {
                 for (String k : own) if (!body.containsKey(k)) return no("no " + k);
                 return c;
             }
+            case "show": {   // 4.4 «اعرضها على التلفزيون»: {"op":"next"}, prev, play, pause, end; {"op":"go","n":3} and {"op":"keep","n":3}: a photo by its number, from 0
+                Clean c = only(body, "op", "n");
+                if (!c.ok()) return c;
+                Object op = body.get("op");
+                boolean one = "go".equals(op) || "keep".equals(op);
+                if (!one && !"next".equals(op) && !"prev".equals(op) && !"play".equals(op) && !"pause".equals(op) && !"end".equals(op)) return no("bad op");
+                return one ? range(body.get("n"), 0, ShowRule.MAX - 1) ? c : no("bad n") : body.containsKey("n") ? no("n is not of this op") : c;
+            }
             case "message": {   // 4.3 #53: a short message for the TV's screen (up to 200 characters, a few lines)
                 Clean c = only(body, "text");
                 if (!c.ok()) return c;
@@ -205,7 +235,7 @@ public final class Schema {
     }
 
     private static Clean set(Map<String, Object> b) {
-        Clean c = only(b, "city", "home_cards", "adhan_on", "adhan_voice", "adhan_fajr_voice", "adhan_short", "adhan_stopkey", "adhan_volume", "adhan_prayers", "sleep_minutes", "saver_idle", "lang", "fav_bar", "pin");
+        Clean c = only(b, "city", "home_cards", "adhan_on", "adhan_voice", "adhan_fajr_voice", "adhan_short", "adhan_stopkey", "adhan_volume", "adhan_prayers", "sleep_minutes", "saver_idle", "lang", "fav_bar", "card_glass", "pin");
         if (!c.ok()) return c;
         if (!pin(b)) return no("bad pin");
         boolean any = false;
@@ -232,6 +262,7 @@ public final class Schema {
                 case "saver_idle": if (!oneOf(v, SAVER_IDLE)) return no("bad saver_idle"); break;
                 case "lang": if (!"ar".equals(v) && !"en".equals(v)) return no("bad lang"); break;   // «اللغة» (docs/ENGLISH.md)
                 case "fav_bar": if (!(v instanceof String) || !((String) v).matches("[5-9]|10|all")) return no("bad fav_bar"); break;   // «تطبيقات في الشريط»
+                case "card_glass": if (!"dark".equals(v) && !"clear".equals(v) && !"liquid".equals(v)) return no("bad card_glass"); break;   // R-1420 «زجاج البطاقات»
                 default: return no("unknown key");
             }
         }

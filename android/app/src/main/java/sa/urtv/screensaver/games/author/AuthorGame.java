@@ -19,7 +19,7 @@ public final class AuthorGame {
 
     public static final class Prompt {
         public final String id; public final String[] q; public final boolean kids;
-        Prompt(String id, String ar, String en, boolean kids) { this.id = id; this.q = new String[] {ar, en}; this.kids = kids; }
+        public Prompt(String id, String ar, String en, boolean kids) { this.id = id; this.q = new String[] {ar, en}; this.kids = kids; }
         public String text(boolean en) { return en && !q[1].isEmpty() ? q[1] : q[0]; }
     }
 

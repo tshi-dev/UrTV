@@ -157,6 +157,7 @@ final class LinkedPhones {
         p.wish = at;
         return tv.save(phones.values()) && tv.kidsOn() ? ok() : fail("failed");
     }
+    @SuppressWarnings("unchecked")
     private Map<String, Object> order(Phone p, Map<String, Object> q, boolean home) {
         if (q.containsKey("kids") || q.containsKey("add") || q.containsKey("stop")) {
             if (!parent(p.id)) return fail("no");
@@ -170,6 +171,11 @@ final class LinkedPhones {
         if (q.size() == 1 && Schema.plainText(q.get("text"), Schema.MAX_TEXT, true)) {
             if (tv.kids()) return fail("busy");
             return result(actions.text((String) q.get("text"), "append", false));
+        }
+        if (q.size() == 1 && q.get("adhan") instanceof Map) {   // «الجوال والأذان»: only after somebody said yes to this phone on the TV (tilawah.AdhanPhone)
+            if (tv.kids() && !parent(p.id)) return fail("busy");
+            Schema.Clean c = Schema.check("adhan", (Map<String, Object>) q.get("adhan"));
+            return !c.ok() || c.values.containsKey("pin") ? fail("bad") : actions.adhan(p.id, true, c.values);
         }
         if (q.size() == 1 && Schema.packageName(q.get("launch"))) return result(actions.launch((String) q.get("launch")));
         if (q.size() != 2 || !(q.get("key") instanceof String)) return fail("bad");

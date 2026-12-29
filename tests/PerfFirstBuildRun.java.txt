@@ -4,9 +4,9 @@ package sa.urtv.home;
 public final class PerfFirstBuildRun {
     static final class ConfigSnapshot {
         boolean simple;   // «الوضع البسيط» off: its own test is clean_mode_test.py
-        String homeLayout, glassSize, glassRows, appsStyle; boolean light;
+        String homeLayout, glassSize, glassRows, appsStyle, fragment; boolean light;
         static ConfigSnapshot kept;
-        ConfigSnapshot(String s) { String[] p = s.split(","); appsStyle = p[0]; homeLayout = p[1]; glassSize = p[2]; glassRows = p[3]; light = "l".equals(p[4]); }
+        ConfigSnapshot(String s) { String[] p = s.split(","); appsStyle = p[0]; homeLayout = p[1]; glassSize = p[2]; glassRows = p[3]; light = "l".equals(p[4]); fragment = p.length > 5 ? "lang=ar&icons=" + p[5] : "lang=ar"; }
         static ConfigSnapshot known() { return null; }
         static ConfigSnapshot ui(Object c) { return kept; }
         String look() { return "glass"; }
@@ -25,7 +25,7 @@ public final class PerfFirstBuildRun {
     void placeName() { }
     java.util.List<View> dockCards = new java.util.ArrayList<>();
     HomeCard homeCard = new HomeCard();
-    String lookNow; boolean lightNow, appsCouch, appsZoom; float glassK = 1f; int glassRowsN = 1; String appsLook = FavBar.TILES;
+    String lookNow; boolean iconsCalm, lightNow, appsCouch, appsZoom; float glassK = 1f; int glassRowsN = 1; String appsLook = FavBar.TILES;
     int builds, dressed;
     void applyAppsLook() { dressed++; }
     void buildApps() { builds++; }

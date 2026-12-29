@@ -164,7 +164,7 @@ lr = text(HOME / "setup/RescueActivity.java")
 check("R-694: while a setup runs, «إلغاء» has the focus on the rescue's page: a stray OK never ends the setup", "first = getIntent().getBooleanExtra(BUSY, false) ? no : back;" in lr and ".putExtra(BUSY, SetupRunner.get().running());" in lr
       and 'android:process=":rescue"' in text(ROOT / "android/launcher/src/main/AndroidManifest.xml").split('".setup.RescueActivity"')[1][:400])   # its page is in another process: there SetupRunner knows of no run
 check("R-694: a stopped setup read back from the disk (no kind) has «ابدأ» too; the details say the button by the name it has; «USB is off» goes once it is on",
-      "if ((full || r.kind() == null) && e.bad) {" in sa and sa.count("undo.getText())") == 3 and "زر التراجع" not in sa and "if (!usbShown && e != null && e.text.startsWith(" in sa)
+      "if ((full || r.kind() == null) && e.bad) {" in sa and sa.count("undo.getText())") == 4 and "زر التراجع" not in sa and "if (!usbShown && e != null && e.text.startsWith(" in sa)
 page_src = text(ROOT / "src/template.html")
 check("R-696: Back and the arrows close the quick view's question with it; the installer names today's button",
       "function mpBack(){" in page_src and page_src.split("function mpBack(){")[1].split("if(MP.qv){ MP.qv = null;")[0].count("MP.ask = MP.note = '';") == 1 and "if(arrow) MP.ask = MP.note = '';" in page_src and "arrow = /^Arrow/.test(k)" in page_src and "«جهّز كل شي»" not in text(ROOT / "optimize/install.sh"))

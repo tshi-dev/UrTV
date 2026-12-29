@@ -26,16 +26,16 @@ public final class HomeDoor {
     /** what one read of the disk said */
     static final class Look {
         HomeTrust t;
-        boolean held, alone, broken, rest;
+        boolean held, alone, broken, rest, only;
         long boot;
         ComponentName stock;
-        int decide(boolean homePress) { return PassRule.decide(homePress, rest, t.at(boot, SystemClock.elapsedRealtime()), held && ShortStarts.holds(SystemClock.elapsedRealtime(), alone), stock != null, broken); }
+        int decide(boolean homePress) { return PassRule.decide(homePress, rest, t.at(boot, SystemClock.elapsedRealtime()), held && ShortStarts.holds(SystemClock.elapsedRealtime(), alone), stock != null, broken, only); }
     }
 
     private static volatile Look last;
 
     public static boolean homePress(Intent i) { return i != null && Intent.ACTION_MAIN.equals(i.getAction()) && i.hasCategory(Intent.CATEGORY_HOME); }
-    static boolean marked(Intent i) { return i != null && i.getBooleanExtra(FROM_KEY, false); }
+    public static boolean marked(Intent i) { return i != null && i.getBooleanExtra(FROM_KEY, false); }
 
     /** at the start of the home's process: the first read, on a thread, and the ear for later changes */
     public static void warm(Context c) {
@@ -72,6 +72,7 @@ public final class HomeDoor {
             if (!l.t.mayAnswer() || l.held || l.rest) {
                 l.broken = PassRule.broken(f.get(TRIES), SystemClock.elapsedRealtime());
                 l.stock = stock(c);
+                l.only = l.stock == null && other(c) == null && RescueActivity.shut(c) == null;   // R-1444
                 HomeTrust raw = HomeTrust.parse(f.get(HomeTrust.FILE));
                 if (l.t.state == HomeTrust.State.FAILED && !l.t.owed() && raw.state == HomeTrust.State.TRIAL) HomeState.due(c, raw.get("id"));   // a trial nobody finished: the rescue says so
             }
@@ -85,6 +86,7 @@ public final class HomeDoor {
     /** UI thread, nothing read: true: this start of our home is answered elsewhere, and the caller draws nothing */
     public static boolean handled(Activity a, Intent i) {
         if (!homePress(i)) return false;   // our tile, the setup, a notification: our home, always
+        SetupHook.homePressed(a);
         Look l = last;
         if (l != null && l.decide(true) == PassRule.SHOW) return false;
         return door(a, i);

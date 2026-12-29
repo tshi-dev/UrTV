@@ -140,7 +140,7 @@ final class PhoneActions implements Actions {
             @Override public String call() {
                 Activity a = Foreground.current();
                 if (a != null && !(a instanceof PrivateScreen)) {
-                    if (a instanceof TextTarget && ((TextTarget) a).acceptText(text)) return "task";
+                    if (a instanceof TextTarget && ((TextTarget) a).acceptText(text)) return ((TextTarget) a).took();
                     View f = a.getCurrentFocus();
                     if (f instanceof EditText) {
                         EditText e = (EditText) f;
@@ -210,6 +210,7 @@ final class PhoneActions implements Actions {
             }
             m.put("panels", panels);
             m.put("lang", sa.urtv.home.Tr.norm(b.getString("lang")));
+            if (b.getString("card_glass") != null) m.put("card_glass", b.getString("card_glass"));   // R-1420: an older screensaver says nothing: the page has no such row
             m.put("fav_bar", b.getString("fav_bar") == null ? "5" : b.getString("fav_bar"));   // an older screensaver says nothing: 5, as always   // «اللغة»: an older screensaver says nothing: ar
         }
         m.putAll(PhoneBridge.state(app));
@@ -247,6 +248,7 @@ final class PhoneActions implements Actions {
         if (v.containsKey("saver_idle")) extras.putString("idle", String.valueOf((Long) v.get("saver_idle")));
         if (v.containsKey("lang")) extras.putString("lang", (String) v.get("lang"));   // «اللغة»: the screensaver holds it (SaverReceiver.set checks it again)
         if (v.containsKey("fav_bar")) extras.putString("favbar", (String) v.get("fav_bar"));   // «تطبيقات في الشريط»: the screensaver holds it (SaverReceiver.set checks it again)
+        if (v.containsKey("card_glass")) extras.putString("cardglass", (String) v.get("card_glass"));   // R-1420 «زجاج البطاقات»
         if (v.containsKey("sleep_minutes") && !PhoneApps.setSleep(app, ((Long) v.get("sleep_minutes")).intValue())) return Result.fail("refused");
         if (!extras.isEmpty()) {
             Bundle r = saver("phone_set", null, extras);
@@ -323,13 +325,20 @@ final class PhoneActions implements Actions {
 
     // ---- 4.3 «صوري» from the phone: the screensaver keeps it (its provider checks it: a JPEG, its size, no camera data, room)
 
+    // ---- «الجوال والأذان»: the adhan's times, iqama, volumes and files from a phone somebody said yes to on the TV
+
+    @Override public Map<String, Object> adhan(String who, boolean linked, Map<String, Object> v) {
+        Activity a = Foreground.current();
+        return sa.urtv.home.tilawah.AdhanPhone.order(app, who, linked, v, a == null || a instanceof PrivateScreen ? null : a);
+    }
+
     // ---- 4.4 «صوتياتي»: the person's sound files, kept in the app (AudioBridge)
 
     @Override public Map<String, Object> audio() { return sa.urtv.home.tilawah.AudioBridge.state(app); }
 
     @Override public Result audioPiece(long offset, long total, String name, byte[] data) {
         String r = sa.urtv.home.tilawah.AudioBridge.piece(app, offset, total, name, data);
-        return "more".equals(r) || "done".equals(r) ? Result.ok(r) : Result.fail("audio_" + r);
+        return "more".equals(r) || r.startsWith("done:") ? Result.ok(r) : Result.fail("audio_" + r);
     }
 
     @Override public Result audioOp(String op, Long id, String as) {
@@ -366,9 +375,12 @@ final class PhoneActions implements Actions {
         return "photo_deleted".equals(out.getString("result")) ? Result.ok("photo_deleted") : Result.fail("photo_moved");
     }
 
-    @Override public Result photoAdd(byte[] jpeg) {
+    @Override public Result photoAdd(byte[] jpeg) { return photoAdd(jpeg, ""); }
+
+    @Override public Result photoAdd(byte[] jpeg, String taken) {
         Bundle in = new Bundle();
         in.putByteArray("jpeg", jpeg);
+        in.putString("taken", taken);   // 4.4: the day it was taken, "" when the phone did not know it
         Bundle out = saver("phone_photo_add", null, in);
         if (out == null) return Result.fail("failed");
         String r = out.getString("result", "photo_refused"), why = out.getString("why", "");
@@ -478,6 +490,70 @@ final class PhoneActions implements Actions {
         }
         return Result.ok(PhoneDraw.code(v));
     }
+
+    // ---- 4.4 «اعرضها على التلفزيون»: a phone's photos on the screen, never kept (ShowRule decides, PhotoShow holds them, ShowActivity draws them)
+
+    @Override public Result showPhoto(String phone, boolean guest, int n, int total, String name, String taken, byte[] jpeg) {
+        String why = sa.urtv.home.ShowActivity.closed(app, guest);
+        if (why != null) return Result.fail(why);
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (n == 0 && NowPlaying.adhanLive()) return Result.fail("show_adhan");   // other photos chosen while the first ones wait under the adhan too
+        if (n == 0 && !PhotoShow.TV.on()) {
+            android.os.PowerManager power = (android.os.PowerManager) app.getSystemService(Context.POWER_SERVICE);
+            if (power != null && !power.isInteractive()) return Result.fail("show_off");
+            if (Foreground.current() == null && !sa.urtv.home.MessageActivity.overApps(app)) return Result.fail("open_home");   // «فوق التطبيقات» is off: a film stays a film
+        }
+        String r = PhotoShow.TV.put(app.getCacheDir(), whose(phone, guest), guest, n, total, name, taken, jpeg, now);
+        if (r.equals("first") && !sa.urtv.home.ShowActivity.open(app)) { PhotoShow.TV.end(); return Result.fail("open_home"); }
+        return r.equals("first") || r.equals("more") ? Result.ok(r) : Result.fail(r);
+    }
+
+    @Override public Map<String, Object> show(String phone, boolean guest) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        PhotoShow tv = PhotoShow.TV;
+        boolean mine = tv.mine(whose(phone, guest));
+        m.put("on", mine);
+        m.put("busy", !mine && tv.on());
+        if (mine) {
+            m.put("at", (long) tv.at());
+            m.put("got", (long) tv.got());
+            m.put("total", (long) tv.count(android.os.SystemClock.elapsedRealtime()));
+            m.put("name", tv.name());
+            m.put("auto", tv.auto());
+            m.put("kept", tv.anyKept());
+        }
+        m.put("keep", !guest);   // the album is the family's
+        String why = sa.urtv.home.ShowActivity.closed(app, guest);
+        if (why != null) m.put("why", why);
+        return m;
+    }
+
+    @Override public Result showOp(String phone, boolean guest, String op, int n) {
+        if (!PhotoShow.TV.mine(whose(phone, guest))) return op.equals("end") ? Result.ok("show_ended") : Result.fail("show_gone");
+        if (op.equals("end")) { PhotoShow.TV.end(); return Result.ok("show_ended"); }
+        String why = sa.urtv.home.ShowActivity.closed(app, guest);
+        if (why != null) return Result.fail(why);
+        if (!op.equals("keep")) { PhotoShow.TV.go(op, n, android.os.SystemClock.elapsedRealtime()); return Result.ok("done"); }
+        if (guest) return Result.fail("guests_on");
+        PhotoShow.Photo p = PhotoShow.TV.take(whose(phone, false), n);   // the bytes, the day and the show in one: another show meanwhile is never the one that is kept
+        if (p == null) return Result.fail("show_gone");
+        if (p.kept) return Result.ok("photo_added");
+        Result r = photoAdd(p.jpeg, p.day);
+        if (r.ok) PhotoShow.TV.kept(p.show, n);
+        return r;
+    }
+
+    @Override public byte[] showBack(String phone, boolean guest, int n) {
+        PhotoShow.Photo p = PhotoShow.TV.take(whose(phone, guest), n);
+        return p == null ? null : p.jpeg;
+    }
+
+    @Override public void showGone(String phone) { if (phone == null || PhotoShow.TV.mine(whose(phone, false)) || PhotoShow.TV.mine(whose(phone, true))) PhotoShow.TV.end(); }
+
+    /** whose photos: behind a Wi-Fi extender the family's phones and a guest's can have one address, and a guest's phone never gets a photo of the family's */
+    private static String whose(String phone, boolean guest) { return guest ? "guest " + phone : phone; }
+
+    @Override public boolean guestsMay() { return sa.urtv.home.GuestsNow.photos(app); }
 
     // ---- «محفظتي»: only while the TV is editing it (PortfolioPhone)
 

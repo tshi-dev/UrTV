@@ -34,6 +34,7 @@ abstract class Playback {
 
     /** 4.4: `surah` true: a surah file through ExoPlayer too (its file buffer, a dropped read resumed where it stopped); the adhan stays on MediaPlayer */
     static Playback create(Context c, String url, boolean radio, boolean surah) {
+        if (url.startsWith("/")) return new Platform();   // a file on the TV already (the person's own recording): nothing to buffer
         if (radio || surah) {
             try {
                 return (Playback) Class.forName(EXO).getConstructor(Context.class, boolean.class).newInstance(c, radio);

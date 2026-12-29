@@ -21,7 +21,7 @@ const kid = (cmd, args, env) => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
   const APP = join(ROOT, 'android/app/src/main/java/sa/urtv/screensaver');
-  const c = spawnSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', tmp, ...['PhoneRoom', 'GamePhoneRoom', 'PhoneTurn', 'LinkCaptains', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText', 'Net', 'NetLog', 'RelayLink'].map((n) => join(APP, n + '.java')), join(ROOT, 'tests/RelayServe.java')], { encoding: 'utf8' });
+  const c = spawnSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', tmp, ...['PhoneRoom', 'GamePhoneRoom', 'FirstPress', 'PhoneTurn', 'LinkCaptains', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText', 'Net', 'NetLog', 'RelayLink'].map((n) => join(APP, n + '.java')), join(ROOT, 'tests/RelayServe.java')], { encoding: 'utf8' });
   check('the link compiles on a plain JVM', c.status === 0, c.stderr.slice(-900));
   if (c.status === 0) {
     const SITE = 'https://urtv.tv', relay = kid('node', [join(RELAY, 'local.mjs')], { SITE, SPY: '1' }), port = (await relay.line()).split(' ')[1];

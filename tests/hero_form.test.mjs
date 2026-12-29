@@ -5,6 +5,7 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { hear, heard } from './our_letters.mjs';
 import { existsSync } from 'node:fs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DIST = process.env.URTV_DIST || path.join(ROOT, 'dist');
@@ -76,6 +77,7 @@ async function open(file, kinds, { data = true, state = 'before', u = 1, extra =
   await p.waitForTimeout(data ? 1100 : 600);
   await p.evaluate(() => { renderPanel(false); });
   await p.waitForTimeout(120);
+  await hear(p);
   return { p, ctx, errors };
 }
 const look = p => p.evaluate(() => {
@@ -159,6 +161,7 @@ for (const file of ['tv.html', 'tv-en.html']) for (const u of [1, 2 / 3]) {   //
   check('no box under the words; a verse in the Quran’s own face', /rgba\(0, 0, 0, 0\)/.test(bg[0]) && bg[1] === 'none' && /^"?UthmanicHafs/.test(bg[2] || ''), bg.join(' | '));
   await ctx.close();
 }
+check('every word of every page opened here is in our letters (R-1368)', !heard.size, [...heard].slice(0, 8).join(' | '));
 await browser.close();
 console.log(failed ? failed + ' failed' : 'all passed');
 process.exit(failed ? 1 : 0);

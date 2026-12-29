@@ -26,7 +26,7 @@ check("off by default: no sound, no notice; volume 30", 'sp.getString("iqama_sou
 check("the adhan's alarm is wanted for the iqama alone too", "|| IqamaPlan.wanted(iqamaSound(), iqamaNotice())" in prefs)
 check("the adhan's alarm sets the iqama's, from its own time, not when it came late; a Friday's Dhuhr in the city's zone",
       "if (late == null && due > 0) iqama(context, prefs, intent.getIntExtra(AdhanScheduler.EXTRA_PRAYER, -1), due);" in adhan
-      and "IqamaPlan.at(prayer, due, cal.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY)" in adhan and "ZoneFix.zone(Place.get(c).tz)" in adhan)
+      and "IqamaPlan.at(prayer, due, cal.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY, prefs.iqamaMinutes())" in adhan and "ZoneFix.zone(Place.get(c).tz)" in adhan)
 check("its own alarm (request 53), exact when allowed", "REQUEST = 53;" in sch and "setExactAndAllowWhileIdle" in sch and "AdhanScheduler.exactAllowed(c)" in sch)
 others = [m for f in H.rglob("*.java") if f.name != "IqamaScheduler.java" for m in re.findall(r"REQUEST = 53;|getBroadcast\(c, 53\b", read(f))]
 check("request 53 is the iqama's alone", not others, others)

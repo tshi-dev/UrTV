@@ -87,6 +87,7 @@ public final class Box {
         scroll.addView(content, new FrameLayout.LayoutParams(-1, -2));
         words.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
         more = new TextView(c);
+        more.setTypeface(OurFace.of(c, OurFace.REGULAR));
         more.setText("⌄");
         more.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.SECONDARY_SP);
         more.setTextColor(hintColor);

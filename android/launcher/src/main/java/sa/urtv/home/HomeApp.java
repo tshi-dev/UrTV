@@ -15,6 +15,7 @@ public final class HomeApp extends Application {
         try { sa.urtv.home.setup.HomeState.startIsFineLater(this); } catch (Throwable e) { startStep("starts", e); }   // 4.4: on for ten minutes: not a short start
         try { if (BuildConfig.DEBUG) strict(); } catch (Throwable e) { startStep("strict", e); }   // 4.4 beta 4 (lag switching apps): a debug build logs disk and slow work on the main thread (tag StrictMode), never a release
         try { registerActivityLifecycleCallbacks(new Front()); } catch (Throwable e) { startStep("front", e); }   // 4.4 (R-711)
+        try { registerActivityLifecycleCallbacks(new AsleepVeil(this)); } catch (Throwable e) { startStep("asleep", e); }   // 4.4 «البيت نايم»: our pages a step darker while it is on
         try { StuckWatch.start(this); } catch (Throwable e) { startStep("stuckwatch", e); }   // R-714: a page in front that stopped is started again
         try { FocusGuard.start(this); } catch (Throwable e) { startStep("focus", e); }   // 4.4: Android 8.0's focus search can go round for ever
         try { Extras.init(this); } catch (Throwable e) { startStep("extras", e); }   // 4.3.3 «إضافات تلفزيونك»: the add-on is asked with this process's context

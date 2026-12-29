@@ -49,6 +49,15 @@ public final class ClosestGame implements AskRound {
         return out.size() >= ITEMS_MIN ? out : null;
     }
 
+    /** the kinds of the choice: everything, what is not a country's area, how large the countries are */
+    public static final int ALL = 0, KNOWLEDGE = 1, AREAS = 2;
+    /** the items of a kind and a level (1 to 3; 0: any) */
+    public static List<Item> of(List<Item> all, int kind, int level) {
+        List<Item> v = new ArrayList<>();
+        for (Item p : all) if ((level == 0 || p.diff == level) && (kind == ALL || (kind == AREAS) == p.u[1].equals("km2"))) v.add(p);
+        return v;
+    }
+
     public static List<Item> pick(List<Item> all, int n, boolean kids, Set<String> recent, Random rnd) {
         List<Item> fresh = new ArrayList<>(), old = new ArrayList<>();
         for (Item p : all) if (!kids || p.kids) (recent.contains(p.id) ? old : fresh).add(p);
@@ -119,7 +128,7 @@ public final class ClosestGame implements AskRound {
         java.util.Arrays.fill(gained, 0);
         ranking = new ArrayList<>();
         for (int p = 0; p < players; p++) if (guess[p] != null) ranking.add(p);
-        ranking.sort((a, b) -> Long.compare(Math.abs(guess[a] - v), Math.abs(guess[b] - v)));
+        java.util.Collections.sort(ranking, (a, b) -> Long.compare(Math.abs(guess[a] - v), Math.abs(guess[b] - v)));
         int place = 0; long last = -1;
         for (int p : ranking) {
             long d = Math.abs(guess[p] - v);

@@ -24,7 +24,7 @@ async function until(ok) { for (let i = 0; i < 150 && !ok(); i++) await wait(40)
 try {
   const src = root + '/android/launcher/src/main/java/sa/urtv/home/';
   execFileSync('javac', ['-encoding', 'UTF-8', '-d', dir, ...['LinkCrypto', 'LinkedPhones', 'LinkedSocket',
-    'phone/Actions', 'phone/Schema', 'phone/Guard', 'phone/Json', 'phone/PhoneDraw', 'phone/PhoneMessage'].map(n => src + n + '.java'),
+    'phone/Actions', 'phone/Schema', 'phone/Guard', 'phone/Json', 'phone/PhoneDraw', 'phone/PhoneMessage', 'phone/ShowRule'].map(n => src + n + '.java'),
     root + '/tests/LinkedRun.java'], { stdio: 'inherit' });
   const java = ['-cp', dir, 'sa.urtv.home.LinkedRun'];
   execFileSync('java', java, { stdio: 'inherit' });

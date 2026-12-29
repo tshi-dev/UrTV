@@ -49,7 +49,7 @@ public final class BackupRule {
         "s", "accent appearance appsAlign appsStyle asr albumFit albumMode albumSize bar barAt cardCorner cardSize cardStyle cd cdMore cdName cityCountry cityLat cityLon cityName cityTz"
             + " cardsPlace clockFace clockSize design digits favBar focusStyle formStyle goldCard glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
             + " homePanelHidden homePanelMine khatma khatmaPast lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
-            + " pillsHidden prayerAdj prayerMethod preset presetCombo presetBefore presetApplied presetMine_* settingsStyleBefore quoteEvery sceneStay settingsStyle sideCards slot stkChg stkPage taraweehAt verseKind wxAt"
+            + " pillsHidden prayerAdj prayerMethod preset presetCombo presetBefore presetApplied presetMine_* settingsStyleBefore lookKept_* quoteEvery sceneStay settingsStyle sideCards sit iconLook cardGlass slot stkChg stkPage taraweehAt verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
         "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone fridayKahf greeting hijriShown iftarCannon homeOursOn homePanelNever homeRows homeSame"
             + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark photoPlace prayerAdjOn prayerBar"
@@ -59,14 +59,14 @@ public final class BackupRule {
         "s", "dock apps_order hidden shown names input_names key_app_* sport_hide sport_league",
         "b", "dock_exact games_tile back_saver phone_message phone_message_over_apps sport_prayer_off");
     private static final Map<String, Character> ADHAN_KEYS = keys(
-        "b", "adhan_on adhan_short adhan_stopkey adhan_takbir adhan_notice adhan_saver_only adhan_saver_at adhan_volume_tv friday_dhuhr iqama_notice quiet_on ps_*",
+        "b", "adhan_on adhan_short adhan_stopkey adhan_takbir adhan_notice adhan_saver_only adhan_saver_at adhan_volume_tv friday_dhuhr iqama_notice quiet_on adhan_hear ps_*",
         "i", "adhan_voice adhan_fajr_voice adhan_volume iqama_volume quiet_adhan quiet_from quiet_to station station_order",
-        "s", "reciter reciter_favs iqama_sound pp_* pv_*");
+        "s", "reciter reciter_favs iqama_sound iqama_min pp_* pv_*");
     /** «مركز التحكم»: the blocks' order, what is hidden; and the older panel's rows and shape */
     private static final Map<String, Character> CONTROL_KEYS = keys("s", "blocks rows off known layout");
     private static final Map<String, Character> DUAS_KEYS = keys("s", "items");
     /** the games' settings, as the screensaver's GamesCopy names them */
-    private static final Map<String, Character> GAMES_KEYS = keys("b", "sound simple quizKids quizSound", "i", "night palette filter quizLevel quizCount packMode_*",
+    private static final Map<String, Character> GAMES_KEYS = keys("b", "sound simple playBox quizKids quizSound", "i", "night palette filter quizLevel quizCount packMode_*",
         "s", "quizCat chips_*");
     /** «علّم زر»: taken back only on the same model of TV (key codes differ from one remote to another) */
     private static final Map<String, Character> TAUGHT_KEYS = keys("s", "model keys names");
@@ -142,7 +142,7 @@ public final class BackupRule {
         if (!safe(typeOf(section, key), v, max(section))) return false;
         if (ICONS.equals(section)) return ((String) v).matches(PICTURE);
         if (!ADHAN.equals(section)) return true;
-        return !(key.equals("iqama_sound") && ((String) v).matches("a[0-9]+") || key.equals("station") && (Integer) v < 0);
+        return !(key.equals("iqama_sound") && ((String) v).matches("a[0-9]+") || key.startsWith("pp_") && ((String) v).matches("f[0-9]+") || key.equals("reciter") && ((String) v).startsWith("own:") || key.equals("station") && (Integer) v < 0);
     }
 
     /** What a section keeps of what a file or the TV gives: allowed keys of the right type and safe values only, sorted by key. */

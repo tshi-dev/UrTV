@@ -469,6 +469,16 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- 4.4 «البيت نايم»: how long the house sleeps; exported only for the screensaver's settings, behind the same signature permission -->
+        <activity
+            android:name=".AsleepActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="البيت نايم"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- 4.5 «وضع الضيوف»: the switch and the guests' Wi-Fi; exported only for the screensaver's settings, behind the same signature permission -->
         <activity
             android:name=".GuestsActivity"
@@ -489,10 +499,19 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
-        <!-- 4.5 «العيدية»: the hidden cards of an Eid's day, for the children; opened by the greeting only. Off (EidGifts.OFFERED): it waits for the owner -->
+        <!-- 4.5 «صباح المدرسة»: its switch, the times and the days' words; exported only for the screensaver's settings, behind the same signature permission -->
+        <activity
+            android:name=".SchoolActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="صباح المدرسة"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- 4.5 «العيدية»: the hidden cards of an Eid's day, for the children; opened by the greeting and by the Eid's own page only -->
         <activity
             android:name=".EidGiftsActivity"
-            android:enabled="false"
             android:exported="false"
             android:excludeFromRecents="true"
             android:label="العيدية"
@@ -506,6 +525,16 @@
             android:permission="sa.urtv.home.OPEN_CLEAN"
             android:excludeFromRecents="true"
             android:label="ختمة البيت"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- 4.4 «دور مين؟»: a face of «وقت المشاهدة»; the end of its sheet and a row of the settings, behind the same signature permission -->
+        <activity
+            android:name=".TurnActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="دور مين؟"
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
@@ -575,6 +604,16 @@
             android:launchMode="singleTop"
             android:taskAffinity="sa.urtv.home.message"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+        <!-- 4.4 «اعرضها على التلفزيون»: a phone's photos, one alone on the screen; it comes only from the phone (PhoneActions.showPhoto) and is in a task of its own, so its end is what was there before -->
+        <activity
+            android:name=".ShowActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="اعرضها على التلفزيون"
+            android:launchMode="singleTop"
+            android:taskAffinity="sa.urtv.home.show"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
         <!-- 4.3 UrTV Player's «تحديث» from inside it: sa.urtv.home.action.INSTALL_PLAYER (extra version_code), started for a result by the Player
              with its pinned certificate only (InstallPlayerActivity checks the caller); the same install path as «تطبيقات مقترحة» -->
         <activity
@@ -693,6 +732,8 @@
             android:theme="@style/Sheet.Translucent" />
         <!-- its alarm: a kind word, the end, the new day (ours only); the screen goes off through «إضافات تلفزيونك» when it is on (Extras.sleepNow) -->
         <receiver android:name=".SleepReceiver" android:exported="false" />
+        <!-- 4.4 «يفتح على طول»: the start of the TV that opened something by itself is counted as a good one after ten minutes (StartApp) -->
+        <receiver android:name=".StartApp$Later" android:exported="false" />
         <!-- 4.3.3: no accessibility service in the home any more (Play Protect blocked the home for them, «بيانات حساسة»). They are in the optional add-on
              «إضافات تلفزيونك» (sa.urtv.extras, ExtrasA11yService); the home asks it through its provider (Extras) and answers it here (ExtrasBridge), both
              guarded by the signature permission sa.urtv.permission.EXTRAS. -->
@@ -771,6 +812,21 @@
 
         <activity
             android:name=".tilawah.AdhanVolumeActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/App"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density" />
+
+        <activity
+            android:name=".tilawah.AdhanPhoneActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape"
+            android:theme="@style/App"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density" />
+
+        <activity
+            android:name=".tilawah.LaterActivity"
             android:exported="false"
             android:screenOrientation="landscape"
             android:theme="@style/App"

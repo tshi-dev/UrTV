@@ -168,7 +168,7 @@ public class NumbersActivity extends Activity {
         body.put(new Dune(this, true, at, page.scale), 0, 0, 1920, 1080);
         face(body, p.look, left == 0 && at >= 70 ? GamePeople.WON : GamePeople.CALM, 170, 1920 - x0 - 85, y0 + sink - 162); View d = body.put(new Dune(this, false, at, page.scale), 0, 0, 1920, 1080);   // the hill in front: the person stands behind its edge
         if (left > 0) {
-            body.put(line(S.t("باقي %s", num(left)), 170, 90, 0xFFFFFFFF, display, Gravity.START, 1000), 110, 119, 1000, 340);
+            body.put(line(S.t("باقي %s", num(left)), 170, 90, 0xFFFFFFFF, display, Gravity.START, 1000), 110, 87, 1000, 340);
             body.put(line(left == 1 ? S.t("جواب واحد وتطلع النسبة") : HomePeople.many(left) ? S.t("جواب وتطلع النسبة") : S.t("أجوبة وتطلع النسبة"), 44, 28, SOFT, medium, Gravity.START, 900), 110, 412, 900, 70);
         } else {
             body.put(line(percent(at), 210, 120, 0xFFFFFFFF, display, Gravity.START, 900), 110, 164, 900, 240);

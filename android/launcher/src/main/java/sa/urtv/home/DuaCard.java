@@ -33,11 +33,13 @@ final class DuaCard {
         LinearLayout words = new LinearLayout(c);
         words.setOrientation(LinearLayout.VERTICAL);
         name = new TextView(c);
+        name.setTypeface(OurFace.of(c, OurFace.MEDIUM));   // R-1368
         name.setTextColor(0xFFFFFFFF);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         name.setMaxLines(1);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         line = new TextView(c);
+        line.setTypeface(OurFace.of(c, OurFace.REGULAR));
         line.setTextColor(0xFFD2CED6);
         line.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         line.setMaxLines(1);
@@ -45,6 +47,7 @@ final class DuaCard {
         words.addView(line);
         view.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
         stop = new TextView(c);
+        stop.setTypeface(OurFace.of(c, OurFace.MEDIUM));
         stop.setText(S.t("إيقاف"));
         stop.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         stop.setGravity(Gravity.CENTER);

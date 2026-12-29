@@ -93,6 +93,25 @@ public class AuthorActivity extends PartyActivity {
         if (screen == Screen.WRITE) { game.endWrite(); next(); } else if (screen == Screen.VOTE) reveal(); else onward();
     }
 
+    // ---------------------------------------------------------------- the moving «طريقة اللعب»: these same screens over a round that is only for show
+
+    @Override protected void howtoPose(HowToScript s, HowToScene v) {
+        AuthorGame g = game; Screen on = screen; long ms = writeMs; Runnable back = aside(s.step < 2 ? s.before(false) + 4000 : 0);
+        try {
+            String[] wrote = HowToShow.wrote(S::tv); AuthorGame.Prompt q = new AuthorGame.Prompt("show", S.tv("وش تاخذ معك للقمر؟"), "", true); writeMs = 60_000;
+            for (int seed = 0; ; seed++) {   // the answers are shuffled: the one that is shown is the second person's
+                game = new AuthorGame(3, new ArrayList<>(java.util.Arrays.asList(q, q, q, q, q, q)), new java.util.Random(seed)); int b = s.step == 0 ? s.beat : 9;
+                if (b >= 2) game.submit(1, wrote[1]); if (b >= 3) game.submit(0, wrote[0]); if (b == 9) { game.submit(2, wrote[2]); game.endWrite(); } if (b < 9 || game.shownWriter() == 1 || seed > 50) break;
+            }
+            screen = s.step == 0 ? Screen.WRITE : s.step == 1 ? Screen.VOTE : s.beat == 0 ? Screen.REVEAL : Screen.BOARD;
+            if (s.step == 2 || s.step == 1 && s.beat == 2) game.vote(0, 1); if (s.step == 2) { game.vote(2, 0); game.reveal(); for (int i = 0; i < 3; i++) score.add(i, game.gained[i]); }
+            draw();
+        } finally { game = g; screen = on; writeMs = ms; back.run(); }
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) { if (s.step == 0) showBar(60_000, ms); }
+
+    // ---------------------------------------------------------------- the screens
+
     @Override protected void draw() {
         bar = null; String at = game == null ? "" : S.t("السؤال %s من %s", num(Math.min(game.index, game.total - 1) + 1), num(game.total));
         switch (screen) {
@@ -100,17 +119,18 @@ public class AuthorActivity extends PartyActivity {
             case LOBBY: drawPhoneLobby(AuthorGame.MIN_PLAYERS, AuthorGame.MAX_PLAYERS); return;
             case WRITE:
                 gameGround(); head(S.t("اكتبوا إجاباتكم من جوالاتكم"), at);
-                root.addView(card(game.prompt().text(en), 96, GameLook.CARD, 1728, 370, 3), at(1728, 370, 96, 216)); time(96, 1728, 606, writeMs); row(p -> game.gave(p));
+                root.addView(card(game.prompt().text(en), 128, GameLook.CARD, 1728, 416, 3), at(1728, 416, 96, 206)); time(96, 1728, 642, writeMs); bigRow(p -> game.gave(p));
                 hints(S.t("اختيار"), S.t("كفاية، نشوف الإجابات"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             case VOTE: {
                 gameGround(); head(S.t("خمّنوا من كتبها في جوالاتكم"), S.t("إجابة %s من %s", num(game.shown + 1), num(game.answersCount()))); String q = game.prompt().text(en);
-                root.addView(white(q, fitSize(q, 52, 1700, 84, 1), true), at(1728, 90, 96, 200));
-                root.addView(card(game.answer(), 150, GameLook.CARD, 1728, 330, 2), at(1728, 330, 96, 306)); row(p -> game.voteOf(p) >= 0);
+                root.addView(white(q, fitSize(q, 60, 1700, 96, 1), true), at(1728, 96, 96, 192));
+                root.addView(card(game.answer(), 180, GameLook.CARD, 1728, 376, 2), at(1728, 376, 96, 304)); bigRow(p -> game.voteOf(p) >= 0);
                 hints(S.t("اختيار"), S.t("اكشف الكاتب"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
             case REVEAL: {
                 gameGround(); int w = game.writer(); List<Integer> got = new ArrayList<>(); for (int p = 0; p < game.players; p++) if (p != w && game.voteOf(p) == w) got.add(p);
-                moment(game.answer(), names[w], got.isEmpty() ? S.t("ما أحد عرف. النقاط للكاتب: %s", num(game.gained[w])) : S.t("عرفها: %s", join(got)), who[w][0], got.isEmpty() ? GamePeople.WON : GamePeople.WINK, names[w]);
+                float cw = scene.on() ? 1080 : 1728; root.addView(card(game.answer(), 110, GameLook.CARD, cw, 230, 2), at(cw, 230, 96, 120));   // what was written, then who wrote it
+                moment(null, names[w], got.isEmpty() ? S.t("ما أحد عرف. النقاط للكاتب: %s", num(game.gained[w])) : S.t("عرفها: %s", join(got)), who[w][0], got.isEmpty() ? GamePeople.WON : GamePeople.WINK, names[w]);
                 hints(S.t("اختيار"), game.shown + 1 < game.answersCount() ? S.t("الإجابة الجاية") : S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
             case BOARD: points(S.t("الترتيب"), at); hints(S.t("اختيار"), game.index + 1 >= game.total ? S.t("النتيجة النهائية") : S.t("السؤال الجاي"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;

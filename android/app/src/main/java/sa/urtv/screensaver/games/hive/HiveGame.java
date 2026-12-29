@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import java.util.function.LongSupplier;
 
 /**
  * «خلية الحروف»: one game's rules (no Android, a clock and a Random are handed in; tests/HiveTest.java). games/letter-hive/SPEC.md, the remote-only flow:
@@ -57,7 +56,9 @@ public final class HiveGame {
 
     public final HiveBoard board = new HiveBoard();
     public final Settings settings;
-    private final HiveBank bank; private final LongSupplier clock; private final Random rnd;
+    /** what time it is (Android 5 has no java.util.function, R-1260) */
+    public interface Clock { long getAsLong(); }
+    private final HiveBank bank; private final Clock clock; private final Random rnd;
     private final Set<String> used = new HashSet<>();
     private final Set<String> recent = new java.util.LinkedHashSet<>();
     private final List<String> asked = new ArrayList<>();
@@ -66,11 +67,11 @@ public final class HiveGame {
     private Phase phase = Phase.PICK;
     private int turn, answering, cell = -1, winner;
     private Question question;
-    private boolean optionsShown, optionsUsed, timeUp;
-    private long deadline;
+    private boolean optionsShown, optionsUsed, timeUp, saying;
+    private long deadline, rest;
     private int[] chain;
 
-    public HiveGame(HiveBank bank, Settings settings, int firstTeam, LongSupplier clock, Random rnd) {
+    public HiveGame(HiveBank bank, Settings settings, int firstTeam, Clock clock, Random rnd) {
         this.bank = bank; this.settings = settings; this.clock = clock; this.rnd = rnd;
         this.turn = firstTeam == HiveBoard.TEAM_TOP ? HiveBoard.TEAM_TOP : HiveBoard.TEAM_SIDES;
         char[] letters = draw(bank, settings, rnd);
@@ -135,7 +136,7 @@ public final class HiveGame {
     /** the team in turn takes a free hexagon: its question comes up and the time starts */
     public boolean pick(int at) {
         if (phase != Phase.PICK || at < 0 || at >= HiveBoard.CELLS || board.owner[at] != HiveBoard.FREE) return false;
-        cell = at; answering = turn; optionsShown = false; optionsUsed = false; timeUp = false;
+        cell = at; answering = turn; optionsShown = false; optionsUsed = false; timeUp = false; saying = false;
         question = kept[at] != null ? kept[at] : next(board.letter[at]);
         kept[at] = question;
         phase = Phase.ASK;
@@ -233,10 +234,23 @@ public final class HiveGame {
         return true;
     }
 
+    /** how long someone who pressed first has for the answer, and the least the others have after a wrong one */
+    public static final long SAY_MS = 10_000, REST_MS = 5_000;
+    /** with phones: somebody pressed first. The question's time stands still for the others, the one who pressed has a time of their own (none in a game without time). */
+    public boolean press() {
+        if ((phase != Phase.ASK && phase != Phase.STEAL) || timeUp || saying) return false;
+        saying = true; rest = deadline - clock.getAsLong(); deadline = clock.getAsLong() + SAY_MS; return true;
+    }
+    /** what they said was wrong and the answer was not shown: the others go on with the time that was left */
+    public boolean again() {
+        if ((phase != Phase.ASK && phase != Phase.STEAL) || !saying) return false;
+        saying = false; timeUp = false; deadline = clock.getAsLong() + Math.max(REST_MS, rest); return true;
+    }
+
     /** call it a few times a second: the time running out */
     public void tick() {
         if (settings.seconds <= 0 || (phase != Phase.ASK && phase != Phase.STEAL) || timeUp || clock.getAsLong() < deadline) return;
-        if (phase == Phase.ASK && settings.steal) {
+        if (phase == Phase.ASK && settings.steal && !saying) {
             phase = Phase.STEAL; answering = other(turn);
             deadline = clock.getAsLong() + settings.seconds * 1000L;
         } else timeUp = true;

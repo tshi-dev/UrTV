@@ -15,15 +15,20 @@ final class PhonePlay {
 
     private PhonePlay(GamePhoneRoom room, QuizServer server, String url) { this.room = room; this.server = server; this.url = url; this.code = room.code; }
 
+    /** a room with no server, for the moving «طريقة اللعب»: it is only drawn, nobody can come in */
+    static PhonePlay still(GamePhoneRoom room) { return new PhonePlay(room, null, ""); }
+
     /** null when the TV has no local network address or the server cannot open */
-    static PhonePlay open(final Context ctx, final String game) {
+    static PhonePlay open(final GameActivity ctx, final String game) {
         InetAddress lan = QuizActivity.lanAddress();
         if (lan == null) return null;
+        final String id = ctx.howtoKey(); final GameHowTo.Content words = ctx.howtoContent();
         Random rnd = new java.security.SecureRandom();   // the room code and the tokens are not guessable from a seed
         GamePhoneRoom room = new GamePhoneRoom(QuizRoom.freshCode(rnd, System.currentTimeMillis()), System::currentTimeMillis, rnd);
         room.simple(GamePrefs.simple(ctx)); room.homes(HomeStore.homes(ctx));
         QuizServer server = new QuizServer(room, new QuizServer.Assets() {
-            @Override public byte[] page() { return GamePeople.page(asset(ctx, "quiz/game.html"), asset(ctx, "art/people.json"), HomeStore.json(ctx), GamePrefs.simple(ctx), game); }
+            @Override public byte[] page() { return PhoneHowTo.mark(GamePeople.page(asset(ctx, "quiz/game.html"), asset(ctx, "art/people.json"), HomeStore.json(ctx), GamePrefs.simple(ctx), game), id); }
+            @Override public byte[] howto() { return PhonePlay.howto(ctx, id, words); }
             @Override public byte[] font(String n) { return asset(ctx, "fonts/" + n + ".woff2"); }
         }, true);
         try {
@@ -34,6 +39,9 @@ final class PhonePlay {
             return null;
         }
     }
+
+    /** the phones' moving «طريقة اللعب» with its words in both languages */
+    static byte[] howto(Context c, String id, GameHowTo.Content words) { String b = S.both(() -> PhoneHowTo.words(id, words, S.forEnglish(), S::tv)); return PhoneHowTo.file(asset(c, "quiz/howto.js"), id, QuizRoom.half(b, false), QuizRoom.half(b, true)); }
 
     /** first the room, so the phones hear «أُغلقت الغرفة» at their next question, then the server. A new room has a port of its own. */
     void close() { room.close(); server.stopSoon(); }

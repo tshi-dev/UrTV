@@ -125,6 +125,17 @@ right and the left arrow to the left.
   `SCHEDULE_EXACT_ALARM` and the volume needs `MODIFY_AUDIO_SETTINGS` (both are ordinary permissions;
   the app falls back to an inexact alarm if exact alarms are refused).
 
+## The iqama's minutes, the phone and the list for later (4.4)
+
+- `IqamaMinutes` keeps each prayer's minutes (`iqama_min`, 1 to 60; nothing kept = 25, 20, 20, 10, 20). The home's bar and card, the control centre and `IqamaPlan`
+  read them, and the screensaver gets them from the `adhan_prayers` answer. When the city, the method or a minute changes between an adhan and its iqama, `IqamaScheduler.again` sets the waiting alarm anew.
+- `AdhanPhone.order` is the one way in for a phone: `/api/adhan` (the home's network, behind the session and the family PIN) and `{"adhan":{…}}` of a linked phone. Nothing but «ask» works
+  before a yes on the TV (`AdhanPhoneActivity`), kept for each phone in `adhan_phone`. `AdhanPhoneRule` judges the values, all or nothing; the state before a change is kept for one press back.
+- A file goes to «صوتياتي» (`AudioStore`), which checks its kind and length after the last piece. From outside a file is at most 3 MB in pieces of 2700 bytes; from the home's network it has the
+  library's own limits. `AudioRules.room` leaves 150 MB free on the TV.
+- `PrayerSound` "f<id>" is a file of «صوتياتي» for one prayer. When it is gone, or will not play, the chosen muezzin plays (`AdhanKeep.insteadOfOwn`).
+- `LaterList` is the list for later, at most 20. The one that starts leaves it; when it is empty the player goes on as it always did.
+
 ## Control it over ADB
 
 `optimize/music.sh` wraps the app's shell-only broadcast receiver (the receiver requires

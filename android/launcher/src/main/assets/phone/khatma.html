@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1e2126">
 <title>ختمة البيت</title>
 <style>
 /* 4.5 «ختمة البيت» on the phone: the thirty parts, who has each one, and one press for everything, the same as on the TV. The TV keeps it all (/api/khatma): every press says what
@@ -56,7 +57,8 @@ input[type=text],select{display:block;width:100%;min-height:52px;margin-top:6px;
 #state{flex:1 1 150px;margin:0;font-weight:700;color:var(--text)}
 #state.bad{color:var(--gold)}
 #bar button{min-height:46px;padding:4px 14px;background:var(--tile);border:0;color:var(--acc);border-radius:14px;font-weight:700}
-a{color:var(--acc)}
+a{color:var(--acc);text-decoration:none}
+#none{margin:22vh 0 0;margin:22dvh 0 0;text-align:center;font-size:17px}#none a{display:block;min-height:56px;line-height:56px;margin:24px 0 0;background:var(--acc);color:var(--ink);font-weight:700;border-radius:16px;text-decoration:none}   /* R-1370: a phone the TV does not know: its one line in the middle and one button */
 </style>
 </head>
 <body>
@@ -83,7 +85,7 @@ a{color:var(--acc)}
 <div id="bar" class="hidden"><div><p id="state" role="status"></p><button id="free" class="hidden" type="button"></button><button id="undo" class="hidden" type="button"></button></div></div>
 <script nonce="__NONCE__">
 (function () {
-  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') { document.documentElement.setAttribute('data-theme', th); document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#ecedef' : '#1e2126'; } } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'Family Khatma', whoT: 'Choose your name', whoN: 'Who is reading?', nameL: 'The name, the way you say it at home', add: 'Add', save: 'Save', out: 'Take the name out', no: 'Cancel', plus: '+ Name',

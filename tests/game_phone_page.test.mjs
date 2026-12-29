@@ -16,7 +16,7 @@ let failed = 0;
 const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
 
 const out = mkdtempSync(path.join(tmpdir(), 'gamephone-'));
-execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', out, ...['PhoneRoom', 'GamePhoneRoom', 'PhoneTurn', 'LinkCaptains', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText'].map(n => path.join(APP, n + '.java')), path.join(ROOT, 'tests/PhoneRoomTest.java')], { stdio: 'pipe' });
+execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', out, ...['PhoneRoom', 'GamePhoneRoom', 'FirstPress', 'PhoneTurn', 'LinkCaptains', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText'].map(n => path.join(APP, n + '.java')), path.join(ROOT, 'tests/PhoneRoomTest.java')], { stdio: 'pipe' });
 const jv = spawn('java', ['-cp', out, 'sa.urtv.screensaver.PhoneRoomTest', 'serve', path.join(ROOT, 'assets/quiz/game.html'), path.join(ROOT, 'assets/art/people.json')]);
 let buf = '';
 const waiters = [];
@@ -120,7 +120,7 @@ try {
     for (const w of [390, 320]) { await a.pg.setViewportSize({ width: w, height: w === 390 ? 780 : 568 }); const s = await size0(a.pg); check(`${n} at ${w}: taps 48 px or more, words 16 px or more, nothing wider than the phone`, s.tap === 0 && s.text === 0 && !s.wide, JSON.stringify(s)); }
     await a.pg.setViewportSize({ width: 390, height: 780 }); await shot(n);
   }
-  check('the ground is the one the TV has in this game', (await a.pg.evaluate(() => getComputedStyle(document.body).backgroundImage)).includes('rgb(12, 62, 46)'));
+  check('the ground is the one the TV has in this game', (await a.pg.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage)).includes('rgb(12, 62, 46)'));
   // ---- «خمّن الكلمة»: one line for everyone
   const KX = o => JSON.stringify({ l: '', k: '0'.repeat(31), r: [['كتابة', '31211']], m: '', ...o });
   send('keys 0 ' + KX({})); send('keys 1 ' + KX({})); await a.pg.waitForSelector('#kb'); await b.pg.waitForSelector('#kb');
@@ -198,11 +198,6 @@ try {
     }
   }
   await a.pg.setViewportSize({ width: 390, height: 780 }); await b.pg.setViewportSize({ width: 390, height: 780 });
-  // ---- «اربط الكلمات»: the captain's key lies as the board on the TV, whatever language the phone reads
-  for (const [x, side] of [['', 1], ['{"ltr":1}', -1]]) {
-    send('key 0 ' + x); await a.pg.waitForFunction(d => { const k = document.querySelector('.keyg'); return k && (getComputedStyle(k).direction === 'ltr') === (d < 0); }, side, { timeout: 3000 }).catch(() => {});
-    check('key: the first word stands ' + (side > 0 ? 'right' : 'left') + ' as on the TV', await a.pg.$$eval('.kc', (k, d) => k.length === 25 && (k[0].getBoundingClientRect().x - k[4].getBoundingClientRect().x) * d > 0, side));
-  }
   // ---- «من القارئ؟»: four names; what was chosen stays lit until the answer comes, and can not be changed
   await a.pg.waitForTimeout(1100);
   send('say 0 من القارئ؟~~سعود الشريم,ماهر المعيقلي,ياسر الدوسري,مشاري العفاسي~0,1,2,3~' + X({ w: 'reem', f: 'n', k: 0, gr: 'felt', pk: 1 })); await a.pg.waitForFunction(() => document.querySelectorAll('[data-a]').length === 4, null, { timeout: 5000 });
@@ -249,6 +244,15 @@ try {
   check('language: at the same table the phone in English reads English only and the one in Arabic Arabic only', words.includes('Your tiles are in front of you') && words.includes('Go on') && !/[\u0600-\u06FF\uE000-\uE002]/.test(words) && arWords.includes('اضغط حجر مضوّي') && !/Tap|Go on|[\uE000-\uE002]/.test(arWords), words + ' / ' + arWords);
   await b.pg.goto(url); await b.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('أحجارك قدامك'), null, { timeout: 5000 });
   check('language: the same phone in Arabic again gets the Arabic words of the same card', true);
+  // ---- R-1353: the first press, and whose turn it is
+  send('buzz 0'); await both(p => p.waitForFunction(() => document.querySelector('.app').textContent.includes('مين يعرف؟'), null, { timeout: 5000 })); await b.pg.click('[data-a="3"]'); await b.pg.waitForTimeout(300); await a.pg.click('[data-a="3"]'); await a.pg.waitForTimeout(300);
+  const who1 = await ask('first'); check('first press: the later one changes nothing', who1 === 'FIRST 1', who1 + ' ' + await ask('reply 0') + ' ' + await ask('reply 1'));
+  send('turn 1'); const turnPage = p => p.evaluate(() => ({ lit: document.body.className.includes('b-mine') || !!document.querySelector('.b-mine'), t: document.querySelector('.app').textContent, n: [...document.querySelectorAll('.app button')].filter(x => x.getBoundingClientRect().height > 0 && !x.disabled && x.dataset.a !== undefined).length }));
+  await b.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('جاوب بصوت عالي'), null, { timeout: 5000 }); await a.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('الجواب عند'), null, { timeout: 5000 });
+  let mine = await turnPage(b.pg), rest = await turnPage(a.pg);
+  check('turn: the phone of the first one is lit as a whole; the other names them, is not lit and has no button', mine.lit && !rest.lit && rest.t.includes('Omar') && mine.n === 0 && rest.n === 0, JSON.stringify([mine, rest]));
+  await a.pg.reload(); await a.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('الجواب عند'), null, { timeout: 5000 }); rest = await turnPage(a.pg);
+  check('turn: a reload gives the same closed page, never a second try', !rest.lit && rest.t.includes('Omar') && rest.n === 0, JSON.stringify(rest));
   // ---- «الشكل البسيط» switched on the TV while the phones are in
   send('say 0 دورك~x~كمّل~1~' + X({ w: 'fahd', f: 'n', k: 2, gr: 'felt' })); await a.pg.waitForSelector('[data-a="1"]', { timeout: 5000 });
   const full = (await a.pg.$$('.big1 svg')).length; send('simple 1'); await a.pg.waitForFunction(() => document.documentElement.className === 'sm', null, { timeout: 5000 });

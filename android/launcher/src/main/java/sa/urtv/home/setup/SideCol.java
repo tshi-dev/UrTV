@@ -33,6 +33,7 @@ public final class SideCol {
         in.setLayoutDirection(side.getLayoutDirection());
         s.addView(in, new ViewGroup.LayoutParams(-1, -2));
         final TextView more = new TextView(side.getContext());   // over the fade, so it takes no room and nothing moves when it comes and goes
+        more.setTypeface(sa.urtv.home.OurFace.of(side.getContext(), sa.urtv.home.OurFace.REGULAR));
         more.setText("⌄");
         more.setTextSize(TypedValue.COMPLEX_UNIT_SP, sa.urtv.home.Compact.SECONDARY_SP);
         more.setTextColor(page.more.getCurrentTextColor());

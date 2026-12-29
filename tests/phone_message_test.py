@@ -42,7 +42,7 @@ if not shutil.which("javac"):
     print("SKIP the rules' run: no javac")
 else:
     with tempfile.TemporaryDirectory() as tmp:
-        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(P / "PhoneMessage.java"), str(P / "PhoneDraw.java"), str(P / "Schema.java"), str(ROOT / "tests/PhoneMessageRun.java")], capture_output=True, text=True)
+        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(P / "PhoneMessage.java"), str(P / "PhoneDraw.java"), str(P / "Schema.java"), str(P / "ShowRule.java"), str(ROOT / "tests/PhoneMessageRun.java")], capture_output=True, text=True)
         check("PhoneMessage, PhoneDraw and Schema compile on their own (plain Java)", r.returncode == 0, r.stderr[-600:])
         if r.returncode == 0:
             out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.phone.PhoneMessageRun"], capture_output=True, text=True).stdout

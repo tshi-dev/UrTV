@@ -63,7 +63,7 @@ if shutil.which("javac"):
 else:
     print("SKIP the keys during the cannon: no javac here")
 check("the receiver asks RamadanDay only for an adhan that plays, and the adhan is started whatever it says",
-      "boolean cannon = RamadanDay.cannon(context, prefs, play, prayer, due, now);" in rec and "if (play) MusicService.adhan(context, voice, null, 0, prayer, cannon);" in rec)
+      "boolean cannon = RamadanDay.cannon(context, prefs, play && asleep == sa.urtv.home.AsleepNow.ASIS, prayer, due, now);" in rec and "if (play) MusicService.adhan(context, voice, null, 0, prayer, cannon, asleep == sa.urtv.home.AsleepNow.SOFT);" in rec)
 day = read(H / "tilawah/RamadanDay.java")
 check("the evening is kept on the disk before it sounds; a disk that refuses is no cannon", "IftarPlan.cannon(true, true, prayer, d.month, due, now, evening, prefs.cannonEvening()) && prefs.setCannonEvening(evening);" in day
       and 'putString("cannon_evening", key).commit()' in read(H / "tilawah/Prefs.java"))

@@ -81,8 +81,10 @@ for n, s in src.items(): check(f"no view names a next focus: {n}", not re.search
 kit = src["screensaver/AdKit"]
 games = code(A / "QuizGamesActivity.java"); sett = code(A / "SettingsActivity.java"); til = code(H / "tilawah/MainActivity.java")
 ask = body(games, "private void adAsk()")
-check("the games page opens on the banner, only while no key was pressed; ▼ is the game played last", "sel = GameRegistry.firstFocus(shown(), GamePrefs.last(this));" in games and "head =" not in body(games, "protected void onResume")
-      and ask.count("head =") == 1 and "if (!keyed) { head = BANNER; draw(); }" in ask and "keyed = true;" in body(games, "public boolean dispatchKeyEvent"))
+check("R-1367: the games page opens on a game, the one played last; the banner comes later and never takes the focus: only the arrows lead to it, and then no card looks chosen", "sel = GameRegistry.firstFocus(shown(), GamePrefs.last(this));" in games and "head =" not in body(games, "protected void onResume")
+      and "head =" not in ask and "private int sel, head = TILES;" in games and games.count("head = BANNER") == 0 and "if (banner == null && head == BANNER) head = TILES;" in body(games, "final void banner(")
+      and "head == TILES ? shelf.scale(i) : 1" in games and "c.ring.setAlpha(head == TILES ? shelf.ring(i) : 0)" in games)
+check("R-1367: back from a game the focus is on that game, also when a tile came or went meanwhile", "String keep = sel >= 0" in body(games, "private void draw()") and body(games, "private void draw()").index("String keep") < body(games, "private void draw()").index("row = shown()"))
 check("the settings open on the line, only while no key was pressed and not when they were opened at one place", "if (!keyed && getIntent().getExtras() == null) adLine.post(() -> { if (!keyed && adLine != null) adLine.requestFocus(); });" in sett)
 check("games: Takka's small banner is asked for at every return, comes only with a yes while the page is in front, and goes with a no",
       "adAsk();" in body(games, "protected void onResume") and "if (!a.takka) { if (ad != null) { ad.stop(); ad = null; banner(null, null); } return; }" in ask and "if (!front) return;\n            if (ad != null) { ad.start(); return; }" in ask and "front = false;" in body(games, "protected void onPause"))

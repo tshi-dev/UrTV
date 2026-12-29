@@ -57,6 +57,7 @@ def const(text, act):
     m = re.fullmatch(r"\d+", text.strip())
     if m: return int(text)
     if text.strip() == "teamCount()": return 2
+    if text.strip() == "least()": text = "LinkGame.MIN_TOGETHER"   # «الكلمة المخفية»: 4 for two teams, 2 when everybody plays together
     if text.strip() == "TEAMS[TEAMS.length - 1]": return int(re.search(r"TEAMS = \{([^}]*)\}", src(act + ".java")).group(1).split(",")[-1])
     if text.strip() == "GameScore.MAX": return int(re.search(r"MAX = (\d+)", src("GameScore.java")).group(1))
     cls, name = text.strip().split("."); f = next(APP.rglob(f"{cls}.java")); return int(re.search(name + r" = (\d+)", f.read_text(encoding="utf-8")).group(1))
@@ -81,14 +82,14 @@ check("the banner's place is empty and takes no room and no focus until a view i
 prefs, base, play = src("GamePrefs.java"), src("GameActivity.java"), src("PhonePlay.java")
 check("«الشكل البسيط»: kept per TV, the full look by default", 'getBoolean("simple", false)' in prefs and 'putBoolean("simple", on)' in prefs)
 check("the switch stands beside the title, the remote reaches it with ▲ and leaves it with ▼, and it never has the first focus (that is the game played last)",
-      "TILES = 0" in hub and "private int sel, head;" in hub and "if (dy < 0) { head = SIMPLE; draw(); return true; }" in hub and "if (dy > 0) { head = TILES; draw(); }" in hub and "head = SIMPLE" not in hub.split("protected void onCreate")[1].split("onResume")[0]
+      "TILES = 0" in hub and "private int sel, head = TILES;" in hub and "if (dy < 0) { head = SIMPLE; draw(); return true; }" in hub and "if (dy > 0) { head = TILES; draw(); }" in hub and "head = SIMPLE" not in hub.split("protected void onCreate")[1].split("onResume")[0]
       and "return dark ? new int[] {SIMPLE, MOON, PALETTE}" in hub and 'setContentDescription(word + ": "' in hub)
 check("the choice covers the page, every game (one base reads it at every drawing) and the phones (the room, and the page a phone opens to join), also while they are in",
       "!GamePrefs.simple(this)" in hub and "private void look() { boolean simple = GamePrefs.simple(this); scene.on(!simple); if (phones != null) phones.room.simple(simple); }" in base and "scene.stop(); look();" in base
       and "room.simple(GamePrefs.simple(ctx));" in play and 'GamePrefs.simple(ctx), game)' in play)
 body = code(scene)
-check("everything that is only decoration goes through GameScene, and each of its calls gives nothing in the simple look",
-      all(re.search(p, body) for p in (r"boolean place\(String\.\.\. names\) \{\s*if \(!on\) return false;", r"View man\([^)]*\) \{\s*if \(!on\) return null;", r"View manBehind\([^)]*\) \{\s*if \(!on\) return null;", r"View piece\([^)]*\) \{\s*if \(!on\) return null;", r"Bitmap b = on \? art\.weave"))
+check("everything that is only decoration goes through GameScene, and each of its calls gives nothing in the simple look (but the ground and the table a game is played on, R-1261, R-1262)",
+      all(re.search(p, body) for p in (r"boolean place\(String\.\.\. names\) \{\s*return on && table\(names\);", r"View man\([^)]*\) \{\s*if \(!on\) return null;", r"View manBehind\([^)]*\) \{\s*if \(!on\) return null;", r"View piece\([^)]*\) \{\s*if \(!on\) return null;", r"View weave\([^)]*\) \{ return on \? ground\(name, cell\) : null;"))
       and all(not re.search(r"\bart\(\)|new GameArt|art\.person|art\.place", code(src(a + ".java"))) for _, a in games if a not in ("QuizGamesActivity",) and (APP / f"{a}.java").exists()))
 check("the phone in the simple look draws no character", "var p = simple ? null : person(id); if (!p) return null;" in page.split("function man(id, face, w) {")[1][:120])
 
@@ -111,10 +112,11 @@ check("no key waits for a picture that is being drawn: only the list of finished
 check("the drawings' files are read once for all the screens and, the first time, on the page's own thread",
       "static volatile java.lang.ref.SoftReference<Data>" in art and "static volatile java.lang.ref.SoftReference<Places>" in art and "if (scene.art().ready()) draw(); else painter.execute(() -> { scene.art().read();" in hub
       and "synchronized" not in code(art).split("boolean ready()")[1].split("\n    }")[0] and "if (row.isEmpty()) return true;" in hub)
-size = sum((ROOT / "assets/art" / f).stat().st_size for f in ("people.json", "scenes.json"))
+size = sum((ROOT / "assets/art" / f).stat().st_size for f in ("people.json", "scenes.json", "tables.json"))
 import zlib
-packed = sum(len(zlib.compress((ROOT / "assets/art" / f).read_bytes(), 9)) for f in ("people.json", "scenes.json"))
+packed = sum(len(zlib.compress((ROOT / "assets/art" / f).read_bytes(), 9)) for f in ("people.json", "scenes.json", "tables.json"))
 check(f"the drawings are {packed // 1024} KB in the APK ({size // 1024} KB open): well under the 400 KB the whole new look may add", packed < 200_000)
+check("the tables under the games are what their script writes", subprocess.run([sys.executable, str(ROOT / ".github/tools/make_game_tables.py"), "--check"], capture_output=True).returncode == 0)
 doc = (ROOT / "docs/GAMES-LOOK.md").read_text(encoding="utf-8") if (ROOT / "docs/GAMES-LOOK.md").exists() else ""
 check("docs/GAMES-LOOK.md says where the drawings come from, how to add a character, the simple look and the banner's place", all(w in doc for w in ("games/art/people.js", "make_art.mjs", "GameScene", "الشكل البسيط", "banner(")))
 sys.exit(1 if failed else 0)

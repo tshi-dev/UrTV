@@ -147,7 +147,6 @@ RUN = r'''package sa.urtv.screensaver;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
-import java.util.function.UnaryOperator;
 public final class JoinedRun {
     public static void main(String[] a) throws Exception {
         final Map<String, String> table = new HashMap<>();
@@ -162,7 +161,7 @@ public final class JoinedRun {
         for (String line : Files.readAllLines(Paths.get(a[2]), StandardCharsets.UTF_8)) {
             String[] p = line.split("\t", -1);
             boolean on = OnOff.state(p[0]) >= 0;
-            out.append(CouchText.rowValue(p[0], on, p[1], m::of, ", ")).append('\t').append(CouchText.rowValue(p[0], on, p[1], UnaryOperator.identity(), "، ")).append('\t').append(CouchText.rowValue(p[0], false, p[1], m::of, ", ")).append('\n');
+            out.append(CouchText.rowValue(p[0], on, p[1], m::of, ", ")).append('\t').append(CouchText.rowValue(p[0], on, p[1], x -> x, "، ")).append('\t').append(CouchText.rowValue(p[0], false, p[1], m::of, ", ")).append('\n');
         }
         Files.write(Paths.get(a[3]), out.toString().getBytes(StandardCharsets.UTF_8));
     }

@@ -120,8 +120,8 @@ saver_tsv = dict(l.split("\t", 1) for l in text(ROOT / "i18n/en/saver.tsv").spli
 check("E14: «شاشة تلفزيونك» is «Your TV Screen» in the table", saver_tsv.get("شاشة تلفزيونك") == "Your TV Screen")
 main = text(HOME / "MainActivity.java")
 check("E15/E18: the home is built again when «اللغة» changes (the heading, the names and the favourites' direction follow it)",
-      "langBuilt = S.lang();" in main and "if (langBuilt != null && !langBuilt.equals(S.lang())) {" in main and "recreate();" in main
-      and main.index("Digits.remember(this, cfg);") < main.index("if (langBuilt != null && !langBuilt.equals(S.lang()))"))
+      "langBuilt = S.made();" in main and "if (langBuilt != null && !langBuilt.equals(S.made())) {" in main and "recreate();" in main
+      and main.index("Digits.remember(this, cfg);") < main.index("if (langBuilt != null && !langBuilt.equals(S.made()))"))
 check("E15: the apps grid heading is said in «اللغة»", 'appsLabel.setText(S.t("كل التطبيقات"));' in main and home_tsv.get("كل التطبيقات") == "All apps")
 check("E18: the favourites row is laid out by Dir (first tile on the left in English), and ◀ ▶ follow the row as drawn",
       "dockRow.setLayoutDirection(Dir.layout());" in main and "dockRow.setGravity(Gravity.CENTER);" in main   # 4.4 (the owner): centred; a full row starts at its start side as before

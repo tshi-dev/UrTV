@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1e2126">
 <title>ارسم</title>
 <style>
 /* 4.3 #53 «ارسم»: draw with a finger; the strokes go to the TV live (POST /api/draw about every 50 ms, points scaled to 0..1000) and draw over its
@@ -26,7 +27,8 @@ p{margin:6px 0;color:var(--dim);font-size:14px}
 .c.on{transform:scale(1.3)}
 #clr{margin-inline-start:auto;min-height:44px;padding:0 18px;border:0;border-radius:14px;background:var(--acc);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 #state{font-weight:700;color:var(--text);min-height:1.5em}
-a{color:var(--acc)}
+a{color:var(--acc);text-decoration:none}
+#none{margin:22vh 0 0;margin:22dvh 0 0;text-align:center;font-size:17px}#none a{display:block;min-height:56px;line-height:56px;margin:24px 0 0;background:var(--acc);color:var(--ink);font-weight:700;border-radius:16px;text-decoration:none}   /* R-1370: a phone the TV does not know: its one line in the middle and one button */
 </style>
 </head>
 <body>
@@ -40,7 +42,7 @@ a{color:var(--acc)}
 <p id="none" class="hidden"><span id="t4">افتح صفحة الجوال وامسح الرمز من زر الجوال في الشاشة الرئيسية على التلفزيون أولًا.</span> <a href="/" id="t5">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
-  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
+  try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') { document.documentElement.setAttribute('data-theme', th); document.querySelector('meta[name=theme-color]').content = th === 'light' ? '#ecedef' : '#1e2126'; } } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'Draw on the TV', t2: 'Draw with your finger: the drawing shows on the screen as you draw, and fades 8 s after the last line.',

@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#101A3A">
 <title>Game</title>
 <style>
 @font-face{font-family:Th;font-weight:400;font-display:swap;src:url(/f/Thmanyah-Regular.woff2) format("woff2")}
 @font-face{font-family:Th;font-weight:500;font-display:swap;src:url(/f/Thmanyah-Medium.woff2) format("woff2")}
 @font-face{font-family:Th;font-weight:700;font-display:swap;src:url(/f/ThmanyahDisplay-Bold.woff2) format("woff2")}
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
-body{font:400 18px/1.4 Th,system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:#101A3A;overscroll-behavior:none;overflow-anchor:none}
+body{font:400 18px/1.4 Th,system-ui,"Segoe UI",Tahoma,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);min-height:100vh;min-height:100dvh;overflow-x:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;text-align:inherit;touch-action:manipulation}
-.app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+.app{flex:1 0 auto;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto}
 .scr{display:flex;flex-direction:column;flex:1}
 .lang{display:block;margin:12px auto 24px;min-height:48px;min-width:72px;padding:0 20px 4px;font-size:22px;font-weight:700;text-align:center;color:#fff;border-radius:18px;background:rgba(255,255,255,.18)}
 .lnk{display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:500;}
-#net{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;text-align:center;font-size:20px;font-weight:700;z-index:9;display:none;color:#16140F;background:#FFD15C}
+#net{position:sticky;top:12px;top:calc(12px + env(safe-area-inset-top));margin:12px 12px 0;pointer-events:none;border-radius:18px;padding:10px 16px;text-align:center;font-size:20px;font-weight:700;z-index:9;display:none;color:#16140F;background:#FFD15C}
 /* the plain cards (a word, buttons, a choice, a form, a wait): the words at the top, what a thumb taps at the bottom */
 .who{display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}.who .man{width:64px;margin:0 10px}
 .big{font-size:30px;font-weight:700;line-height:1.35;white-space:pre-line;text-align:center;overflow-wrap:anywhere;padding-bottom:4px;width:100%}
@@ -30,8 +31,6 @@ button{cursor:pointer;border:0;background:none;text-align:inherit;touch-action:m
 .vb[disabled]{opacity:.45}.vb.pick{background:#F2A93B;opacity:1;box-shadow:0 0 0 5px #fff}
 .low.q{display:grid;grid-template-columns:1fr 1fr;grid-gap:12px}.low.q>*+*{margin-top:0}.low.q .vb{min-height:clamp(96px,17vh,150px)}
 .msg{width:100%;border-radius:24px;background:rgba(23,20,15,.5);color:#fff;padding:14px 16px 20px;text-align:center}
-.keyg{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:5px;direction:rtl;width:100%}.kc{border-radius:12px;padding:8px 2px;min-height:58px;font-size:16px;font-weight:700;text-align:center;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center}.k1{background:#5AA9F0;color:#16140F}.k2{background:#F2705A;color:#16140F}.kn{background:#FBF8F1;color:#16140F}.kx{background:#16140F;color:#EFE8DA}
-.nrow{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:8px;width:100%}.nb{min-height:56px;padding:0}
 .ink{display:inline-block;position:relative}
 .cv{display:block;width:100%;max-width:420px;border-radius:24px;background:#fff;touch-action:none}
 /* the line everyone writes together: the TV keeps it, every phone has the letters */
@@ -40,13 +39,14 @@ button{cursor:pointer;border:0;background:none;text-align:inherit;touch-action:m
 .rw i.c1,.kb .c1 span{background:rgba(23,20,15,.62);color:rgba(255,255,255,.8)}.rw i.c2,.kb .c2 span{background:#F2A93B;color:#16140F}.rw i.c3,.kb .c3 span{background:#7BD88F;color:#16140F}
 /* the games' own look (docs/GAMES-LOOK.md): the joining, the hand of dominoes, the word under the finger, who asks whom, the vote with faces. `sm` on <html> is the TV's simple look: colours and words only. */
 body.nx{color:#fff;background:#101A3A}
-body.b-night{background:#101A3A}html:not(.sm) body.b-night{background:linear-gradient(#101A3A,#5A3A66 60%,#8F5236) fixed}
-body.b-felt{background:#0F5B47}html:not(.sm) body.b-felt{background:radial-gradient(ellipse at 50% 55%,#1B8265,#0C4C3A) fixed}html.sm body.b-felt,html.sm body.b-night{background:#14735A}
-body.b-brick{background:#B8432E}html:not(.sm) body.b-brick{background:linear-gradient(#B8432E,#8E2A22) fixed}
+/* your turn: the whole page is lit */
+body.b-mine,body.b-mine .lnk,body.b-mine .dim,body.b-mine .sml{color:#16140F}.b-mine .big1+.big{font-size:52px}.b-mine .msg,.b-mine .go2.g{background:#16140F;color:#fff}
+/* one edge colour (look(): page, bars, theme-color); the soft light stays inside it */
+html:not(.sm) body:before{content:"";position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;background:linear-gradient(var(--g))}
 .nx .scr{padding-bottom:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-.sadu,.bulbs{height:26px;width:100%;flex:none;display:block}
+.sadu,.bulbs{height:26px;width:calc(100% - 44px);margin:10px auto 0;border-radius:13px;flex:none;display:block}
 .nb1{padding:0 22px;display:flex;flex-direction:column;align-items:center;flex:1;width:100%}
-.nb1>*{margin-top:12px}
+.nb1>*{margin-top:12px}.mid{justify-content:center}
 .ttl{font-size:36px;font-weight:700;line-height:1.35;text-align:center;overflow-wrap:anywhere;padding-bottom:4px;white-space:pre-line}.ttl.lg{font-size:28px;line-height:1.5}.ttl.vs{font-size:24px}
 .sml{font-size:20px;line-height:1.45;text-align:center;color:#fff}
 .go2{display:flex;align-items:center;justify-content:center;width:100%;min-height:72px;padding:6px 14px 10px;border-radius:24px;background:#FBF8F1;color:#16140F;font-size:28px;font-weight:700;line-height:1.3;box-shadow:0 5px 0 rgba(0,0,0,.28);text-align:center;touch-action:manipulation}
@@ -67,10 +67,10 @@ body.b-brick{background:#B8432E}html:not(.sm) body.b-brick{background:linear-gra
 .tones{display:flex;flex-wrap:wrap;justify-content:center;margin:9px -3px 0!important}.tn{width:44px;height:44px;margin:3px;border-radius:50%;border:2px solid rgba(255,255,255,.55);color:rgba(23,20,15,.72);font-size:17px;line-height:40px;padding:0;text-align:center;touch-action:manipulation}.tn[aria-checked="true"]{border-color:#16140F;box-shadow:0 0 0 4px #fff}
 .cols{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:14px;width:100%}.cl{height:84px;border-radius:24px;display:flex;align-items:center;justify-content:center}.cl svg{width:46px;height:42px;display:none}.cl[aria-checked="true"] svg{display:block}
 .oops{color:#16140F;background:#FFD15C;border-radius:16px;font-weight:700;font-size:20px;padding:8px 16px 10px;text-align:center;width:100%}.oops:empty{display:none}
-.stick{position:-webkit-sticky;position:sticky;bottom:0;width:100%;padding:12px 0 14px;z-index:2}html:not(.sm) .stick:before{content:"";position:absolute;left:-16px;right:-16px;top:-10px;bottom:-30px;background:linear-gradient(rgba(58,30,60,0),rgba(58,30,60,.96) 34%);z-index:-1}
+.stick{position:-webkit-sticky;position:sticky;bottom:0;width:100%;padding:12px 0 14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));z-index:2}html:not(.sm) .stick:before{content:"";position:absolute;left:calc(-22px - env(safe-area-inset-left,0px));right:calc(-22px - env(safe-area-inset-right,0px));top:-10px;bottom:-30px;background:linear-gradient(transparent,#101A3A 34%);z-index:-1}
 .dot{width:96px;height:96px;border-radius:28px;margin-top:28px!important}
 .nmtag{border-radius:24px;padding:8px 26px 14px;font-size:44px;font-weight:700;color:#16140F;background:#FBF8F1;text-align:center;overflow-wrap:anywhere;max-width:100%;line-height:1.3}
-.top{position:relative;overflow:hidden;flex:none;min-height:132px;background:#6B3322;display:flex;align-items:center;justify-content:space-between;width:100%}
+.top{position:relative;overflow:hidden;flex:none;min-height:132px;background:#6B3322;display:flex;align-items:center;justify-content:space-between;margin:10px 12px 0;border-radius:28px}
 .sm .top{background:#0F5B47}.top.on,.sm .top.on{background:#F2A93B;color:#16140F}
 .top .tx{padding:14px 22px;flex:1;min-width:0}.top .tx b{display:block;font-size:32px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;padding-bottom:2px}.top .tx span{display:block;font-size:19px;line-height:1.4}
 .top .man{width:104px;margin:22px 14px 0;align-self:flex-end}
@@ -94,15 +94,26 @@ html:not(.sm) .b-night .fc:not([aria-checked="true"]){background:#2A2550}
 .pk .fc.fc span.wrp,.fc.fc span.wrp{padding-left:16px;padding-right:16px;white-space:normal;word-break:break-word;line-height:1.1;padding-top:2px;padding-bottom:4px}.fc[aria-checked="true"]{background:#F2A93B;box-shadow:0 0 0 5px #fff}.fc[aria-checked="true"] span{background:#FBF8F1;color:#16140F}
 .sm .faces{display:block}.sm .fc,.sm .faces.m .fc{display:block;width:100%;height:78px;margin-bottom:12px;background:rgba(255,255,255,.16)}.sm .fc span{position:static;display:block;background:none!important;font-size:32px!important;line-height:70px;padding:0 10px}.sm .fc[aria-checked="true"]{background:#FBF8F1;color:#16140F}
 .tl.one{width:84px;height:173px}
-@media (max-width:350px){.kb{margin:9px -12px 0}.kb button{width:16.66%}.kb .w2{width:33.3%}.cast{grid-template-columns:repeat(3,1fr);grid-gap:9px}.pc{height:112px}.pc .man{width:72px;margin-left:-36px}.top .tx{padding:12px 14px}.top .tx b{font-size:27px}.top .man{width:84px;margin-left:4px;margin-right:4px}.nb1{padding:0 16px}}
+@media (max-width:350px){.kb{margin:9px -12px 0}.kb button{width:16.66%}.kb .w2{width:33.3%}.cast{grid-template-columns:repeat(3,1fr);grid-gap:9px}.pc{height:112px}.pc .man{width:72px;margin-left:-36px}.top .tx{padding:12px 14px}.top .tx b{font-size:27px}.top .man{width:84px;margin-left:4px;margin-right:4px}.nb1{padding:0 16px}html:not(.sm) .stick:before{left:-16px;right:-16px}}
 @media (max-height:640px) and (max-width:559px){.who{display:none}.secret,.actw{font-size:38px;padding:20px 14px 30px}.l{font-size:27px;padding:14px 14px 22px}.vb{min-height:60px;font-size:23px}.low.q .vb{min-height:78px}.old{display:none}.rw.me i{width:48px;height:50px;font-size:30px}.big{font-size:26px}.big1 .man{width:100px!important}.pad{min-height:190px}.pad.r{height:200px}.ttl{font-size:30px}.go2{min-height:60px;font-size:25px;padding-bottom:8px}.fc{height:150px}.fc .man{width:100px;margin-left:-50px;top:14px}.top{min-height:108px}.top .man{margin-top:10px}.tl.one{width:60px;height:124px}.endb{min-height:150px}.endb svg{width:84px;height:84px}.pad.lo{min-height:64px}.pad.lo.r,.pad.lo.one{height:80px}.nb1>*{margin-top:9px}.push>*+*{margin-top:9px}}
-@media (min-width:560px) and (max-height:520px){.app{max-width:920px}.who,.old{display:none}.low.q{grid-template-columns:repeat(4,1fr)}.kb button{width:9.09%;height:50px}.kb .w2{width:18.18%}.secret,.actw{padding:12px 14px 20px;font-size:34px}.l{font-size:24px}.big1{display:none}.nb1>*{margin-top:9px}.top{min-height:76px}.top .tx{padding:6px 22px}.top .man{width:62px;margin-top:8px}.top .tx b{font-size:26px}.sadu{height:18px}.ends{margin-top:6px}.ends svg{width:40px;height:40px}.pad{min-height:150px}.pad.r{height:172px;padding:8px 14px}.pad.lo{min-height:60px}.pad.lo.r,.pad.lo.one{height:80px}.faces,.faces.m{grid-template-columns:repeat(5,1fr)}.fc,.faces.m .fc{height:118px;border-radius:20px}.fc .man,.faces.m .fc .man{width:78px;margin-left:-39px;top:12px}.fc span{font-size:18px}.tl.one{width:44px;height:91px}.endb{min-height:104px;padding:10px}.endb svg{width:58px;height:58px;margin-bottom:2px}.ttl{font-size:27px}.go2{min-height:56px;font-size:24px;padding:4px 14px 8px}.inp2{height:58px}
+@media (min-width:560px) and (max-height:520px){.app{max-width:920px}.who,.old{display:none}.low.q{grid-template-columns:repeat(4,1fr)}.kb button{width:9.09%;height:50px}.kb .w2{width:18.18%}.secret,.actw{padding:12px 14px 20px;font-size:34px}.l{font-size:24px}.big1,.sadu{display:none}.nb1>*{margin-top:9px}.top{min-height:76px}.top .tx{padding:6px 22px}.top .man{width:62px;margin-top:8px}.top .tx b{font-size:26px}.ends{margin-top:6px}.ends svg{width:40px;height:40px}.pad{min-height:150px}.pad.r{height:172px;padding:8px 14px}.pad.lo{min-height:60px}.pad.lo.r,.pad.lo.one{height:80px}.faces,.faces.m{grid-template-columns:repeat(5,1fr)}.fc,.faces.m .fc{height:118px;border-radius:20px}.fc .man,.faces.m .fc .man{width:78px;margin-left:-39px;top:12px}.fc span{font-size:18px}.tl.one{width:44px;height:91px}.endb{min-height:104px;padding:10px}.endb svg{width:58px;height:58px;margin-bottom:2px}.ttl{font-size:27px}.go2{min-height:56px;font-size:24px;padding:4px 14px 8px}.inp2{height:58px}
 .push{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px;padding-top:6px}.push>*+*{margin-top:0}.push .lnk{margin:0 auto}.push .go2:only-child,.push .lnk:only-child{grid-column:1/3}}
+/* «الكلمة المخفية»: the captain's key card in its stand, and the words the team points at; every colour has its mark too, as on the TV */
+.kst{position:relative;width:100%;padding:16px;border-radius:26px;background:#2A2622;box-shadow:0 10px 0 #7A5230}.sm .kst{box-shadow:none}.kst .lt{position:absolute;border-radius:4px;background:#fff}.lt.t{top:5px;height:6px;left:34%;right:34%}.lt.b{bottom:5px;height:6px;left:34%;right:34%}.lt.l{left:5px;width:6px;top:34%;bottom:34%;padding:0}.lt.r{right:5px;width:6px;top:34%;bottom:34%}
+.wd{direction:rtl;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-gap:4px;width:100%}.wd.f{direction:ltr}.wd.p{width:calc(100% + 28px);margin-left:-14px;margin-right:-14px}
+.wc{position:relative;height:56px;border-radius:11px;padding:0 1px 3px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;font-weight:700;line-height:1.05;overflow:hidden;background:#E6DAC0;color:#16140F}.wc span{display:block;width:100%;white-space:nowrap;overflow:hidden}.wc span.wrp{white-space:normal;overflow-wrap:anywhere}
+.wc svg.mk{position:absolute;width:13px;height:13px;top:3px;left:50%;margin-left:-6.5px}.wc.a span{padding-top:12px}.wc.a1{background:#2B6CB0;color:#fff}.wc.a2{background:#C0432F;color:#fff}.wc.an{background:#C9AE7C}.wc.ax{background:#050506;color:#fff}.wc.off{opacity:.34}
+.wd.p .wc{height:70px}.wd.p .wc.a{opacity:.62}.wd.p .wc.me{background:#fff;transform:scale(1.08);z-index:1;box-shadow:0 4px 10px rgba(0,0,0,.4)}.wc .on{position:absolute;left:0;right:0;top:3px;display:flex;justify-content:center}.wc .on i{width:22px;height:20px;margin:0 1px;border-radius:7px;overflow:hidden;font-style:normal;font-size:16px;line-height:19px;color:#16140F}.wc .on .man{width:22px}.wc.has span{padding-top:20px}
+.tm{display:flex;align-items:center;justify-content:center;width:100%;border-radius:20px;padding:4px 14px 9px;font-size:24px;font-weight:700;line-height:1.35;color:#fff}.tm svg{width:22px;height:22px;margin:5px 10px 0;flex:none}
+.nr{display:grid;grid-template-columns:repeat(6,1fr);grid-gap:5px;width:100%}.nr button{height:50px;border-radius:15px;background:rgba(23,20,15,.6);color:#fff;font-size:26px;font-weight:700;text-align:center}.nr button:last-child{grid-column:span 2;font-size:21px;padding-bottom:5px}.nr button[aria-checked="true"]{background:#F2A93B;color:#16140F;transform:scale(1.08)}
+.lk{padding:0 18px}.lk .inp2{height:58px;font-size:25px;border-radius:19px}.lk .go2{min-height:60px;font-size:25px}.lk .big{font-size:27px}.lk .nmr{display:inline-block;min-width:46px;border-radius:14px;padding:0 10px 5px;margin:0 10px;background:#FBF8F1;color:#16140F}
+@media (max-width:350px){.lk{padding:0 14px}.nr{width:calc(100% + 16px);margin-left:-8px;margin-right:-8px;grid-gap:4px}.wc{height:46px;font-size:16px}.wd.p .wc{height:60px}.kst{padding:14px}}
+@media (min-width:560px) and (max-height:520px){.wc,.wd.p .wc{height:48px}.nr{grid-column:1/3;grid-template-columns:repeat(12,1fr)}}
 </style>
 </head>
 <body>
-<div class="app" id="app"></div>
 <div id="net" role="status" aria-live="polite"></div>
+<div class="app" id="app"></div>
 <script>
 (function () {
 'use strict';
@@ -111,13 +122,13 @@ var T = {
   ar: { room: 'الغرفة {0}', yourName: 'اسمك', whoYou: 'مين يلعب؟', newOne: 'شخص جديد', guest: 'ضيف', keep: 'خلّ نفس الاسم دايم، عشان تبقى أرقامك', other: 'الأسماء', e_in: 'الاسم داخل من جوال ثاني', yourColour: 'لونك', join: 'ادخل', joining: 'لحظة',
     inn: 'أنت داخل', ready: 'جاهزين؟', waitStart: 'ننتظر أن تبدأ اللعبة', inRoom: 'في الغرفة: {0}', leave: 'خروج', leaveSure: 'اضغط مرة ثانية للخروج',
     seen: 'شفتها', seenSub: 'اضغط بعد ما تحفظها', hidden: 'تمام، ننتظر الباقين', ok: 'صح', skip: 'تخطّي', foul: 'مخالفة', buzz: 'أنا!', ready: 'جاهز', tiltOn: 'فعّل الإمالة', tiltHint: 'نزّل الجوال = صح، ارفعه = تخطّي', got: 'صح {0}', skipped: 'تخطّي {0}', dunno: 'ما أدري', clear: 'امسح',
-    voted: 'سجّلنا اختيارك', send: 'أرسل', enter: 'إدخال', del: 'حذف', sent: 'وصلت إجابتك', e_taken: 'أحد سبقك لها، اختر شخصية ثانية', choose: 'اختر شخصيتك', tone: 'لون البشرة', toneOwn: 'لون البشرة الأصلي', whichEnd: 'أي طرف؟', bothFit: 'يركب على الاثنين', left: 'اليسار', right: 'اليمين', backTiles: 'رجوع للأحجار', endsT: 'أطراف الطاولة', holdMe: 'اضغط مطوّلًا وشوف كلمتك', again: 'اضغط مطوّلًا لو نسيت كلمتك', lift: 'ارفع إصبعك وتختفي', vote: 'صوّت', orderHint: 'اضغط بالترتيب الصح', undo: 'تراجع', typeHere: 'اكتب هنا', pick: 'اختر واحدًا', closed: 'أُغلقت الغرفة', closedSub: 'شكرًا للعب', bad: 'الرمز غلط', lost: 'انقطع الاتصال، تأكد إنك على واي فاي التلفزيون', back: 'رجعنا',
+    voted: 'سجّلنا اختيارك', send: 'أرسل', enter: 'إدخال', del: 'حذف', sent: 'وصلت إجابتك', e_taken: 'أحد سبقك لها، اختر شخصية ثانية', choose: 'اختر شخصيتك', tone: 'لون البشرة', toneOwn: 'لون البشرة الأصلي', whichEnd: 'أي طرف؟', bothFit: 'يركب على الاثنين', left: 'اليسار', right: 'اليمين', backTiles: 'رجوع للأحجار', endsT: 'أطراف الطاولة', holdMe: 'اضغط مطوّلًا وشوف كلمتك', again: 'اضغط مطوّلًا لو نسيت كلمتك', lift: 'ارفع إصبعك وتختفي', vote: 'صوّت', orderHint: 'اضغط بالترتيب الصح', undo: 'تراجع', typeHere: 'اكتب هنا', pick: 'اختر واحدًا', closed: 'أُغلقت الغرفة', closedSub: 'شكرًا للعب', bad: 'الرمز غلط', badSub: 'صوّر رمز التلفزيون من جديد', lost: 'انقطع الاتصال، تأكد إنك على واي فاي التلفزيون', back: 'رجعنا', lkWord: 'التلميح (أو قله بصوتك)', lkNum: 'كم كلمة؟', lkOpen: 'مفتوح', lkSend: 'أعطهم التلميح', lkPoint: 'أشّر على كلمة', lkGo: 'افتح: {0}', lkStop: 'خلّصنا', lkSure: 'اضغط مرة ثانية ويخلص دوركم', lkKind: ['', 'لكم', 'للفريق الثاني', 'ما هي لأحد', 'الممنوعة'],
     e_name0: 'اكتب اسمك أول', e_full: 'الغرفة ممتلئة', e_locked: 'محاولات كثيرة، انتظر دقيقة', e_gone: 'خرجت من الغرفة، ادخل من جديد', e_name: 'اختر اسمًا ثانيًا',
     e_closed: 'اللعبة بدأت أو أُغلقت الغرفة', e_code: 'الرمز غلط', e_rate: 'بسرعة شوي، حاول مرة ثانية', e_net: 'تعذّر الاتصال، تأكد إنك على واي فاي التلفزيون' },
   en: { room: 'Room {0}', yourName: 'Your name', whoYou: 'Who is playing?', newOne: 'New person', guest: 'Guest', keep: 'Keep the same name, so your numbers stay yours', other: 'The names', e_in: 'Already in from another phone', yourColour: 'Your colour', join: 'Join', joining: 'One moment',
     inn: "You're in", ready: 'Ready?', waitStart: 'Waiting for the game to start', inRoom: 'In the room: {0}', leave: 'Leave', leaveSure: 'Tap again to leave',
     seen: 'Got it', seenSub: 'Tap once you have it', hidden: 'Good, waiting for the others', ok: 'Right', skip: 'Skip', foul: 'Foul', buzz: 'Me!', ready: 'Ready', tiltOn: 'Turn on tilting', tiltHint: 'Tilt down = right, tilt up = skip', got: 'Right {0}', skipped: 'Skipped {0}', dunno: "Don't know", clear: 'Clear',
-    voted: 'Your choice is in', send: 'Send', enter: 'Enter', del: 'Delete', sent: 'Your answer is in', e_taken: 'Someone took that one, pick another', choose: 'Pick your character', tone: 'Skin tone', toneOwn: 'The original skin tone', whichEnd: 'Which end?', bothFit: 'It fits both', left: 'Left', right: 'Right', backTiles: 'Back to your tiles', endsT: 'Ends of the table', holdMe: 'Press and hold to see your word', again: 'Press and hold if you forgot your word', lift: 'Lift your finger to hide it', vote: 'Vote', orderHint: 'Tap them in the right order', undo: 'Undo', typeHere: 'Type here', pick: 'Pick one', closed: 'The room is closed', closedSub: 'Thanks for playing', bad: 'The code is not right', lost: 'Connection lost, check you are on the TV’s Wi-Fi', back: 'Back',
+    voted: 'Your choice is in', send: 'Send', enter: 'Enter', del: 'Delete', sent: 'Your answer is in', e_taken: 'Someone took that one, pick another', choose: 'Pick your character', tone: 'Skin tone', toneOwn: 'The original skin tone', whichEnd: 'Which end?', bothFit: 'It fits both', left: 'Left', right: 'Right', backTiles: 'Back to your tiles', endsT: 'Ends of the table', holdMe: 'Press and hold to see your word', again: 'Press and hold if you forgot your word', lift: 'Lift your finger to hide it', vote: 'Vote', orderHint: 'Tap them in the right order', undo: 'Undo', typeHere: 'Type here', pick: 'Pick one', closed: 'The room is closed', closedSub: 'Thanks for playing', bad: 'The code is not right', badSub: 'Scan the TV’s code again', lost: 'Connection lost, check you are on the TV’s Wi-Fi', back: 'Back', lkWord: 'The clue (or say it aloud)', lkNum: 'How many words?', lkOpen: 'Open', lkSend: 'Give the clue', lkPoint: 'Point at a word', lkGo: 'Open: {0}', lkStop: 'We are done', lkSure: 'Tap again to end your turn', lkKind: ['', 'yours', 'the other team’s', 'nobody’s', 'forbidden'],
     e_name0: 'Type your name first', e_full: 'The room is full', e_locked: 'Too many tries, wait a minute', e_gone: 'You left the room, join again', e_name: 'Pick another name',
     e_closed: 'The game has started or the room is closed', e_code: 'The code is not right', e_rate: 'Too fast, try again', e_net: 'Could not connect, check you are on the TV’s Wi-Fi' }
 };
@@ -210,9 +221,12 @@ function tile(a, b) { return sv('svg', { viewBox: '0 0 100 206', 'aria-hidden': 
 function half(n) { return sv('svg', { viewBox: '0 0 100 100', role: 'img', 'aria-label': D(n) }, [sv('rect', { width: 100, height: 100, rx: 18, fill: '#FBF8F1' })].concat(pips(n, 0))); }
 /* the page's ground: night (joining), felt (domino), brick (the odd one); '' = the older games' own */
 var ground = 'night';
+/* [the edge, the light in the middle, the simple look's one colour] */
+var LOOK = { night: ['#101A3A', '#5A3A66', '#14735A'], felt: ['#0C4C3A', '#1B8265', '#14735A'], brick: ['#8E2A22', '#B8432E', '#B8432E'], mine: ['#F2A93B', '#FFD15C', '#F2A93B'] };
 function look(g) {   // 'game': the ground the TV has in this game (state.gd, its two colours)
-  ground = g; H.className = simple ? 'sm' : ''; document.body.className = 'nx b-' + g; var c = g === 'game' && /^#[0-9a-f]{6},#[0-9a-f]{6}$/.test(st && st.gd) ? st.gd.split(',') : null;
-  document.body.style.background = c ? simple ? c[0] : 'linear-gradient(' + c[0] + ',' + c[1] + ') fixed' : '';
+  var c = g === 'game' && /^#[0-9a-f]{6},#[0-9a-f]{6}$/.test(st && st.gd) ? st.gd.split(',') : LOOK[g] || ['#101A3A', '#101A3A'], b = document.body, e = simple && c[2] || c[0];
+  ground = g; H.className = simple ? 'sm' : ''; b.className = 'nx b-' + g;
+  H.style.background = b.style.background = document.querySelector('[name=theme-color]').content = e; H.style.setProperty('--g', c[0] + ',' + c[1] + ',' + c[0]);
 }
 var ways = [];   // the last round trips, ms
 function api(path, body) {
@@ -247,7 +261,7 @@ if (document.fonts && document.fonts.addEventListener) document.fonts.addEventLi
 window.addEventListener('resize', inks);
 function scr(name, kids) { if (hideWord) hideWord(); var e = h('div', 'scr', kids); app.textContent = ''; app.appendChild(e); app.setAttribute('data-s', name); inks(); return e; }
 function unbroken(s) { var v = []; String(s).split(' ').forEach(function (w, i) { if (i) v.push(' '); v.push(h('span', 'nw', w)); }); return h('span', '', v); }   /* a name never breaks inside a word («Al-Sudais») */
-function msgScreen(name, title, sub) { var me = st && st.me || {}; look('night'); scr(name, [sadu(), h('div', 'nb1', [h('div', 'ttl', NAME[L]), code ? h('div', 'sml', roomLine()) : null, h('div', 'big1', [man(me.p, 't', 190)]), h('div', 'msg', [h('div', 'big', title), sub ? h('div', 'dim', sub) : null])])]); }
+function msgScreen(name, title, sub) { var me = st && st.me || {}; look('night'); scr(name, [sadu(), h('div', 'nb1 mid', [h('div', 'ttl', NAME[L]), code ? h('div', 'sml', roomLine()) : null, h('div', 'big1', [man(me.p, 't', 190)]), h('div', 'msg', [h('div', 'big', title), sub ? h('div', 'dim', sub) : null])])]); }
 function roomLine() { return fmt(S.room, code).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }); }
 function leaveBtn() { return h('button', 'lnk', confirming ? S.leaveSure : S.leave, { type: 'button', id: 'leave' }); }
 
@@ -408,7 +422,7 @@ function holdCard(c, got) {
 }
 function dot(k) { var d = h('div', 'dot'); d.style.background = COLORS[k] || COLORS[0]; return d; }
 function sayCard(c, got) {
-  var x = c.x || {}, one = c.opts.length === 1, many = c.opts.length > 2; look(/^(night|felt|brick|game)$/.test(x.gr) ? x.gr : ground);
+  var x = c.x || {}, one = c.opts.length === 1, many = c.opts.length > 2; look(/^(night|felt|brick|game|mine)$/.test(x.gr) ? x.gr : ground);
   var btns = c.opts.map(function (o, i) { var a = c.acts[i], b = h('button', 'go2' + (one || a === 9 ? ' g' : ''), x.pk ? unbroken(o) : o, { type: 'button', 'data-a': a }); if (got != null) b.disabled = true; if (x.pk && got === a) { b.className += ' on'; b.setAttribute('aria-pressed', 'true'); } b.addEventListener('click', function () { send(a); }); return b; });
   scr('card-say', [sadu(), h('div', 'nb1', [h('div', 'big1', [man(x.w, x.f, many ? 112 : c.opts.length ? 170 : 210)]), simple && x.k != null && c.opts.length < 3 ? dot(x.k) : null, h('div', 'ttl' + (many && c.title.length > 34 ? ' lg' + (/\n/.test(c.title) && /.{29}/.test(c.title) ? ' vs' : '') : ''), c.title), c.text ? h('div', many ? 'sml' : 'box', c.text) : null, c.note && !x.pk ? h('div', 'sml', c.note) : null, h('div', 'push', btns.concat([c.note && x.pk ? h('div', 'sml', c.note) : null, x.my ? holdBox(x.my.t, null, S.again, true) : null, leaveBtn()]))])]);
 }
@@ -426,10 +440,11 @@ function facesCard(c, got) {
   scr('card-vote', [sadu(), h('div', 'nb1', [h('div', 'ttl', c.text), list, h('div', 'push', [go, no])])]); whole(list);
 }
 var sentAt = 0;
-function send(a) {
+function send(a, x) {
   var c = st.card; if (sent[c.id] != null) return; sentAt = Date.now(); clearTimeout(timer); timer = setTimeout(poll, 250);
   sent[c.id] = a;
-  api('/api/answer', { c: code, t: token, q: c.id, a: a }).then(function (r) { if (!r.ok && r.e !== 'card') delete sent[c.id]; render(true); }, function () { delete sent[c.id]; render(true); });
+  var b = { c: code, t: token, q: c.id, a: a }; if (x) b.x = x;
+  api('/api/answer', b).then(function (r) { if (!r.ok && r.e !== 'card') delete sent[c.id]; render(true); }, function () { delete sent[c.id]; render(true); });
   render(true);
 }
 /* «على جبيني»: tilting the phone is the same as the two buttons. Down (the screen faces the floor) is «صح», up (the screen faces the ceiling) is «تخطّي»; a swing has to come back to the middle before it counts again. */
@@ -495,6 +510,7 @@ function drawCard(c, cv) {
 }
 function tap(fn) { return function () { fn(); }; }
 /* «خمّن الكلمة»: everyone writes in the SAME line. A tap goes to the TV, the TV keeps the line and sends it back; a letter shows here at once and the next state sets it right */
+function tell(a) { api('/api/answer', { c: code, t: token, q: st.card.id, a: a }).then(function () {}, function () {}); }   // one of many taps on a card that stays
 var KEYL = 'ابتثجحخدذرزسشصضطظعغفقكلمنهويةىء';
 function keysCard(c) {
   var x = c.x || {}, line = String(x.l || ''), last = 0; look('game');
@@ -504,12 +520,66 @@ function keysCard(c) {
     var t = Date.now(); if (t - last < 60) return; last = sentAt = t; clearTimeout(timer); timer = setTimeout(poll, 180);
     if (a < 31 && line.length < 5) line += KEYL.charAt(a); else if (a === 32) line = line.slice(0, -1);
     var n = row(line, null, true); mine.parentNode.replaceChild(n, mine); mine = n; inks();
-    api('/api/answer', { c: code, t: token, q: st.card.id, a: a }).then(function () {}, function () {});
+    tell(a);
   }
   function key(a, words, cls, label) { var b = h('button', cls, h('span', null, a < 31 ? h('b', 'ink', words) : words), { type: 'button', 'data-a': a }); if (label) b.setAttribute('aria-label', label); b.addEventListener('click', function () { tapKey(a); }); kb.appendChild(b); }
   for (var i = 0; i < 31; i++) key(i, KEYL.charAt(i), 'c' + (x.k || '').charAt(i));
   key(31, S.enter, 'w2'); key(32, S.del, 'w2 del');
   scr('card-keys', [sadu(), h('div', 'nb1', [h('div', x.m ? 'oops' : 'big', x.m || c.text), h('div', 'old', (x.r || []).map(function (r) { return row(r[0], r[1]); })), h('div', 'low', [mine, kb]), leaveBtn()])]);
+}
+/* «الكلمة المخفية» */
+var INK = { 1: '#2B6CB0', 2: '#C0432F' }, lkd = { w: '', n: null, q: 0 }, lkp = null;
+function mk(k) {
+  var a = { fill: 'none', stroke: k === 'n' ? '#5E4722' : '#fff', 'stroke-width': 5, 'stroke-linecap': 'round' }, d = { 1: 'M12 4.5a7.5 7.5 0 1 0 .01 0z', 2: 'M12 1 23 12 12 23 1 12z', n: 'M3 7H21C21 15 17 21 12 21S3 15 3 7z', x: 'M4.5 4.5 19.5 19.5M19.5 4.5 4.5 19.5' }[k];
+  if (k === '2' || k === 'n') { a.fill = a.stroke; a.stroke = 'none'; } a.d = d;
+  return sv('svg', { 'class': 'mk', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, [sv('path', a)]);
+}
+function kindOf(k, team) { return S.lkKind[k === 'n' ? 3 : k === 'x' ? 4 : +k === team ? 1 : 2]; }
+function teamBar(x, words) { var e = h('div', 'tm', [mk(String(x.lk)), h('span', null, words)]); e.style.background = INK[x.lk]; return e; }
+/* each word whole in its card: smaller when it is long, on two lines only when even that is not enough */
+function fits(box) { box.querySelectorAll('span').forEach(function (e) { e.style.fontSize = ''; fitLine(e, 13); if (e.scrollWidth > e.clientWidth) { e.style.setProperty('font-size', '15px', 'important'); e.classList.add('wrp'); } }); }
+function linkKey(c, got) {
+  var x = c.x, now = c.acts.length > 0, key = c.text || '', low = [], go, inp; look('game');
+  var grid = h('div', 'wd' + (x.ltr ? ' f' : ''), c.opts.map(function (w, i) { var k = key.charAt(i); return h('div', 'wc a a' + k + (x.o.charAt(i) !== '.' ? ' off' : ''), [mk(k), h('span', null, w)], { role: 'img', 'aria-label': w + ', ' + kindOf(k, x.lk) }); }));
+  var stand = h('div', 'kst', [grid].concat(['t', 'b', 'l', 'r'].map(function (w) { var l = h('div', 'lt ' + w); l.style.background = x.st === 1 ? '#7DB4EA' : '#F0907E'; return l; })));
+  if (!now) lkd = { w: '', n: null, q: 0 };
+  var no = now && lkd.q && lkd.q !== c.id;   // the TV gave the clue back, with the reason
+  if (now) {
+    inp = h('input', 'inp2', null, { type: 'text', id: 'lkw', maxlength: '20', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': S.lkWord, placeholder: S.lkWord, enterkeyhint: 'done' }); inp.value = lkd.w;
+    inp.addEventListener('input', function () { lkd.w = inp.value; }); inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') inp.blur(); });
+    var nr = h('div', 'nr', c.acts.map(function (n) { return h('button', null, n > 9 ? S.lkOpen : h('span', 'ink', D(n)), { type: 'button', role: 'radio', 'data-v': n, 'aria-checked': String(n === lkd.n) }); }), { role: 'radiogroup', 'aria-label': S.lkNum });
+    go = h('button', 'go2 g', S.lkSend, { type: 'button', id: 'lkgo' }); go.disabled = got != null || lkd.n == null;
+    radios(nr, 'button', function (v) { lkd.n = +v; go.disabled = got != null; });
+    go.addEventListener('click', function () {
+      if (lkd.n != null) { lkd.q = c.id; send(lkd.n, lkd.w.trim()); }
+    });
+    if (got != null) { inp.disabled = true; [].forEach.call(nr.children, function (b) { b.disabled = true; }); }
+    low = [inp, nr, go];
+  }
+  scr('card-key', [h('div', 'nb1 lk', [teamBar(x, c.title), stand, h('div', no ? 'oops' : 'sml', c.note), h('div', 'push', low.concat(leaveBtn()))])]); fits(grid);
+}
+/* the team points: a tap marks a word, everybody sees it; the page is painted anew in its place, so a finger never loses what is under it */
+function linkPoint(c) {
+  if (lkp && lkp.id === c.id && lkp.sm === simple && document.body.contains(lkp.el)) { lkp.paint(c.x); return; }
+  look('game'); var x = c.x, last = 0, sure = 0, cells, own = null;
+  function tapped(a) { if (!st || !st.card || st.card.id !== c.id) return; sentAt = Date.now(); clearTimeout(timer); timer = setTimeout(poll, 180); tell(a); }
+  function one(a) { var t = Date.now(); if (t - last < 180) return false; last = t; tapped(a); return true; }
+  cells = c.opts.map(function (w, i) { var b = h('button', 'wc', [h('div', 'on'), h('span', null, w)], { type: 'button', 'data-a': i }); b.addEventListener('click', function () { if (one(i)) { own = own != null ? own : x.me; own = own === i ? -1 : i; paint(x, true); } }); return b; });
+  var grid = h('div', 'wd p' + (x.ltr ? ' f' : ''), cells), go = h('button', 'go2 g', '', { type: 'button', id: 'lkgo' }), stop = h('button', 'go2', '', { type: 'button', id: 'lkstop' }), foot = h('div', 'push', [go, stop, leaveBtn()]);
+  go.addEventListener('click', function () { one(25); });
+  stop.addEventListener('click', function () { if (!sure) { sure = setTimeout(function () { sure = 0; paint(x, true); }, 3000); paint(x, true); } else if (one(26)) { clearTimeout(sure); sure = 0; } });
+  function paint(n, mine) {
+    if (!mine) { own = null; foot.replaceChild(leaveBtn(), foot.lastChild); } x = n; var me = own != null ? own : x.me, fresh = own == null || own === x.me;
+    cells.forEach(function (b, i) {
+      var k = x.o.charAt(i), open = k !== '.', on = b.firstChild, who = open ? [] : x.m.filter(function (p) { return p.c === i; }).slice(0, 3), sig = k + who.map(function (p) { return p.p + p.k; });
+      b.className = 'wc' + (open ? ' a a' + k : (who.length ? ' has' : '') + (i === me ? ' me' : '')); b.disabled = open; b.setAttribute('aria-pressed', String(i === me)); if (open) b.setAttribute('aria-label', c.opts[i] + ', ' + kindOf(k, x.lk));
+      if (b._s === sig) return; b._s = sig; on.textContent = ''; if (b.querySelector('svg.mk')) b.removeChild(b.querySelector('svg.mk')); if (open) b.insertBefore(mk(k), on); who.forEach(function (p) { var e = h('i', null, simple ? null : man(p.p, 'n')); e.style.background = COLORS[p.k] || COLORS[0]; on.appendChild(e); });
+    });
+    go.textContent = me < 0 ? S.lkPoint : !fresh ? c.opts[me] : x.w || fmt(S.lkGo, 0).replace(/[0٠]/, c.opts[me]); go.disabled = !fresh || !x.go; stop.textContent = sure ? S.lkSure : S.lkStop; stop.disabled = !x.e;
+  }
+  var t = c.text.lastIndexOf('  ');
+  scr('card-point', [h('div', 'nb1 lk', [teamBar(x, c.title), h('div', 'big', [c.text.slice(0, t), h('span', 'nmr', c.text.slice(t + 2))]), h('div', 'sml', c.note), grid, foot])]);
+  lkp = { id: c.id, sm: simple, el: grid, paint: paint }; paint(x); fits(grid);
 }
 function cardScreen() {
   var c = st.card, me = st.me || {}, got = sent[c.id], kids = [];
@@ -518,8 +588,9 @@ function cardScreen() {
   if (c.kind === 'say') return sayCard(c, got);
   if (c.kind === 'pick' && c.x && c.x.who) return pickCard(c, got);
   if (c.kind === 'vote' && c.x && c.x.who) return facesCard(c, got);
+  if (c.x && c.x.lk) return c.kind === 'keys' ? linkPoint(c) : linkKey(c, got);
   if (c.kind === 'keys') return keysCard(c);
-  look('game'); var low = [], face = 'n';
+  look(c.x && c.x.on ? 'mine' : 'game'); var low = [], face = 'n';
   function put(e) { low.push(e); }
   if (c.kind === 'secret') {
     kids = [c.title && c.title !== me.n ? h('div', 'big', c.title) : null, h('div', 'secret', c.text), c.note ? h('div', 'dim', c.note) : null];
@@ -540,17 +611,7 @@ function cardScreen() {
   } else if (c.kind === 'act') {
     kids = [h('div', 'dim', c.title), h('div', 'actw' + (String(c.text).length > 14 ? ' l' : ''), c.text), c.note ? h('div', 'dim', c.note) : null];
     var names = [S.ok, S.skip, S.foul, S.buzz, S.ready], many = c.acts.length;
-    c.acts.forEach(function (a) { var b = h('button', 'go2' + (a === 0 || many === 1 ? ' g' : ''), names[a], { type: 'button', 'data-a': a }); b.addEventListener('click', function () { api('/api/answer', { c: code, t: token, q: c.id, a: a }).then(function () {}, function () {}); }); if (a === 3) b.style.minHeight = '34vh'; put(b); });
-  } else if (c.kind === 'key') {
-    kids = [h('div', 'dim', c.title), c.note ? h('div', 'big', c.note) : null];
-    var kg = h('div', 'keyg'); if (c.x && c.x.ltr) kg.style.direction = 'ltr';   /* as on the TV */
-    for (var ki = 0; ki < c.opts.length; ki++) { var kc = (c.text || '').charAt(ki); kg.appendChild(h('div', 'kc k' + kc, c.opts[ki])); }
-    kids.push(kg);
-    if (c.acts.length && got == null) {
-      var nr = h('div', 'nrow');
-      c.acts.forEach(function (n) { var nb = h('button', 'vb nb', h('span', 'ink', String(n)), { type: 'button', 'data-n': n }); nb.addEventListener('click', tap(function () { send(n); })); nr.appendChild(nb); });
-      put(nr);
-    } else if (got != null) put(h('div', 'dim', S.sent));
+    c.acts.forEach(function (a) { var b = h('button', 'go2' + (a === 0 || many === 1 ? ' g' : ''), names[a], { type: 'button', 'data-a': a }); b.addEventListener('click', function () { api('/api/answer', { c: code, t: token, q: c.id, a: a }).then(function () {}, function () {}); }); if (a === 3) { b.style.minHeight = '34vh'; b.style.fontSize = '17vh'; } put(b); });
   } else if (c.kind === 'tilt') {
     kids = [h('div', 'dim', c.title), h('div', 'secret', c.text), h('div', 'dim', S.tiltHint)];
     [0, 1].forEach(function (a) { var b = h('button', 'go2' + (a === 0 ? ' g' : ''), a === 0 ? S.ok : S.skip, { type: 'button', 'data-a': a }); b.addEventListener('click', function () { fire(a); }); put(b); });
@@ -601,6 +662,7 @@ function cardScreen() {
       inputs[inputs.length - 1].addEventListener('keydown', function (ev) { if (ev.key === 'Enter') sendText(inputs.map(function (x) { return x.value; })); });
       put(go);
     } else put(h('div', 'msg', h('div', 'big', S.sent)));
+  } else if (c.x && c.x.by) { var by = c.x.by; kids = [h('div', 'big', c.title), nameTag(by.n, by.k), h('div', 'big1', [man(by.p, 't', 200)]), c.text ? h('div', 'msg', [h('div', 'dim', c.text)]) : null];   // somebody else's turn: who, and nothing to tap
   } else { kids = [nameTag(me.n, me.k), h('div', 'big1', [man(me.p, face, 200)]), c.title && c.title !== me.n ? h('div', 'big', c.title) : null, h('div', 'msg', [h('div', 'big', c.text || S.waitStart)])]; }
   var four = c.kind === 'pick' && c.opts.length === 4 && c.opts.every(function (o) { return o.length < 26; });   // four short answers: two by two, as big as the thumb likes
   scr('card-' + c.kind, [sadu(), h('div', 'nb1', [c.kind === 'wait' ? null : h('div', 'who', [man(me.p, 'n'), h('span', null, me.n)])].concat(kids, [h('div', 'low' + (four ? ' q' : ''), low), leaveBtn()]))]);
@@ -630,14 +692,14 @@ function poll() {
     inflight = false; fails = 0; netBar(false);
     if (!r.ok) {
       if (r.e === 'closed') { msgScreen('closed', S.closed, S.closedSub); return; }
-      if (r.e === 'code') { msgScreen('bad', S.bad); return; }
+      if (r.e === 'code') { msgScreen('bad', S.bad, S.badSub); return; }
       ss(TK, null); token = ''; if (r.e === 'gone') joinErr = 'gone'; st = null; shown = ''; joinScreen(); return;
     }
     st = r; render(false); timer = setTimeout(poll, Date.now() - sentAt < 3000 || st.card && st.card.kind === 'keys' ? 300 : 900);
   }, function () { inflight = false; if (++fails >= 3) netBar(true); timer = setTimeout(poll, 1500); });
 }
 look('night');
-if (!code) msgScreen('bad', S.bad); else if (token) { msgScreen('loading', S.joining); poll(); } else joinScreen();
+if (!code) msgScreen('bad', S.bad, S.badSub); else if (token) { msgScreen('loading', S.joining); poll(); } else joinScreen();
 document.addEventListener('visibilitychange', function () { if (!document.hidden && token) poll(); });
 })();
 </script>

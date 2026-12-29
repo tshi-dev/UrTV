@@ -15,7 +15,7 @@ def check(what, ok, extra=""):
 if not shutil.which("javac"):
     print("SKIP phone room: no javac"); sys.exit(1)
 with tempfile.TemporaryDirectory() as tmp:
-    src = [str(APP / f"{n}.java") for n in ("PhoneRoom", "GamePhoneRoom", "PhoneTurn", "LinkCaptains", "GamePeople", "QuizRoom", "QuizServer", "DigitsText")] + [str(ROOT / "tests/PhoneRoomTest.java")]
+    src = [str(APP / f"{n}.java") for n in ("PhoneRoom", "GamePhoneRoom", "FirstPress", "PhoneTurn", "LinkCaptains", "GamePeople", "QuizRoom", "QuizServer", "DigitsText")] + [str(ROOT / "tests/PhoneRoomTest.java")]
     c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", tmp, *src], capture_output=True, text=True)
     check("the phone room compiles on a plain JVM (no Android in the rules or the server)", c.returncode == 0, c.stderr[-600:])
     if c.returncode == 0:
@@ -39,7 +39,7 @@ check("odd-one: the word goes only to its own phone (a card that shows it under 
       'phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p)' in odd and 'return w == null ? S.p("أنت اللي مو معنا") : w.text(en);' in odd and "a, -1, mine(seat, shown))" in odd and odd.count("secretWord(") == 3 and 'S.p("مين اللي مو معنا؟"), "", names, null, i, ' in odd)
 check("odd-one: a tie or no name is «ما اتفقنا»; the start needs 3 phones and takes 10 at most", "else if (c[i] == best && best > 0) who = OddOneGame.NOBODY" in odd and "OddOneGame.MIN_PLAYERS" in odd and 'S.t("اللعبة تاخذ لين عشرة لاعبين")' in odd)
 check("charades: the word is on the actor's phone alone (the TV never draws it, never peeks it), the clock starts when the actor taps",
-      "game.wordVisible() && !onPhones()" in cha and "if (onPhones()) return; game.peek();" in cha and "game.ready(); game.hide();" in cha and "phones.room.replied(actor)" in cha and "if (game.phase == CharadesGame.Phase.PLAY) game.hide();" in cha)
+      "game.wordVisible() && !byPhones()" in cha and "boolean byPhones() { return showing() || onPhones(); }" in cha and "if (onPhones()) return; game.peek();" in cha and "game.ready(); game.hide();" in cha and "phones.room.replied(actor)" in cha and "if (game.phase == CharadesGame.Phase.PLAY) game.hide();" in cha)
 check("the base opens a room only on the person's switch, closes it with the screen, and says so when there is no local network",
       "protected final boolean openPhones()" in ga and "phones = PhonePlay.open(this, S.both(() -> gameName()));" in ga and "protected void onDestroy() { closePhones();" in ga and 'S.t("ما فيه شبكة. وصّل التلفزيون بالواي فاي")' in ga)
 check("the games list: no phones filter and no extra: the tile says «ريموت», «جوالات» or «ريموت أو جوالات», and the choice is the game's first row",
@@ -52,12 +52,12 @@ mw = src("MissingWordActivity.java")
 check("missing-word: the switch is off unless the phones' view opened the game and is never kept; off, the room is closed and the game is the remote's",
       'getBooleanExtra("phones"' not in mw and "modeChip(chips);" in mw and "closePhones();   // the switch is off" in mw and mw.index("modeChip(chips)") < mw.index("remembered(soundChip(chips))"))
 check("missing-word: every phone is a team (1 to 4) with its own name; the statement goes to the phone whose turn it is, the others wait; a right word is judged at once, any other goes to the host with what was typed",
-      "begin(in.length, in);" in mw and "i == game.turn" in mw and "MissingWord.sameWord(word, game.current().word(en))" in mw and "} else go(Screen.SHOWN);" in mw and 'S.t("جواب %s: %s", team, typed)' in mw)
+      "begin(in.length, in);" in mw and "phones.room.others(game.turn," in mw and "phones.room.card(game.turn, GamePhoneRoom.TEXT" in mw and "MissingWord.sameWord(word, game.current().word(en))" in mw and "} else go(Screen.SHOWN);" in mw and 'S.t("جواب %s: %s", team, typed)' in mw)
 hv = src("LetterHiveActivity.java")
 check("letter-hive: the switch is off unless the phones' view opened the game and is never kept; off, the room is closed and the game is the remote's",
       'getBooleanExtra("phones"' not in hv and "modeChip(chips);" in hv and "} else closePhones();   // the switch is off" in hv and hv.index("modeChip(chips)") < hv.index("remembered(soundChip(chips))"))
-check("letter-hive: every phone has the buzzer while a question is open, the first press is who answers, the host still marks (the judge starts on that team)",
-      "GamePhoneRoom.ACT_BUZZ" in hv and "phones.room.firstReplied()" in hv and "teamOf(buzzed)" in hv and "game.judge(who)" in hv)
+check("letter-hive: every phone has the buzzer while a question is open, the first press is who answers, and the host says right or wrong of that person alone (R-1350)",
+      "GamePhoneRoom.ACT_BUZZ" in hv and "phones.room.firstReplied()" in hv and "race.press(b)" in hv and "teamOf(buzzed)" in hv and "says && chosen == 0 ? teamOf(buzzed) + 1 : 0" in hv and "game.judge(who)" in hv)
 w5 = src("Word5Activity.java")
 check("word5: the switch is off unless the phones' view opened the game and is never kept; off, the room is closed and the game is the remote's",
       'getBooleanExtra("phones"' not in w5 and "modeChip(chips);" in w5 and "} else closePhones();   // the switch is off" in w5 and w5.index("modeChip(chips)") < w5.index("remembered(soundChip(chips))"))
@@ -73,12 +73,12 @@ dm = src("DominoActivity.java")
 check("domino: the switch is off unless the phones' view opened the game and is never kept; off, the room is closed and the game is the remote's",
       'getBooleanExtra("phones"' not in dm and "modeChip(chips);" in dm and "closePhones();   // the switch is off" in dm and dm.index("modeChip(chips)") < dm.index("remembered(soundChip(chips))"))
 check("domino: a hand is only ever sent to its owner's phone, also while they wait (seat i gets g.hand(i), nobody else's), never drawn on the TV in this mode, and the choices go through the table's own rules (DominoTable.moveFromPhone: select, selectEnd, ok)",
-      "List<Tile> h = g.hand(i);" in dm and "phones.room.card(i, GamePhoneRoom.TILES," in dm and dm.count("g.hand(") == 2 and "&& !onPhones()) {   // a tile still in a phone's hand is never shown here" in dm and "if (onPhones()) return;   // the hands are on the phones, never on the TV" in dm
+      "List<Tile> h = g.hand(i);" in dm and "phones.room.card(i, GamePhoneRoom.TILES," in dm and "away = byPhones();" in dm and "&& !away;   // a tile still in a phone's hand is never shown here" in dm and "boolean byPhones() { return showing() || onPhones(); }" in dm and "if (byPhones()) return;   // the hands are on the phones, never on the TV" in dm
       and "tb.moveFromPhone(p," in dm and all(k in src("games/domino/DominoTable.java").split("moveFromPhone(")[1][:900] for k in ("select(", "selectEnd(", "ok()")))
 # ---- 4.4: a phone is never locked on an answer the game refused, and «تغيير الإعدادات» leads back to the lobby
 gu, ask, eg = src("GuessActivity.java"), src("AskActivity.java"), src("EngineGameActivity.java")
 check("a number the game cannot take («كم تقدر؟», the question games, the games from data): the card is sent again with what is allowed, or «بدون وقت» would wait for that phone for ever",
-      'if (game.bidOf(p) < 0) phones.room.again(p, S.p("اكتب رقم من %s إلى %s", num(1), num(game.cap())));' in gu and 'if (t != null && !had && !game.give(p, -1, t[0], now)) phones.room.again(p, S.p("اكتب رقم فقط"));' in ask
+      'if (game.bidOf(p) < 0) phones.room.again(p, S.p("اكتب رقم من %s إلى %s", num(1), num(game.cap())));' in gu and 'if (t != null && !had && !game.give(p, -1, t[0], phones.room.repliedAt(p))) phones.room.again(p, S.p("اكتب رقم فقط"));' in ask
       and "else if (t != null) phones.room.again(p, " in eg.split("eng.answer(p, a, age)")[1][:200])
 for name, a in (("domino", dm), ("word5", w5), ("missing-word", mw), ("letter-hive", hv), ("khanat", kh), ("charades", cha)):
     st = a.split("private void start() {")[1].split("\n    }")[0]

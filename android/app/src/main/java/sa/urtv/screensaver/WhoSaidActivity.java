@@ -208,12 +208,22 @@ public class WhoSaidActivity extends ChoiceActivity {
 
     @Override protected int dark() { return GameLook.CLAY_DEEP; }
     private String round1() { return S.t("السؤال %s من %s", num(number()), num(total)); }
+    // the moving «طريقة اللعب»: the question for show, and what it stands in the place of
+    private long showLeft;
+    @Override protected Runnable keepScreen() { final Screen on = screen; final WhoSaidGame.Question was = q; final long ms = askMs, at = askedAt; return () -> { screen = on; q = was; askMs = ms; askedAt = at; }; }
+    @Override protected void showScreen(int what, int nth, HowToScript s) {
+        HowToShow.Ask a = HowToShow.question(id(), nth == 1, S::tv); java.util.List<String> o = java.util.Arrays.asList(a.opts()); q = new WhoSaidGame.Question(new WhoSaidGame.Item("show", WhoSaidGame.WORLD, WhoSaidGame.SAID, a.text[0], o.get(a.right), new ArrayList<String>(), S.tv(nth == 1 ? "عالم من اليونان" : "فيلسوف من فرنسا")), o, a.right);
+        screen = what == 0 ? Screen.ASK : what == 1 ? Screen.ANSWER : Screen.END; askMs = 20_000; askedAt = System.currentTimeMillis() - s.before(true); showLeft = askMs - s.before(true);
+    }
+    @Override protected void howtoTick(HowToScript s, long ms) { if (bar != null && s.step < 2) bar.set(Math.max(0, showLeft - ms)); }
     /** the words on their card, as big as they fit */
     private void quote(float w, float h, float x, float y, float size) {
         String s = words(); boolean verse = s.indexOf('\n') > 0; int lines = verse ? 2 : 3; float in = w - 80;
         TextView v = centered(s, fitSize(s, size, in, h - 28, lines), GameLook.WORD, true); v.setMaxLines(lines); v.setLineSpacing(0, .98f); v.setPadding(0, 0, 0, px(8));
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.CARD, 44)); f.addView(v, new FrameLayout.LayoutParams(px(in), -1, android.view.Gravity.CENTER)); root.addView(f, scene.box(w, h, x, y));
     }
+    /** how much lower the answers stand on the remote: the words get most of it, the time stands under them */
+    private static final float LOW = 84;
     private void timeAt(float w, float x, float y) { if (askMs > 0) { bar = new TimeBar(w, 18, scene.box(w, 18, x, y), GameLook.soft(GameLook.WHITE, 0x33), askMs); bar.set(Math.max(0, askMs - (System.currentTimeMillis() - askedAt))); } }
 
     @Override protected void draw() {
@@ -239,10 +249,10 @@ public class WhoSaidActivity extends ChoiceActivity {
         hintsAt = 132; hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("ابدأ"), S.t("رجوع"), S.t("الإعدادات"));
     }
     private void turnsAsk() {
-        gameGround(); boolean mark = turns.marked >= 0;
+        gameGround(); view.low = LOW; boolean mark = turns.marked >= 0;
         String head = alone() ? asked() : turns.draw() ? S.t("تعادل! سؤال زيادة: %s", names[turns.turn]) : TeamTurnView.to("السؤال لـ %s", names[turns.turn]);
         view.ask(turns, head, options(), mark ? S.t("اضغط اختيار مرة ثانية للتأكيد") : alone() ? S.t("اختر الجواب") : turns.draw() ? asked() : round1() + (en ? ": " : "، ") + asked(), null);
-        quote(TeamTurnView.MID_W, 212, TeamTurnView.MID_X, 240, 84); timeAt(640, 640, 219);
+        quote(TeamTurnView.MID_W, 280, TeamTurnView.MID_X, 232, 110); timeAt(TeamTurnView.MID_W, TeamTurnView.MID_X, 524);
         if (alone()) badge(round1());
         hintsAt = 96; hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), mark && turns.marked == view.sel ? S.t("تأكيد") : S.t("اختر"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
@@ -260,7 +270,10 @@ public class WhoSaidActivity extends ChoiceActivity {
     private void phonesAnswer() {
         gameGround(); line(S.tv(TOLD[q.item.ask]), 92, GameLook.WHITE, true, 1300, 130, 310, 84);
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.GOLD, 44)); TextView v = centered(who(), fitLine(who(), 120, 1500), GameLook.WORD, true); v.setSingleLine(true); v.setPadding(0, 0, 0, px(8)); f.addView(v, new FrameLayout.LayoutParams(-1, -1)); root.addView(f, scene.box(1620, 210, 150, 232));
-        line(ar(q.item.about), 54, GameLook.LAMP, false, 1620, 84, 150, 456); root.addView(pill(S.t("كمّل"), 46, true, true), scene.box(380, 104, 770, 556));
+        line(ar(q.item.about), 54, GameLook.LAMP, false, 1620, 84, 150, 456); int one = alone() ? -1 : game.fastest(); if (one >= 0 && game.gained[game.team[one]] == 0) one = -1;
+        if (one >= 0 && showing()) fastest(names[one], 2400, men[one][0], playerColour(one), 590, 545, 1180, 126);
+        else if (one >= 0) fastest(phones.room.name(one), game.when(one) - askedAt, phones.room.look(one), phoneColour(one), 590, 545, 1180, 126);
+        root.addView(pill(S.t("كمّل"), 46, true, true), scene.box(380, 104, one < 0 ? 770 : 150, 556));
         everyone(680, true);
         hints(S.t("اختيار"), S.t("كمّل"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }

@@ -32,6 +32,7 @@ final class BetaNotes {
 
     /** from MainActivity.onResume: one question at most, once */
     static void maybeAsk(final Activity a) {
+        if (!OneAsk.may()) return;   // one question at a start: this one is kept for a later visit
         try {
             SharedPreferences sp = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             String crash = sp.getString("crash", null);
@@ -42,6 +43,7 @@ final class BetaNotes {
             if (beta) e.putLong("seen", code);
             e.apply();
             if (what.isEmpty() || a.isFinishing()) return;
+            OneAsk.asked();
             final boolean crashed = "crash".equals(what);
             final String error = crash;
             new Ask(a, crashed ? R.drawable.ic_info : R.drawable.ic_note, crashed ? S.t("صار خطأ، تبي ترسل تقرير؟") : S.t("انت على النسخة التجريبية، إذا شفت شي غريب أرسل ملاحظة"), null)

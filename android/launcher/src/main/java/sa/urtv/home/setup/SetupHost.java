@@ -56,7 +56,7 @@ final class SetupHost implements SetupRunner.Host {
         t.setDaemon(true); t.start();
     }
 
-    @Override public void undone() { HomeState.paid(app); HomeState.clear(app); SetupSession.dropKey(app); }
+    @Override public void undone() { HomeState.paid(app); HomeState.clear(app); SetupHook.lostByPerson(app); SetupSession.dropKey(app); }
 
     /**
      * The owner, 22 and 23 Dec 2026: every new user gets the remote's trial in the setup, so a downloaded UrTV can become the TV's home and stay it. The trial is the safety, not a list of
