@@ -297,6 +297,7 @@ python3 tests/own_adhan_test.py
 python3 tests/own_adhan_keep_test.py
 python3 tests/adhan_keep_test.py   # 4.4 beta 3: the chosen adhan recordings kept in the app files, a saved voice stands in, a missed adhan said
 python3 tests/adhan_more_test.py   # an own recording that will not play gives way to the muezzin, a muezzin of one prayer is kept too, a file for one prayer
+python3 tests/music_service_run_test.py   # R-1620 to R-1623, R-1631: the service's own methods run: a try never touches a real adhan, «لوقت لاحق» loses nothing unheard
 python3 tests/adhan_phone_test.py   # the adhan from an accepted phone, the iqama's own minutes, the list for later: rules and wiring
 python3 tests/player_logic_test.py
 python3 tests/stall_watch_test.py   # 4.3 A2: the live station's stall watchdog and ExoPlayer for HLS
