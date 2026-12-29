@@ -5,14 +5,8 @@ name: Playback soak
 # changed (a crash, a kill) or an ANR was logged. Manual only: it takes hours (a GitHub job stops at 6 h). The samples and the verdict are the artifact.
 
 on:
-  workflow_dispatch:
-    inputs:
-      ref:
-        description: 'branch or sha to soak (the apps are built from it)'
-        default: ''
-      hours:
-        description: 'hours of playback (2 to 5)'
-        default: '4'
+  push:
+    branches: ['test/44-soak-*']
 
 permissions:
   contents: read
@@ -28,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ github.sha }}
       # Thmanyah comes from the private fonts repository, as in android.yml: built in, never committed
       - uses: actions/checkout@v4
         with:
@@ -44,7 +38,7 @@ jobs:
 
       - name: Hours
         env:
-          HOURS: ${{ inputs.hours }}
+          HOURS: 3
         run: |
           case "$HOURS" in 2|3|4|5) ;; *) echo "!! hours must be 2 to 5"; exit 1;; esac
 
@@ -62,7 +56,7 @@ jobs:
 
       - name: Build debug APKs
         env:
-          URTV_BRANCH: ${{ inputs.ref || github.ref_name }}
+          URTV_BRANCH: ${{ github.sha }}
         run: gradle -p android assembleDebug --no-daemon
 
       - name: Enable KVM
@@ -80,7 +74,7 @@ jobs:
           profile: tv_1080p
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
-          script: bash tester/soak/soak.sh android/app/build/outputs/apk/debug/app-debug.apk android/launcher/build/outputs/apk/debug/launcher-debug.apk soak-out ${{ inputs.hours }}
+          script: bash tester/soak/soak.sh android/app/build/outputs/apk/debug/app-debug.apk android/launcher/build/outputs/apk/debug/launcher-debug.apk soak-out 3
 
       - uses: actions/upload-artifact@v4
         if: always()
