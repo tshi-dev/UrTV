@@ -150,6 +150,8 @@ def refile(hive, answers):
                 if i in v:
                     v.remove(i)
             ix.setdefault(right, []).append(i)
+        for L in [L for L in ix if L not in ("ABCDEFGHIJKLMNOPQRSTUVWXYZ" if english else hive["letters"])]:   # the app refuses the whole file for one letter it does not know
+            del ix[L]
         hive[cover] = {L: len(v) for L, v in ix.items()}
     hive["short_letters"] = [L for L in hive["letters"] if len(hive["index"][L]) < 12]
 
