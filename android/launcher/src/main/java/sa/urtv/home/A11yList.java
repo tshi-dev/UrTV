@@ -59,7 +59,7 @@ public final class A11yList {
         return "mute";
     }
 
-    /** A media key to pause what the OEM resumed (the last app): only inside the window, only when the TV was muted before, never over the adhan or our own playback. */
+    /** A media key to pause what the OEM resumed (the last app): only after an update that was in front (R-1584: behind another app, that one is what the person watches), only inside the window, only when the TV was muted before, never over the adhan or our own playback. */
     public static boolean pauseOthers(boolean live, boolean wasMuted, boolean adhanActive, boolean ourPlaying, boolean otherMusic, boolean alreadyPaused, long sinceReplaceMs) {
         return live && wasMuted && !adhanActive && !ourPlaying && otherMusic && !alreadyPaused && sinceReplaceMs <= AUDIO_LIFETIME_MS;
     }
@@ -146,7 +146,7 @@ public final class A11yList {
                 tv.log("audio", r, "why=" + why);
                 if (!r.equals("already")) c.audioDone = true;
             }
-            if (!c.paused && pauseOthers(true, c.muted, adhan, tv.ourPlaying(), tv.musicActive(), false, since) && since <= OEM_WINDOW_MS) {
+            if (c.ui && !c.paused && pauseOthers(true, c.muted, adhan, tv.ourPlaying(), tv.musicActive(), false, since) && since <= OEM_WINDOW_MS) {
                 tv.pauseKey();
                 c.paused = true;
                 tv.log("audio", "paused_other_app", "why=" + why);

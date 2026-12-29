@@ -72,6 +72,20 @@ check("R-1555 our own replace without a question: the cover first when our page 
       "UpdateAsk.selfSilent(" in nxt and "waitsForAdhan(" in nxt and nxt.index("openCover(c)") < nxt.index("session.commit(") and "PhoneUpdater.inFront()" in text(HOME / "UpdateCarry.java"))
 check("R-1555 Android asks after all: the cover goes and the question is opened from the page, not lost behind it", "uncover(c)" in res and res.index("uncover(c)") < res.index("showConfirm(c)"))
 check("R-1553 the last question answered is not waiting any more: «كمّل» works again after it", "confirm = null;" in body(nxt, "if (queue.isEmpty()) {", 'set("done"'))
+cp = nxt.index("session.fsync(out)") if "session.fsync(out)" in nxt else 0
+check("R-1585 the adhan that begins during the copy or under the cover is waited for as well, inside the one limit, right before the installer gets the file; what the page looked like is written down again after a wait",
+      0 < cp < nxt.find("waited = adhanOver(waited);", cp) < nxt.find("openCover(c);", cp) < nxt.find("UpdateAsk.waitsForAdhan(sa.urtv.home.tilawah.NowPlaying.adhanLive(), waited)", cp) < nxt.find("UpdateCarry.before(c, (int) Math.min(target, 999_999_999L));", cp) < nxt.find("session.commit(")
+      and "long waited = silentSelf ? adhanOver(0) : 0;" in nxt)
+check("R-1586 «كمّل» stands for the beta's question only where one of our apps has this very build", "if (goOn && !late.isEmpty() && UpdateOrder.has(have(c, gone), newest)) betaAgreed = newest;" in prep)
+ver = body(pu, "private static String verify(Context c", "// ---- Android's installer")
+check("R-1586 a file older than the release's own build is refused (a release that is still being uploaded), in words of its own", "UpdateRules.ofRelease(" in ver and "build)" in ver)
+check("R-1587 the installer's answer counts only for the session that is open now", "UpdateRules.sameSession(sessionId, intent.getIntExtra(\"session\", -1), intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1))" in res
+      and '.putExtra("session", id)' in nxt and nxt.index("            sessionId = -1;\n            confirm") < nxt.index("sessionId = id;") < nxt.index("session.commit("))
+check("R-1588 a beta that got a «لاحقاً» is not announced on the home either", "!UpdateRules.betaOffered(build, latest, PhoneUpdater.betaDeclined(app))" in un and "UpdateRules.kept(n, sp.getInt(\"official_beta\", 0), PhoneUpdater.betaDeclined(c))" in un)
+due = body(un, "static void checkIfDue(", "new Thread(")
+check("R-1588 playback and the adhan are looked at before the one early read is used up", 0 < due.find("carryOurPlaying()") < due.find("UpdateFinish.readNow(app)"))
+check("R-1589 the page: the home itself is among what is left: not «your TV has the newest version»; from Android 12 «if Android asks», below it as before",
+      "UpdateText.foundWhy(apps, home, S::tv)" in ua and "UpdateAsk.mayBeSilent(android.os.Build.VERSION.SDK_INT) ? UpdateText.AGREE : UpdateText.ASKS" in ua)
 check("the order stays: the screensaver first, the home last",
       re.search(r"contains\(SAVER\).*contains\(EXTRAS\).*contains\(RESCUE\).*contains\(LAUNCHER\)", text(HOME / "phone/UpdateOrder.java"), re.S) is not None)
 sys.exit(1 if failed else 0)

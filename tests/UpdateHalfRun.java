@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import sa.urtv.home.phone.UpdateAsk;
 import sa.urtv.home.phone.UpdateOrder;
+import sa.urtv.home.phone.UpdateRules;
 
 /** R-1550..R-1556: an update that stopped half way is finished (UpdateNoticeRule.half/finishDue, UpdateAsk, UpdateOrder.left). */
 public final class UpdateHalfRun {
@@ -37,6 +38,7 @@ public final class UpdateHalfRun {
         // mustRead(home, saver, extras, rescue, newest)
         check("R-1552 the kept answer of the release is older than what is installed (Downloader was faster) and the apps differ: read now, not in 6 hours", UpdateNoticeRule.mustRead(700, 650, 0, 0, 650) && UpdateNoticeRule.mustRead(700, 650, 0, 0, 0));
         check("R-1552 no early read when the apps are the same, or the release is known", !UpdateNoticeRule.mustRead(700, 700, 0, 0, 650) && !UpdateNoticeRule.mustRead(700, 650, 0, 0, 700));
+        check("R-1588 the home behind one of the others counts too, whichever that is", UpdateNoticeRule.mustRead(650, 650, 700, 0, 650) && UpdateNoticeRule.mustRead(650, 0, 0, 700, 650) && !UpdateNoticeRule.mustRead(650, 650, 700, 0, 700) && !UpdateNoticeRule.mustRead(650, 650, 0, 0, 0));
 
         // openIn(known, everOpened, frontOpens, backSinceOpened, askedAgo, backAgo): ms until Android's question is opened by itself, -1: not by itself
         check("R-1551 the box says which app it is for two seconds before Android's question covers it", UpdateAsk.openIn(true, false, 0, false, 500, 9000) == 1500 && UpdateAsk.openIn(true, false, 0, false, 5000, 9000) == 0);
@@ -54,6 +56,15 @@ public final class UpdateHalfRun {
         check("R-1553 what is left is named, the home too, in the order it is installed", UpdateOrder.left(have, 700).equals(Arrays.asList(UpdateOrder.RESCUE, UpdateOrder.LAUNCHER)));
         have.put(UpdateOrder.SAVER, 650L);
         check("R-1553 every app is behind: a new release, nothing is «left»", UpdateOrder.left(have, 700).isEmpty());
+        have.put(UpdateOrder.SAVER, 720L);
+        check("R-1586 «this very build» is that build, not a newer one", !UpdateOrder.has(have, 700) && UpdateOrder.has(have, 720) && UpdateOrder.has(have, 650));
+        check("R-1586 a file older than the release's build: the release is only half there, also where it is just what is installed", "mixed".equals(UpdateRules.ofRelease(null, 680, 700)) && "mixed".equals(UpdateRules.ofRelease("not_newer", 650, 700)));
+        check("R-1586 the release's own build, or a higher one, is fine; another word stays; it is tried again tomorrow", UpdateRules.ofRelease(null, 700, 700) == null && UpdateRules.ofRelease(null, 701, 700) == null
+            && "not_newer".equals(UpdateRules.ofRelease("not_newer", 700, 700)) && "other_key".equals(UpdateRules.ofRelease("other_key", 1, 700)) && !UpdateNoticeRule.lasting("mixed"));
+        check("R-1587 an answer of another session, or of none, is not ours; Android's own number must agree where it says one", UpdateRules.sameSession(9, 9, 9) && UpdateRules.sameSession(9, 9, -1) && !UpdateRules.sameSession(9, 8, 8) && !UpdateRules.sameSession(9, 9, 8)
+            && !UpdateRules.sameSession(-1, -1, -1) && !UpdateRules.sameSession(9, -1, -1));
+        check("R-1588 the beta with a «لاحقاً»: the home speaks of the official build; a newer beta, and any official build, as before", UpdateRules.kept(700, 650, 700) == 650 && UpdateRules.kept(710, 650, 700) == 710 && UpdateRules.kept(700, 700, 700) == 700
+            && UpdateRules.kept(700, 650, -1) == 700 && UpdateRules.kept(700, 0, 700) == 0);
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
         if (failed != 0) System.exit(1);
     }

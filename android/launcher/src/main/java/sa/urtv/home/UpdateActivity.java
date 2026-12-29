@@ -290,9 +290,10 @@ public class UpdateActivity extends Activity {
                     if (PhoneUpdater.betaQuestion()) col.post(new Runnable() { @Override public void run() { askBeta(); } });
                 }
                 String apps = st.containsKey("behind") ? names((String) st.get("behind")) : null;
+                boolean home = apps != null && ((String) st.get("behind")).contains(UpdateOrder.LAUNCHER);
                 title(UpdateText.found(apps, S::tv), TEXT);
-                col.addView(text(UpdateText.foundWhy(apps, S::tv), 17, "Regular", DIM, Dir.start()), right(dp(8)));
-                col.addView(text(S.tv(UpdateText.ASKS), 17, "Medium", TEXT, Dir.start()), right(dp(16)));   // R-1020: half an update is someone who left after the first question
+                col.addView(text(UpdateText.foundWhy(apps, home, S::tv), 17, "Regular", DIM, Dir.start()), right(dp(8)));
+                col.addView(text(S.tv(sa.urtv.home.phone.UpdateAsk.mayBeSilent(android.os.Build.VERSION.SDK_INT) ? UpdateText.AGREE : UpdateText.ASKS), 17, "Medium", TEXT, Dir.start()), right(dp(16)));   // R-1020: half an update is someone who left after the first question
                 View go = button(S.t("حدّث الحين"), GOLD, new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         if (PhoneUpdater.betaQuestion()) { askBeta(); return; }   // 4.3.4: a beta build asks first (BETA_TITLE)
