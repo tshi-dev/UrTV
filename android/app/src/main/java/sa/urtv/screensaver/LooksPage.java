@@ -181,7 +181,7 @@ final class LooksPage {
     private void fill() {
         guests = GuestsMask.on(a);
         long time = System.currentTimeMillis();
-        java.util.TimeZone zone = java.util.TimeZone.getDefault();
+        java.util.TimeZone zone = ZoneFix.tvZone();
         List<LookHistory.Was> was = LookKeep.shown(prefs, time);
         String now = LookKeep.now(prefs);
         all.add(new Row(NOW, LookKeep.preset(now), now, "شكلك الحين", "الحالي", LookKeep.about(now)));

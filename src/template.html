@@ -19,7 +19,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   @font-face{font-family:'Thmanyah';font-weight:400;font-style:normal;font-display:block;src:url("__F_REGULAR__") format("woff2")}
   @font-face{font-family:'Thmanyah';font-weight:500;font-style:normal;font-display:block;src:url("__F_MEDIUM__") format("woff2")}
   /* ﷺ and ﴿﴾ only (2 KB subset of Noto Naskh Arabic, OFL): Thmanyah has no glyph for them */
-  @font-face{font-family:'NotoMarks';font-style:normal;font-weight:400;src:url("__F_MARKS__") format("woff2")}
+  @font-face{font-family:'NotoMarks';font-style:normal;font-weight:400;src:url("__F_MARKS__") format("woff2");unicode-range:U+FD3E-FD3F,U+FDFA}   /* the range: its line height never counts for other words */
   /* the Quran text only (verse of the day, Quranic adhkar), with the KFGQPC Uthmani text made for it: assets/fonts/UthmanicHafs-NOTICE.txt */
   @font-face{font-family:'UthmanicHafs';font-weight:400;font-style:normal;font-display:block;src:url("__F_HAFS__") format("woff2")}
   @font-face{font-family:'ThmanyahDisplay';font-weight:700;font-style:normal;font-display:block;src:url("__F_DISPLAY__") format("woff2")}
@@ -1441,7 +1441,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost.widget.isl .week.w1 li.prow .pc b,html.frost.widget.isl .week.w1 li.prow .pc i{font-size:calc(32*var(--u))!important}
   html.isl .week li.khn{display:none!important}
   html.isl[dir=ltr] .week li.src{direction:ltr!important;text-align:left!important}
-  html.frost.widget.isl .week li.quote.quran{font-size:max(calc(22*var(--u)),calc(38*var(--u)*var(--z,1)))!important}
+  html.frost.widget.isl .week li.quote.quran{font-size:calc(38*var(--u))!important;font-size:max(calc(22*var(--u)),calc(38*var(--u)*var(--z,1)))!important}
   /* the football home's widgets (#fb): their words scale with the room (--k) but never under 22 px at 1080p (LAYOUT.md §3; the prayer list read at 16) */
   html.frost #fb .fpl{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto);column-gap:calc(var(--u)*12);row-gap:calc(var(--u)*6)!important}   /* six prayers at 22 px in two columns of three: all of them, never the last cut off (round 7) */
   html.frost #fb .fpl li{font-size:calc(var(--u)*22)!important;height:auto!important;min-height:calc(var(--u)*34);padding-inline:calc(var(--u)*10)!important;gap:calc(var(--u)*8)!important}
