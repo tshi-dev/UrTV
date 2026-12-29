@@ -76,7 +76,7 @@ public class ExtrasActivity extends Activity {
 
     /** the line that names what asked for the add-on */
     static String lead(String what) {
-        if ("home".equals(what)) return S.t("هذا التلفزيون يرجّع شاشته الأصلية كل ما اشتغل. إضافات تلفزيونك ترجّعك لتلفزيونك، وما نحذف منه شي.");   // R-1445
+        if ("home".equals(what)) return S.t("هذا التلفزيون ممكن يرجّع شاشته الأصلية لما يشتغل. إضافات تلفزيونك ترجّعك لتلفزيونك، وما نحذف منه شي.");   // R-1445
         String f = "sleep".equals(what) ? S.t("إطفاء الشاشة") : "type".equals(what) ? S.t("الكتابة من الجوال") : "keys".equals(what) ? S.t("أزرار الجوال داخل التطبيقات") : "pin".equals(what) ? S.t("الرمز مع أزرار الريموت") : "overlay".equals(what) ? S.t("التنبيه فوق تطبيق آخر") : "settingskey".equals(what) ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات)") : S.t("هذه الميزة");
         return S.t("عشان %s تحتاج إضافة صغيرة منّا، وتجيك معها:", f);
     }
@@ -97,7 +97,8 @@ public class ExtrasActivity extends Activity {
         forOverlay = getIntent() != null && "overlay".equals(getIntent().getStringExtra(EXTRA_FOR));
         col.addView(text(lead(getIntent() == null ? null : getIntent().getStringExtra(EXTRA_FOR)), 17, look.text, "Thmanyah-Medium", start), lp(0));
         // two columns (24 Dec 2026, the approved pictures): what comes with it, each beside its icon; then what Android asks, and the buttons
-        col.addView(Wide.item(this, look, R.drawable.ic_home, S.t("زر الرئيسية يرجّعك لتلفزيونك"), S.t("لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV)")), lp(10));
+        final boolean forHome = getIntent() != null && "home".equals(getIntent().getStringExtra(EXTRA_FOR));   // the line above says it already, and the page fits without a scroll
+        if (!forHome) col.addView(Wide.item(this, look, R.drawable.ic_home, S.t("زر الرئيسية يرجّعك لتلفزيونك"), S.t("لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV)")), lp(10));
         col.addView(Wide.item(this, look, R.drawable.ic_phone, S.t("تكتب من جوالك داخل التطبيقات الثانية"), S.t("ووقت المشاهدة يطفي التلفزيون")), lp(8));
         col.addView(KeyButton.mayFilter() ? Wide.item(this, look, R.drawable.ic_settings, S.t("زر الإعدادات في الريموت يشتغل"), S.t("وأنت تشاهد فيديو HDR"))
             : Wide.item(this, look, R.drawable.ic_lock, S.t("التطبيق المقفل يطلب الرمز"), S.t("لو فتحه زر في الريموت")), lp(8));

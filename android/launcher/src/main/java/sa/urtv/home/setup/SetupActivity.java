@@ -896,7 +896,7 @@ public class SetupActivity extends Activity {
         final List<SetupRunner.Step> left = SetupRunner.left(steps);
         final boolean count = !good && r.kind() != SetupRunner.Kind.ANSWERS && e.text.indexOf(':') > 0 && !left.isEmpty();   // R-746: how many, then each one on a line of its own; it was one long sentence of counts, Arabic in English too
         if (count) line = undone ? S.t("رجّعنا اللي قدرنا عليه، وفيه شي ما رجع. اضغط تراجع مرة ثانية.") : leftLine(left.size());
-        android.widget.ImageView badge = icon(good ? sa.urtv.home.R.drawable.ic_check : sa.urtv.home.R.drawable.ic_info, 56, good);
+        android.widget.ImageView badge = icon(good && !watchLeft ? sa.urtv.home.R.drawable.ic_check : sa.urtv.home.R.drawable.ic_info, 56, good && !watchLeft);
         over.addView(badge, new LinearLayout.LayoutParams(dp(56), dp(56)));
         final TextView said = hero(title, digits(line));
         if (!good) for (SetupRunner.Step s : steps) if (SetupRunner.gate(s.id) && s.state == SetupRunner.State.FAILED && !s.reason.isEmpty()) add(text(digits(S.tv(s.reason)), 14, "Regular", DIM), dp(12));   // it stopped before any change: why
@@ -963,7 +963,7 @@ public class SetupActivity extends Activity {
     }
 
     /** R-1445: the next step's one line, with its button */
-    private static final String WATCH_LEFT = S.n("هذا التلفزيون يرجّع شاشته الأصلية كل ما اشتغل. شغّل إضافات تلفزيونك، وترجّعك لتلفزيونك وحدها.");
+    private static final String WATCH_LEFT = S.n("هذا التلفزيون ممكن يرجّع شاشته الأصلية لما يشتغل. شغّل إضافات تلفزيونك، وترجّعك لتلفزيونك وحدها.");
 
     private static String leftLine(int n) {
         return n == 1 ? S.t("فيه شي واحد ما تم، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.") : n == 2 ? S.t("فيه خطوتين ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.")

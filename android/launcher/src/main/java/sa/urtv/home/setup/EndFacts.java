@@ -11,7 +11,8 @@ final class EndFacts {
     /** named: Android itself opens ours for Home; wanted: the person's home is ours and its trial passed; bound: the add-on runs now; on: it stands in the TV's list of services that are on */
     final boolean named, wanted, bound, extras, on;
     /** R-1445: this TV may take Home back at its next start, and the add-on that holds it there is not on (SetupHook.watchOpen) */
-    boolean open;
+    private boolean open;
+    EndFacts open(boolean yes) { open = yes; return this; }
     /** how many of the TV's apps are off because of us */
     final int off;
 

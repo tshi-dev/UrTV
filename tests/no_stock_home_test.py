@@ -67,7 +67,7 @@ esac
 back = part(hook, "public static int homeBack(Context c) {")
 check("the bar's button there: the add-on's watch before everything else, and never a promise that the role alone holds", 0 < back.find("RoleBootRule.needsWatch(") < back.find("return extrasBound(app) ? AT_PRESS : WATCH;") < back.find("reapplyHomeRole"))
 check("... it opens the add-on's own page, which says why in one line and asks", 'launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, Extras.intent(this, "home"), "إضافات تلفزيونك");' in part(main, "private void homeBack() {")
-      and 'if ("home".equals(what)) return S.t("هذا التلفزيون يرجّع شاشته الأصلية كل ما اشتغل.' in extras)
+      and 'if ("home".equals(what)) return S.t("هذا التلفزيون ممكن يرجّع شاشته الأصلية لما يشتغل.' in extras)
 check("a start of the TV without a press of Home that reached us is known", "SetupHook.homePressed(a);" in part(door, "public static boolean handled(Activity a, Intent i) {") and "l.atStart = l.ours && tookStart(app);" in hook)
 done = part(act, "private void buildDone(SetupRunner r) {")
 check("the setup's end: on Android 12 and later with Google TV's home on and no add-on, it is not called done: one line and the button first",
