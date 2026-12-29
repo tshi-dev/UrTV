@@ -48,14 +48,17 @@ final class RescueHome {
     }
 
     /** a stock home answers Home: a package that is not ours (sa.urtv.*: the home and the rescue), not the setup wizard, not a settings app's fallback */
-    static boolean stockHomeOn(Iterable<String> homePackages) {
-        if (homePackages == null) return false;
+    static boolean stockHomeOn(Iterable<String> homePackages) { return stockHome(homePackages) != null; }
+
+    /** the first such package, null for none */
+    static String stockHome(Iterable<String> homePackages) {
+        if (homePackages == null) return null;
         outer:
         for (String p : homePackages) {
             if (p == null || p.isEmpty() || p.startsWith("sa.urtv.")) continue;
             for (String n : NOT_A_STOCK_HOME) if (n.equals(p)) continue outer;
-            return true;
+            return p;
         }
-        return false;
+        return null;
     }
 }

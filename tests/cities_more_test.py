@@ -110,8 +110,20 @@ with tempfile.TemporaryDirectory() as tmp:
         check(f"saver.sh city {q!r} takes {want}", [m.split("|")[0] for m in match.get(q, [])] == [want], match.get(q))
     names = [l.split("\t")[1:] for l in out if l.startswith("E\t")]
     prefs = (SRC / "Prefs.java").read_text(encoding="utf-8").split("private String pageCity(")[1].split("\n    }")[0]
-    check("R-1390: a place of the search list saved with its Arabic name has its English one on the English page; no guess for another place", names and all(ar != en and got == en and other == "null" for ar, en, got, other in names), names)
-    check("... the page and the home ask the built-in list, then this one, then every Arabic name we know", 0 < prefs.find("Places.city(") < prefs.find("CitiesMore.english(") < prefs.find("Places.name("), prefs)
+    check("R-1390: a place of the search list saved with its Arabic name has its English one on the English page; no guess for another place", names and all(ar != en and got == en and other == "" for ar, en, got, other in names), names)
+    check("... the page and the home ask the built-in list, then this one, then every Arabic name we know", 0 < prefs.find("Places.city(") < prefs.find("CityEnglish.of(") < prefs.find("Places.name("), prefs)
+    # R-1469 (Codex on cd32da632): with English and a searched city the home read the whole list on the thread that draws, before its first frame
+    whole, act = (SRC / "Prefs.java").read_text(encoding="utf-8"), (SRC / "SettingsActivity.java").read_text(encoding="utf-8")
+    where = sorted(p.name for p in SRC.glob("*.java") if re.search(r"CitiesMore\.english\(", p.read_text(encoding="utf-8")))
+    check("R-1469: the list is run through for a name in one place only, and the page's address is not it", where == ["CityEnglish.java"] and "CitiesMore" not in prefs, where)
+    check("... a city chosen in the search brings its English name; any other choice looks it up on the thread that keeps the city", "prefs.setCity(c);" in act and "CityEnglish.chosen(englishKeep(), row, row[4]);" in whole
+          and 0 <= whole.find("CityKeep.save(app, name, lat, lon, fTz, fCode); if (builtin == null) CityEnglish.find(") < whole.find('"city-keep").start()'))
+    r = subprocess.run([javac, "-encoding", "UTF-8", "-cp", str(tmp), "-d", str(tmp), str(SRC / "CityEnglish.java"), str(ROOT / "tests/CityEnglishRun.java")], capture_output=True, text=True)
+    r = subprocess.run([javaexe, "-Dfile.encoding=UTF-8", "-cp", str(tmp), "sa.urtv.screensaver.CityEnglishRun"], capture_output=True, text=True, encoding="utf-8") if r.returncode == 0 else r
+    lines = r.stdout.splitlines()
+    check("... the name's own checks ran", r.returncode == 0 and len(lines) == 7, r.stderr[-600:])
+    for l in lines:
+        check("... " + l[5:], l.startswith("PASS "))
     places = [l.split("\t") for l in out if l.startswith("P\t")]
     check("Java reads every place of the file and every built-in city", sum(p[7] == "false" for p in places) == len(rows)
           and sum(p[7] == "true" for p in places) == len(builtin_lines), (len(places), len(rows), len(builtin_lines)))

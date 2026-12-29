@@ -56,5 +56,13 @@ public final class RescueHomeRun {
         SetupEngineRun.FakeTv t8 = SetupEngineRun.tv(); t8.off.add(STOCK); t8.stockPkg = "sa.urtv.home"; SetupEngineRun.Mem m8 = new SetupEngineRun.Mem(); m8.put(SetupEngine.FACTORY, "on x\n");
         SetupEngine.Result r8 = SetupEngineRun.engine(t8, m8, new SetupEngineRun.Dead(), new ArrayList<>()).migrateStockNoJournal();
         System.out.println("R8 " + (r8 == null ? "null" : r8.status) + " enables=" + t8.count("pm enable") + " stockOff=" + t8.off.contains(STOCK));
+        // R-1461: Android names the TV's own home already, and it does not work: the rescue stays, whoever asks for the give-back; it goes only when that home was seen, and seen again a moment later
+        for (String how : new String[] {"crashes", "flashes", "unsaid", ""}) {
+            SetupEngineRun.FakeTv t = SetupEngineRun.factoryTv(); t.roleHolder = STOCK; t.rescueArmed = true; t.stockHow = how;
+            SetupEngine.Result r = SetupEngineRun.engine(t, new SetupEngineRun.Mem(), new SetupEngineRun.Dead(), new ArrayList<>()).restoreFactory();
+            SetupEngineRun.FakeTv u = SetupEngineRun.factoryTv(); u.roleHolder = STOCK; u.rescueArmed = true; u.stockHow = how;
+            SetupEngine.Result q = SetupEngineRun.engine(u, new SetupEngineRun.Mem(), new SetupEngineRun.Dead(), new ArrayList<>()).undo();
+            System.out.println("C-" + (how.isEmpty() ? "works" : how) + " " + r.status + " armed=" + t.rescueArmed + " presses=" + t.count("input keyevent KEYCODE_HOME") + " home=" + t.roleHolder.equals(STOCK) + " undo " + q.status + " armed=" + u.rescueArmed + " ours=" + u.installed.contains("sa.urtv.home"));
+        }
     }
 }

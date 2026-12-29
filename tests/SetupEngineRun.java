@@ -54,6 +54,9 @@ public class SetupEngineRun {
         int wizardNets = 1, otherNets = 0;   // 4.3 A3: how many saved networks the wizard owns (when wizardOwnsWifi), and others'
         boolean rescueArmed, rescueRefuses;  // 4.4 (R7): the rescue app's fallback home (RescueHome), turned on by `pm enable <alias>`; a TV may refuse it
         String otherHomes = "";              // 4.3 A3: more lines of query-activities (another maker's home, a FallbackHome)
+        /** R-1461: the TV's own home is named by Android and does not work: "crashes" (never seen), "flashes" (seen for a moment after each press), "unsaid" (the TV says nothing about its screen); "" it works */
+        String stockHow = "";
+        boolean flashed;
         String top;                 // what `am start` put in front (null: what Home shows)
         long dfTotal = 16777216, dfAvail = 12582912;
         final Set<String> stuck = new LinkedHashSet<>();   // a package the TV will not turn on again (factory_test)
@@ -165,7 +168,7 @@ public class SetupEngineRun {
             if (c.equals("cat /proc/sys/kernel/random/boot_id")) return bootId + "\n";
             if (c.equals("reboot")) { reboots++; return ""; }
             if (c.equals("sync")) return "";
-            if (c.startsWith("input keyevent")) { top = null; return ""; }
+            if (c.startsWith("input keyevent")) { top = null; flashed = false; return ""; }
             if (c.startsWith("grep -E 'MemTotal")) return "MemTotal:        2048000 kB\nMemAvailable:     " + memAvailKb + " kB\nSwapTotal:        512000 kB\nSwapFree:         500000 kB\n";
             if (c.startsWith("dumpsys meminfo")) return "Total RAM: 2,048,000K\nFree RAM: 900,000K\n";
             if (c.startsWith("ps -A")) return "312\n";
@@ -274,6 +277,12 @@ public class SetupEngineRun {
                 for (int i = 0; i < wizardNets; i++) w.append("  cname=com.google.android.tungsten.setupwraith\n");
                 for (int i = 0; i < otherNets; i++) w.append("  cname=android.uid.system\n");
                 return w.toString();
+            }
+            if (c.startsWith("dumpsys activity") && !stockHow.isEmpty() && (top != null ? top : home()).startsWith(stockPkg + "/")) {
+                if (stockHow.equals("unsaid")) return "";
+                boolean seen = stockHow.equals("flashes") && !flashed;
+                flashed = true;
+                if (!seen) return "  mResumedActivity: ActivityRecord{abc u0 " + RescueHome.ALIAS + " t6}\n";
             }
             if (c.startsWith("dumpsys activity")) return "  mResumedActivity: ActivityRecord{abc u0 " + (top != null ? top : home()) + " t5}\n";
             if (c.startsWith("input keyevent") || c.startsWith("am force-stop") || c.startsWith("cmd notification")) return "";
@@ -630,10 +639,10 @@ public class SetupEngineRun {
         line("I " + new SetupEngine(ti, mi, s -> { }, new Dead(), ms2 -> { }, "x").journal("role_holder_before") + " " + rj.status + " changes=" + (tj.count("cmd role add") + tj.count("pm disable-user")) + " files=" + mj.names());
         line("S " + SetupEngine.backoffSeconds(0) + " " + SetupEngine.backoffSeconds(1) + " " + SetupEngine.backoffSeconds(3) + " " + SetupEngine.backoffSeconds(5) + " " + SetupEngine.backoffSeconds(50));
         // T: a quick TV is checked at once: putStockBack waits for nothing when Home is already the stock one
-        final int[] sleeps = {0};
+        final StringBuilder sleeps = new StringBuilder();
         FakeTv tt = tv(); tt.roleRejected = true;
-        new SetupEngine(tt, new Mem(), x -> { }, new Dead(), waitMs -> sleeps[0]++, "x").home();
-        line("T sleeps=" + sleeps[0]);
+        new SetupEngine(tt, new Mem(), x -> { }, new Dead(), waitMs -> sleeps.append(' ').append(waitMs), "x").home();
+        line("T sleeps:" + sleeps);
         // J: the lists: the safe list never holds a package of keep.txt or core.txt
         int bad = 0;
         for (String p : SetupEngine.filterSafe(SetupLists.SAFE)) {

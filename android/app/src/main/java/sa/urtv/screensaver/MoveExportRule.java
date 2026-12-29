@@ -31,7 +31,7 @@ final class MoveExportRule {
 
     /** what is not carried, and why: "secret", or "redownload" (made or downloaded again) */
     static final String[][] LEFT = {
-        {"prefs/games_release", "secret"}, {"prefs/nextmatch", "redownload"}, {"prefs/clock_check", "redownload"}, {"prefs/own_dark", "redownload"}, {"prefs/saver_net", "redownload"},   // saver_net: which download never came up here
+        {"prefs/games_release", "secret"}, {"prefs/nextmatch", "redownload"}, {"prefs/clock_check", "redownload"}, {"prefs/own_dark", "redownload"}, {"prefs/saver_net", "redownload"}, {"prefs/city_english", "redownload"},   // saver_net: which download never came up here; city_english: found again from the city
         {"files/photos", "redownload"}, {"files/web", "redownload"}, {"cache", "redownload"}, {"webview", "redownload"},
     };
 

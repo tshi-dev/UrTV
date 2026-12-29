@@ -223,8 +223,22 @@ final class Prefs {
         // R-403: forced to the disk at once, and kept (a power cut right after the choice lost the queued apply()); off the UI thread (a key press calls this)
         final String fTz = tz, fCode = code;
         final Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
-        try { new Thread(() -> { try { sp.edit().commit(); CityKeep.save(app, name, lat, lon, fTz, fCode); } catch (RuntimeException ignored) { } }, "city-keep").start(); }
+        try { new Thread(() -> { try { sp.edit().commit(); CityKeep.save(app, name, lat, lon, fTz, fCode); if (builtin == null) CityEnglish.find(englishKeep(), new String[] {name, lat, lon}); } catch (RuntimeException ignored) { } }, "city-keep").start(); }
         catch (RuntimeException ignored) { }
+    }
+
+    /** where CityEnglish keeps its line: a file of its own, so no copy of the settings carries it to another city */
+    private CityEnglish.Keep englishKeep() {
+        final SharedPreferences k = ctx.getSharedPreferences("city_english", Context.MODE_PRIVATE);
+        return new CityEnglish.Keep() {
+            @Override public String get() { return k.getString("line", null); }
+            @Override public void put(String line) { k.edit().putString("line", line).apply(); }
+        };
+    }
+    /** a place of the search list, chosen with the English name it has there */
+    void setCity(String[] row) {
+        CityEnglish.chosen(englishKeep(), row, row[4]);
+        setCity(row[0], row[1], row[2], row[3], row[5]);
     }
 
     /** Also migrates pre-world built-in cities without guessing from a shared time zone. */
@@ -1239,7 +1253,7 @@ final class Prefs {
     private String pageCity(String[] city) {
         if (!Tr.EN.equals(lang())) return city[0];
         String en = Places.city(city[0], city[1], city[2]);
-        if (en == null) en = CitiesMore.english(city[0], city[1], city[2]);
+        if (en == null) en = CityEnglish.of(englishKeep(), city);   // R-1469: only what is kept, this is the thread that draws
         if (en == null) en = Places.name(city[0]);
         return en != null ? en : city[0];
     }

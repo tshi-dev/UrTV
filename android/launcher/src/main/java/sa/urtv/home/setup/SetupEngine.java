@@ -1279,13 +1279,16 @@ final class SetupEngine {
         return seen;
     }
 
+    /** the activity on the screen as Android says it; "" when it does not */
+    String onScreen() throws IOException { return text("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -n 1"); }
+
     /** a home that is on is opened (by its component when that is known) and seen in front; opened again when a page of ours is there instead (R-1033), never while it is only slow to start */
     boolean opens(String pkg, String component) throws IOException {
         boolean start = true;
         for (int i = 0; i < 4; i++) {
             if (start) sh.run("am start -a android.intent.action.MAIN -c android.intent.category.HOME " + (component.startsWith(pkg + "/") ? "-n " + q(component) : "-p " + pkg));
             sleeper.sleep(2500);
-            String top = text("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -n 1");
+            String top = onScreen();
             if (top.contains(" " + pkg + "/")) return true;
             start = top.contains(" " + SELF + "/");
         }
@@ -1566,7 +1569,7 @@ final class SetupEngine {
         for (String p : keep) b.append(p).append('\n');
         store.put("disabled-by-us.txt", b.toString());
         if (!keep.isEmpty() && off != null) problems.add(keep.size() + " تطبيقاً لم يقبل التلفزيون تشغيله؛ جرّب مرة ثانية.");
-        if (problems.isEmpty()) { store.put(FACTORY, "off " + stamp + "\n"); sh.run(RescueHome.DISARM); }   // 4.4 (R7): the stock home is back
+        if (problems.isEmpty()) { store.put(FACTORY, "off " + stamp + "\n"); }   // 4.4 (R7), R-1461: the rescue's own screen went in homes.back, and only when the TV's home was seen to stand
         if (!problems.isEmpty()) return failed(String.join(" ", problems));
         return done("رجّعنا واجهة المصنع وكل ما أوقفناه.");
     }

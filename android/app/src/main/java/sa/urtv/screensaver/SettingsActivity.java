@@ -2781,7 +2781,7 @@ public class SettingsActivity extends Activity {
                     new Dlg(this).setTitle("اختر المكان").setItems(rows, (d, i) -> {
                         if (i >= n) { searchOnline(country, q); return; }
                         String[] c = found.get(i).row;
-                        prefs.setCity(c[0], c[1], c[2], c[3], c[5]);
+                        prefs.setCity(c);
                         render();
                     }).show();
                 });

@@ -5945,7 +5945,7 @@ public class MainActivity extends Activity {
         card.setContentDescription(S.t("كل التطبيقات"));
         card.setClipToOutline(true);
         card.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), corner); }
+            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), corner); o.setAlpha(0.99f); }   // its fill is clear: the shadow whole under it, not one with a paler square in the middle
         });
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(corner);
@@ -5989,7 +5989,7 @@ public class MainActivity extends Activity {
         card.setContentDescription(S.t("الإعدادات"));
         card.setClipToOutline(true);
         card.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), corner); }
+            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), corner); o.setAlpha(0.99f); }   // as «كل التطبيقات»: the shadow whole under a clear fill
         });
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(corner);
