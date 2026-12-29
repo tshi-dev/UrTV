@@ -271,8 +271,6 @@ final class SaverOpening extends View {
     }
 
     /** on a thread: for the page at this address on a screen of w x h. Nothing in it can stop a start: what cannot be read is left out */
-    static Seen load(Context c, String url, int w, int h) { return load(c, url, w, h, ""); }
-
     static Seen load(Context c, String url, int w, int h, String homePhoto) {
         Seen s = new Seen();
         s.url = url;
@@ -283,11 +281,9 @@ final class SaverOpening extends View {
             if (s.clock == null) s.clock = OpenClock.usual(url, w, h);
             final String home = homePhoto.isEmpty() || s.clock == null || s.clock.dial ? "" : HomePass.address(homePhoto, url);
             final float[] shade = HomePass.shade(n[2]);
-            java.util.concurrent.FutureTask<Bitmap> photo = null;
-            if (!home.isEmpty() && shade != null) {   // R-1450: beside the rest, not after it
-                photo = new java.util.concurrent.FutureTask<>(() -> sharp(c, home, w));
-                new Thread(photo, "saver-photo").start();
-            }
+            java.util.concurrent.FutureTask<Bitmap> photo = homePhoto.isEmpty() ? null : begun(home);   // R-1450: beside the rest, not after it
+            if (home.isEmpty() || shade == null) photo = null;
+            else if (photo == null) photo = read(c, home, w);
             File f = new File(dir(c), PHOTO);
             if (photo == null && f.isFile() && !(n[2].startsWith(PhotoCache.OWN) && OpenClock.value(url, "own").isEmpty())) s.soft = BitmapFactory.decodeFile(f.getPath());
             String of = s.soft == null ? FIRST : photoOf(n[2]);
@@ -362,6 +358,29 @@ final class SaverOpening extends View {
         b.setPixels(GlassStyle.blur(px, W, H, SOFT), 0, W, 0, 0, W, H);
         OpenShade.over(g, dark, veil);
         return b;
+    }
+
+    private static String begunOf;
+    private static java.util.concurrent.FutureTask<Bitmap> begun;
+
+    /** R-1450: the photo of the home is begun with while the window is still being made (HomeSaverActivity), so the first frame waits no longer than it did */
+    static synchronized void early(Context c, String key, int w) {
+        begunOf = HomePass.likely(key);
+        begun = begunOf.isEmpty() ? null : read(c.getApplicationContext(), begunOf, w);
+    }
+
+    /** the one that was begun, once, when it is this one; nothing of it is kept here */
+    private static synchronized java.util.concurrent.FutureTask<Bitmap> begun(String home) {
+        java.util.concurrent.FutureTask<Bitmap> f = home.equals(begunOf) ? begun : null;
+        begunOf = null;
+        begun = null;
+        return f;
+    }
+
+    private static java.util.concurrent.FutureTask<Bitmap> read(Context c, String home, int w) {
+        java.util.concurrent.FutureTask<Bitmap> f = new java.util.concurrent.FutureTask<>(() -> sharp(c, home, w));
+        new Thread(f, "saver-photo").start();
+        return f;
     }
 
     /** R-1450: for the photo our home was showing, half the screen's size is read (a quarter of the work), never from the network; null: not on this TV */

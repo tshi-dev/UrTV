@@ -33,6 +33,13 @@ final class HomePass {
         return "";
     }
 
+    /** the address before the settings are read, to begin with its photo at once; address() has the last word */
+    static String likely(String key) {
+        if (key == null) return "";
+        String[] p = key.split(":", 3);
+        return address(key, "#own=999&nightpics=1" + (p.length == 3 && p[0].equals("pack") ? "&packs=" + p[1] + ":999" : ""));
+    }
+
     private static java.util.regex.Matcher match(String p, String s) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile(p).matcher(s);
         return m.matches() ? m : null;

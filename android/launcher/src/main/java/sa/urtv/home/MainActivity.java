@@ -508,10 +508,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         shown = false;
-        saverPass.end();
         if (backLayer != null) backLayer.left();
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
         away = true;
+        saverPass.end();   // R-1450: the screensaver is in front: the home under it stands whole again
         if (guests != null && guestsAside) guestsFront(true);   // back from an app: the guests' screen again
         watchAside = false;   // and the moon's page (its look is at the return)
         if (watch != null || guests != null) settle();
@@ -536,8 +536,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        saverPass.end();
         resumed = true;
+        saverPass.end();
         visits++;
         if (eid != null) { eid.resumed(); school.resumed(); }
         if (CrashLoopStore.lightOver()) { LightStart.set(false); HomeApp.whole(this); }   // R-715: the light time is over: otherHome() below draws the full one
@@ -652,7 +652,7 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(whatsNewOpen);
         handler.removeCallbacks(stuckLook);
         handler.removeCallbacks(snapTick);
-        if (guests == null && snapOverlay == null && !saverPass.running() && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), lookId(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
+        if (guests == null && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), lookId(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
         unregisterReceiver(tick);
         if (inputsPopup != null) inputsPopup.dismiss();
         if (control != null) control.dismiss();   // its speed test stops with it
@@ -707,6 +707,7 @@ public class MainActivity extends Activity {
         if (iftarUp()) return false;   // 4.5: the next cold start does not open on yesterday's iftar
         if (watchUp()) return false;   // nor on the children's moon
         if (Asleep.on(this)) return false;   // 4.4 «البيت نايم»: nor on a darker one
+        if (saverPass.running()) return false;   // R-1450: nor on its last moment before the screensaver
         if (takbeer != null && takbeer.up()) return false;
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
         return WallFirstFrame.snapshotSettled(homeLook != null && homeLook.busy() || snapGoing != null && snapGoing.getParent() != null, back, homeCard.settled(), sideCards == null || sideCards.settled(),
@@ -8340,10 +8341,12 @@ public class MainActivity extends Activity {
         return ri == null || ri.activityInfo == null ? null : ri.activityInfo.packageName;
     }
 
-    private boolean launch(Intent i) {
+    private boolean launch(Intent i) { return launch(i, null); }
+
+    private boolean launch(Intent i, Bundle how) {
         try {
             if (!i.hasCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
+            startActivity(i, how);
             return true;
         } catch (RuntimeException e) {
             return false;
@@ -8473,13 +8476,9 @@ public class MainActivity extends Activity {
         Intent i = new Intent().setComponent(new ComponentName(SAVER_PKG, SAVER_PKG + "." + SaverPass.ACTIVITY)).putExtra(SaverPass.PHOTO, n.key)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         saverPass.begin(this, n);
-        try {
-            startActivity(i, android.app.ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle());   // no movement of Android's own between the two
-            return true;
-        } catch (RuntimeException e) {   // an older screensaver without it
-            saverPass.end();
-            return false;
-        }
+        if (launch(i, android.app.ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle())) return true;   // no movement of Android's own between the two
+        saverPass.end();   // an older screensaver without it
+        return false;
     }
 
     static final int GOLD = 0xFFD6AF6B;

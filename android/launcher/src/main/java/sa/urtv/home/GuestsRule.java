@@ -89,6 +89,7 @@ final class GuestsRule {
         {"page:setup.DoorActivity", STAYS, "the TV's own home"}, {"page:setup.RescueActivity", STAYS, "the TV's own home"}, {"page:setup.FallbackHomeActivity", STAYS, "the TV's own home"},
         {"page:setup.FactoryActivity", STAYS, "settings"},
         // ---- the screensaver app's pages: the screensaver without the hidden words, the games, the settings
+        {"page:HomeSaverActivity", PARTLY, "the screensaver without the hidden words"},
         {"page:YourTvHubActivity", STAYS, "the games' door"}, {"page:SettingsActivity", STAYS, "settings"}, {"page:StartActivity", STAYS, "settings"}, {"page:LookPanelActivity", STAYS, "settings"},
         {"page:PhotoPacksActivity", STAYS, "settings"}, {"page:AppearanceActivity", STAYS, "settings"}, {"page:LeaguesActivity", STAYS, "settings"}, {"page:UpdateCover", STAYS, "updates"},
         {"page:NumbersActivity", HIDDEN, "the family's names and their numbers; the games count nothing then"},

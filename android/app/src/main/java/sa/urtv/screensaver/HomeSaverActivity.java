@@ -17,6 +17,7 @@ public class HomeSaverActivity extends MainActivity {
     private boolean closed, content;
 
     @Override protected void onCreate(Bundle b) {
+        SaverOpening.early(this, homePhoto(), getResources().getDisplayMetrics().widthPixels);
         super.onCreate(b);
         final View all = getWindow().getDecorView();
         final long t0 = SystemClock.uptimeMillis();

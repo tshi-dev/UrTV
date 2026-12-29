@@ -27,6 +27,8 @@ import java.util.List;
  */
 final class SaverPass {
     static final String ACTIVITY = "HomeSaverActivity", PHOTO = "home_photo";
+    /** of the way: where the page is gone, and where the clock begins to grow */
+    private static final float PAGE_OUT = 0.36f, CLOCK_FROM = 0.14f;
     static final long MS = 360, FRESH_MS = 15 * 60_000L, LEFT_MS = 2_500;
 
     /** what the screensaver said about one photo */
@@ -103,7 +105,7 @@ final class SaverPass {
                 on = m;
                 if (n.clock != null && m.moves()) { n.clock.setVisibility(View.INVISIBLE); if (n.small != null && n.small.getVisibility() == View.VISIBLE) n.small.setVisibility(View.INVISIBLE); }
                 n.root.addView(m, new FrameLayout.LayoutParams(-1, -1));
-                n.page.animate().translationY(h * 0.045f).setDuration(MS / 2).setInterpolator(new PathInterpolator(0.4f, 0f, 1f, 1f)).start();
+                n.page.animate().translationY(h * 0.045f).setDuration(Math.round(MS * PAGE_OUT)).setInterpolator(new PathInterpolator(0.4f, 0f, 1f, 1f)).start();
                 m.start();
             });
         }, "saver-pass-letters").start();
@@ -158,6 +160,7 @@ final class SaverPass {
             ink.setTypeface(face);
             ink.setFontFeatureSettings("tnum");
             Paint p = new Paint(ink);
+            p.setTypeface(face);
             p.setTextSize(200);
             to = s.clock.letters(n.hour, n.minute, n.word, w, h, x -> p.measureText(x) / 200);
             from = "ThmanyahDisplay-Bold".equals(s.clock.font) && same(home, to) ? home : null;   // letters of another cut do not grow into these: they come in where they stand
@@ -187,7 +190,7 @@ final class SaverPass {
 
         @Override protected void onDraw(Canvas g) {
             int w = getWidth(), h = getHeight();
-            float a = Math.min(1f, t * 2), k = grow.getInterpolation(t);
+            float a = Math.min(1f, t / PAGE_OUT), k = grow.getInterpolation(Math.max(0f, (t - CLOCK_FROM) / (1 - CLOCK_FROM)));   // the words fade first: the clock does not grow over them
             float[] f = OpenShade.frame(photo.getWidth(), photo.getHeight(), w, h, k);
             pic.setAlpha(Math.round(a * 255));
             r.set(f[0], f[1], f[2], f[3]);
