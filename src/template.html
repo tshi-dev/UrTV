@@ -883,6 +883,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   .wxsrc{margin-top:.3vh;font-size:calc(1.06vw*.6);font-size:calc(clamp(12px,1.06vw,21px)*.6);font-weight:300;color:var(--dim);opacity:.5;white-space:nowrap}
   .wxsrc:empty{display:none}
   .wxsub{margin-top:.55vh;font-size:1.06vw;font-size:clamp(12px,1.06vw,21px);font-weight:300;color:var(--dim);white-space:nowrap}
+  .wxsub > span{unicode-bidi:isolate}   /* R-1379: the city may be in Arabic letters on the English page: the high and the low after it keep their own direction */
   .wxr:not(:empty)::before{content:'، ';white-space:pre;color:rgba(214,175,107,.7)}
   .wxt:empty,.wxd:empty,.wxr:empty,.wxdust:empty,.wxi:empty{display:none}
   .rule.l{margin-left:0;margin-right:auto}

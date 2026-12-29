@@ -119,7 +119,7 @@ final class IftarHome {
         boolean h24 = cfg.clock24(), latin = Digits.latin();
         String[] air = Greeting.now(a, cfg), zone = cfg.cityZone();
         String city = zone == null ? "" : S.tv(zone[0]);
-        screen.top(IftarText.date(day.day, day.year, latin), air == null ? city : city + S.sep() + air[0]);
+        screen.top(IftarText.date(day.day, day.year, latin), air == null ? city : GreetingText.isolate(city) + S.sep() + air[0]);
         screen.show(p, IftarText.label(p), IftarText.line(p, day.fajrClock, day.maghribClock, h24, latin),
                 IftarText.boxes(p, p == IftarPlan.SUHOOR ? day.fajrClock : day.nextFajrClock, day.maghribClock, day.ishaClock, IftarPlan.taraweeh(cfg.fragment), day.day, IftarPlan.lastEvening(day.tomorrowsMonth), khatma(), h24, latin));
     }

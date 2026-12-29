@@ -288,10 +288,11 @@ check(`polish: ${polished} cards at 1080p, nothing cut, nothing on top of anothe
       for (const e of el.querySelectorAll('li, li *')) { const c = e.getBoundingClientRect(); if (!c.width) continue; const o = document.createRange(); o.selectNodeContents(e); const w = o.getBoundingClientRect(), box = (e.closest('.spbox') || el).getBoundingClientRect();
         if (w.left < box.left - 1 || w.right > box.right + 1 || w.bottom > box.bottom + 1) put(e, 'out:'); if (getComputedStyle(e).overflow === 'hidden' && e.scrollWidth > e.clientWidth + 1) put(e, 'cut:'); }
       const ink = [...el.querySelectorAll('li.mg')].map(li => [...li.querySelectorAll('.nm, .mwhen, .dt')].map(x => x.getBoundingClientRect())).map(a => [Math.min(...a.map(x => x.top)), Math.max(...a.map(x => x.bottom)), new Set(a.map(x => Math.round(x.bottom / 6))).size]);
-      return { bad, inside: b.top >= -1 && b.bottom <= innerHeight + 1, two: el.querySelectorAll('li.two').length, gap: ink.length > 1 ? (ink[1][0] - ink[0][1]) * 2 : null, h2l: (el.querySelector('.h2l') || {}).textContent || '', n: el.querySelectorAll('li').length }; });
+      return { bad, inside: b.top >= -1 && b.bottom <= innerHeight + 1, two: el.querySelectorAll('li.two').length, gap: ink.length > 1 ? (ink[1][0] - ink[0][1]) * 2 : null, h2l: (el.querySelector('.h2l') || {}).textContent || '', n: el.querySelectorAll('li').length, sps: [...el.querySelectorAll('li.spf .spbox')].map(b => [...b.querySelectorAll('.sps')].slice(-2).map(e => e.getBoundingClientRect().top)) }; });
     const tag = `${file} ${mode} ${kinds.split(',')[0]}`;
     check(`${tag}: no text outside its box, none cut`, r.n > 0 && !r.bad.length && r.inside && !errors.length, JSON.stringify([r, errors]));
     if (kinds.startsWith('matches') && r.two) check(`${tag}: air between the first game's second line and the next game (12 px or more of the TV)`, r.gap >= 12, JSON.stringify(r));
+    if (kinds.startsWith('nextmatches,')) check(`${tag}: the round and «home or away» stand on a line each, never run together (R-1378)`, r.sps.length > 0 && r.sps.every(([a, b]) => b >= a + 6), JSON.stringify(r.sps));
     if (kinds.startsWith('nextmatch,')) check(`${tag}: the last meetings are said whole`, /(3 drawn|تعادل ٣).+1$|١$/.test(r.h2l.replace(/[\u200e\u200f\u2066-\u2069]/g, '')), r.h2l);
     await shot(p, `urtv-${file.slice(0, -5)}-${mode.slice(0, 3)}-${kinds.split(',')[0]}`); await ctx.close();
   }

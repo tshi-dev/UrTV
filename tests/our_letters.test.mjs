@@ -31,4 +31,12 @@ for (const file of ['tv.html', 'tv-en.html']) for (const [name, hash] of [['the 
   check(`${file} ${size[1]}, ${name}: every word in our letters, nothing wider than the screen, no script error`, !bad.length && wide <= 0 && !errors.length, bad.slice(0, 6).join(' | ') + ' ' + wide + errors.join('; '));
   await ctx.close();
 }
+{   // R-1379: the English page with the city's name in Arabic letters: the high and the low after it read from the left («الرياض, 17° / 9°»), never over the name or turned round
+  const { ctx, p } = await page();
+  await p.goto('file://' + path.join(ROOT, 'dist/tv-en.html') + '#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&gap=0'); await p.waitForTimeout(700);
+  const at = await p.evaluate(() => { const r = document.getElementById('wx-range'), box = (n, i) => { const o = document.createRange(); o.setStart(n, i); o.setEnd(n, i + 1); return o.getBoundingClientRect().left; }; r.textContent = '17° / 9°'; const t = r.firstChild; r.parentElement.style.cssText = 'display:block;visibility:visible';
+    return { shown: document.getElementById('wx-city').textContent, city: document.getElementById('wx-city').getBoundingClientRect().right, x: [...t.data].map((c, i) => c === ' ' ? null : box(t, i)).filter(x => x !== null) }; });
+  check('the English page, a city in Arabic letters: the temperatures stand after it, in their own order (R-1379)', at.shown === 'الرياض' && at.x[0] >= at.city && at.x.every((x, i) => !i || x > at.x[i - 1]), JSON.stringify(at));
+  await ctx.close();
+}
 await browser.close(); process.exit(failed ? 1 : 0);
