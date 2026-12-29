@@ -210,6 +210,12 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— البطاقات
 ——— بطاقاتك [الرئيسية]
     مثال للوكيل: optimize/saver.sh home-card nextprayer,nextmatch,hourly  (the same list as the three rows «البطاقة الأولى، الثانية، الثالثة»)
+——— زجاج البطاقات [الرئيسية]
+    الخيارات: داكن / شفاف / سائل
+    قبل الاختيار: المباريات شفاف، وباقي الأشكال مثل ما هي
+    مثال للوكيل: optimize/saver.sh cardglass clear  (`dark`, `clear`, `liquid`; `look` = the default: the matches clear, every other look as it always was)
+      القيم المقبولة: dark|clear|liquid|look
+    صفحة الجوال: card_glass
 ——— شكل البطاقة [الرئيسية وشاشة التوقف]
     الخيارات: الحالية / داكنة / زجاجية / داكنة بإطار / زجاجية بإطار / مربعات / الشكل السابق
     الأصل: الحالية

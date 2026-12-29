@@ -49,7 +49,7 @@ check("the apps bar: the band is the material's fill and line, its corner FavBar
       "GlassStyle.Material m = GlassStyle.material(lookNow, light, GlassStyle.BAR);" in apply and "dockBand.setColor(noGlass ? 0 : m.fill);" in apply and "trayRingColor = m.ring; trayRingPx = m.ringWidth;" in apply
       and "r.setStroke(trayRingW(), trayRing());" in apply and "band.setCornerRadius(bar(FavBar.RADIUS));" in main and "TILE_RADIUS = 16" in fav and "FavBar.FILL_" not in main and "FavBar.LINE_" not in main)
 check("the cards: HomeCard sends the material's fill and line, and with the switch on its ink (text, second text, accent); nothing of FavBar's and no strength of its own",
-      "return u + glassQuery(GlassStyle.material(lookNow, lightNow, GlassStyle.CARDS));" in hc and '"&hpanel=" + GlassStyle.rgba(m.fill) + "&hline=" + GlassStyle.rgba(m.line)' in hc
+      "return u + glassQuery(GlassStyle.material(lookNow, lightNow, surface))" in hc and "return withGlass(u, GlassStyle.CARDS); }" in hc and '"&hpanel=" + GlassStyle.rgba(m.fill) + "&hline=" + GlassStyle.rgba(m.line)' in hc
       and 'm.ownInk ? q + "&hink=" + GlassStyle.rgba(m.text) + "&hsub=" + GlassStyle.rgba(m.sub) + "&hacc=" + GlassStyle.rgba(m.accent) : q' in hc and "FavBar." not in hc.split("glassQuery")[1].split("create(")[0]
       and "GlassStyle.barPercent()" not in hc and "homeCard.look(lookNow); homeCard.light(light);" in apply)
 check("a change of the switch or of a surface repaints the home once (the key applyLook compares), like a touch of «اللون والتحكم»",

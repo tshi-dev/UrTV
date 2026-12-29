@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * 4.4 «شاشتك» (the owner approved its three pictures, 27 Dec 2026): one place for the look of the home and of the screensaver, a door each. This says which rows of
- * the settings are in which room and how the remote's keys go; ScreenPage draws it. Six rows a room: a row's choices are pictures under the large screen (its
+ * the settings are in which room and how the remote's keys go; ScreenPage draws it. Six to eight rows a room: a row's choices are pictures under the large screen (its
  * {@link Row#main} row's own choices, or {@link Row#tiles}, each a row of the settings that opens as it always did), and the rare rows are behind «خيارات أكثر», last in the
  * same strip ({@link Row#more}). Nothing here has a value or a name of its own: a row is known by its FocusKey, its value and what it does are SettingsActivity's, so one
  * that serves both screens stands in both rooms and is still stored once. Plain Java: tests/ScreenRoomsRun.java walks it.
@@ -34,6 +34,7 @@ final class ScreenRooms {
         new Row(HOME, "clock", "الساعة", "الساعة", new String[] {"شكل الساعة"}, "إظهار الثواني", "نص أوضح"),
         new Row(HOME, "cards", "البطاقات", "", new String[] {"البطاقة الأولى", "البطاقة الثانية", "البطاقة الثالثة", "بطاقاتك", "شكل البطاقة", "حجم البطاقات"},
             "زوايا البطاقات", "كمّل المشاهدة", "سرعة ألبوم صوري", "شكل صورة ألبوم صوري", "حجم ألبوم صوري", "عنوان ألبوم صوري", "تاريخ الصورة في ألبوم صوري"),
+        new Row(HOME, "glass", "زجاج البطاقات", "زجاج البطاقات", NONE),   // R-1420
         new Row(HOME, "apps", "التطبيقات", "شكل التطبيقات", new String[] {"ألوان الأيقونات", "حجم الشريط الزجاجي", "تطبيقات في الشريط"},
             "محاذاة التطبيقات", "صفوف الشريط الزجاجي", "توهّج لون التطبيق", "صفوف تحت المفضلة"),
         new Row(HOME, "colors", "الألوان", "الألوان والإضاءة", new String[] {"الألوان والإضاءة"}, "صفحات الأسهم والمباريات داكنة"),

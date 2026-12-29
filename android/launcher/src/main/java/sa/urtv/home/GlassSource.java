@@ -39,6 +39,10 @@ public final class GlassSource {
         return key.isEmpty() || key.startsWith("own:");   // no key: the photo is being changed, so nobody can say whose it is
     }
 
+    private static volatile int kept;   // how often this process has kept a photo
+    /** R-1420: which photo is kept now, for the cards' glass; null while it is being changed, and before the first */
+    static String stamp(Context c) { String k = prefs(c).getString("glass_key", ""); return k.isEmpty() ? null : k + "#" + kept; }
+
     private static SharedPreferences prefs(Context c) { return Dock.prefs(c); }
 
     /** The backdrop (one bitmap for every screen of this process), read again only when the file changed; null while there is none. Reads the file: never on the UI thread. */
@@ -251,6 +255,7 @@ public final class GlassSource {
             p.edit().putString("glass_key", "").putInt("glass_hi", channels(b[0], was[0], true)).putInt("glass_lo", channels(b[1], was[1], false)).commit();
             if (!tmp.renameTo(f)) { tmp.delete(); return; }
             keep(c, photo);
+            kept++;
             p.edit().putString("glass_key", key).putInt("glass_hi", b[0]).putInt("glass_lo", b[1]).commit();
         } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) {
             // no backdrop this time (R-772: also when the memory is short): the screens keep the last one, or the solid colour

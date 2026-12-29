@@ -185,8 +185,16 @@ final class HomeCard {
 
     boolean isFootball() { return web != null && footballFocus != null; }
 
-    /** «الملعب»: the home shows another photo, its cards' glass follows (UI thread) */
-    void photo() { if (footballFocus != null) footballFocus.photo(); }
+    /** the home shows another photo or scene: the cards' glass follows (UI thread) */
+    /** R-1421: what stands under the page's crests */
+    void ground(View host, CardGlass glass, float[][] cards) {
+        CardGlass.tell(web, host, glass, cards);
+        stands = glass == null || cards.length == 0 ? null : () -> CardGlass.tell(web, host, glass, cards);
+    }
+    private Runnable stands;
+    /** the page is a new one: it is told again */
+    private void standsAgain() { if (footballFocus != null) footballFocus.ground(); else if (frost != null) frost.tell(); else if (stands != null) stands.run(); }
+    void photo() { if (footballFocus != null) footballFocus.photo(); if (frost != null) frost.photo(); }
 
     /** «الملعب»'s menu over the big game, from the settings; false: its cards are not here yet */
     boolean sportMenu() {
@@ -681,7 +689,7 @@ final class HomeCard {
             football = HomeCardChoice.football(layout, choice) && footballHost != null;   // 4.3.4: «بدون» turns the football home's widgets off too
             footballShown = football;   // «أرسل تقرير» says which layout the home had
             prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);
-            if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; String home = HomeCardChoice.footballUrl(choice); return withGlass(sized(ownSport ? home : HomePage.fresh(activity, home))); }
+            if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; String home = HomeCardChoice.footballUrl(choice); return withGlass(sized(ownSport ? home : HomePage.fresh(activity, home)), GlassStyle.BAR); }
             row = "couch".equals(layout);
             couch = row;
             place = couch ? cfg.cardsPlace : CouchPlan.ROW;   // 4.4 «ترتيب الشاشة»
@@ -719,14 +727,18 @@ final class HomeCard {
     /** «كنبة»'s side cards wear the same material as the strip (the supervisor, run 23: they kept the page's own framed look, its diamonds) */
     String glassed(String u) { return withGlass(u); }
 
-    private String withGlass(String u) {
+    private String withGlass(String u) { return withGlass(u, GlassStyle.CARDS); }
+
+    /** {@code surface}: «الملعب» writes on its own glass and reads none of this (SportGlass): the bar's, so that another level of the cards' glass does not load its page again */
+    private String withGlass(String u, int surface) {
         if (u == null || !u.contains("#") || DebugFlags.on(activity, "nocardglass")) return u;   // (a tester's switch: the cards keep their own look)
-        return material(u) + frostQuery(activity);   // LAYOUT.md: and frosted, sized in 1080p px
+        return material(u, surface) + frostQuery(activity);   // LAYOUT.md: and frosted, sized in 1080p px
     }
 
     /** 4.4 «كنبة» (LAYOUT.md §10): the page writes the words only (html.couch), in the look's ink; the glass under them is the home's own (CouchHome) */
     static String couchQuery(Activity a, boolean light) {
         android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
+        light = GlassStyle.cardsLight(light);   // R-1420: white words on the person's own glass
         return "&couch=1&u=" + String.format(java.util.Locale.US, "%.4f", dm.heightPixels / 1080f / dm.density) + "&hink=" + GlassStyle.rgba(CouchPlan.ink(light)) + "&hsub=" + GlassStyle.rgba(CouchPlan.soft(light));
     }
 
@@ -737,8 +749,8 @@ final class HomeCard {
         return "&hero=1&u=" + String.format(java.util.Locale.US, "%.4f", dm.heightPixels / 1080f / dm.density) + (moves ? "" : "&still=1");
     }
 
-    private String material(String u) {
-        return u + glassQuery(GlassStyle.material(lookNow, lightNow, GlassStyle.CARDS));
+    private String material(String u, int surface) {
+        return u + glassQuery(GlassStyle.material(lookNow, lightNow, surface)) + (surface == GlassStyle.CARDS && GlassStyle.cardGlass() >= 0 ? "&lg=1" : "");
     }
 
     /**
@@ -834,6 +846,7 @@ final class HomeCard {
             public void onPageFinished(WebView v, String u) {
                 loading = false;
                 idle.removeCallbacks(kickPull);
+                v.postDelayed(() -> { if (v == web) standsAgain(); }, 1500);
                 idle.postDelayed(kickPull, 20_000);   // 4.4 the page has read its games by then
                 if (footballFocus != null) {   // the widgets are laid out once the page is: where they start, the look, the targets
                     footballFocus.fit();

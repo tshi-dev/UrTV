@@ -144,6 +144,7 @@ public final class GlassStyle {
     private static volatile int tweakBar = 100, tweakDim = 0;
     private static volatile String tweakFocus = "solid";
     private static volatile String tweakGlow = "off";   // «توهّج لون التطبيق»: off (default) | light | on
+    private static volatile int tweakGlass = -1;   // R-1420 «زجاج البطاقات»: LiquidGlass's level, -1: each look's own glass
     private static volatile boolean tweakClear;   // «نص أوضح»: the grey words and numbers take the look's full text colour
 
     // ---------------------------------------------------------------- 4.3 «توحيد المظهر» (design/43 sync-*): ONE material for the home's three surfaces
@@ -208,6 +209,7 @@ public final class GlassStyle {
 
     /** The same as the switch would make it ({@code sync}): «المظهر» shows both before one is chosen. */
     public static Material material(Look l, String look, int surface, boolean sync) {
+        if (surface == CARDS && cardGlass() >= 0) return new Material(false, true, CARD_BLOCKS[cardGlass()], 0, onGlass(of(look, false)), tweakFocus);   // R-1420: the level is the cards' own: no slider, no switch and no light look changes it, and no line is drawn
         if (sync) return new Material(l.light, true, scaled(l.panel, tweakBar), l.line, l, tweakFocus);
         int pct = surfPct[surface];
         String kind = surfFill[surface];
@@ -222,9 +224,36 @@ public final class GlassStyle {
         return new Material(lightFill, false, scaled(fill, pct), scaled(line, pct), l, tweakFocus);
     }
 
+    /** «زجاج البطاقات»: its words as kept; "" (or anything else): each look's own glass. And its plain block on a weak TV, or before there is a photo: lighter with the level, white reads on each over a white photo too */
+    public static final String[] CARD_GLASS = {"dark", "clear", "liquid"};
+    static final int[] CARD_BLOCKS = {0xE61E1D21, 0xD92A2B35, 0xCC2C2F3D};
+    /** the level of a kept word, -1 for none */
+    public static int cardGlass(String key) {
+        for (int i = 0; i < CARD_GLASS.length; i++) if (CARD_GLASS[i].equals(key)) return i;
+        return -1;
+    }
+    /** R-1420 the cards' glass the person chose (LiquidGlass.DARK, CLEAR, LIQUID), -1 for none: each look's own */
+    public static int cardGlass() { return previewGlass > -2 ? previewGlass : tweakGlass; }
+    private static volatile int previewGlass = -2;
+    /** the level under the focus in «المظهر على الرئيسية», shown and never kept; null: what is kept */
+    static void previewGlass(String key) { previewGlass = key == null ? -2 : cardGlass(key); }
+    /** the cards' words are dark ones: a light look, and no glass of the person's own (its words are white in every look) */
+    public static boolean cardsLight(boolean light) { return light && cardGlass() < 0; }
+    /** the second words on that glass */
+    public static final int GLASS_SUB = 0xE6FFFFFF;
+    /** the brightest the glass is under words (LiquidGlass.MOST), as a grey */
+    static final int GLASS_MOST = 0xFF606060;
+
+    /** a dark look's colours for words on the glass: white, and an accent that reads on its brightest */
+    private static Look onGlass(Look l) {
+        int a = l.accent;
+        for (int i = 0; i < 20 && contrast(a, GLASS_MOST) < MIN_CONTRAST; i++) a = over(0x26FFFFFF, a);
+        return new Look(false, l.base, l.scrim, l.scrimMin, 0xFFFFFFFF, tweakClear ? 0xFFFFFFFF : GLASS_SUB, a, l.warn, l.panel, 0, l.dialog, l.focus, l.onFocus, l.onFocusSub, l.hint, l.ring);
+    }
+
     /** everything material() reads, as one word: a change of it repaints the home */
     public static String materialKey() {
-        return (tweakClear ? "clear|" : "") + ("off".equals(tweakGlow) ? "" : "glow" + tweakGlow + "|") + (tweakSync ? "sync" : surfPct[0] + surfFill[0] + surfPct[1] + surfFill[1] + surfPct[2] + surfFill[2]);
+        return (cardGlass() < 0 ? "" : "cards" + cardGlass() + "|") + (tweakClear ? "clear|" : "") + ("off".equals(tweakGlow) ? "" : "glow" + tweakGlow + "|") + (tweakSync ? "sync" : surfPct[0] + surfFill[0] + surfPct[1] + surfFill[1] + surfPct[2] + surfFill[2]);
     }
 
     /** an ARGB colour with its alpha at this percent of what it was */
@@ -239,7 +268,7 @@ public final class GlassStyle {
     /** Set from the settings string; anything unknown is left out (the look as it is). */
     public static void setTweaks(String s) {
         String accent = "", focus = "solid";
-        int bar = 100, dim = 0;
+        int bar = 100, dim = 0, glass = -1;
         boolean sync = true, clear = false;
         String glow = "off";
         int[] pct = {-1, -1, -1};
@@ -254,6 +283,7 @@ public final class GlassStyle {
                 else if ("dim".equals(k)) dim = Math.max(0, Math.min(90, Integer.parseInt(v)));
                 else if ("focus".equals(k)) { for (String f : FOCUS_STYLES) if (f.equals(v)) focus = v; }
                 else if ("sync".equals(k)) sync = !"off".equals(v);
+                else if ("glass".equals(k)) glass = cardGlass(v);
                 else if ("text".equals(k)) clear = "clear".equals(v);
                 else if ("glow".equals(k)) glow = "on".equals(v) ? "on" : "light".equals(v) ? "light" : "off";
                 else for (int i = 0; i < SURFACES.length; i++) if (SURFACES[i].equals(k)) {   // a surface's own: "quick=70:look" (the apps bar is "tray": "bar" is «شفافية الشريط» above)
@@ -266,7 +296,7 @@ public final class GlassStyle {
         }
         for (int i = 0; i < pct.length; i++) if (pct[i] < 0) pct[i] = bar;   // a surface never set on its own keeps «شفافية الشريط»
         tweakAccent = accent; tweakBar = bar; tweakDim = dim; tweakFocus = focus;
-        surfPct = pct; surfFill = fills; tweakSync = sync; tweakClear = clear; tweakGlow = glow;
+        surfPct = pct; surfFill = fills; tweakSync = sync; tweakClear = clear; tweakGlow = glow; tweakGlass = glass;
     }
 
     /** the tray's and the cards' fill strength, 30..100 percent (100: as the look has it) */

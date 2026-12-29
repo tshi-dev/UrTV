@@ -662,6 +662,8 @@ node tests/sources_rule.test.mjs   # 4.4 the owner's rule: a source on a card is
 node tests/cards_batch3.test.mjs   # 4.4 card review batch 3 (12 adhkar, 13 tasks, 14 now playing, 16 year, 17 today, 18 shows): new look by default, the old one with «الشكل السابق»
 node tests/tafsir_short.test.mjs   # 4.4 the tafsir card short: the Muyassar whole, «التفسير الميسر، صفحة N» under it, the pages stored per verse
 node tests/football_look.test.mjs   # R-952 the matches pages' look and keys: no line, ring or pill on any screen in any look, a solid readable focus, nothing cut, no dead end; the goals' file
+node tests/glass_align.test.mjs   # R-1424 the matches' cards measured in px in the three levels of glass, Arabic and English, 1080p and 720p: edges, gaps, crests, names, columns, and the glass on its card
+node tests/glass_words.test.mjs   # R-1422 every word of every kind of card on the person's own glass at its brightest, by day and at night, Arabic and English: 4.5 to 1
 node tests/sport_page.test.mjs   # R-1090 to R-1095 «الملعب»: the football home as the picture: the team's game, live, the table, the quiet states; 4.3's home as it was
 node tests/dots.test.mjs   # R-1130 to R-1134 one card that turns through several things: the dots of the cards, the strips, the tafsir and the adhkar; an older app sees none
 node tests/control_match.test.mjs   # R-1072 the control centre's match block: the next game, the live score, a game on another day, none
@@ -804,3 +806,4 @@ python3 tests/sit_size_test.py   # 4.4 «مكان جلوسك»: one size setting
 node tests/our_letters.test.mjs   # R-1368: the TV's page in its rare states, what the browser really draws
 node tests/sit_size.test.mjs   # 4.4 «مكان جلوسك» on the page: every design at each place, both languages, 1080 and 720
 python3 tests/calm_icon_test.py   # 4.4 «ألوان الأيقونات»: each app's own mark in one calm colour, off until chosen, a person's own picture never touched
+python3 tests/liquid_glass_test.py   # R-1420..R-1423 «زجاج البطاقات»: the three levels of the cards' glass, read over any photo, made once, one setting for every look

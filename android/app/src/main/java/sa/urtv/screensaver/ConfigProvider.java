@@ -282,12 +282,13 @@ public class ConfigProvider extends ContentProvider {
                 out.putString("idle_s", String.valueOf(Prefs.idleMs(c) / 1000));   // the real delay: 45 s is not a whole minute ("idle" says 0)
                 out.putString("lang", p.lang());   // «اللغة»: an older screensaver says nothing, and the phone takes that as ar
                 out.putString("fav_bar", p.favBar());   // «تطبيقات في الشريط»
+                out.putString("card_glass", p.cardGlass());   // R-1420 «زجاج البطاقات»: "" until one is chosen
                 return out;
             }
             case "phone_set": {
                 if (extras != null && "1".equals(extras.getString("lite_asked"))) { p.setLiteAsked(); out.putBoolean("ok", true); return out; }   // 4.4: «مو الحين» on the home's offer of «الوضع الخفيف»
                 android.content.Intent i = new android.content.Intent();
-                for (String k : new String[] {"city", "home_panel", "idle", "lang", "favbar"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
+                for (String k : new String[] {"city", "home_panel", "idle", "lang", "favbar", "cardglass"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
                 // the home's own pages: «الأسواق», «ترتيب الشاشة», the countdown's date (the phone's API never sends these)
                 for (String k : new String[] {"stocks", "markets", "lite", "cards_place", "countdown", "cdname", "cdmore"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
                 if (extras != null && extras.getString("stocks_page") != null) i.putExtra("stocks_page", extras.getString("stocks_page"));   // R-1106: from the stocks page's own choices

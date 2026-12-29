@@ -23,7 +23,8 @@ import android.widget.TextView;
  */
 final class CouchHome {
     /** what MainActivity does for it */
-    interface Host { void photos(boolean wanted); void digitsMoved(); int cards(); void rowChanged(); }
+    interface Host { void photos(boolean wanted); void digitsMoved(); int cards(); void rowChanged();
+        /** R-1421: what the page's crests stand on */ void ground(View host, CardGlass glass, float[][] cards); }
 
     final CouchStage stage;
     /** where the cards are (CouchPlan.PLACES) and how far the clock stands from the middle for it: this home was built for them (MainActivity builds it again for others) */
@@ -63,6 +64,7 @@ final class CouchHome {
         }, aside);
         backdrop.addView(stage, over, new FrameLayout.LayoutParams(-1, -1));
         cards = new Cards(a);
+        glass.made = cards::tell;
         hero.addView(cards, 0, new FrameLayout.LayoutParams(-1, -1));
         date = line(regular, 0xFFFFFFFF);
         date.setGravity(Gravity.CENTER);
@@ -155,7 +157,7 @@ final class CouchHome {
             hero.addView(match, p);
         }
         match.setText(game);
-        match.setTextColor(CouchPlan.ink(light));
+        match.setTextColor(CouchPlan.ink(GlassStyle.cardsLight(light)));
         match.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(CouchPlan.LINE) * big(a.getResources().getConfiguration().fontScale));
         fit(match, sw - 2 * px(CouchPlan.SIDE));
         match.setVisibility(View.VISIBLE);
@@ -205,7 +207,7 @@ final class CouchHome {
     void light(boolean on) {
         light = on;
         glass.light(on);
-        if (match != null) match.setTextColor(CouchPlan.ink(on));
+        if (match != null) match.setTextColor(CouchPlan.ink(GlassStyle.cardsLight(on)));
         if (notice != null) paintNotice();
     }
 
@@ -287,8 +289,13 @@ final class CouchHome {
             pane = glass.pane(this, CouchPlan.CARD, px(CouchPlan.CARD_RADIUS));
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
-        void at(int[][] now) { if (!java.util.Arrays.deepEquals(at, now)) { at = now; invalidate(); } }
-        @Override protected void onDraw(Canvas c) { for (int[] b : at) pane.draw(c, rect(b), px(b[3] == CouchPlan.BIG_H ? CouchPlan.BIG_RADIUS : CouchPlan.CARD_RADIUS)); }
+        void at(int[][] now) { if (!java.util.Arrays.deepEquals(at, now)) { at = now; if (pane.liquid != null) pane.liquid.only(at.length); tell(); invalidate(); } }
+        void tell() {
+            float[][] k = new float[at.length][];
+            for (int i = 0; i < k.length; i++) { RectF r = rect(at[i]); k[i] = new float[] {r.left, r.top, r.right, r.bottom}; }
+            host.ground(this, pane.liquid, k);
+        }
+        @Override protected void onDraw(Canvas c) { for (int i = 0; i < at.length; i++) { int[] b = at[i]; pane.draw(c, i, rect(b), px(b[3] == CouchPlan.BIG_H ? CouchPlan.BIG_RADIUS : CouchPlan.CARD_RADIUS)); } }
     }
 
     // ---------------------------------------------------------------- the notice as a card
@@ -376,6 +383,7 @@ final class CouchHome {
 
     /** a button of the notice: white under the focus (the look's one focus), a quiet box at rest */
     private void word(TextView t) {
+        boolean light = GlassStyle.cardsLight(this.light);   // R-1420: white words on the person's own glass
         int ink = CouchPlan.ink(light);
         if (!t.isFocusable()) { t.setBackground(null); t.setTextColor(ink); return; }
         int on = light ? 0xFF16141C : 0xFFFFFFFF, onInk = light ? 0xFFFFFFFF : 0xFF16141C, focused = android.R.attr.state_focused;

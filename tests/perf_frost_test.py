@@ -36,12 +36,14 @@ STUBS = {
  "sa/urtv/home/Ram": "package sa.urtv.home; class Ram { static boolean low(android.content.Context c) { return false; } }",
  "sa/urtv/home/LayoutProbe": "package sa.urtv.home; class LayoutProbe { static final String TAG = \"\"; static void frost(CardFrost f) { f.cardsInWindow(); } }",
  "sa/urtv/home/GlassSource": "package sa.urtv.home; class GlassSource { static android.graphics.Bitmap known; static String lookName(android.content.Context c) { return \"glass\"; } static boolean light(android.content.Context c) { return false; } static android.graphics.Bitmap backdropKnown() { return known; } static android.graphics.Bitmap backdrop(android.content.Context c) { return known; } }",
- "sa/urtv/home/GlassStyle": "package sa.urtv.home; class GlassStyle { static final int CARDS = 1; static int fill = 0x10FFFFFF, line = 0x20FFFFFF; static class Material { int fill, line; } static Material material(String l, boolean light, int part) { Material m = new Material(); m.fill = fill; m.line = line; return m; } }",
+ "sa/urtv/home/CardGlass": "package sa.urtv.home; class CardGlass { static String word = \"a\"; static int told; static CardGlass home(android.view.View v, Runnable made) { return new CardGlass(); } String key() { return word; } void only(int n) {} void trim() {} void draw(android.graphics.Canvas c, int i, android.graphics.RectF r, float radius, int level) {} static void tell(android.webkit.WebView w, android.view.View v, CardGlass g, float[][] k) { told++; } }",
+ "sa/urtv/home/GlassStyle": "package sa.urtv.home; class GlassStyle { static int level = -1; static int cardGlass() { return level; } static final int CARDS = 1; static int fill = 0x10FFFFFF, line = 0x20FFFFFF; static class Material { int fill, line; } static Material material(String l, boolean light, int part) { Material m = new Material(); m.fill = fill; m.line = line; return m; } }",
 }
 WANT = {"first": ("the first look draws it", 1), "idle-five-minutes": ("five idle minutes: nothing drawn (it was 15 times)", 0), "look-changed": ("another look: drawn at once", 1),
         "line-changed": ("another line alone: drawn too", 1), "photo-changed": ("another photo behind it", 1), "cards-changed": ("a card of another size", 1),
         "moved": ("it slid with its parent, with no layout: the photo's piece is right again", 1), "after-a-trim": ("the backdrop taken back after a trim", 1), "idle-again": ("idle again: nothing", 0),
         "data-came": ("a card's data came late: its glass is drawn round it at the page's own word, no waiting for the next look (20 s)", 1), "other-lines": ("the page's other console lines ask nothing", 0),
+        "level-chosen": ("R-1420 a level of «زجاج البطاقات»: drawn at the next look", 1), "level-idle": ("five idle minutes in it: nothing drawn", 0), "level-photo": ("another photo behind that glass", 1), "level-gone": ("each look's own again", 1),
         "said-the-same": ("said again with nothing moved: nothing drawn", 0)}
 if not shutil.which("javac"):
     print("SKIP the count: no javac here"); sys.exit(0)

@@ -697,6 +697,26 @@ final class Prefs {
     /** 4.4 «ألوان الأيقونات»: every app on the home in one calm form, white on a dark tile (the home's CalmIcon); off by default */
     static final String[] ICON_LOOKS = {"own", "calm"};
     static final String[] ICON_LOOK_NAMES = {"كل تطبيق بألوانه", "لون واحد هادي لكلها"};
+    // R-1420 «زجاج البطاقات»: the cards of every look of the home in one of three levels of glass (LiquidGlass); "" until the person chooses: the matches clear, every other look as it always was.
+    // Not a part of a look (PRESET_FIELDS): another look, or an update, never changes it; the look kept before a change keeps it with it (PREV_KEYS)
+    static final String[] CARD_GLASS = {"dark", "clear", "liquid"};   // GlassStyle.CARD_GLASS
+    static final String[] CARD_GLASS_NAMES = {"داكن", "شفاف", "سائل"};
+    static final String[] CARD_GLASS_LINES = {"زجاج داكن هادي، والصورة وراه خفيفة", "الصورة تبان ورا البطاقات بنعومة", "أصفى زجاج، وحوافه تلمع وتثني الصورة"};
+    /** on a weak TV the glass is one plain colour (Ram.low, CardGlass): said as it is */
+    static final String[] CARD_GLASS_WEAK = {"لون داكن سادة، خفيف على تلفزيونك", "لون سادة أفتح شوي، خفيف على تلفزيونك", "أفتح لون سادة، خفيف على تلفزيونك"};
+    String cardGlass() { String v = sp.getString("cardGlass", ""); return GlassStyle.cardGlass(v) < 0 ? "" : v; }
+    /** {@code v} "" for each look's own again */
+    void setCardGlass(String v) {
+        if (!v.isEmpty() && GlassStyle.cardGlass(v) < 0 || v.equals(cardGlass())) return;
+        synchronized (LOOK_LOCK) {
+            rememberLook();
+            if (v.isEmpty()) sp.edit().remove("cardGlass").apply(); else sp.edit().putString("cardGlass", v).apply();
+            GlassStyle.setTweaks(tweaks());
+        }
+        lookChanged();
+    }
+    String cardGlassLabel() { int i = GlassStyle.cardGlass(cardGlass()); return i < 0 ? "حسب الشكل" : CARD_GLASS_NAMES[i]; }
+
     boolean iconsCalm() { return "calm".equals(sp.getString("iconLook", "own")); }
     void setIconLook(String v) { if (java.util.Arrays.asList(ICON_LOOKS).contains(v)) sp.edit().putString("iconLook", v).apply(); }
 
@@ -1585,13 +1605,15 @@ final class Prefs {
         int b = barPercent(), d = wallDim();
         boolean sync = lookSync();
         boolean clear = clearText();
-        if (a.isEmpty() && b == 100 && d == 0 && "solid".equals(f) && sync && !clear && "off".equals(glowMode())) return "";
+        String glass = cardGlass();
+        if (a.isEmpty() && b == 100 && d == 0 && "solid".equals(f) && sync && !clear && "off".equals(glowMode()) && glass.isEmpty()) return "";
         StringBuilder s = new StringBuilder("accent=" + a + ";bar=" + b + ";dim=" + d + ";focus=" + f);
         if (!sync) {
             s.append(";sync=off");
             for (int i = 0; i < GlassStyle.SURFACES.length; i++) s.append(';').append(GlassStyle.SURFACES[i]).append('=').append(surfacePercent(i)).append(':').append(surfaceFill(i));
         }
         if (clear) s.append(";text=clear");
+        if (!glass.isEmpty()) s.append(";glass=").append(glass);
         if (!"off".equals(glowMode())) s.append(";glow=").append(glowMode());
         return s.toString();
     }
@@ -2100,7 +2122,7 @@ final class Prefs {
     /** the home's own action: the saved look changed, read it now (not at the next minute); sent only to sa.urtv.home, under LOOK_PERMISSION */
     static final String LOOK_CHANGED = "sa.urtv.home.LOOK_CHANGED";
     static final String LOOK_PERMISSION = "sa.urtv.home.LOOK";
-    private static final String[] PREV_KEYS = {"preset", "presetCombo", "presetBefore", "presetApplied"};
+    private static final String[] PREV_KEYS = {"preset", "presetCombo", "presetBefore", "presetApplied", "cardGlass"};
 
     /** the look as it is now, whole: its fields and which look and mix it was (a line each; the stored strings with their new lines escaped) */
     private String lookWhole() {
@@ -2121,6 +2143,7 @@ final class Prefs {
         }
         presetPut(fields.toString());
         e.putBoolean("couchOn", whole.contains("\n#preset=couch\n")).remove("couchBefore").apply();
+        GlassStyle.setTweaks(tweaks());   // the cards' glass came back with it
     }
     private static String unesc(String v) {
         StringBuilder b = new StringBuilder();

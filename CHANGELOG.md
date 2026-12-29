@@ -373,6 +373,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **رجّع تلفزيونك:** إذا رجع التلفزيون لواجهة المصنع بعد ما ينطفي ويشتغل، تطبيقنا يقولها لك مرة وحدة وبزر واحد يرجّعه، وإعداداتك مثل ما هي. (Back to Your TV: if the TV goes back to its factory home after it was off, our app says so once, with one button that brings it back, and your settings stay as they were.)
 <!-- waits for the server (HomesScreen.READY): - **الأسرع مع بيت ثاني:** العبوا بريموت لكل بيت، برابط لصديق أو ابحثوا نص دقيقة عن بيت يلعب الحين. (Fastest with another home by invitation or a 30-second search, one remote each.) -->
 - **شكلك السابق، وشكل إسلامي:** جرّبت شكل وما عجبك؟ في صفحة أشكال جاهزة تلقى شكلك السابق واللي قبله بصورة شاشتك، وبضغطة يرجع مثل ما كان. وشكل الصلوات كبر وصار إسلامي: كل الصلوات، وآية اليوم، وختمة البيت. (Your last look and the one before it wait on the looks page with their own picture: one press and it is back. And the prayers look has grown into Islamic: every prayer, the verse of the day and the home khatma.)
+- **زجاج البطاقات:** اختر زجاج بطاقاتك: داكن أو شفاف أو سائل بحواف تلمع. اختيارك يبقى مع كل شكل، والكلام واضح فوق أي صورة. (Card glass: dark, clear, or liquid with bright edges. Your choice stays with every look, and the words stay clear over any photo.)
 
 ## 4.3.8
 

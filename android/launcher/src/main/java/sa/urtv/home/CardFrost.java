@@ -14,7 +14,7 @@ import android.widget.FrameLayout;
  * cards page (HomeCard's, «كنبة»'s side column) this view draws, at each card's place the page reports (cardRects()), the piece of the home's photo
  * behind it from the backdrop blurred once (GlassSource, as the «زجاجي» bar: never a live blur, nothing for a weak TV to redo), the cards' material
  * over it (GlassStyle.material CARDS: its fill is the transparency and tint the person set, «شفافية الشريط» and «البطاقات» under «توحيد المظهر»), and
- * a 1 px edge. A weak TV («الوضع الخفيف») and a TV with no backdrop yet draw the material alone. The page draws only the words (html.frost).
+ * a 1 px edge. R-1420: with a level of «زجاج البطاقات» chosen the cards are that glass instead (CardGlass), with no edge. A weak TV («الوضع الخفيف») and a TV with no backdrop yet draw the material alone. The page draws only the words (html.frost).
  */
 final class CardFrost extends View {
     private final View page;
@@ -26,6 +26,8 @@ final class CardFrost extends View {
     private float[][] cards = new float[0][];
     private Bitmap backdrop;
     private boolean flat;
+    private CardGlass glass;   // only while the person has chosen a level
+    private String glassOf = "";
     private float radius;
 
     /** made behind {@code page} in its parent, at its place; follows it when it moves or changes size */
@@ -98,6 +100,8 @@ final class CardFrost extends View {
         Bitmap b = GlassSource.backdropKnown();
         if (b == null && !reading) { reading = true; new Thread(() -> GlassSource.backdrop(c.getApplicationContext()), "card-frost").start(); }   // read once off the UI thread
         if (b != backdrop || flat != Ram.low(c)) backdrop(b, Ram.low(c));
+        String of = glassNow();
+        if (!of.equals(glassOf)) { glassOf = of; invalidate(); }   // another level, photo or scene
         getLocationInWindow(at);
         if (at[0] != drawnAt[0] || at[1] != drawnAt[1]) invalidate();   // moved with no layout (a slide of its parent): the photo behind it is another piece
         ask(w);
@@ -113,7 +117,20 @@ final class CardFrost extends View {
     void resume() { if (watched != null) { removeCallbacks(poll); polls = 0; waits = 0; post(poll); } }
 
     /** onTrimMemory: let go of the backdrop and its shader (GlassSource's copy stays the one bitmap; the next poll takes it back if it is still there) */
-    void trim() { backdrop = null; shader = null; shaderFor = null; photo.setShader(null); invalidate(); }
+    void trim() { if (glass != null) glass.trim(); backdrop = null; shader = null; shaderFor = null; photo.setShader(null); invalidate(); }
+
+    /** the level and what stands behind the cards, as one word; "": the look's own glass */
+    private String glassNow() {
+        if (GlassStyle.cardGlass() < 0) { if (glass != null) { glass = null; CardGlass.tell(watched, this, null, cards); } return ""; }
+        if (glass == null) glass = CardGlass.home(this, this::tell);
+        return GlassStyle.cardGlass() + "/" + glass.key();
+    }
+
+    /** R-1421: the page is told what its crests stand on */
+    void tell() { if (glass != null) CardGlass.tell(watched, this, glass, cards); }
+
+    /** the scene behind is another one, or the level: not at the next look but now */
+    void photo() { glassOf = glassNow(); invalidate(); }
 
     /** which page this is, for the layout check: side, row, cards */
     String id = "cards";
@@ -148,6 +165,7 @@ final class CardFrost extends View {
         float[][] next = parse(report, density);
         if (java.util.Arrays.deepEquals(next, cards)) return false;
         cards = next;
+        if (glass != null) glass.only(cards.length);
         invalidate();
         return true;
     }
@@ -192,6 +210,12 @@ final class CardFrost extends View {
         getLocationInWindow(at);
         drawnAt[0] = at[0];
         drawnAt[1] = at[1];
+        int level = GlassStyle.cardGlass();
+        if (level >= 0) {
+            glassOf = glassNow();
+            for (int i = 0; i < cards.length; i++) { box.set(cards[i][0], cards[i][1], cards[i][2], cards[i][3]); glass.draw(c, i, box, radius, level); }
+            return;
+        }
         int sw = getRootView().getWidth(), sh = getRootView().getHeight();
         boolean picture = backdrop != null && !flat && sw > 0 && sh > 0;
         if (picture) {

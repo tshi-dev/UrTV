@@ -171,6 +171,7 @@ public class MainActivity extends Activity {
     private ConfigSnapshot lastCfg;
     private PopupWindow inputsPopup;
     private HomeCard homeCard;
+    private SportGlass.Scene behindCards;   // R-1420: the scene the cards' glass is made from; held here, CardGlass only looks at it
     private SideCards sideCards;   // 4.4 beta 4: «كنبة»'s small cards down the left (off by default: #sidecards=, the owner's pick)
     private NowCard nowCard;   // «يُتلى الآن»: at the right end of the pills row while a surah or a station is on
     private long nowPausedSince;   // 4.4 beta 4: when the card was first seen paused (NowCardRule), 0 while it plays
@@ -412,10 +413,11 @@ public class MainActivity extends Activity {
         @Override public void onReceive(Context c, Intent i) {
             if (LOOK_PANEL.equals(i.getAction())) { aside(i.getBooleanExtra("open", false)); if (!i.getBooleanExtra("open", false)) previewEnd(); return; }
             if (!i.getBooleanExtra("on", false)) { previewEnd(); return; }
-            String[] p = {i.getStringExtra("layout"), i.getStringExtra("bg"), i.getStringExtra("clock"), i.getStringExtra("apps"), i.getStringExtra("light"), i.getStringExtra("cards")};
+            String[] p = {i.getStringExtra("layout"), i.getStringExtra("bg"), i.getStringExtra("clock"), i.getStringExtra("apps"), i.getStringExtra("light"), i.getStringExtra("cards"), i.getStringExtra("glass")};
             if (java.util.Arrays.equals(p, lookPreview)) return;
             lookPreview = p;
             homeCard.preview(p[0], p[5]);
+            GlassStyle.previewGlass(p[6]);   // R-1420
             ConfigSnapshot saved = ConfigSnapshot.known();
             if (saved != null) showPreview(saved);
         }
@@ -427,7 +429,7 @@ public class MainActivity extends Activity {
         final ConfigSnapshot before = lastCfg;
         Runnable apply = () -> { updateClock(saved); homeCard.refresh(); applyClean(); if (pkg != null) { focusPkgAfter = pkg; applyPendingFocus(); } };
         if (!shown || homeLook == null) { apply.run(); return; }
-        homeLook.change(apply, () -> { lookPreview = null; homeCard.preview(null, null); if (before != null) updateClock(before); }, () -> appsSettled() && (homeCard == null || homeCard.settled()));
+        homeLook.change(apply, () -> { lookPreview = null; homeCard.preview(null, null); GlassStyle.previewGlass(null); if (before != null) updateClock(before); }, () -> appsSettled() && (homeCard == null || homeCard.settled()));
     }
 
     /** no preview any more (Back, the panel closed, or OK and its LOOK_CHANGED): the saved look, read fresh */
@@ -435,6 +437,7 @@ public class MainActivity extends Activity {
         if (lookPreview == null) return;
         lookPreview = null;
         homeCard.preview(null, null);
+        GlassStyle.previewGlass(null);
         lookChangedNow();
     }
 
@@ -1262,8 +1265,9 @@ public class MainActivity extends Activity {
             @Override public Bitmap picture() { return scenesOn && sceneHome != null ? sceneHome.picture() : null; }
             @Override public int[] frame() { return sceneHome.frame(); }
         };
+        behindCards = behind;
+        CardGlass.behind(behind);   // R-1420
         homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم»: «الملعب»
-            @Override public SportGlass.Scene scene() { return behind; }
             @Override public int top() {   // under the top line, 176 of 1080 as in the picture; lower where the buttons' row ends lower
                 View head = pillRow == null ? null : (View) pillRow.getParent();
                 return head == null || head.getHeight() == 0 ? bar(176) : Math.max(bar(176), head.getTop() + pillRow.getBottom() + bar(24));
@@ -6529,6 +6533,7 @@ public class MainActivity extends Activity {
         if (stage() != null) { if (ownLight() != light) { ownLight(light); handler.post(this::relight); } light = false; }   // LAYOUT.md §10: only its glass turns light; the photo, the clock and the words over it stay
         if (light == lightNow && key.equals(paletteLook)) return;
         applyGlowMode();
+        if (stage() != null) ownLight(cardsLight);   // R-1420: the cards' own glass may be another one: they and their words are drawn again
         boolean lightTurned = light != lightNow;
         if (asideGround != null) GlassSource.behindBox(this, getWindow().getDecorView());   // R-981: a look kept in the panel may turn the light of what stands round the smaller home too
         lightNow = light;
@@ -6562,7 +6567,7 @@ public class MainActivity extends Activity {
         if (wallDimView != null) wallDimView.setAlpha(GlassStyle.dimPercent() / 100f);
         shadeWords(350);
         for (View c : dockCards) { GradientDrawable r = ringByCard.get(c); if (r != null) r.setStroke(trayRingW(), trayRing()); }
-        if (homeCard != null) { homeCard.look(lookNow); homeCard.light(light); if (stage() != null) homeCard.light(cardsLight); if (resumed) homeCard.refresh(); }   // the cards' page takes the new material now (its address changed), not at the next return   // the football home's widgets: the same light or dark glass
+        if (homeCard != null) { homeCard.look(lookNow); homeCard.light(light); if (stage() != null) homeCard.light(cardsLight); homeCard.photo(); if (resumed) homeCard.refresh(); }   // the cards' page takes the new material now (its address changed), not at the next return   // the football home's widgets: the same light or dark glass
         updateNetIcon();   // its colour is the look's secondary ink
         paintAdhanBar();
     }
@@ -6825,6 +6830,7 @@ public class MainActivity extends Activity {
                 @Override public void digitsMoved() { if (couch != null && pillBar != null) pillBar.digits(couch.stage.digits()); }
                 @Override public void rowChanged() { handler.post(() -> { if (couch == null || isDestroyed()) return; if (homeCard != null) homeCard.fit(); if (dockRow != null) relayDock(); fitTray(); wireFocus(); }); }
                 @Override public int cards() { return homeCard == null || cleanShown ? 0 : homeCard.shownCards(); }
+                @Override public void ground(View host, CardGlass glass, float[][] cards) { if (homeCard != null) homeCard.ground(host, glass, cards); }
             });
             if (couch != null) { couch.noticeIn(nudge); couchAway(scroll.getScrollY()); }
             stage().night(nightOn);   // R-638: before its first photo, or that one has the day's glass and words
@@ -6849,6 +6855,7 @@ public class MainActivity extends Activity {
         Bitmap last = stage().picture();
         boolean photo = wallFront.getDrawable() != null;
         if (couch != null) couch.shutdown(); else tvLeave();
+        if (homeCard != null) homeCard.ground(null, null, new float[0][]);
         couch = null;
         tv = null;
         scenesOn = false;
@@ -6862,6 +6869,7 @@ public class MainActivity extends Activity {
     private void tvEnter() {
         tv = new TvosHome(this, hero, sceneBackdrop, sceneBackdrop.indexOfChild(wallFront) + 1, font("regular"), font("medium"), new TvosHome.Host() {
             @Override public void photos(boolean wanted) { couchPhotos(wanted); }
+            @Override public void ground(View host, CardGlass glass, float[][] cards) { if (homeCard != null) homeCard.ground(host, glass, cards); }
             @Override public void clockMoved(int side) { if (tv != null && pillBar != null) { pillBar.at(TvosPlan.BAR, side, TvosPlan.TOP); keepNudgeClear(); } }
         });
         homeCard.around(tv);

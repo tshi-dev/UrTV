@@ -337,6 +337,8 @@ public class SaverReceiver extends BroadcastReceiver {
         String sit = i.getStringExtra("sit"), iconLook = i.getStringExtra("iconlook");   // «مكان جلوسك», «ألوان الأيقونات»
         if (sit != null && !Arrays.asList(Prefs.SITS).contains(sit)) return "error: sit is one of near usual far farther";
         if (iconLook != null && !Arrays.asList(Prefs.ICON_LOOKS).contains(iconLook)) return "error: iconlook is one of own calm";
+        String cardGlass = i.getStringExtra("cardglass");   // R-1420 «زجاج البطاقات»
+        if (cardGlass != null && !"look".equals(cardGlass) && GlassStyle.cardGlass(cardGlass) < 0) return "error: cardglass is one of dark clear liquid look";
         String place = i.getStringExtra("photoplace");   // 4.5 «مكان الصورة»
         if (place != null && !"on".equals(place) && !"off".equals(place)) return "error: photoplace is one of on off";
         String kahf = i.getStringExtra("kahf");   // 4.5 «تذكير سورة الكهف»
@@ -596,6 +598,7 @@ public class SaverReceiver extends BroadcastReceiver {
         if (clearText != null) p.setClearText("on".equals(clearText));
         if (sit != null) p.setSit(sit);
         if (iconLook != null) p.setIconLook(iconLook);
+        if (cardGlass != null) p.setCardGlass("look".equals(cardGlass) ? "" : cardGlass);
         if (place != null) p.setPhotoPlace("on".equals(place));
         if (kahf != null) p.setFridayKahf("on".equals(kahf));
         if (glowMode != null) p.setGlowMode(glowMode);
@@ -861,7 +864,7 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\nwatchnext: " + (p.watchNext() ? "on" : "off")
             + "\nhomerows: " + (p.homeRows() ? "on" : "off")
             + "\nappearance: " + p.appearance()
-            + "\nlook: " + p.look()
+            + "\nlook: " + p.look() + "\ncardglass: " + (p.cardGlass().isEmpty() ? "look" : p.cardGlass())
             + "\naccent: " + (p.accent().isEmpty() ? "default" : p.accent()) + "\nbaropacity: " + p.barPercent() + "\nwalldim: " + p.wallDim() + "\nfocusstyle: " + p.focusStyle()
             + "\nlooksync: " + (p.lookSync() ? "on" : "off") + "\nsurface quick: " + p.surfacePercent(0) + " " + p.surfaceFill(0) + "\nsurface cards: " + p.surfacePercent(1) + " " + p.surfaceFill(1) + "\nsurface tray: " + p.surfacePercent(2) + " " + p.surfaceFill(2)
             + "\npreset: " + p.presetShow()

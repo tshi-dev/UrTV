@@ -1001,6 +1001,9 @@ public class SettingsActivity extends Activity {
             pickOne("مكان جلوسك", Prefs.SIT_NAMES, java.util.Arrays.asList(Prefs.SITS).indexOf(prefs.sit()), i -> { prefs.setSit(Prefs.SITS[i]); root.post(() -> sitSeen()); }); } });
         row("ألوان الأيقونات", prefs.iconsCalm() ? "لون واحد، هادي لكل التطبيقات" : "بألوانها، كل تطبيق مثل ما هو", R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("ألوان الأيقونات", Prefs.ICON_LOOK_NAMES, prefs.iconsCalm() ? 1 : 0, i -> prefs.setIconLook(Prefs.ICON_LOOKS[i])); } });
+        // R-1420: the cards' glass, in every look
+        row("زجاج البطاقات", prefs.cardGlassLabel(), R.drawable.ic_eye, new Runnable() { public void run() {
+            pickOne("زجاج البطاقات", Prefs.CARD_GLASS_NAMES, GlassStyle.cardGlass(prefs.cardGlass()), i -> prefs.setCardGlass(Prefs.CARD_GLASS[i])); } });
         // 4.4 beta 2 (the owner): «محاذاة التطبيقات», the apps row in the middle (the default), right or left, in every look; the clock never moves
         row("محاذاة التطبيقات", Prefs.appsAlignLabel(prefs.appsAlign()) + (tvosFixed().isEmpty() ? couchFixed() : ""), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("محاذاة التطبيقات", Prefs.APPS_ALIGN_NAMES, java.util.Arrays.asList(Prefs.APPS_ALIGNS).indexOf(prefs.appsAlign()), i -> { prefs.setAppsAlign(Prefs.APPS_ALIGNS[i]); prefs.lookChanged(); }); } });

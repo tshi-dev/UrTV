@@ -36,7 +36,7 @@ final class LookKeep {
     private static String[][] more() {
         List<String[]> m = new ArrayList<>(Arrays.asList(new String[][] {{"look", "s", GlassStyle.LOOKS[0]}, {"accent", "s", ""}, {"barPercent", "i", "100"}, {"focusStyle", "s", "solid"}, {"glowMode", "s", "off"},
             {"lookSync", "b", "true"}, {"appsAlign", "s", "center"}, {"glassSize", "s", "100"}, {"glassRows", "s", "1"}, {"cardStyle", "s", "current"}, {"cardCorner", "s", "style"}, {"cardSize", "s", "m"},
-            {"cardsPlace", "s", Prefs.CARDS_PLACES[0]}, {"sideCards", "s", Prefs.SIDE_CARDS_DEFAULT}, {"iconLook", "s", "own"}, {"scenePacks", "s", ""}, {"homeMine", "s", ""}, {"homeSame", "b", "true"}, {"homePacksOn", "s", ""}, {"homeOursOn", "b", "true"}}));
+            {"cardsPlace", "s", Prefs.CARDS_PLACES[0]}, {"cardGlass", "s", ""}, {"sideCards", "s", Prefs.SIDE_CARDS_DEFAULT}, {"iconLook", "s", "own"}, {"scenePacks", "s", ""}, {"homeMine", "s", ""}, {"homeSame", "b", "true"}, {"homePacksOn", "s", ""}, {"homeOursOn", "b", "true"}}));
         for (int i = 0; i < GlassStyle.SURFACES.length; i++) { m.add(new String[] {"surfacePercent" + i, "i", ""}); m.add(new String[] {"surfaceFill" + i, "s", ""}); }
         return m.toArray(new String[0][]);
     }

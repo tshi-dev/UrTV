@@ -69,7 +69,7 @@ for f in glob.glob(str(SAVER / "*.java")):
             sent |= set(re.findall(r"(?:^|&)([a-z_0-9]+)=" if f.endswith("/Prefs.java") else r"&([a-z_0-9]+)=", text))
 sent -= {"accent", "layout", "name", "language", "apps", "cards", "settings"}   # a kept look's own text and the filter of a list, never in an address
 # what a page is told by the screen that opens it, after the rule, about its box and its colours; and what only a computer's browser, another make's TV or a test types
-OPENER = {"big", "col", "couch", "frost", "hacc", "hero", "hink", "hline", "hpanel", "hsub", "row", "side", "still", "gallery", "event", "live", "matchpage", "pagedark"}
+OPENER = {"big", "col", "couch", "frost", "hacc", "hero", "hink", "hline", "hpanel", "hsub", "lg", "row", "side", "still", "gallery", "event", "live", "matchpage", "pagedark"}
 BROWSER = {"fit", "football", "slots", "tafsir", "team1", "team2", "tvos", "u"}
 check("what the screens and the browsers add is not sent by the settings", not (sent & (OPENER | BROWSER)) and not ((OPENER | BROWSER) & set(keys)), (sent & (OPENER | BROWSER), (OPENER | BROWSER) & set(keys)))
 decided("the words the page reads", reads - OPENER - BROWSER, keys, least=70)

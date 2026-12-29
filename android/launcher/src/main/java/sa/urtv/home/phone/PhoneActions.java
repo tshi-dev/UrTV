@@ -210,6 +210,7 @@ final class PhoneActions implements Actions {
             }
             m.put("panels", panels);
             m.put("lang", sa.urtv.home.Tr.norm(b.getString("lang")));
+            if (b.getString("card_glass") != null) m.put("card_glass", b.getString("card_glass"));   // R-1420: an older screensaver says nothing: the page has no such row
             m.put("fav_bar", b.getString("fav_bar") == null ? "5" : b.getString("fav_bar"));   // an older screensaver says nothing: 5, as always   // «اللغة»: an older screensaver says nothing: ar
         }
         m.putAll(PhoneBridge.state(app));
@@ -247,6 +248,7 @@ final class PhoneActions implements Actions {
         if (v.containsKey("saver_idle")) extras.putString("idle", String.valueOf((Long) v.get("saver_idle")));
         if (v.containsKey("lang")) extras.putString("lang", (String) v.get("lang"));   // «اللغة»: the screensaver holds it (SaverReceiver.set checks it again)
         if (v.containsKey("fav_bar")) extras.putString("favbar", (String) v.get("fav_bar"));   // «تطبيقات في الشريط»: the screensaver holds it (SaverReceiver.set checks it again)
+        if (v.containsKey("card_glass")) extras.putString("cardglass", (String) v.get("card_glass"));   // R-1420 «زجاج البطاقات»
         if (v.containsKey("sleep_minutes") && !PhoneApps.setSleep(app, ((Long) v.get("sleep_minutes")).intValue())) return Result.fail("refused");
         if (!extras.isEmpty()) {
             Bundle r = saver("phone_set", null, extras);
