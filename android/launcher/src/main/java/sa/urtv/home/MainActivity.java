@@ -4382,7 +4382,7 @@ public class MainActivity extends Activity {
     /** «رجّع تلفزيونك» */
     private void homeBack() {
         if (lostWorks) return;
-        final Runnable setup = () -> { lostSaid(false); launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class)); };
+        final Runnable setup = () -> guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("إعداد تلفزيوني"), () -> { lostSaid(false); launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class)); });
         if (lost == sa.urtv.home.setup.SetupHook.HALF_WAY || lostChose) { lostChose = false; setup.run(); return; }
         lostWorks = true;
         updateHomeNudge(false);
@@ -4400,7 +4400,7 @@ public class MainActivity extends Activity {
                 else if (way == sa.urtv.home.setup.SetupHook.CHOOSE && getPackageManager().resolveActivity(homes, 0) != null) {
                     lostChose = true;   // still another home when they are back: the button opens the setup
                     Say.make(this, S.t("اختر تلفزيونك من القائمة"), android.widget.Toast.LENGTH_LONG).show();
-                    launch(homes);
+                    launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, homes, "إعدادات التلفزيون");   // the TV's settings, behind their own lock
                 } else setup.run();
                 if (resumed) updateHomeNudge(false);
             });

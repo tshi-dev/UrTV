@@ -23,7 +23,7 @@ check("R-1441: a TV from 4.3.8 (no home-wanted file) where Android opens ours ge
       "if (ours && f.get(SetupEngine.HOME_WANTED) == null && HomeState.mayTake(app)) oursChosen(app);" in note)
 later, opens, left = part(start, "public static void fineLater(Context c) {"), part(start, "static void opens(Context c) {"), part(hook, "public static void homeLeft(Context c) {")
 check("R-1443: our home left while it works, in the TV's first ten minutes: the alarm that lets our process see that the TV is still on, whatever was opened",
-      "if (now() >= HomeState.CUTS_MS) return;" in later and "HomeState.CUTS_MS + 1_000" in later and "if (wake != null && wake.boot) fineLater(c);" in opens
+      "if (now() < HomeState.CUTS_MS) startedAgain(c, HomeState.CUTS_MS + 1_000);" in later and "if (wake != null && wake.boot) startedAgain(c, HomeState.CUTS_MS + 1_000);" in opens
       and left.find("if (p != null && !p.isInteractive()) return;") < left.find("StartApp.fineLater(app);") != -1)
 check("R-1443: ... the dead remote's safety is as strong as before: the alarm writes nothing itself, only a key or ten minutes do, and never after a page nobody came to",
       re.search(r"class Later [^{]*\{\s*@Override public void onReceive\(Context c, Intent i\) \{ \}", start) and "boolean good = key || !alone(app); if (good) " in state and state.count("OK_FILE, b") == 1)
@@ -58,7 +58,7 @@ check("R-1442: ... also for what only looks like a loss: short starts with no ke
 
 en = dict(l.split("\t", 1) for l in read(ROOT / "i18n/en/home.tsv").splitlines() if "\t" in l)
 words = re.findall(r'S\.t\("([^"]+)"\)', part(main, "private void homeBack() {")) + ["التلفزيون رجع لواجهة المصنع. إعداداتك محفوظة.", "ما اكتملت خطوة الشاشة الرئيسية. إعداداتك محفوظة.", "رجّع تلفزيونك"]
-check("the words are in English too, and in the bar", len(words) == 6 and all(w in en for w in words) and all(w in main for w in words), [w for w in words if w not in en])
+check("the words are in English too, and in the bar", len(words) == 7 and all(w in en for w in words) and all(w in main for w in words), [w for w in words if w not in en])
 
 if not shutil.which("javac"):
     print("SKIP the rule: no javac here")
