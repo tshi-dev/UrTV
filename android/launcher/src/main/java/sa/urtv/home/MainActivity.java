@@ -7665,18 +7665,21 @@ public class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- 4.4 «صور ليلية» (NightPics): dark photos and soft words from Isha to Fajr
 
+    private long nightFajr, nightIsha;   // the times nightOn was worked out by (0: none), for the screensaver's own sum (SaverPass.name)
     private boolean nightOn;   // it is night now and the setting is on; false for everyone who never turned it on
     private int nightGen = -1;   // the night came or went and its photo is still to be asked for: wallGen as it was then
 
     /** is it night by this settings fragment? {@code place}, {@code ticket}: as for the prayer times (ConfigSnapshot.placeFragment); off: nothing is worked out */
     private boolean nightNow(String fragment, String place, long ticket) {
         String said = NightPics.said(fragment);
+        nightFajr = nightIsha = 0;
         if (said == null) return false;
         long now = System.currentTimeMillis(), fajr = 0, isha = 0;
         if (NightPics.TIMES.equals(said)) try {
             sa.urtv.home.tilawah.DayParts d = sa.urtv.home.tilawah.DayParts.now(this, place, ticket);
             fajr = d.fajr;
             isha = d.isha;
+            nightFajr = fajr; nightIsha = isha;
         } catch (RuntimeException ignored) { }   // its times are not known: by the clock
         String[] zone = ClockZone.parse(fragment);
         Calendar c = ClockZone.at(now, zone == null ? java.util.TimeZone.getDefault().getID() : zone[1]);
@@ -8441,7 +8444,7 @@ public class MainActivity extends Activity {
 
     /** asked on a thread at every return and for every new photo: nothing is asked at the press */
     private void askPass() {
-        saverPass.ask(this, animationsOn && Motion.move(this) > 0 && guests == null && !cleanShown && !scenesOn && homeRoot != null ? SaverPass.name(wallShownKey, nightOn) : null, homeRoot == null ? 0 : homeRoot.getWidth(), homeRoot == null ? 0 : homeRoot.getHeight());
+        saverPass.ask(this, animationsOn && Motion.move(this) > 0 && guests == null && !cleanShown && !scenesOn && homeRoot != null ? SaverPass.name(wallShownKey, nightOn, nightFajr, nightIsha) : null, homeRoot == null ? 0 : homeRoot.getWidth(), homeRoot == null ? 0 : homeRoot.getHeight());
     }
 
     /** the home as it stands, when the screensaver can go on from it; null: any doubt */
@@ -8453,7 +8456,7 @@ public class MainActivity extends Activity {
         if (homeRoot.getWidth() != dm.widthPixels || homeRoot.getHeight() != dm.heightPixels || !(wallFront.getDrawable() instanceof BitmapDrawable) || clockNow == null) return null;
         SaverPass.Now n = new SaverPass.Now();
         n.photo = ((BitmapDrawable) wallFront.getDrawable()).getBitmap();
-        n.key = SaverPass.name(wallShownKey, nightOn);
+        n.key = SaverPass.name(wallShownKey, nightOn, nightFajr, nightIsha);
         if (n.key == null || n.photo == null || n.photo.isRecycled() || !saverPass.ready(n.key, dm.widthPixels, dm.heightPixels)) return null;
         int h = clockNow.get(Calendar.HOUR_OF_DAY), at = String.valueOf(clock.getText()).indexOf(':');
         if (at < 1) return null;   // hands

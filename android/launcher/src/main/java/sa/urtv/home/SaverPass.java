@@ -49,8 +49,13 @@ final class SaverPass {
     private Moment on;
     private Runnable undo;
 
-    /** what the screensaver is told: whether it is night here (it shows only dark photos then, as the home does), and the photo; the same in HomePass */
-    static String name(String key, boolean night) { return key == null ? null : (night ? "n:" : "d:") + key; }
+    /** what the screensaver is told: whether it is night here (it shows only dark photos then, as the home does) and by which Fajr and Isha, and the photo; read in HomePass */
+    static String name(String key, boolean night, long fajr, long isha) { return key == null ? null : (night ? "n:" : "d:") + Math.max(0, fajr) + ":" + Math.max(0, isha) + ":" + key; }
+
+    /** a thread made and started; false: this TV has no memory for one */
+    private static boolean run(String name, Runnable what) {
+        try { new Thread(what, name).start(); return true; } catch (OutOfMemoryError e) { return false; }
+    }
 
     /** off the UI thread: whether the screensaver would open on this photo, and where its clock stands */
     void ask(Context c, String key, int w, int h) {
@@ -58,7 +63,7 @@ final class SaverPass {
         final int mine = ++asks;
         if (key == null) { said = null; return; }
         said = null;   // the answer before it is not of this question
-        Thread t = new Thread(() -> {
+        run("saver-pass", () -> {   // no thread: no answer, so the start of before
             Said s = null;
             try (Cursor q = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().query(at(key, w, h).build(), null, null, null, null)) {
                 if (q != null && q.moveToFirst() && q.getColumnIndex("veil") >= 0) {   // an older screensaver answers everything with its settings: no such column
@@ -71,8 +76,7 @@ final class SaverPass {
                 }
             } catch (RuntimeException e) { s = null; }
             if (mine == asks) said = s;
-        }, "saver-pass");
-        try { t.start(); } catch (OutOfMemoryError e) { }   // no thread: no answer, so the start of before
+        });
     }
 
     private static Uri.Builder at(String key, int w, int h) { return Uri.parse("content://sa.urtv.screensaver.config/opening").buildUpon().appendQueryParameter("photo", key).appendQueryParameter("w", "" + w).appendQueryParameter("h", "" + h); }
@@ -80,11 +84,10 @@ final class SaverPass {
     /** the press, on a thread beside the start: the screensaver begins with the photo before its window is made. Nobody waits for it; without it the window begins with it itself */
     private static void hurry(Context c, String key, int w, int h) {
         final Context app = c.getApplicationContext();
-        Thread t = new Thread(() -> {
+        run("saver-pass-hurry", () -> {
             try (Cursor q = app.getContentResolver().query(at(key, w, h).appendQueryParameter("go", "1").build(), null, null, null, null)) { }
             catch (RuntimeException e) { }
-        }, "saver-pass-hurry");
-        try { t.start(); } catch (OutOfMemoryError e) { }
+        });
     }
 
     /** it can go from here: the screensaver knows this very photo, on this size of screen, and said so not long ago */
@@ -112,7 +115,7 @@ final class SaverPass {
             if (n.small != null && n.small.getVisibility() == View.INVISIBLE) n.small.setVisibility(wasSmall);
         };
         n.root.postDelayed(late, LEFT_MS);   // the screensaver did not come: the home as it was
-        Thread t = new Thread(() -> {
+        boolean goes = run("saver-pass-letters", () -> {
             final Moment m;
             try { m = new Moment(a, n, s, from, w, h); }
             catch (RuntimeException | OutOfMemoryError e) { return; }   // no letters or no memory: the screensaver comes as always
@@ -124,8 +127,8 @@ final class SaverPass {
                 n.page.animate().translationY(h * 0.045f).setDuration(Math.round(MS * PAGE_OUT)).setInterpolator(new PathInterpolator(0.4f, 0f, 1f, 1f)).start();
                 m.start();
             });
-        }, "saver-pass-letters");
-        try { t.start(); } catch (OutOfMemoryError e) { end(); return false; }
+        });
+        if (!goes) { end(); return false; }
         hurry(a, n.key, w, h);
         return true;
     }

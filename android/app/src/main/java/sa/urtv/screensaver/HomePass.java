@@ -9,14 +9,35 @@ final class HomePass {
     /** the page's own address for our photos, whatever the build (PhotoCache answers it from the disk) */
     static final String REPO = "https://raw.githubusercontent.com/tshi-dev/UrTV/master/";
 
-    /** name: «n:» while it is night at the home by «صور ليلية» (the page has the same rule), else «d:», then the home's key of the photo */
+    /**
+     * name: «n» while it is night at the home by «صور ليلية» (the page has the same rule), else «d»; today's Fajr and Isha as the home has them (epoch millis, 0: none);
+     * then the home's key of the photo: «d:0:0:photo:h1.jpg»
+     */
+    private static java.util.regex.Matcher parts(String name) { return name == null || name.length() > 160 ? null : match("([nd]):([0-9]{1,13}):([0-9]{1,13}):(.+)", name); }
+
+    /**
+     * the saver's own sum of the night, at the moment it shows, against what the home said: false when the two differ, or it cannot be known here. said: the page's nightpics;
+     * minute: the city's minute of the day
+     */
+    static boolean now(String name, String url, long now, int minute) {
+        java.util.regex.Matcher m = parts(name);
+        if (m == null || url == null) return false;
+        String said = NightPics.said(url.substring(url.indexOf('#') + 1));
+        long fajr = Long.parseLong(m.group(2)), isha = Long.parseLong(m.group(3));
+        if (NightPics.TIMES.equals(said) && (isha <= fajr || !today(fajr, now, minute) || !today(isha, now, minute))) return false;   // no times, or another day's: the page goes by the clock then
+        return NightPics.night(said, now, fajr, isha, minute) == m.group(1).equals("n");
+    }
+
+    private static boolean today(long at, long now, int minute) { long m = minute + (at - now) / 60_000; return at > 0 && m >= 0 && m < 24 * 60; }
+
     static String address(String name, String url) {
-        if (name == null || url == null || name.length() > 120 || !name.startsWith("n:") && !name.startsWith("d:")) return "";
-        String key = name.substring(2);
+        java.util.regex.Matcher all = parts(name);
+        if (all == null || url == null) return "";
+        String key = all.group(4);
         if ("frame".equals(OpenClock.value(url, "design"))) return "";   // its photo is a picture on a wall
         String mode = OpenClock.value(url, "ownmode");
         int own = number(OpenClock.value(url, "own"));
-        boolean night = name.startsWith("n:"), only = own > 0 && "only".equals(mode), ours = !"0".equals(OpenClock.value(url, "ours"));
+        boolean night = all.group(1).equals("n"), only = own > 0 && "only".equals(mode), ours = !"0".equals(OpenClock.value(url, "ours"));
         if (night && !OpenClock.value(url, "nightpics").matches("[12]")) return "";   // the two do not agree
         int[] dark = night && !"album".equals(mode) ? NightPics.numbers(OpenClock.value(url, "owndark"), own) : new int[0];
         if (night) only = NightPics.alone(dark.length, own, only);
@@ -45,13 +66,13 @@ final class HomePass {
 
     /** the address before the settings are read, to begin with its photo at once; address() has the last word */
     static String likely(String name) {
-        String[] p = name == null ? new String[0] : name.split(":", 4);
-        return address(name, "#own=999&nightpics=1" + (p.length == 4 && p[1].equals("pack") ? "&packs=" + p[2] + ":999" : "") + (p.length == 4 && p[1].equals("own") ? "&owndark=" + p[2] : ""));
+        String[] p = name == null ? new String[0] : name.split(":", 6);
+        return address(name, "#own=999&nightpics=1" + (p.length == 6 && p[3].equals("pack") ? "&packs=" + p[4] + ":999" : "") + (p.length == 6 && p[3].equals("own") ? "&owndark=" + p[4] : ""));
     }
 
     /** the revision of the person's photos this name was given under; null: not one of theirs. After a photo is deleted the others move up: the same number is another photo */
     static String revision(String name) {
-        java.util.regex.Matcher m = name == null ? null : match("[nd]:own:[0-9]{1,3}:([0-9-]{1,20})", name);
+        java.util.regex.Matcher all = parts(name), m = all == null ? null : match("own:[0-9]{1,3}:([0-9-]{1,20})", all.group(4));
         return m == null ? null : m.group(1);
     }
 

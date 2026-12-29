@@ -15,9 +15,11 @@ public class HomeSaverActivity extends MainActivity {
     /** no longer than this without a picture: then the page's own ground, as every start has it */
     static final long HOLD_MS = 1_000;
     private boolean closed, content;
+    private int photoNo;
+    private final Runnable close = this::close;
 
     @Override protected void onCreate(Bundle b) {
-        SaverOpening.early(this, homePhoto(), getResources().getDisplayMetrics().widthPixels);
+        photoNo = SaverOpening.early(this, homePhoto(), getResources().getDisplayMetrics().widthPixels);
         super.onCreate(b);
         final View all = getWindow().getDecorView();
         final long t0 = SystemClock.uptimeMillis();
@@ -28,7 +30,7 @@ public class HomeSaverActivity extends MainActivity {
                 return true;
             }
         });
-        all.postDelayed(this::close, 2_000);   // whatever became of the first frame: the home does not stay under this for long
+        all.postDelayed(close, 2_000);   // whatever became of the first frame: the home does not stay under this for long
     }
 
     @Override public void setContentView(View v) { content = true; super.setContentView(v); }
@@ -40,6 +42,12 @@ public class HomeSaverActivity extends MainActivity {
     }
 
     @Override void drawn() { close(); }
+
+    @Override protected void onDestroy() {
+        SaverOpening.drop(photoNo);   // left before its first frame: the photo goes with it
+        getWindow().getDecorView().removeCallbacks(close);   // and nothing holds this window for its two seconds
+        super.onDestroy();
+    }
 
     /** drawn: the home under it may rest now (from Android 12 the window began see-through: Android puts a black one of its own there otherwise) */
     private void close() {

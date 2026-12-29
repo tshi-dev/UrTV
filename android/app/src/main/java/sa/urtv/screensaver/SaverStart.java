@@ -45,7 +45,11 @@ final class SaverStart {
             final boolean ready = seen.sharp != null && seen.clock != null;   // R-1450: the opening is whole; the last picture would be read for nothing
             final Bitmap last = ready ? null : SaverSnapshot.load(c, url, dm.widthPixels, dm.heightPixels);
             final String why = ready ? "from the home, its photo and the clock" : SaverSnapshot.why(c, url, dm.widthPixels, dm.heightPixels);
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> { if (host.alive()) show(host, afterContent, t0, seen, last, why); });
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (!host.alive()) return;
+                if (!SaverOpening.still(c, seen)) { begin(host, url, "", afterContent); return; }   // R-1450: the night came, or that photo was deleted, in this very moment: the opening of R-757
+                show(host, afterContent, t0, seen, last, why);
+            });
         }, "saver-picture").start();
     }
 

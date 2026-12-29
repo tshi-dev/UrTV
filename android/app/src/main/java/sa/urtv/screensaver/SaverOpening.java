@@ -45,6 +45,7 @@ final class SaverOpening extends View {
         Typeface face;
         java.util.TimeZone zone = ZoneFix.tvZone();
         boolean h24, latin;
+        String home = "";   // R-1450: the home's name of that photo
         String am = "\u0635", pm = "\u0645", url = "";
         final java.util.Map<String, Stamp> stamps = new java.util.HashMap<>();   // R-1124: the big digits, made here on the thread for the minute that comes on
     }
@@ -79,7 +80,7 @@ final class SaverOpening extends View {
     boolean hasClock() { return clock != null; }
 
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); turn(); }
-    @Override protected void onDetachedFromWindow() { removeCallbacks(minute); super.onDetachedFromWindow(); }
+    @Override protected void onDetachedFromWindow() { removeCallbacks(minute); seen.sharp = null; seen.shade = null; super.onDetachedFromWindow(); }
 
     private void turn() {
         removeCallbacks(minute);
@@ -241,6 +242,7 @@ final class SaverOpening extends View {
     void leave(String said) {
         if (leaving) return;
         leaving = true;
+        android.util.Log.i("UrTVSaver", "opening: the page is ready");   // the start is measured to here (R-1450)
         shown = "";
         final OpenClock page = OpenClock.parse(said);
         if (clock != null && !clock.dial && page != null && !page.dial) {
@@ -281,7 +283,7 @@ final class SaverOpening extends View {
             if (s.clock == null) s.clock = OpenClock.usual(url, w, h);
             final String home = homePhoto.isEmpty() || s.clock == null || s.clock.dial ? "" : HomePass.address(homePhoto, url);
             final float[] shade = HomePass.shade(n[2]);
-            java.util.concurrent.FutureTask<Bitmap> photo = homePhoto.isEmpty() ? null : begun(home);   // R-1450: beside the rest, not after it
+            java.util.concurrent.FutureTask<Bitmap> photo = homePhoto.isEmpty() ? null : begun(homePhoto);   // R-1450: beside the rest, not after it
             if (home.isEmpty() || shade == null) photo = null;
             else if (photo == null) photo = read(c, home, homePhoto, w);
             File f = new File(dir(c), PHOTO);
@@ -305,7 +307,8 @@ final class SaverOpening extends View {
             }
             if (photo != null) {
                 Bitmap sharp = photo.get(PHOTO_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
-                if (sharp == null) return load(c, url, w, h, "");   // the photo cannot be read: the opening of R-757
+                s.home = homePhoto;
+                if (sharp == null || !still(c, s)) return load(c, url, w, h, "");   // the photo cannot be read: the opening of R-757
                 s.shade = OpenShade.of(shade[0], shade[1] > 0);
                 s.sharp = sharp;   // both or none: the drawing needs the two
                 shown = home;
@@ -316,6 +319,14 @@ final class SaverOpening extends View {
             if (s.face == null) s.clock = null;   // no letters: the picture alone
         }
         return s;
+    }
+
+    /** R-1450: what the home handed over still holds at this moment: it is as much night here as there, and their photos are the ones its number was given under. Reads no file */
+    static boolean still(Context c, Seen s) {
+        if (s.home.isEmpty()) return true;
+        String rev = HomePass.revision(s.home);
+        Calendar now = new GregorianCalendar(s.zone);
+        return HomePass.now(s.home, s.url, now.getTimeInMillis(), now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)) && (rev == null || rev.equals(String.valueOf(new Prefs(c).ownRev())));
     }
 
     /**
@@ -369,35 +380,52 @@ final class SaverOpening extends View {
     private static final long PHOTO_MS = 500;
     /** its own lock: this class's is held while a picture is made and written (keep), and early() is called on the main thread */
     private static final Object BEGUN = new Object();
-    private static String begunOf, begunName;
+    private static String begunName;
+    private static int begunNo;
     private static java.util.concurrent.FutureTask<Bitmap> begun;
+    private static final long EARLY_MS = 5_000;
 
     /**
      * R-1450: the photo of the home is begun with at the press (the home's word through ConfigProvider), or at the latest while the window is still being made
-     * (HomeSaverActivity), so the first frame does not wait for it. Begun once; let go after EARLY_MS if no window came for it.
+     * (HomeSaverActivity), so the first frame does not wait for it. One at a time; its number, for drop(). Let go after EARLY_MS if no window came for it.
      */
-    static void early(Context c, String name, int w) {
+    static int early(Context c, String name, int w) {
         String of = HomePass.likely(name);
-        final java.util.concurrent.FutureTask<Bitmap> f;
+        final int no;
         synchronized (BEGUN) {
-            if (begun != null && name.equals(begunName)) return;
-            f = of.isEmpty() ? null : read(c.getApplicationContext(), of, name, w);
-            begunOf = of;
+            if (begun != null && name.equals(begunName)) return begunNo;
+            if (begun != null) begun.cancel(false);
+            begun = of.isEmpty() ? null : read(c.getApplicationContext(), of, name, w);
             begunName = name;
-            begun = f;
+            no = ++begunNo;
+            if (begun == null) return no;
         }
-        if (f != null) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { synchronized (BEGUN) { if (begun == f) begun = null; } }, EARLY_MS);
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> drop(no), EARLY_MS);   // the number alone: the photo itself would stay as long as this waits
+        return no;
     }
-    private static final long EARLY_MS = 5_000;
 
-    /** the one that was begun, once, when it is this one; nothing of it is kept here */
-    private static java.util.concurrent.FutureTask<Bitmap> begun(String home) {
+    /** the start it was begun for is over, or never came: its photo goes at once */
+    static void drop(int no) {
         synchronized (BEGUN) {
-            java.util.concurrent.FutureTask<Bitmap> f = home.equals(begunOf) ? begun : null;
-            begunOf = null;
+            if (no != begunNo || begun == null) return;
+            begun.cancel(false);
+            begun = null;
+        }
+    }
+
+    /** the one that was begun, once, when it is this very name (their photos' revision is in it); nothing of it is kept here */
+    private static java.util.concurrent.FutureTask<Bitmap> begun(String name) {
+        synchronized (BEGUN) {
+            java.util.concurrent.FutureTask<Bitmap> f = name.equals(begunName) ? begun : null;
+            if (f == null && begun != null) begun.cancel(false);
             begun = null;
             return f;
         }
+    }
+
+    /** a thread made and started; false: this TV has no memory for one */
+    private static boolean run(String name, Runnable what) {
+        try { new Thread(what, name).start(); return true; } catch (OutOfMemoryError e) { return false; }
     }
 
     /** null: no thread could be made (a TV out of memory) */
@@ -407,8 +435,7 @@ final class SaverOpening extends View {
             Bitmap b = sharp(c, home, w);
             return b == null || rev != null && !Own.still(c, rev) ? null : b;   // asked after it was read: a delete in between moved another photo to this number
         });
-        try { new Thread(f, "saver-photo").start(); } catch (OutOfMemoryError e) { return null; }
-        return f;
+        return run("saver-photo", f) ? f : null;
     }
 
     /** R-1450: for the photo our home was showing, half the screen's size is read (a quarter of the work), never from the network; null: not on this TV */
@@ -430,8 +457,12 @@ final class SaverOpening extends View {
      * this photo of the home with a clock of digits; null otherwise. Reads one small file.
      */
     static String[] forHome(Context c, String key, int w, int h) {
-        String url = new Prefs(c).screenUrl(c, false), rev = HomePass.revision(key);
-        if (rev != null && !rev.equals(String.valueOf(new Prefs(c).ownRev()))) return null;
+        Seen s = new Seen();
+        s.url = new Prefs(c).screenUrl(c, false);
+        s.home = String.valueOf(key);
+        s.zone = ZoneFix.zone(new Prefs(c).cityTz());
+        if (!still(c, s)) return null;
+        String url = s.url;
         String[] n = notes(c);
         String home = HomePass.address(key, url);
         float[] shade = HomePass.shade(n[2]);
