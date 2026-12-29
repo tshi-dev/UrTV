@@ -1005,7 +1005,7 @@ html.fb-light .fscd.f{background:#1B1D21;--fi:#F6F4EE;--fs:rgba(246,244,238,.76)
 .fsq{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--u)*46*var(--c));font-weight:500;line-height:1.35}
 .fsq small{font-size:calc(var(--u)*32*var(--b));font-weight:400;color:var(--fs);margin-top:calc(var(--u)*10)}
 #fs .fsq .cr{width:calc(var(--u)*150);height:calc(var(--u)*150);object-fit:contain;margin-bottom:calc(var(--u)*22)}
-#fs-mt .srcl{position:absolute;bottom:calc(var(--u)*14);left:calc(var(--u)*30);font-size:calc(var(--u)*16)}
+#fs-mt .srcl{position:absolute;bottom:calc(var(--u)*14);left:calc(var(--u)*30);font-size:calc(var(--u)*16);opacity:.86}
 html[dir=ltr] #fs-mt .srcl{left:auto;right:calc(var(--u)*30)}
 .fsb{padding:calc(var(--u)*20) calc(var(--u)*18) 0}
 .fsb h3{display:flex;align-items:baseline;justify-content:space-between;margin:0;padding:0 calc(var(--u)*14);height:calc(var(--u)*var(--hd));font-size:calc(var(--u)*32*var(--b));font-weight:500;line-height:1.3;white-space:nowrap}
@@ -1202,7 +1202,7 @@ function fsFit(root){
     [1, .9, .8, .72, .64, .56, .5].some(k => { x.style.fontSize = at * k + 'px'; const tall = x.scrollHeight - .3 * at * k;   // without the room for the dots (R-1205)
       return x.scrollWidth <= x.clientWidth + 1 && tall <= max && (k < .8 || big || tall < at * k * 1.9); });
   });
-  root.querySelectorAll('.fsr,.fsv').forEach(r => { const n = [...r.querySelectorAll('.nm')], k = Math.min(...n.map(x => parseFloat(x.style.fontSize))); n.forEach(x => { const s = parseFloat(x.style.fontSize); x.style.fontSize = Math.min(s, Math.max(k, .72 * s)) + 'px'; }); });   // R-1424 two clubs, one size: their names stand on one line (beside a very long name the short one stays large enough to read)
+  root.querySelectorAll('.fsr,.fsv').forEach(r => { const n = [...r.querySelectorAll('.nm')], k = Math.min(...n.map(x => parseFloat(x.style.fontSize))); n.forEach(x => { const s = parseFloat(x.style.fontSize); x.style.fontSize = Math.min(s, r.className === 'fsv' ? k : Math.max(k, .72 * s)) + 'px'; }); });   // R-1424 two clubs, one size: their names stand on one line (in a small row, beside a very long name, the short one stays large enough to read)
   const m = root.querySelector('#fs-mt'), two = [...m.querySelectorAll('.fst .nm')];   // the two names one height, so the two crests stand level
   two.forEach(x => { x.style.minHeight = x.style.marginBottom = ''; });
   const high = Math.max(0, ...two.map(x => x.offsetHeight));
