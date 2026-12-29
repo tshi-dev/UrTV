@@ -97,7 +97,9 @@ if [ "$1" = --batch ]; then while IFS= read -r l; do one "$l"; done; else one "$
     check("... it holds Home and nothing of it comes to the screen: said plainly, exit 1, the rescue and the safety switch stay", code == 1 and "Restored." not in out and "did not come to the front" in out and "rescue" in out and not net(log), (code, out, log))
 sw, eng, ra = read(SETUP / "HomeSwitch.java"), read(SETUP / "SetupEngine.java"), read(ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/RescueActivity.java")
 mv = part(sw, "private boolean move(Seen s, String stock, String holder, boolean helpers) throws IOException {")
-check("... on the TV: the give-back takes the rescue's screen away only where Home was read back", "RescueHome.DISARM" not in mv and mv.count("if (given(back)) return aside();") == 2 and "if (given(back)) return true;" not in mv and mv.count("aside()") == 3
+check("... on the TV: the give-back takes the rescue's screen away only where Home was read back AND that home stands on the screen (R-1461), also when somebody chose another meanwhile",
+      "RescueHome.DISARM" not in mv and mv.count("return aside();") == 1 and "if (f == Front.THERE) return aside();" in mv and mv.count("f = has ? stands(back) : Front.OTHER") == 2
+      and "return n == Now.THEIRS && aside(pkg(e.resolveHome()));" in mv and mv.count("aside(") == 2 and "return stands(theirs) != Front.THERE || aside();" in sw
       and "private boolean aside() throws IOException { e.run(RescueHome.DISARM); return true; }" in sw and sw.count("RescueHome.DISARM") == 1)
 check("... the two repairs of an old switch: only when a home of the TV's own answers Home", eng.count("if (RescueHome.stockHomeOn(RescueHome.packages(text(RescueHome.HOMES)))) sh.run(RescueHome.DISARM);") == 2)
 check("... the rescue app: its own screen goes only after the TV's home was seen on the screen, and it says so when it was not", 0 < ra.find("RescuePlan.opened(p.home,") < ra.find("if (opened) {") < ra.find("COMPONENT_ENABLED_STATE_DISABLED") and "RescuePlan.NOT_SEEN" in ra)

@@ -51,6 +51,7 @@ final class SettingsCopy {
         if (!pending && !lost && !SettingsCopyRule.shouldRestore(ownKeys, seen.getBoolean(TRIED, false))) return;
         if (!BUSY.compareAndSet(false, true)) return;   // Prefs is made on the UI thread and on the provider's
         if (!pending) seen.edit().putBoolean(PENDING, true).putBoolean(TRIED, true).apply();   // once per install: a person who resets the settings later is not overruled
+        final Set<String> first = new java.util.HashSet<>(ownKeys);   // R-1464: what is saved while the home is asked is the person's own choice
         Thread t = new Thread(() -> {
             boolean noAnswer = false;
             try {
@@ -69,7 +70,7 @@ final class SettingsCopy {
                 SharedPreferences sp = app.getSharedPreferences("settings", Context.MODE_PRIVATE);
                 SharedPreferences.Editor e = sp.edit();
                 for (Map.Entry<String, Object> v : vals.entrySet()) {
-                    if (keepOwn && SettingsCopyRule.staysOwn(v.getKey(), sp.contains(v.getKey()))) continue;
+                    if ((keepOwn || !first.contains(v.getKey())) && SettingsCopyRule.staysOwn(v.getKey(), sp.contains(v.getKey()))) continue;
                     Object x = v.getValue();
                     if (x instanceof Boolean) e.putBoolean(v.getKey(), (Boolean) x);
                     else if (x instanceof Integer) e.putInt(v.getKey(), (Integer) x);
@@ -78,7 +79,7 @@ final class SettingsCopy {
                     else if (x instanceof String) e.putString(v.getKey(), (String) x);
                     else if (x instanceof Set) { @SuppressWarnings("unchecked") Set<String> s = (Set<String>) x; e.putStringSet(v.getKey(), s); }
                 }
-                if (!e.commit()) return;
+                if (!e.commit()) { noAnswer = true; return; }   // R-1464: a full disk: nothing came back, so the home's good copy stays and the next start asks again
                 LookKeep.forget();
                 CityKeep.again(app, sp);
                 android.util.Log.i("UrTVSaver", "settings restored from the home's copy: " + vals.size() + " values");

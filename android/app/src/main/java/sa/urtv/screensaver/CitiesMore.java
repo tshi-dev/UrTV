@@ -55,24 +55,22 @@ final class CitiesMore {
         return out;
     }
 
-    private static volatile String[] asked;   // the last place asked for and its answer: a page's address is made often
-
-    /** the English name of a saved place of the file (its Arabic name and coordinates as they were saved), null when it is not one: the lines are run through once, no list is kept */
+    /**
+     * the English name of a saved place of the file (its Arabic name and coordinates as they were saved): "" when it is not one of them, null when the file cannot be read now. It runs through
+     * every line: only on a thread of its own (CityEnglish)
+     */
     static String english(String name, String lat, String lon) {
-        if (name == null || lat == null || lon == null || opener == null) return null;
-        String key = name + "|" + lat + "|" + lon;
-        String[] had = asked;
-        if (had != null && had[0].equals(key)) return had[1];
-        String found = null, at = "\t" + lat + "\t" + lon + "\t";
-        try (InputStream in = opener.open(); BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8), 1 << 16)) {
-            for (String line; found == null && (line = r.readLine()) != null; ) {
+        Opener o = opener;
+        if (name == null || lat == null || lon == null || o == null) return null;
+        String at = "\t" + lat + "\t" + lon + "\t";
+        try (InputStream in = o.open(); BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8), 1 << 16)) {
+            for (String line; (line = r.readLine()) != null; ) {
                 if (line.isEmpty() || "#@=".indexOf(line.charAt(0)) >= 0 || !line.contains(at)) continue;
                 String[] f = line.split("\t", -1);
-                if (f.length >= 9 && f[6].equals(name) && !f[7].isEmpty()) found = f[7];
+                if (f.length >= 9 && f[6].equals(name) && !f[7].isEmpty()) return f[7];
             }
-        } catch (Exception e) { return null; }   // not readable now: the saved name, and asked again the next time
-        asked = new String[] {key, found};
-        return found;
+            return "";
+        } catch (Exception e) { return null; }
     }
 
     /** For a test: read again, from the opener now set. */

@@ -158,21 +158,47 @@ final class HomeSwitch {
         for (String c : cmds) {
             if (c == null) continue;
             Now n = now(s, back);
-            if (n != Now.AS_SEEN) return n == Now.THEIRS && aside();
+            if (n != Now.AS_SEEN) return n == Now.THEIRS && aside(pkg(e.resolveHome()));
             e.run(c);
         }
         if (stockPkg.equals(SetupEngine.LAUNCHERX)) e.run("cmd notification allow_listener " + SetupEngine.NOTIFICATION_LISTENER);
         for (int i = 0; ; i++) {
             e.run("input keyevent KEYCODE_HOME");
-            if (given(back)) return aside();   // a quick TV is checked at once, before any wait
-            if (i == 3) return false;
-            e.sleep(3000);
-            if (given(back)) return aside();
+            boolean has = given(back);
+            Front f = has ? stands(back) : Front.OTHER;   // a quick TV is checked at once, before any wait
+            if (f != Front.THERE && i < 3) {
+                e.sleep(3000);
+                has = given(back);
+                f = has ? stands(back) : Front.OTHER;
+            }
+            if (f == Front.THERE) return aside();
+            // R-1461: Home names it and something else is on the screen each time: it does not open (or ends at once). Not a home that works: nothing that keeps this TV safe goes
+            if (i == 3) return has && f == Front.UNSAID;
         }
     }
 
-    /** 4.4 (R7), R-1384: a home that is not ours was seen in front and holds Home: only now the rescue's own screen is not needed */
+    /** 4.4 (R7), R-1384, R-1461: a home that is not ours holds Home, was seen in front and stayed there: only now the rescue's own screen is not needed */
     private boolean aside() throws IOException { e.run(RescueHome.DISARM); return true; }
+
+    /** the same for a home somebody chose meanwhile: Home stays with it either way; the rescue goes only when it stands. True: Home is not ours */
+    private boolean aside(String theirs) throws IOException { return stands(theirs) != Front.THERE || aside(); }
+
+    /** what is on the screen: THERE, and still there a moment later; OTHER; UNSAID: the TV did not say (nothing in front, or a TV whose window cannot be read) */
+    enum Front { THERE, OTHER, UNSAID }
+    static final int STAYS_MS = 4000;
+
+    /** R-1461: a home that crashes shows itself for a moment, or not at all, though Android names it */
+    private Front stands(String pkg) throws IOException {
+        Front f = front(pkg);
+        if (f != Front.THERE) return f;
+        e.sleep(STAYS_MS);
+        return front(pkg);
+    }
+
+    private Front front(String pkg) throws IOException {
+        String top = e.onScreen();
+        return !top.contains("/") ? Front.UNSAID : !pkg.isEmpty() && top.contains(" " + pkg + "/") ? Front.THERE : Front.OTHER;
+    }
 
     /** Home opens it, and the role is not ours any more (R-620: the undo asks for both too; the next start would open ours again) */
     private boolean given(String back) throws IOException { return e.resolveHome().startsWith(back + "/") && !SetupEngine.SELF.equals(e.roleNow()); }

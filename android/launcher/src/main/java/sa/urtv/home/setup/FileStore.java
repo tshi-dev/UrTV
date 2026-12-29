@@ -28,6 +28,7 @@ final class FileStore implements SetupEngine.Store {
     @Override public synchronized String get(String name) {
         File f = file(name);
         if (!f.isFile()) return null;
+        if (f.length() > MAX_BYTES) return unreadable(name);   // R-1465: damaged: our longest file is a few kB, and the whole of it in memory would end the home at every start
         try (FileInputStream in = new FileInputStream(f)) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] b = new byte[4096];
@@ -35,9 +36,14 @@ final class FileStore implements SetupEngine.Store {
             while ((n = in.read(b)) > 0) out.write(b, 0, n);
             return out.toString("UTF-8");
         } catch (IOException e) {
-            return name.equals(HomeTrust.FILE) || name.equals(HomeTrust.DEBT) ? "?" : null;   // it is there and cannot be read: SAFE, or a debt; never «nothing was written yet»
+            return unreadable(name);
         }
     }
+
+    static final long MAX_BYTES = 2L << 20;
+
+    /** it is there and cannot be read: SAFE, or a debt; never «nothing was written yet» */
+    private static String unreadable(String name) { return name.equals(HomeTrust.FILE) || name.equals(HomeTrust.DEBT) ? "?" : null; }
 
     @Override public void put(String name, String text) throws IOException {
         synchronized (FileStore.class) { write(name, text); }   // every thread of this process, whichever FileStore it has: one temporary name

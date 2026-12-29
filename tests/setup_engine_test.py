@@ -102,7 +102,7 @@ check("Q2: Android 11 ends an app when its install permission changes: the setup
       got.get("Q2") == "Q2 29=1,1,0 30=0,0,0 31=1,1,1", got.get("Q2"))
 check("R: Android 12+ without the exact-alarm permission: the screen says the safety switch can be late", got.get("R") == "R late=true", got.get("R"))
 check("S: the safety switch retries with a growing wait, 30 s doubling, ten minutes at most", got.get("S") == "S 30 60 240 600 600", got.get("S"))
-check("T: putStockBack checks Home once before its first wait (a quick TV costs no sleep)", got.get("T") == "T sleeps=0", got.get("T"))
+check("T: putStockBack checks Home once before its first wait: a quick TV waits for nothing but the one look that its home stands (R-1461, 4 seconds)", got.get("T") == "T sleeps: 4000", got.get("T"))
 check("H3: the journal says switching but ours is Home: confirmed done, the alarm cancelled", got.get("H3") == "H3 DONE done disarmed=2", got.get("H3"))
 restored = " رجّعنا الشاشة السابقة وتأكدنا أن تلفزيونك مو الشاشة الرئيسية. افتح تلفزيونك من صف التطبيقات."
 verify = "الشاشة الرئيسية ما فتحت تلفزيونك."

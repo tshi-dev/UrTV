@@ -176,6 +176,8 @@ public class RescueActivity extends Activity {
             for (int i = 0; i < 4 && !opened && !p.home.isEmpty(); i++) {
                 if (i > 0) adb.run("input keyevent KEYCODE_HOME");
                 android.os.SystemClock.sleep(2500);
+                if (!RescuePlan.opened(p.home, after, adb.run(RescuePlan.LOOK).output)) continue;
+                android.os.SystemClock.sleep(4000);   // R-1461: a home that crashes shows itself for a moment: seen again, or it does not count
                 opened = RescuePlan.opened(p.home, after, adb.run(RescuePlan.LOOK).output);
             }
             StringBuilder said = new StringBuilder(p.home.isEmpty() || opened ? "تم.\n" : "");

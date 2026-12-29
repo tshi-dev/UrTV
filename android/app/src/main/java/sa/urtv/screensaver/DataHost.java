@@ -62,7 +62,7 @@ final class DataHost {
         } catch (IOException ignored) { }   // cannot be read: only its age counts
         String a = updated(r.text()), b = updated(held);
         if (a != null && b != null && (!a.equals(b) || a.indexOf('T') > 0)) return a.compareTo(b) < 0;
-        return System.currentTimeMillis() - kept.lastModified() < 24 * 3600_000L;
+        return Math.abs(System.currentTimeMillis() - kept.lastModified()) < 24 * 3600_000L;
     }
 
     private static final java.util.regex.Pattern UPDATED = java.util.regex.Pattern.compile("\"updated\"\\s*:\\s*\"([0-9T:+.Z-]{10,40})\"");
