@@ -1503,13 +1503,15 @@ public abstract class GameActivity extends Activity {
     protected final FrameLayout cell(int fill, boolean focus, float radius) { FrameLayout f = new FrameLayout(this); f.setBackground(focus ? ringed(fill, radius) : new android.graphics.drawable.InsetDrawable(round(fill, radius), px(6))); return f; }
     /** the states of `choice` besides the four of a stamp: marked, waiting for the second OK */
     static final int MARKED = 4;
+    /** saffron as the right one, but with its own number or letter: two tiles that belong together */
+    static final int PAIRED = 5;
     /** an answer: a dark tile with its letter; the focus has the white ring, a marked one is saffron too; the right one saffron with a check, the wrong one pale with a cross */
     protected final FrameLayout choice(String tab, String words, int state, float w, float hgt) { return choice(tab, words, state, w, hgt, 0); }
     /** `keep`: room at the end side for who chose it */
     protected final FrameLayout choice(String tab, String words, int state, float w, float hgt, float keep) { return choice(tab, words, state, w, hgt, keep, 62); }
     /** `most`: the largest the words may be; a tile up to 130 high is one line */
     protected final FrameLayout choice(String tab, String words, int state, float w, float hgt, float keep, float most) {
-        boolean gold = state == STAMP_RIGHT || state == MARKED, ring = state == STAMP_FOCUS || state == MARKED, off = state == STAMP_WRONG, paper = gold || state == STAMP_FOCUS;
+        boolean gold = state == STAMP_RIGHT || state == MARKED || state == PAIRED, ring = state == STAMP_FOCUS || state == MARKED, off = state == STAMP_WRONG, paper = gold || state == STAMP_FOCUS;
         int fill = gold ? GameLook.GOLD : state == STAMP_FOCUS ? GameLook.STONE : GameLook.soft(GameLook.WORD, off ? 0x33 : 0x80), ink = paper ? GameLook.WORD : GameLook.WHITE; boolean slim = w < 560; float tabW = Math.min(slim ? 76 : 96, hgt - 60), in = slim ? 26 : 32;
         FrameLayout f = new FrameLayout(this); f.setLayoutDirection(Dir.layout()); f.setBackground(ring ? ringed(fill, 26) : new android.graphics.drawable.InsetDrawable(round(fill, 26), px(11)));
         FrameLayout t = new FrameLayout(this); t.setBackground(round(paper ? GameLook.WORD : GameLook.soft(GameLook.WHITE, 0x26), 20)); boolean sign = state == STAMP_RIGHT || state == MARKED;

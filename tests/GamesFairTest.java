@@ -41,6 +41,10 @@ public class GamesFairTest {
         for (int q = 0; q < 3; q++) { for (int p = 0; p < 3; p++) g.answer(p, true, 700); g.reveal(); for (int p = 0; p < 3; p++) if (g.placeOf(p) == 1) who.append(p); g.next(); }
         check("R-1603: the same in a game made of blocks (" + who + ")", who.toString().equals("012"));
         g = new GameEngine(d, d.items, 3, 0, new Random(1), null); g.answer(0, true, 900); g.answer(2, true, 400); g.reveal(); check("R-1603: and who pressed earlier is first, whatever the seat", g.placeOf(2) == 1 && g.placeOf(0) == 2);
+        // R-1610: a draw that goes on with more sides than the list of who is level
+        boolean whole = true; int first = -2; List<QuizRoom.Q> more = new ArrayList<>(); for (int i = 0; i < 6; i++) more.add(new QuizRoom.Q("q" + i, new String[] {"a", "b", "c", "d"}, 0));
+        try { first = new QuizTeams(new int[] {4, 4, 4}, new int[3], 5, 0, new boolean[] {false, true}, 1, more, 0, () -> now).side(); } catch (RuntimeException e) { whole = false; }
+        check("R-1610: «الأسرع»: a draw that goes on on the remote with one phone more than when it began does not end the app", whole && first == 1);
         System.exit(failed == 0 ? 0 : 1);
     }
 }

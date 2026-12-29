@@ -75,4 +75,9 @@ cha, game = S["Charades"], S["Game"]
 check("R-1609: «على جبيني» with one remote explains itself, not «بدون كلام», and «وصّف» says to describe: the lines, the rules and the screens",
       'return behind ? "forehead" : described() ? HowToScript.DESCRIBE : id();' in cha and 'behind ? GameHowTo.of(GameRegistry.howto("forehead"))' in cha and "described(), 2, 60, 2" in cha and "s.step == 0 ? Screen.BACK" in cha
       and "new HowToScript(howtoKey(), HowToScript.REMOTE" in game and "mark(" in src("PhonePlay.java") and src("PhonePlay.java").count("ctx.howtoKey()") == 2)
+# R-1611, R-1612
+check("R-1611: the pairs that are shown at the end keep their numbers and letters (a check stood in their place)", engine.count("reveal ? PAIRED : STAMP, w, h") == 2 and "PAIRED = 5" in game and re.search(r"boolean gold = [^,;]*state == PAIRED", game) and re.search(r"boolean sign = [^;]*;", game) and "PAIRED" not in re.search(r"boolean sign = [^;]*;", game).group(0))
+leagues = {a: b for a, b in re.findall(r'\{"([^"]+)", "([^"]+)"\}', src("Prefs.java").split("LEAGUES = {", 1)[1].split("};", 1)[0])}
+check("R-1612: the search of the leagues finds the name that is on the screen, in English too", "LeagueGroups.matches(query, S.tv(l[1]), l[1], l[0])" in S["Leagues"] and len(leagues) > 10)
+
 sys.exit(1 if failed else 0)
