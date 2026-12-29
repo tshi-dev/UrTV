@@ -38,6 +38,7 @@ public final class CouchPlanRun {
             int only = (m >> 6) - 1;
             if (only < 3) System.out.println("stays\t" + there[0] + there[1] + there[2] + "\t" + main[0] + main[1] + main[2] + "\t" + only + "\t" + CouchPlan.stays(there, main, only));
         }
+        for (float strip : new float[] {0, 52}) for (float top : new float[] {101, 112, 126, 137, 150}) for (float beside : new float[] {-5, 60, 400}) { float[] r = CouchPlan.row(72, 50, strip, top, beside); System.out.println("row\t" + strip + "\t" + top + "\t" + beside + "\t" + r[0] + "\t" + r[1]); }
         for (float top : new float[] {112, 118, 137, 150}) System.out.println("lift\t" + top + "\t" + CouchPlan.rowLift(122, top, -5) + "\t" + CouchPlan.rowLift(122, top, 200));
         java.awt.image.BufferedImage bands = javax.imageio.ImageIO.read(new java.io.File(a[1]));   // every scene's top, 240 x 13 each, one under the other
         String[] ids = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[2])), "UTF-8").trim().split("\n");

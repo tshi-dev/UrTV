@@ -111,14 +111,19 @@ final class Pill extends LinearLayout {
     private void paint() {
         boolean f = hasFocus();
         GlassStyle.Look l = look;
+        block(bg, l, f, density);
+        name.setTextColor(f ? l.onFocus : l.text);
+        glyph.setTint(f ? l.onFocus : accent ? l.accent : l.text);
+    }
+
+    /** a button's own block: nothing at rest, focused the look's solid fill with its line in the focus style (the «يُتلى الآن» bubble's too) */
+    static void block(GradientDrawable bg, GlassStyle.Look l, boolean f, float density) {
         bg.setColor(f ? l.focus : 0);
         String style = GlassStyle.focusStyle();
         if (!f) bg.setStroke(0, 0);
-        else if ("frame".equals(style)) bg.setStroke(dp(3), l.accent);
-        else if ("glow".equals(style)) bg.setStroke(dp(4), (l.accent & 0x00FFFFFF) | 0x80000000);
+        else if ("frame".equals(style)) bg.setStroke(Math.round(3 * density), l.accent);
+        else if ("glow".equals(style)) bg.setStroke(Math.round(4 * density), (l.accent & 0x00FFFFFF) | 0x80000000);
         else bg.setStroke(0, 0);
-        name.setTextColor(f ? l.onFocus : l.text);
-        glyph.setTint(f ? l.onFocus : accent ? l.accent : l.text);
     }
 
     /** the width of the name's window now: nothing when closed, the name and the gap to the icon when open */

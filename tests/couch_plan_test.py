@@ -75,6 +75,9 @@ for there, main_, only, at in get("stays"):
     want = only if only >= 0 and th[only] else next((i for i in range(3) if th[i] and mn[i]), next((i for i in range(3) if th[i]), -1))
     if at != want: wrong.append((th, mn, only, at))
 check("the closed row always keeps a button that is there, its own one first", len(get("stays")) == 256 and not wrong, wrong[:3])
+strips = [[float(x) for x in r] for r in get("row")]
+check("R-1515 the row with the adhan's strip over the top edge: never into the strip, never into the digits it stands over, 48 px high at the least; with no strip, or not over them, its own size",
+      len(strips) == 30 and all((s0 == 0 or y >= s0) and (b <= 0 or y + h <= top) and 48 <= h <= 72 and (h == 72 or s0 and b > 0) for s0, top, b, h, y in strips), [r for r in strips if r[0] and r[2] > 0])
 check("the open row over the digits: at least 12 px between, untouched when they are not under it", all(float(r[1]) == 0 and 122 - float(r[2]) + 12 <= float(r[0]) for r in get("lift")) and float(get("lift")[3][2]) == 0, get("lift"))
 ink = {(r[0], r[1]): (int(r[2]), float(r[3]), float(r[4])) for r in get("ink")}
 check(f"the date and the greeting read in every scene, Arabic and English: 4.5 to 1 at least ({min((v[2], k[0]) for k, v in ink.items())})", len(ink) >= 20 and all(v[2] >= 4.5 for v in ink.values()), {k: v for k, v in ink.items() if v[2] < 4.5})

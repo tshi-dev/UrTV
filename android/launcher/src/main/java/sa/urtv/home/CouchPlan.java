@@ -344,6 +344,19 @@ final class CouchPlan {
     static final int ROW_AIR = 12;
     static float rowLift(float foot, float top, float beside) { return beside <= 0 ? 0f : Math.max(0f, foot + ROW_AIR - top) * Math.min(1f, beside / 60f); }
 
+    /**
+     * R-1515: where the row stands and how large it is drawn, {size, top}: {@code strip} the foot of the adhan's strip over the top edge (0: none), {@code top} the digits' own, {@code beside}
+     * how much of the width the row shares with them. With no strip as rowLift says; with it the row never reaches into it: it stands between the strip and the digits, smaller when it must.
+     */
+    static final int ROW_MIN = 48;
+    static float[] row(float size, float up, float strip, float top, float beside) {
+        if (strip <= 0) return new float[] {size, up - rowLift(up + size, top, beside)};
+        float rest = Math.max(up, strip + 2);
+        if (beside <= 0) return new float[] {size, rest};
+        float room = top - strip, tight = Math.max(ROW_MIN, Math.min(size, room - 8)), u = Math.min(1f, beside / 60f);
+        return new float[] {size + (tight - size) * u, rest + (Math.min(rest, strip + (room - tight) / 2) - rest) * u};
+    }
+
     // ---- more cards than places (the page's couchPlaces and couchRow are the same two lines; tests/couch_plan_test.py compares them)
 
     /** how many cards fit in {@code width} px of 1080 */
