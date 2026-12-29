@@ -41,6 +41,8 @@ for (const [name, opt, days] of [['Arabic', { scale: 2 }, 24], ['English', { en:
   check(`${name}, ${days} days: the ayah whole, on one line, in one size, its source inside, the cards of one height, the five names whole`, !bad.length, JSON.stringify(bad.slice(0, 2)));
   console.log('     heights', got[0].heights.join());
   if (process.env.WEBFONTS) check(`${name}: another ayah on the next day`, got.filter((o, i) => i && o.text === got[i - 1].text).length <= 2 && new Set(got.map(o => o.text)).size > days / 2, new Set(got.map(o => o.text)).size + ' of ' + days);
+  for (const at of ['2026-12-29T14:46:00Z', '2026-12-29T06:40:00Z']) { const plain = await open(at, opt), glass = await open(at, { ...opt, hash: CITY + KHATMA + 'lg=1&' });
+    check(`${name}: on the person's own glass (#lg=1) the same words in the same places`, good(glass, h) && JSON.stringify(plain) === JSON.stringify(glass), JSON.stringify(glass)); }
   const isha = await open('2026-12-29T18:30:00Z', opt), fajr = opt.en ? /^Fajr/ : /^الفجر/;
   check(`${name}: after Isha the next one is Fajr`, good(isha, h) && fajr.test(isha.next), isha.next);
   for (const [what, hash] of [['no city yet', KHATMA], ['no khatma yet', CITY]]) { const o = await open('2026-12-29T14:46:00Z', { ...opt, hash }); check(`${name}, ${what}: the same page`, good(o, h), JSON.stringify(o)); }

@@ -43,7 +43,7 @@ async function open(file, kinds, form, night) {
   const p = await ctx.newPage(), errors = [];
   p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(NOW);
-  await p.goto('file://' + path.join(DIST, file) + `#city=${file === 'tv.html' ? 'الرياض' : 'Riyadh'}&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&widget=1&live=1&row=1&u=1&gap=0${form}`
+  await p.goto('file://' + path.join(DIST, file) + `#city=${file === 'tv.html' ? 'الرياض' : 'Riyadh'}&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&widget=1&live=1&u=1${form.includes('islam') ? form : '&row=1&gap=0' + form}`
     + `&hpanel=rgba(0,0,0,0)&hline=rgba(0,0,0,0)&hink=rgba(255,255,255,1)&hsub=${SUB}&hacc=rgba(255,255,255,1)&lg=1`
     + `&home_panel=${kinds}&teams=136013&leagues=Saudi-Arabian Pro League&stocks=2222,AAPL,1120&tasks=${encodeURIComponent('شراء هدية\nموعد الأسنان')}`);
   await p.waitForFunction(() => document.querySelector('html.ready'), null, { timeout: 8000 }).catch(() => {});
@@ -79,6 +79,12 @@ for (const file of ['tv.html', 'tv-en.html']) for (const form of ['', '&couch=1'
   const set = only.slice(i, i + 3), { words, errors } = await open(file, set.join(','), form, night), low = words.flatMap(w => w.filter(x => x[0] < x[1]));
   for (const w of words) { n += w.length; if (w.length) least = Math.min(least, w[0][0]); if (process.env.SAY) console.log('   ', set.join(), JSON.stringify(w[0])); }
   check(`${file}${form} ${night ? 'night' : 'day'}: ${set.join(' ')}: every word reads on the brightest glass`, words.length > 0 && !errors.length && !low.length, errors.join(' | ') + JSON.stringify(low.slice(0, 6)));
+}
+// the look «إسلامي» has a form of its own (one wide band, two cards under it)
+if (!process.env.ONLY) for (const file of ['tv.html', 'tv-en.html']) for (const night of [false, true]) {
+  const { words, errors } = await open(file, 'prayerrow,verse,khatma', '&frost=1&islam=1&khatma=' + encodeURIComponent('12;;;'), night), low = words.flatMap(w => w.filter(x => x[0] < x[1]));
+  for (const w of words) { n += w.length; if (w.length) least = Math.min(least, w[0][0]); }
+  check(`${file} ${night ? 'night' : 'day'}: the look «إسلامي»: every word of its three cards reads on the brightest glass`, words.length === 3 && words.every(w => w.length > 1) && !errors.length && !low.length, words.length + ' ' + errors.join(' | ') + JSON.stringify(low.slice(0, 6)));
 }
 console.log(`measured: ${n} words, the lowest ${least}:1 on ${most.toString(16)}`);
 await browser.close();

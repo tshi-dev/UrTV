@@ -77,5 +77,8 @@ check("a card's small picture is drawn by the same numbers on the home and in th
       "-144.9 + 109.8 *" in fig and "109.8 * f.gone" in face and "110 * s" in face and "A110 110" in fig and "(2 + i * 156 /" in fig and "(2 + i * 156f /" in face
       and all(c in src and c.upper().replace("#", "0xFF") in face for c in ("#ffd08a", "#6fe39a", "#ff9a8f", "#b86a00", "#137a3a", "#b3261e")))
 check("a picture that did not come whole is left out and the words are drawn; the same rule for its room as the page (28 of 34 px)", "if (!(a >= 0 && a <= 1)) return null;" in words and "* .82f <= room" in face and "if(step(34, 28)) return true;" in src)
+draw = cut(page, "protected void onDraw(Canvas g)", "protected void onFocusChanged(")
+check("R-1380 the place a card would go to is a brighter and bigger block, never a line round it", "STROKE" not in page and "setStroke" not in page and "if (here() && !has)" in draw and "GlassStyle.chosen(look)" in draw
+      and "hasFocus() || here() ? GROW : 1f" in draw and page.count("animate().scaleX") == 1 and page.count("pose();") == 3)
 print("all passed" if not failed else f"{failed} failed")
 sys.exit(bool(failed))
