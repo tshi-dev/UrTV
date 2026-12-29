@@ -275,6 +275,8 @@ public final class GameEngineTest {
         GameEngine ct = eng("\"score\":\"closest\",\"points\":3", "{\"t\":\"closest\",\"q\":\"كم؟\",\"a\":100}", 3, 0, 1); ct.answer(0, 90.0, 1); ct.answer(1, 110.0, 2); ct.answer(2, 99.0, 3); ct.reveal();
         GameEngine cf = eng("\"score\":\"closest\",\"points\":3", "{\"t\":\"closest\",\"q\":\"كم؟\",\"a\":100}", 2, 0, 1); cf.answer(0, 109.9, 1); cf.answer(1, 109.6, 2); cf.reveal();
         check("R-1485: closest number: 9.6 away is nearer than 9.9 away", cf.placeOf(1) == 1 && cf.placeOf(0) == 2 && cf.score[1] == 3 && cf.score[0] == 2);
+        GameEngine ch = eng("\"score\":\"closest\",\"points\":3", "{\"t\":\"closest\",\"q\":\"كم؟\",\"a\":1}", 2, 0, 1); ch.answer(0, 0.9, 1); ch.answer(1, 1.1, 2); ch.reveal();
+        check("closest number: 0.9 and 1.1 are as near to 1", ch.placeOf(0) == 1 && ch.placeOf(1) == 1);
         check("closest number: the same distance shares the place", ct.placeOf(0) == ct.placeOf(1) && ct.placeOf(2) == 1 && ct.score[2] == 3 && ct.score[0] == 2 && ct.score[1] == 2);
         check("a number is read from Arabic-Indic and Persian digits, «٫» and «,», a minus; text, empty, two points and 17 digits are not numbers", GameEngine.parseNumber("٣٦٥") == 365 && GameEngine.parseNumber("۱٫۵") == 1.5 && GameEngine.parseNumber("2,5") == 2.5 && GameEngine.parseNumber("-4") == -4 && GameEngine.parseNumber("−4") == -4
             && Double.isNaN(GameEngine.parseNumber("abc")) && Double.isNaN(GameEngine.parseNumber("")) && Double.isNaN(GameEngine.parseNumber("1.2.3")) && Double.isNaN(GameEngine.parseNumber("1".repeat(17))) && Double.isNaN(GameEngine.parseNumber(null)) && Double.isNaN(GameEngine.parseNumber("١٢ كم")));

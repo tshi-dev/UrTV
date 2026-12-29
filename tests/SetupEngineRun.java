@@ -22,7 +22,7 @@ public class SetupEngineRun {
 
     /** A fake Android TV: the commands the engine sends, with the answers the real ones give. */
     static final String GOOGLE_TV = "com.google.android.apps.tv.launcherx";
-    static final class FakeTv implements SetupEngine.Shell {
+    static class FakeTv implements SetupEngine.Shell {
         final Set<String> installed = new LinkedHashSet<>(), off = new LinkedHashSet<>();
         /** R-1444: in the system image and removed for the user (pm uninstall --user 0); {@code keepsGone}: the TV will not bring it back */
         final Set<String> gone = new LinkedHashSet<>();
@@ -52,11 +52,12 @@ public class SetupEngineRun {
         boolean wifiConnected = true, wifiGoesWithWizard, homeNotInFront, wifiSilent;
         int savedNetworks = 1;
         int wizardNets = 1, otherNets = 0;   // 4.3 A3: how many saved networks the wizard owns (when wizardOwnsWifi), and others'
-        boolean rescueArmed, rescueRefuses;  // 4.4 (R7): the rescue app's fallback home (RescueHome), turned on by the rescue itself when adb asks (R-1477); a TV may refuse it
+        boolean rescueArmed, rescueRefuses, rescueOld, rescueStays, homesSilent;  // 4.4 (R7): the rescue app's fallback home (RescueHome), turned on by the rescue itself when adb asks (R-1477); a TV may refuse it. Old: an app from before the receiver; stays: the broadcast to turn it off is not delivered; silent: the TV does not list its homes
         String otherHomes = "";              // 4.3 A3: more lines of query-activities (another maker's home, a FallbackHome)
-        /** R-1461: the TV's own home is named by Android and does not work: "crashes" (never seen), "flashes" (seen for a moment after each press), "unsaid" (the TV says nothing about its screen); "" it works */
+        /** R-1461: the TV's own home is named by Android and does not work: "crashes" (never seen), "flashes" (seen for a moment after each press), "unsaid" (the TV says nothing about its screen), "loops" (in front at every look, and another process each time: R-1495); "" it works */
         String stockHow = "";
         boolean flashed;
+        int pids;
         String top;                 // what `am start` put in front (null: what Home shows)
         long dfTotal = 16777216, dfAvail = 12582912;
         final Set<String> stuck = new LinkedHashSet<>();   // a package the TV will not turn on again (factory_test)
@@ -214,7 +215,7 @@ public class SetupEngineRun {
                 return "Package " + p + " new state: disabled-user\n";
             }
             if (c.startsWith("am broadcast ") && c.contains(" -n sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver ")) {   // the rescue turns its own alias on and off
-                if (installed.contains(RescueHome.PKG) && c.contains(" --include-stopped-packages ") && !(rescueRefuses && c.contains(".HOME_ON"))) rescueArmed = c.contains(" -a sa.urtv.rescue.HOME_ON");
+                if (installed.contains(RescueHome.PKG) && !rescueOld && !(rescueStays && c.contains(".HOME_OFF")) && c.contains(" --include-stopped-packages ") && !(rescueRefuses && c.contains(".HOME_ON"))) rescueArmed = c.contains(" -a sa.urtv.rescue.HOME_ON");
                 return "Broadcasting: Intent\nBroadcast completed: result=0\n";
             }
             if (c.matches("pm (enable|disable|disable-user|default-state) .*[A-Za-z0-9_]/[A-Za-z0-9_.].*")) return "java.lang.SecurityException: Shell cannot change component state for " + RescueHome.ALIAS + " to 1\n";   // R-1477: Android 7.1 and later, every app that is not a test build
@@ -247,6 +248,8 @@ public class SetupEngineRun {
                 return "";
             }
             if (c.startsWith("cmd package resolve-activity")) return home() + "\n";
+            if (c.startsWith("cmd package query-receivers") && c.contains("sa.urtv.rescue.HOME_ON")) return installed.contains(RescueHome.PKG) && !rescueOld ? "1 receivers found:\n  Receiver #0:\n    priority=0\n    sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver\n" : "No receivers found\n";
+            if (homesSilent && c.startsWith("cmd package query-activities")) return "";
             if (c.startsWith("cmd package query-activities")) return "2 activities found:\n  Activity #0:\n    priority=0\n" + (off.contains(stockPkg) || gone.contains(stockPkg) ? "" : "    " + stockPkg + "/.home.HomeActivity\n")   // Android leaves out what is off
                 + (wizardAnswersHome ? "  Activity #1:\n    com.google.android.tungsten.setupwraith/.RecoveryActivity\n" : "") + otherHomes
                 + (rescueArmed ? "    " + RescueHome.ALIAS + "\n" : "");
@@ -281,7 +284,8 @@ public class SetupEngineRun {
                 for (int i = 0; i < otherNets; i++) w.append("  cname=android.uid.system\n");
                 return w.toString();
             }
-            if (c.startsWith("dumpsys activity") && !stockHow.isEmpty() && (top != null ? top : home()).startsWith(stockPkg + "/")) {
+            if (c.startsWith("pidof ")) return stockHow.equals("loops") && c.endsWith(" " + stockPkg) ? ++pids + "\n" : "812\n";
+            if (c.startsWith("dumpsys activity") && !stockHow.isEmpty() && !stockHow.equals("loops") && (top != null ? top : home()).startsWith(stockPkg + "/")) {
                 if (stockHow.equals("unsaid")) return "";
                 boolean seen = stockHow.equals("flashes") && !flashed;
                 flashed = true;

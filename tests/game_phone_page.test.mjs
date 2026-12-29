@@ -5,6 +5,7 @@
 //   NODE_PATH=$(npm root -g) CHROMIUM=/opt/pw-browsers/chromium node tests/game_phone_page.test.mjs
 import { chromium } from 'playwright';
 import { spawn, execFileSync } from 'node:child_process';
+import { drawn } from './people_files.mjs';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -52,12 +53,14 @@ try {
   const a = await phone('Sara', 'reem'), b = await phone('Omar', 'reem', false);
   // two people on the same character: the second one is told, and the taken one is off
   await b.pg.waitForFunction(() => document.querySelector('.oops') && document.querySelector('.oops').textContent, null, { timeout: 5000 });
-  check('join: all 32 characters are offered; one that is taken says so and is off, and another one is chosen already', (await b.pg.$$('.pc')).length === 32 && await b.pg.$eval('.pc[data-v="reem"]', x => x.disabled) && (await b.pg.$eval('.pc[aria-checked="true"]', x => x.dataset.v)) !== 'reem' && (await b.pg.inputValue('#nm')) === 'Omar');
+  check('join: all 52 characters are offered; one that is taken says so and is off, and another one is chosen already', (await b.pg.$$('.pc')).length === 52 && await b.pg.$eval('.pc[data-v="reem"]', x => x.disabled) && (await b.pg.$eval('.pc[aria-checked="true"]', x => x.dataset.v)) !== 'reem' && (await b.pg.inputValue('#nm')) === 'Omar');
   const ids = await b.pg.evaluate(() => { const v = [...document.querySelectorAll('svg [id]')].map(e => e.id); const used = [...document.querySelectorAll('svg *')].flatMap(e => [...e.attributes].map(a => (a.value.match(/^url\(#(.+)\)$/) || [])[1]).filter(Boolean)); return { n: v.length, u: new Set(v).size, lost: used.filter(x => !v.includes(x)).length }; });
   check('join: every pattern and gradient id is there once on the page, and every one that is used exists', ids.n > 0 && ids.n === ids.u && ids.lost === 0, JSON.stringify(ids));
   await b.pg.click('.pc[data-v="qattu"]'); const none = await b.pg.isVisible('#tones'); await b.pg.click('.pc[data-v="fahd"]');
-  const own = await b.pg.$eval('.big1', x => x.innerHTML); await b.pg.click('.tn[data-v="5"]'); const deep = await b.pg.$eval('.big1', x => x.innerHTML);
-  check('skin tone: seven to choose from (the first is the character\'s own) and none for the cat; a tap changes the big picture at once', !none && (await b.pg.$$('.tn')).length === 7 && own !== deep && deep.includes('data-p="fahd.5"') && (await b.pg.$$('.tn[aria-checked="true"]')).length === 1, deep.slice(0, 200));
+  const big = async () => { await b.pg.waitForFunction(() => { const c = document.querySelector('.big1 .man'); return c && c.dataset.on; }, null, { timeout: 8000 }); return b.pg.$eval('.big1 .man', c => {
+    const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data, mean = (x0, y0, x1, y1) => { const v = [0, 0, 0]; let n = 0; for (let y = Math.round(y0 * H); y < y1 * H; y++) for (let x = Math.round(x0 * W); x < x1 * W; x++, n++) for (let k = 0; k < 3; k++) v[k] += d[4 * (y * W + x) + k]; return v.map(z => Math.round(z / n)); }; return { id: c.dataset.p, face: mean(.4, .28, .6, .42), cloth: mean(.45, .9, .55, .99) }; }); };
+  const own = await big(); await b.pg.click('.tn[data-v="5"]'); const deep = await big(), sum = v => v[0] + v[1] + v[2], far = (x, y) => Math.max(...x.map((v, i) => Math.abs(v - y[i])));
+  check('skin tone: seven to choose from (the first is the character\'s own) and none for the cat; a tap changes the big picture at once', !none && (await b.pg.$$('.tn')).length === 7 && sum(deep.face) < sum(own.face) - 90 && far(own.cloth, deep.cloth) < 6 && deep.id === 'fahd.5' && (await b.pg.$$('.tn[aria-checked="true"]')).length === 1, JSON.stringify([own, deep]));
   if (process.env.SHOT) { await b.pg.waitForTimeout(300); await b.pg.screenshot({ path: process.env.SHOT }); }
   await b.pg.click('#go'); await b.pg.waitForSelector('[data-s="lobby"]', { timeout: 5000 }); await b.pg.waitForSelector('.big1 .man');
   check('skin tone: it is in the lobby after joining, and the phone keeps it for the next game', (await b.pg.getAttribute('.big1 .man', 'data-p')) === 'fahd.5' && JSON.parse(await b.pg.evaluate(() => localStorage.getItem('urtv.quiz.me'))).s === 5);
@@ -255,11 +258,11 @@ try {
   check('turn: a reload gives the same closed page, never a second try', !rest.lit && rest.t.includes('Omar') && rest.n === 0, JSON.stringify(rest));
   // ---- «الشكل البسيط» switched on the TV while the phones are in
   send('say 0 دورك~x~كمّل~1~' + X({ w: 'fahd', f: 'n', k: 2, gr: 'felt' })); await a.pg.waitForSelector('[data-a="1"]', { timeout: 5000 });
-  const full = (await a.pg.$$('.big1 svg')).length; send('simple 1'); await a.pg.waitForFunction(() => document.documentElement.className === 'sm', null, { timeout: 5000 });
-  const plain = await a.pg.evaluate(() => [...document.querySelectorAll('.big1 svg')].filter(e => e.getBoundingClientRect().width > 0).length);
+  const full = (await a.pg.$$('.big1 .man')).length; send('simple 1'); await a.pg.waitForFunction(() => document.documentElement.className === 'sm', null, { timeout: 5000 });
+  const plain = await a.pg.evaluate(() => [...document.querySelectorAll('.big1 .man, .big1 svg')].filter(e => e.getBoundingClientRect().width > 0).length);
   check('simple: the phone follows the TV at once: the character is gone, the same card and its button stay', full === 1 && plain === 0 && !!(await a.pg.$('[data-a="1"]')), full + ' ' + plain);
   send('simple 0'); await a.pg.waitForFunction(() => document.documentElement.className === '', null, { timeout: 5000 });
-  check('simple: switched back, the character is the same one', (await a.pg.$$('.big1 svg')).length === 1 && (await ask('person 0')).startsWith('PERSON reem'));
+  check('simple: switched back, the character is the same one', await a.pg.waitForFunction(drawn, null, { timeout: 5000 }).then(() => true, () => false) && (await a.pg.$$('.big1 .man')).length === 1 && (await ask('person 0')).startsWith('PERSON reem'));
   await a.pg.setViewportSize({ width: 800, height: 390 }); s1 = await small(a.pg); check('turned: the phone on its side has the same sizes and no sideways scroll', good(s1), JSON.stringify(s1));
   check('no script error on either phone', a.errs.length === 0 && b.errs.length === 0, a.errs.concat(b.errs).join('|'));
   const html = await a.pg.content();

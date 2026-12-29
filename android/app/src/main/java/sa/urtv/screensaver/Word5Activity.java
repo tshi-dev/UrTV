@@ -304,6 +304,7 @@ public class Word5Activity extends GameActivity {
 
     private void drawEnd(float x, float w) {
         boolean won = game.won(); String head = won ? S.t("كفو!") : S.t("الكلمة كانت");
+        if (won && confetti) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
         root.addView(text(head, fitLine(head, 84, more == null ? w : 480), GameLook.WHITE, true), at(more == null ? w : 480, 124, x, 84));
         if (more != null) { TextView t = centered(more, fitLine(more, 42, 400), GameLook.WORD, true); t.setBackground(round(GameLook.LAMP, 24)); t.setPadding(px(16), 0, px(16), px(8)); root.addView(t, atEnd(440, 88, 96, 100)); }
         TextView word = card(answer.display, 168, won ? GameLook.GOLD : GameLook.CARD, w, 272, 1); root.addView(word, at(w, 272, x, 226)); if (won) scene.pop(word);
@@ -311,7 +312,6 @@ public class Word5Activity extends GameActivity {
         int n = onPhones() ? Math.min(5, phones.room.count()) : 3; float each = Math.min(290, w / n), size = Math.min(270, each);
         for (int i = 0; i < n; i++) scene.man(onPhones() ? phones.room.look(i) : GamePeople.seat(i), won ? GamePeople.WON : GamePeople.LOST, 96 + w / 2 + (n / 2f - i - 1) * each + (each - size) / 2, 856 - size * 1.04f, size, won ? GameScene.ACT : GameScene.BOB);
         String[] l = endLabels(); float[] bw = {(w - 48) * .33f, (w - 48) * .41f, (w - 48) * .26f}; float bx = x; for (int i = 0; i < 3; i++) { root.addView(pill(l[i], fitLine(l[i], 44, bw[i] - 56), sel == i, i == 0), at(bw[i], 112, bx, 848)); bx += bw[i] + 24; }
-        if (won && confetti) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }
 }

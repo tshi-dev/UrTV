@@ -3,7 +3,8 @@
 //
 //   NODE_PATH=$(npm root -g) node tests/quiz_phone.test.mjs        (or from a checkout that has node_modules)
 import { chromium } from 'playwright';
-import { readFileSync } from 'node:fs';
+import { person, drawn } from './people_files.mjs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -26,7 +27,7 @@ const AD = s => String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 // ---------- the fake server ----------
 function makeServer() {
-  const s = { calls: [], hosts: new Set(), ver: 0, fail: false, joinReply: { ok: true, t: 'TOK1', n: 'Reem', k: 3 }, answerReply: { ok: true }, state: null };
+  const s = { calls: [], men: [], hosts: new Set(), ver: 0, fail: false, joinReply: { ok: true, t: 'TOK1', n: 'Reem', k: 3 }, answerReply: { ok: true }, state: null };
   s.set = (ph, extra = {}) => { s.t0 = Date.now(); s.state = { ok: true, v: ++s.ver, ph, me: { n: 'Reem', k: 3, s: 0, r: 0, of: 6, left: false }, pl: 6, ...extra }; };
   s.live = () => {   // like the TV: the milliseconds left go down with the time
     const x = s.state;
@@ -50,6 +51,8 @@ async function open({ lang = 'ar', theme = 'light', width = 360, height = 740, r
     const u = new URL(r.request().url());
     server.hosts.add(u.host);
     if (u.host !== 'quiz.test') return r.abort();
+    const font = process.env.FONTS && u.pathname.startsWith('/f/') && process.env.FONTS + '/' + u.pathname.slice(3).replace(/[^\w.-]/g, '');   // the real letters, as the TV serves them
+    if (font && existsSync(font)) return r.fulfill({ path: font, contentType: 'font/woff2' });
     const body = r.request().postData() || '';
     const form = Object.fromEntries(new URLSearchParams(body));
     if (u.pathname.startsWith('/api/')) {
@@ -60,6 +63,8 @@ async function open({ lang = 'ar', theme = 'light', width = 360, height = 740, r
       if (u.pathname === '/api/leave') return json({ ok: true });
       if (u.pathname === '/api/state') return server.fail ? r.abort('failed') : json(server.live() || { ok: false, e: 'token' });
     }
+    const f = /^\/f\/([\w-]+\.woff2)$/.exec(u.pathname), at = f && [path.join(ROOT, 'assets/fonts', f[1]), path.join(ROOT, '../urtv-fonts/web', f[1])].find(existsSync); if (at) return r.fulfill({ contentType: 'font/woff2', body: readFileSync(at) });
+    if (u.pathname.startsWith('/p/')) { const man = person(u.pathname); server.men.push(u.pathname.slice(3)); return man ? r.fulfill({ contentType: 'image/webp', body: man }) : r.fulfill({ status: 404, body: '' }); }
     if (/^\/\d{4}\/?$/.test(u.pathname)) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: page });
     return r.fulfill({ status: 404, body: '' });
   });
@@ -70,6 +75,14 @@ async function open({ lang = 'ar', theme = 'light', width = 360, height = 740, r
   await p.goto(ORIGIN + url + qs);
   return { p, ctx, server, errors };
 }
+// the texts on the page that the phone drew with a font of its own (only where the TV's font files are: they are not in the repository)
+const OURS = [path.join(ROOT, 'assets/fonts'), path.join(ROOT, '../urtv-fonts/web')].some(d => existsSync(path.join(d, 'Thmanyah-Regular.woff2')));
+const foreign = async p => {
+  await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); const c = await p.context().newCDPSession(p), out = []; await c.send('DOM.enable'); await c.send('CSS.enable');
+  const { root } = await c.send('DOM.getDocument'), { nodeIds } = await c.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'body *' });
+  for (const nodeId of nodeIds) for (const f of (await c.send('CSS.getPlatformFontsForNode', { nodeId }).catch(() => ({ fonts: [] }))).fonts) if (!f.isCustomFont) out.push(f.familyName + ' ' + f.glyphCount);
+  await c.detach(); return out;
+};
 const at = (p, name, t = 5000) => p.waitForFunction(n => document.getElementById('app').getAttribute('data-s') === n, name, { timeout: t });
 const txt = p => p.evaluate(() => document.body.innerText);
 
@@ -131,6 +144,10 @@ for (const lang of ['ar', 'en']) for (const theme of ['dark', 'light']) {
     await at(p, 'loading', 3000).catch(() => {});
     server.set('lobby');
     await at(p, 'lobby');
+    const shot = (await p.screenshot({ clip: await p.evaluate(() => { const r = document.querySelector('.nmtag').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }) })).toString('base64');   // the letters as they are drawn, not their line box
+    const low = await p.evaluate(async src => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, z = c.width / document.querySelector('.nmtag').offsetWidth; let u = c.height, v = 0;
+      for (let y = 3; y < c.height - 3; y++) for (let x = Math.round(24 * z); x < c.width - 24 * z; x++) if (d[4 * (y * c.width + x)] < 100) { u = Math.min(u, y); v = Math.max(v, y); } return ((u + v + 1) / 2 - c.height / 2) / z; }, shot);
+    check(tag + 'R-1435: the name stands in the middle of its box by its own shape', Math.abs(low) <= 1.5, String(low));
     const j = server.of('/api/join')[0];
     check(tag + 'join posts c,n,k,t,l form-encoded', j && j.method === 'POST' && /x-www-form-urlencoded/.test(j.type) && j.form.c === '1234' && j.form.n === 'Reem' && j.form.k === '3' && j.form.t === '' && j.form.l === lang, JSON.stringify(j));
     check(tag + 'waiting screen says you are in', (await txt(p)).includes(X.inn));
@@ -166,6 +183,8 @@ for (const lang of ['ar', 'en']) for (const theme of ['dark', 'light']) {
     check(tag + 'reveal right: word, points, rank', t.includes(X.right) && t.includes(X.pts) && t.includes(lang === 'ar' ? AD(2) : '2'), t.slice(0, 80));
     check(tag + 'reveal: right stamp green, 4 vote counts', await p.evaluate(c => document.querySelectorAll('.stamp.ok').length === 1 && [...document.querySelectorAll('.cnt')].map(e => e.textContent).join() === c.join(), X.cnt));
     a = await audit(p); check(tag + 'reveal (right) audit', !a.length, a.join('; '));
+    const off = await p.evaluate(() => { const c = document.querySelector('.rank'), k = [...c.children].map(e => e.getBoundingClientRect()), r = c.getBoundingClientRect(); return (Math.min(...k.map(b => b.left)) + Math.max(...k.map(b => b.right)) - r.left - r.right) / 2; });
+    check(tag + 'R-1435: the rank stands in the middle of its card', Math.abs(off) <= 1, String(off));
 
     // reveal, wrong (picked 0, right answer 2)
     server.set('reveal', { q: { ...X.q, ms: undefined, pick: 0 }, rv: { c: 2, ok: false, p: 0, st: 0, r: 4, d: -1, cnt: [2, 1, 2, 1] }, me: { n: 'Reem', k: 3, s: 820, r: 4, of: 6, left: false } });
@@ -240,7 +259,8 @@ for (const e of ['done', 'closed']) await run('lock ' + e, async () => {
   await at(p, 'question');
   await p.locator('.stamp').nth(0).click();
   await p.waitForTimeout(500);
-  check(`lock: server says ${e}, still shown as locked and not resent`, await p.getAttribute('#app', 'data-s') === 'locked' && server.of('/api/answer').length === 1);
+  // «done»: the TV holds an earlier answer. «closed»: it took none (paused, or too late): never said to be saved (R-1483)
+  check(`lock: server says ${e}, ${e === 'done' ? 'still shown as locked' : 'not shown as saved'} and not resent`, await p.getAttribute('#app', 'data-s') === (e === 'done' ? 'locked' : 'question') && server.of('/api/answer').length === 1);
   await ctx.close();
 });
 await run('a second game', async () => {   // R-1242
@@ -444,8 +464,16 @@ for (const lang of ['ar', 'en']) await run('characters ' + lang, async () => {
   await at(p, 'join');
   const n = JSON.parse(PEOPLE).people.length;
   check(tag + 'all of them, each a big target, and no colour squares', await p.evaluate(n => { const c = [...document.querySelectorAll('.pc')]; return c.length === n && !document.querySelector('.swb') && c.every(b => { const r = b.getBoundingClientRect(); return r.width >= 80 && r.height >= 100; }); }, n));
+  const two = await p.evaluate(() => { const w = [...document.querySelectorAll('.pc.w')], y = b => b.getBoundingClientRect(); return { n: w.length, side: w.every((b, i) => i % 2 || (y(b).top === y(w[i + 1]).top && y(b).width > 130)), cut: [...document.querySelectorAll('.pc span')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent), same: document.querySelectorAll('.pc').length - new Set([...document.querySelectorAll('.pc')].map(b => b.getAttribute('aria-label'))).size, said: w.slice(0, 2).map(b => b.getAttribute('aria-label')).join() }; });
+  check(tag + 'R-1428, R-1429: the two of each career side by side, every name whole, and no two sound the same', two.n === 24 && two.side && !two.cut.length && two.same === 0 && (lang === 'ar' || two.said === 'Engineer, man,Engineer, woman'), JSON.stringify(two));
   let a = await audit(p); check(tag + 'join audit', !a.length, a.join('; '));
+  if (OURS) { const x = await foreign(p); check(tag + 'every letter and sign is in our own fonts, none in the phone\'s', !x.length, x.join()); }
   check(tag + 'the join button is under the thumb', await p.evaluate(() => { const r = document.querySelector('#go').getBoundingClientRect(); return r.bottom <= innerHeight && r.top > innerHeight * 0.7; }));
+  check(tag + 'the characters on the screen have their pictures', await p.waitForFunction(drawn, null, { timeout: 8000 }).then(() => true, () => false));
+  await p.waitForTimeout(300); const first = server.men.slice();
+  check(tag + 'only the pictures that are seen are asked for, the small ones, each once', first.length < n / 2 + 6 && first.filter(f => !f.startsWith('small/')).length <= 2 && new Set(first).size === first.length, first.join(' '));
+  await p.evaluate(() => scrollTo(0, 1e5)); const rest = await p.waitForFunction(() => [...document.querySelectorAll('.pc .man')].slice(-3).every(e => e.dataset.on), null, { timeout: 25000 }).then(() => true, () => false);
+  check(tag + 'the rest come as the page is moved', rest && server.men.length > first.length, await p.evaluate(() => scrollY + ' ' + document.documentElement.scrollHeight + ' ' + [...document.querySelectorAll('.pc .man')].filter(e => !e.dataset.on).map(e => e.dataset.p).join()) + ' ' + first.length + ' ' + server.men.length); await p.evaluate(() => scrollTo(0, 0));
   const ids = await p.evaluate(() => { const i = [...document.querySelectorAll('svg [id]')].map(e => e.id); return i.length - new Set(i).size; });
   check(tag + 'no drawing id twice', ids === 0, String(ids));
   await p.fill('#nm', 'Reem');
@@ -460,7 +488,7 @@ for (const lang of ['ar', 'en']) await run('characters ' + lang, async () => {
   server.set('lobby', { me }); await p.click('#go'); await at(p, 'lobby');
   const face = () => p.evaluate(() => document.querySelectorAll('.man').length);
   check(tag + 'the room shows my character', await face() === 1); a = await audit(p); check(tag + 'room audit', !a.length, a.join('; '));
-  const step = async (name, ph, extra, want) => { server.set(ph, { me, ...extra }); await at(p, want || ph); if (extra.rv && !extra.rv.ok) await p.waitForSelector('.hero.w'); const a = await audit(p); check(tag + name + ' audit', !a.length, a.join('; ')); };
+  const step = async (name, ph, extra, want) => { server.set(ph, { me, ...extra }); await at(p, want || ph); if (extra.rv && !extra.rv.ok) await p.waitForSelector('.hero.w'); const a = await audit(p); check(tag + name + ' audit', !a.length, a.join('; ')); if (OURS) { const x = await foreign(p); check(tag + name + ': our own fonts', !x.length, x.join()); } };
   await step('question', 'question', { q: X.q });
   check(tag + 'the four answers are in the lower half and big', await p.evaluate(() => [...document.querySelectorAll('.stamp')].every(e => { const r = e.getBoundingClientRect(); return r.height >= 110 && r.top > innerHeight * 0.35 && r.bottom <= innerHeight; })));
   const rv = { c: 2, pick: 2, ok: true, p: 820, cnt: [1, 1, 3, 1], r: 2, d: 1, st: 3, f: { n: 'سعد', k: 1, p: 'saad', me: false } };
@@ -476,7 +504,7 @@ for (const lang of ['ar', 'en']) await run('characters ' + lang, async () => {
 });
 if (process.env.SHOTS) for (const [lang, sm, w, hh] of [['ar', 0, 390, 844], ['en', 0, 390, 844], ['ar', 1, 390, 844], ['ar', 0, 320, 568]]) {
   const { p, ctx, server } = await open({ lang, page: FULL(sm), width: w, height: hh }), X = STR[lang], me = { n: lang === 'ar' ? 'ريم' : 'Reem', k: 3, p: 'reem', s: 0, r: 0, of: 6, left: false };
-  const snap = n => p.screenshot({ path: `${process.env.SHOTS}/quiz-${lang}${sm ? '-sm' : ''}-${w}-${n}.png` });
+  const snap = async n => (await p.evaluate(() => document.fonts.ready), await p.waitForTimeout(250), p).screenshot({ path: `${process.env.SHOTS}/quiz-${lang}${sm ? '-sm' : ''}-${w}-${n}.png` });
   await at(p, 'join'); await p.fill('#nm', me.n); await snap(1); server.set('lobby', { me, sm }); await p.click('#go'); await at(p, 'lobby'); await snap(2);
   server.set('question', { me, sm, q: X.q }); await at(p, 'question'); await snap(3); await p.click('.stamp >> nth=2'); await at(p, 'locked'); await snap(4);
   const rv = { c: 2, pick: 2, ok: true, p: 820, cnt: [1, 1, 3, 1], r: 2, d: 1, st: 3, f: { n: lang === 'ar' ? 'سعد' : 'Saad', k: 1, p: 'saad', me: false } };

@@ -14,7 +14,6 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import sa.urtv.screensaver.games.link.LinkGame;
@@ -27,16 +26,20 @@ import sa.urtv.screensaver.games.link.LinkGame;
 final class LinkTable {
     /** who is on the cards of a passer-by, team 1, team 2; the forbidden card has one figure, all dark */
     private static final String[][] WHO = {{"jad", "lulwa", "mandoob", "jaddah", "sayyad", "fannan"}, {"majed", "noura", "sultan", "lama", "khalid", "haya", "turki", "raida", "doctor"}, {"saad", "reem", "fahd", "shouq", "captain", "muallima", "muhandis", "hakam", "aboudi"}, {"sultan"}};
-    private final GameScene scene; private final float scale; private final Map<String, Bitmap> kept = new HashMap<>();
+    private final GameScene scene; private final float scale; private final Map<String, Bitmap> kept = new java.util.concurrent.ConcurrentHashMap<>();
     LinkTable(GameScene scene, float scale) { this.scene = scene; this.scale = scale; }
     private int px(float v) { return Math.round(v * scale); }
 
     static int[] ink(int kind) { return GameLook.LINK_KIND[kind]; }
 
-    /** the card that is laid over a word: `n` chooses the person, `strip` the height kept free at the foot for the word; null when there is no memory for it (the plain colour then) */
-    Bitmap card(int kind, int n, float w, float h, float strip) {
-        boolean people = scene.on(); String[] all = WHO[kind]; String who = all[Math.abs(n) % all.length], key = (people ? who : "") + kind + "," + px(w) + "," + px(strip);
-        Bitmap b = kept.get(key); if (b != null) return b;
+    /** the card into its view: at once when it was drawn before or has no person (the simple look), else from the painter (R-1431): a person's picture is never read while the keys wait, the paper in the card's colour shows until then */
+    void card(android.widget.ImageView v, int kind, int n, float w, float h, float strip) {
+        String[] all = WHO[kind]; String who = scene.on() ? all[Math.abs(n) % all.length] : "", key = who + kind + "," + px(w) + "," + px(strip); Bitmap b = kept.get(key);
+        if (b != null || who.isEmpty()) v.setImageBitmap(b != null ? b : card(kind, who, key, w, h, strip)); else scene.later(v, () -> card(kind, who, key, w, h, strip));
+    }
+    /** the card that is laid over a word: `who` is on it ("": nobody), `strip` the height kept free at the foot for the word; null when there is no memory for it (the plain colour then) */
+    private Bitmap card(int kind, String who, String key, float w, float h, float strip) {
+        boolean people = !who.isEmpty(); Bitmap b = kept.get(key); if (b != null) return b;
         try { b = Bitmap.createBitmap(px(w), px(h), Bitmap.Config.ARGB_8888); } catch (OutOfMemoryError e) { return null; }
         Canvas c = new Canvas(b); c.scale(scale, scale); int[] k = ink(kind); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         Path edge = new Path(); edge.addRoundRect(new RectF(0, 0, w, h), 18, 18, Path.Direction.CW); c.clipPath(edge);

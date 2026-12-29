@@ -601,7 +601,7 @@ node tests/i18n_phone_test.mjs   # phone/index.en.html in a browser: left to rig
 #
 # «الألعاب» (docs/QUIZ.md, docs/GAMES-KIT.md, docs/GAMES-DATA.md): each game's session adds its own test right under this block's last line
 python3 tests/quiz_test.py   # «الأسرع»: the room, the picking, the server and the bank on a plain JVM, and the TV side's pins
-node tests/quiz_phone.test.mjs   # «الأسرع»: the phone page at 360 px in a browser
+FONTS="$PWD/assets/fonts" node tests/quiz_phone.test.mjs   # «الأسرع»: the phone page at 360 px in a browser
 node tests/phone_bars.test.mjs   # R-1305: every phone page is one colour with the phone's own bars, in every state
 node tests/home_phone_page.test.mjs   # «أرقام البيت» on the phone pages: the known people, a new person, a guest
 node tests/quiz_e2e.test.mjs   # «الأسرع»: two phones against the real room and server on the loopback
@@ -687,7 +687,7 @@ node tests/guests_page.test.mjs   # 4.5 «وضع الضيوف»: the pages opene
 node tests/guests_phone.test.mjs   # 4.5 «وضع الضيوف»: the phone's page for it: the Wi-Fi goes once and nothing of it stays or comes back, the PIN, both languages
 node tests/friday_place.test.mjs   # 4.5: where a photo was taken, one small line over nothing else; Friday's line in the adhkar card, from Fajr to Maghrib only
 node tests/khatma_card.test.mjs   # 4.5 «ختمة البيت», the card: the counted words, the ring of thirty, names of every kind, a goal gone by never said, every look, Arabic and English
-node tests/islam_look.test.mjs   # 4.4 «إسلامي» on the home: every day's ayah whole on one line, the cards of one height, after Isha comes Fajr, no city, no khatma, English, 720p
+WEBFONTS="$([ ! -f assets/fonts/Thmanyah-Regular.woff2 ] || echo "$PWD/assets/fonts")" node tests/islam_look.test.mjs   # 4.4 «إسلامي» on the home: every day's ayah whole on one line, the cards of one height, after Isha comes Fajr, no city, no khatma, English, 720p
 node tests/guests_doors.test.mjs   # R-813: with guests in the house the pages of the backup and of «صوري» say one kind line on a phone that is connected already
 node tests/show_phone.test.mjs   # 4.4 «اعرضها على التلفزيون», the phone's page: asked once, small on the phone, the first at once, next and the end, both languages; the day of a photo and nothing else of it
 node tests/khatma_phone.test.mjs   # 4.5 «ختمة البيت», the phone's page: taking, marking and undoing by one press, a part someone was faster to, the TV off, a small phone, both languages
@@ -712,7 +712,7 @@ node tests/game_phone_page.test.mjs   # The party games' phone page (assets/quiz
 python3 tests/game_bundle_test.py   # the games' bundled data and its checks
 python3 tests/game_packs_test.py   # the games' packs
 python3 tests/link_rules_test.py   # «الكلمة المخفية»: rules, clues, fingers, captains, words
-node tests/link_phone_page.test.mjs   # its captain's and team's phones against the real room
+FONTS="$PWD/assets/fonts" node tests/link_phone_page.test.mjs   # its captain's and team's phones against the real room
 python3 tests/new_games_test.py   # the new games' rules and screens
 python3 tests/game_engine_test.py   # the games engine and its remote release switch (docs/GAME-ENGINE.md, docs/GAMES-RELEASE.md)
 python3 tests/saver_review44_test.py   # 4.4 review fixes in the screensaver app (F12-F15)

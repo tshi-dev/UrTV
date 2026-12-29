@@ -104,7 +104,7 @@ ink, base, w5, kh, hive = read("InkText.java"), read("GameActivity.java"), read(
 check("GameActivity.glyph: draws one letter by its ink bounds (GlyphCentre), as a view whose description is the letter (the emulator test finds it by that)",
       "InkText.middle(paint, s, getWidth(), getHeight())" in base and "setContentDescription(s)" in base and "GlyphCentre.origin(k[0] * z, k[1] * z, k[2] * z, k[3] * z, w, h)" in ink and "p.getTextPath(s, 0, s.length()" in ink)   # drawn and measured in tests/letters_test.py
 check("the word game: the five tiles of a row (typing, coloured) and every key are glyph views, not TextViews of the line box",
-      w5.count("glyph(") >= 2 and "v.addView(glyph(shownOf(k), 66," in w5 and "t.addView(glyph(String.valueOf(shown.charAt(i)), tile * .56f" in w5 and "centered(String.valueOf(shown.charAt(i))" not in w5)
+      w5.count("glyph(") >= 2 and "v.addView(glyph(shownOf(k), 66," in w5 and "t.addView(glyph(String.valueOf(shown.charAt(i)), tile * .66f" in w5 and "centered(String.valueOf(shown.charAt(i))" not in w5)
 check("«خمس خانات»: the wheel's letter, the big letter and the small one are glyph views", "spinView = glyph(" in kh and "glyph(game.letter, fitSize" in kh and "glyph(game.letter, 144" in kh)
 check("«خلية الحروف»: the cells' letters are centred on the glyph's ink, as every letter in a box", "InkText.middle(ink, s, 0, 0)" in hive and "cv.drawText(s, x + at[0], y + at[1], ink)" in hive)
 print("ok" if failed == 0 else "failed")

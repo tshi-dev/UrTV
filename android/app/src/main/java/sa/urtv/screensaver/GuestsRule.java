@@ -129,7 +129,7 @@ final class GuestsRule {
         {"alarm:SleepBootReceiver", STAYS, "sleep"}, {"alarm:DockReceiver", STAYS, "the computer's commands"}, {"alarm:SaverReceiver", STAYS, "the computer's commands"},
         {"alarm:A11yHeal", STAYS, "nothing on the screen"}, {"alarm:ExtrasReplaced", STAYS, "nothing on the screen"}, {"alarm:BootReceiver", STAYS, "nothing on the screen"},
         {"alarm:phone.PhoneInstallReceiver", STAYS, "updates"}, {"alarm:setup.SetupRevertReceiver", STAYS, "nothing on the screen"}, {"alarm:setup.RestOverReceiver", STAYS, "nothing on the screen"},
-        {"alarm:setup.RescueBootReceiver", STAYS, "nothing on the screen"}, {"alarm:setup.SetupBootReceiver", STAYS, "nothing on the screen"}, {"alarm:setup.LedgerReceiver", STAYS, "nothing on the screen"},
+        {"alarm:setup.RescueBootReceiver", STAYS, "nothing on the screen"}, {"alarm:setup.SetupBootReceiver", STAYS, "nothing on the screen"}, {"alarm:setup.LedgerReceiver", STAYS, "nothing on the screen"}, {"alarm:setup.RescueHomeReceiver", STAYS, "the TV's own home"},
     };
 
     /** the decision for {@code key} in a table; null: nobody decided (then it is not shown) */

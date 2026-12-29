@@ -313,11 +313,11 @@ public class NightActivity extends GameActivity {
                 break;
             default: {
                 head(game.winner != NightGame.WOLVES_WIN, endLine(), S.t("وهذي أدواركم"), null);
+                if (confetti && game.winner != 0) root.addView(new QuizActivity.ConfettiView(this), scene.on() ? 1 : 0, new FrameLayout.LayoutParams(-1, -1));   // over the place, behind everything else (R-1433)
                 String[] role = new String[game.players]; boolean[] wolf = new boolean[game.players]; for (int i = 0; i < role.length; i++) { role[i] = roleName(game.role[i]); wolf[i] = game.role[i] == NightGame.WOLF; }
                 village(wolf, role);
                 String[] l = endLabels(); for (int i = 0; i < l.length; i++) root.addView(pill(l[i], fitLine(l[i], 42, 320), sel == i, i == 0), at(380, 108, 90 + i * 396, 344));
                 hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
-                if (confetti && game.winner != 0) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
             }
         }
     }

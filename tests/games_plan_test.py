@@ -45,7 +45,7 @@ import subprocess, tempfile
 with tempfile.TemporaryDirectory() as tmp:
     c = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, "-sourcepath", str(ROOT / "android/app/src/main/java"), str(APP / "GamePeople.java"), str(ROOT / "tests/GameFacesTest.java")], capture_output=True, text=True)
     r = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.GameFacesTest"], capture_output=True, text=True) if c.returncode == 0 else c
-    print(r.stdout, end=""); failed += r.stdout.count("FAIL ") if r.stdout.count("PASS ") + r.stdout.count("FAIL ") == 7 else 1
+    print(r.stdout, end=""); failed += r.stdout.count("FAIL ") if r.stdout.count("PASS ") + r.stdout.count("FAIL ") == 10 else 1
     if c.returncode: print("FAIL GameFacesTest does not compile", c.stderr[-600:])
 ga, gf, prefs = src("GameActivity.java"), (APP / "GameFaces.java").read_text(encoding="utf-8") if (APP / "GameFaces.java").exists() else "", src("GamePrefs.java")
 check("R-927: the character stands beside the name and is kept with it, slot by slot, on this TV; new names forget it too", 'getString("faces." + kind' in prefs and "nameCur[i] = nameFaces[i] = \"\"; saveNames(); GamePrefs.setFaces(" in ga and "GamePrefs.setFaces(this, nameKind, nameFaces); })" in ga)

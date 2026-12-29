@@ -130,7 +130,7 @@ r, b = rtree(ledger="com.led.new\n", backup=backup25, lists={"l.txt": "com.old.a
 i_home, i_pkg, i_key = b.index("cmd package set-home-activity --user 0 com.google.android.tvlauncher/.MainActivity"), b.index("pm enable com.led.new"), b.index("input keyevent KEYCODE_HOME")
 check("order: the helpers, the setup app, the stock enable, role and set-home come BEFORE the package enables, then KEYCODE_HOME; and only after it the safety switch and the rescue's screen go (R-1384)",
       b.index("pm enable com.tcl.helper") < b.index("pm enable com.google.android.tungsten.setupwraith") < b.index("pm enable com.google.android.tvlauncher") < i_home < i_pkg < i_key
-      and b[i_key + 1:] == ["touch /data/local/tmp/home_ok", "am broadcast --user 0 --include-stopped-packages -n sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver -a sa.urtv.rescue.HOME_OFF 2> /dev/null"], str(b))
+      and b[i_key + 1:] == ["touch /data/local/tmp/home_ok", "am broadcast -n sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver --user 0 --include-stopped-packages -a sa.urtv.rescue.HOME_OFF 2> /dev/null"], str(b))
 r, b = rtree(ledger="")
 check("an empty backup 'disabled' section does not drop everything (no grep -f with an empty pattern file)", has_home(b), str(b))
 sys.exit(1 if failed else 0)

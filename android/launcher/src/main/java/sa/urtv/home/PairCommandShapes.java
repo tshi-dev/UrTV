@@ -8,7 +8,7 @@ public final class PairCommandShapes {
     private PairCommandShapes() { }
 
     public static final String[] SHAPES = {
-        "am broadcast --user N --include-stopped-packages -n P -a P N> /dev/null",
+        "am broadcast -n P --user N --include-stopped-packages -a P N> /dev/null",
         "am force-stop P",
         "am get-standby-bucket P",
         "am set-standby-bucket P active",
@@ -17,6 +17,7 @@ public final class PairCommandShapes {
         "am start -W -a P -c P -n 'P'",
         "am start -a P",
         "am start -a P -c P -n 'P'",
+        "am start -a P -c P -p P",
         "appops get P APP_AUTO_START N>&N",
         "appops get P ASSOC_START N>&N",
         "appops get P AUTO_START N>&N",
@@ -47,6 +48,7 @@ public final class PairCommandShapes {
         "cmd package install -r -S N",
         "cmd package install-existing --user N P",
         "cmd package query-activities --brief -a P -c P N> /dev/null",
+        "cmd package query-receivers --brief -a P N> /dev/null",
         "cmd package resolve-activity --brief -c P -a P",
         "cmd package set-home-activity --user N 'P'",
         "cmd role add-role-holder --user N P+",
@@ -86,6 +88,7 @@ public final class PairCommandShapes {
         "getprop P; getprop P; pm list packages P.",
         "getprop P; grep -h -s -E '^(persist|service)\\.adb\\.tcp\\.port=N$' /system/P /vendor/P /product/P /odm/P N> /dev/null",
         "input keyevent KEYCODE_HOME",
+        "pidof P",
         "pm disable-user --user N P",
         "pm enable --user N P",
         "pm enable P",

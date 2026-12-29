@@ -33,18 +33,24 @@ jsafety() {   # armed | unavailable: whether a safety switch could be kept runni
 # Only then the safety switch goes off and the journal says so. 16: the TV answered, and it is not so; 1: the TV did not answer, or the time is up. Then the journal stays as it is and the
 # switch stays armed. The limit is real time for everything: connecting, the commands, their retries (tv.py ends itself at URTV_UNTIL); a caller that set one shares it.
 jback() {
-  local pkg=$1 nonce o n
+  local pkg=$1 nonce o n was="" pid
   local -x URTV_UNTIL=${URTV_UNTIL:-$(($(date +%s) + 120))}
+  [[ $pkg =~ ^[A-Za-z0-9_.]+$ ]] || return 16
   nonce=$(jget nonce)
-  for n in 1 2 3; do
+  n=0
+  while [ "$n" -lt 3 ]; do
     sleep 3
-    o=$("$PY" -I optimize/tv.py "echo BACK_LIST; pm list packages -d; echo BACK_OFF; cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN; echo BACK_HOLDS; dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'; echo BACK_END" 2> /dev/null | tr -d '\r') || return 1
+    o=$("$PY" -I optimize/tv.py "echo BACK_LIST; pm list packages -d; echo BACK_OFF; cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN; echo BACK_HOLDS; dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'; echo BACK_PID; pidof $pkg; echo BACK_END" 2> /dev/null | tr -d '\r') || return 1
     grep -qx BACK_END <<< "$o" || return 1
     if ! grep -qxF "package:$pkg" <<< "$o" && sed '1,/^BACK_OFF$/d; /^BACK_HOLDS$/,$d' <<< "$o" | grep -F "$pkg/" > /dev/null && sed '1,/^BACK_HOLDS$/d' <<< "$o" | grep -F " $pkg/" > /dev/null; then
+      # R-1495: seen again a moment later and in the same process: a home that ends and is started again without end stands in front at every look
+      pid=$(sed '1,/^BACK_PID$/d; /^BACK_END$/,$d' <<< "$o")
+      [ "$was" = "seen $pid" ] || { [ -z "$was" ] || n=$((n + 1)); was="seen $pid"; continue; }
       [ -z "$nonce" ] || "$PY" -I optimize/tv.py "touch $TV_TMP/home_ok.$nonce" > /dev/null || return 1
       jstate restored
       return 0
     fi
+    was=""; n=$((n + 1))
     "$PY" -I optimize/tv.py "input keyevent KEYCODE_HOME" > /dev/null || return 1
   done
   echo "!! The TV answers, but $pkg is not its home on the screen: nothing is written as restored, and a safety switch that is armed on the TV stays so."

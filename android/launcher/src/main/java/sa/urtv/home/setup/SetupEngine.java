@@ -1288,6 +1288,8 @@ final class SetupEngine {
     /** a home that is on is opened (by its component when that is known) and seen in front; opened again when a page of ours is there instead (R-1033), never while it is only slow to start */
     boolean opens(String pkg, String component) throws IOException {
         boolean start = true;
+        // R-1489: by its component wherever the TV names it. Opened by its package alone, Android takes it for the home, and one that ends is started again without end
+        if (!component.startsWith(pkg + "/")) component = RescueHome.component(text(RescueHome.HOMES), pkg);
         for (int i = 0; i < 4; i++) {
             if (start) sh.run("am start -a android.intent.action.MAIN -c android.intent.category.HOME " + (component.startsWith(pkg + "/") ? "-n " + q(component) : "-p " + pkg));
             sleeper.sleep(2500);
@@ -1496,6 +1498,7 @@ final class SetupEngine {
         // 4.4 (R7): only where Home does not open ours without it (the switch, the add-on's watch included, failed: HomeFails), and only with the rescue's fallback home
         if (HomeFails.count(store.get(HomeFails.FILE)) < 1) return new FactoryOffer(RescueHome.NOT_NEEDED, "", new ArrayList<String>());
         if (!pk.contains(RescueHome.PKG)) return new FactoryOffer(RescueHome.NEED, "", new ArrayList<String>());
+        if (RescueHome.old(text(RescueHome.HEARS))) return new FactoryOffer(RescueHome.OLD, "", new ArrayList<String>());   // R-1486: the update screen brings all our apps to one build
         String stock = ownHome(pk, resolveHome());   // R-620
         if (keepsOwnHome() || !testedFirmware()) return new FactoryOffer(HomeKeep.NO_FACTORY, "", new ArrayList<String>());
         if (stock == null || stock.isEmpty()) return new FactoryOffer("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فما نعطّل شيئاً.", "", new ArrayList<String>());
