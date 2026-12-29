@@ -129,7 +129,7 @@ final class GameTurns {
     }
     void end(int btn) {
         a.gameGround(); int n = g.n; System.arraycopy(g.points, 0, score.points, 0, n); int[] order = score.ranked(), rank = new int[n], w = new int[n]; for (int i = 0; i < n; i++) { rank[i] = score.rank(i); w[i] = who[i][0]; }
-        String sub = n == 1 && g.worth > 1 ? null : n == 1 ? S.t("%s من %s", a.num(g.points[0]), a.num(g.asked[0])) : score.nobody() ? S.t("ما فاز أحد هالمرة") : score.tie() ? S.t("تعادل في المركز الأول") : asTeams ? S.t("الفوز لفريق %s", bare(order[0])) : S.t("الفوز لـ %s", names[order[0]]);
+        String sub = n == 1 && g.worth > 1 ? null : n == 1 ? S.t("%s من %s", a.num(g.points[0]), a.num(g.asked[0])) : score.nobody() ? S.t("ما فاز أحد هالمرة") : score.tie() ? S.t("تعادل في المركز الأول") : asTeams ? S.t("الفوز لفريق %s", bare(order[0])) : S.t("الفوز من نصيب %s", names[order[0]]);
         a.stage(S.t("خلصت اللعبة"), sub, more, labels(), a.pointLines(score), w, rank, order, !score.nobody(), btn);
         a.hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }

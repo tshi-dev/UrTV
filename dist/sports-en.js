@@ -1,4 +1,4 @@
-const SP_STAMP='SPORTS_BUILD:20261229103709:';
+const SP_STAMP='SPORTS_BUILD:20261229164548:';
 const SP_COL={'136013':['#1E4FA1','#FFFFFF'],'136022':['#F7C600','#1B3A8A'],'136018':['#F2C200','#111111'],'137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'],'136017':['#0B8A3E','#D4232B'],'136015':['#C8102E','#F2C200'],'136011':['#1D6B3A','#FFFFFF'],'136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'],'147445':['#111111','#E2001A'],'136014':['#F28C00','#1A1A1A'],'137852':['#E30613','#111111'],'136200':['#E30613','#FFFFFF'],
@@ -1177,10 +1177,10 @@ function ink(e){
 var s=getComputedStyle(e),z=parseFloat(s.fontSize),t=e.textContent,k=[t,z,s.fontWeight,s.lineHeight]+'',o=INKS[k];
 if(!t)return;
 if(!o){
-var p=e.cloneNode(true),m=document.createElement('i'),c=document.createElement('canvas'),g=c.getContext('2d'),S=Math.ceil(z*3),W=S*3,l=W,r=0,u=W,v=0,i,d,x,y;
-p.style.cssText='position:fixed;visibility:hidden;font:'+ s.fontWeight +' '+ z +'px/'+ s.lineHeight +' '+ s.fontFamily;m.style.display='inline-block';
+var p=e.cloneNode(true),m=document.createElement('i'),c=document.createElement('canvas'),g=c.getContext('2d'),S=Math.ceil(z*3),W=S*(2 + t.length),l=W,r=0,u=W,v=0,i,d,x,y;
+p.style.cssText='position:fixed;visibility:hidden;white-space:nowrap;font:'+ s.fontWeight +' '+ z +'px/'+ s.lineHeight +' '+ s.fontFamily;m.style.display='inline-block';
 p.appendChild(m);document.body.appendChild(p);d=p.getBoundingClientRect();y=m.getBoundingClientRect().bottom - d.top - d.height / 2;document.body.removeChild(p);
-c.width=c.height=W;g.font=s.fontWeight +' '+ z*3 +'px '+ s.fontFamily;g.textAlign='left';g.fillText(t,S,S*2);x=g.measureText(t).width / 2;d=g.getImageData(0,0,W,W).data;
+c.width=W;c.height=S*3;g.font=s.fontWeight +' '+ z*3 +'px '+ s.fontFamily;g.textAlign='left';g.fillText(t,S,S*2);x=g.measureText(t).width / 2;d=g.getImageData(0,0,W,S*3).data;
 for(i=3;i<d.length;i +=4)if(d[i]>99){m=(i>>2)%W;p=i / 4 / W|0;l=Math.min(l,m);r=Math.max(r,m);u=Math.min(u,p);v=Math.max(v,p);}
 o=INKS[k]=[(x + S -(l + r + 1)/ 2)/ 3 / z,((S*2 -(u + v + 1)/ 2)/ 3 - y)/ z];
 }

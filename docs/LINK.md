@@ -12,7 +12,7 @@ the room, by the same choice, or five minutes after another app came in front. I
 (docs/GAMES-NUMBERS.md) are never sent, and a join that claims to be one of them loses that word (`OutsideRoom.guest`).
 
 **The page** is `website/relay/play-page/`: its own small shell (`play.html`, `play.js`, `play.css`) and the TV's two phone pages, made into plain files by `node build.mjs <this repo>`. After a change
-in `assets/quiz/play.html`, `assets/quiz/game.html` or `assets/art/people.json` run it again; `tests/play_page.test.mjs` fails while it is old.
+in `assets/quiz/play.html`, `assets/quiz/game.html` `assets/art/people.json` or the pictures in `assets/art/people` run it again (the site keeps the pictures in `play-people/`, named by `"at"` in its list); `tests/play_page.test.mjs` fails while it is old.
 
 Who was first: a phone says how long its words are on their way (`w`, at most `PhoneRoom.AGO_MAX`), the TV moves the press back by that much, never before its card. With phones from outside
 (`GamePhoneRoom.far`) the first press waits 400 ms for one that was pressed earlier. It is the phone's own word: enough for a game at home, not for prizes.

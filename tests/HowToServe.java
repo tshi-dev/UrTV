@@ -27,6 +27,7 @@ public final class HowToServe {
         QuizServer s = new QuizServer(quiz != null ? quiz : room, new QuizServer.Assets() {
             public byte[] page() { return PhoneHowTo.mark(GamePeople.page(html, people, simple[0], quiz != null ? "" : QuizRoom.both(game.name, table.getOrDefault(game.name, game.name))), id); }
             public byte[] font(String n) { try { return fonts == null ? null : Files.readAllBytes(Paths.get(fonts, n + ".woff2")); } catch (IOException e) { return null; } }
+            public byte[] picture(String n) { try { return Files.readAllBytes(root.resolve("assets/art/people/" + n)); } catch (IOException e) { return null; } }
             public byte[] howto() { asked[0]++; return gone[0] ? null : file(js, id, c, table); }
         }, true);
         System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out), true, "UTF-8")); System.out.println("PORT " + s.start(InetAddress.getLoopbackAddress()));

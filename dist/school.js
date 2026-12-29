@@ -1,4 +1,4 @@
-const SCM_STAMP='SCHOOL_BUILD:20261229103709:',SCM_EN=document.documentElement.lang==='en';
+const SCM_STAMP='SCHOOL_BUILD:20261229164548:',SCM_EN=document.documentElement.lang==='en';
 let SCM=null,SCM_EL=null,SCM_AT=-1,SCM_NEXT=0,SCM_SINCE=0,SCM_FOCUS=0,SCM_MINE=false,SCM_GONE=0;
 function scmAsk(day,min){
 const h=hijriToday();

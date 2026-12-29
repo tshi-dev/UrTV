@@ -3,14 +3,14 @@ package sa.urtv.screensaver;
 import java.nio.charset.StandardCharsets;
 
 /**
- * The 32 characters of the family games (docs/GAMES-LOOK.md), the part with no Android in it: the ids in their fixed order, who is free, and the phone page with the
+ * The 52 characters of the family games (docs/GAMES-LOOK.md), the part with no Android in it: the ids in their fixed order, who is free, and the phone page with the
  * drawings put inside. The drawings themselves are assets/art/people.json, written from games/art/people.js; tests/game_people_test.py keeps the ids the same in all.
  */
 final class GamePeople {
     private GamePeople() {}
 
-    /** for ever: a phone keeps its own id for the next game. A new person goes before the falcon: the three animals and the computer stay last, in this order. */
-    static final String[] IDS = {"saad", "noura", "majed", "reem", "fahd", "lama", "jad", "jaddah", "haya", "sultan", "aboudi", "lulwa", "turki", "shouq", "khalid", "joud", "muhandis", "fannan", "chef", "doctor", "captain", "itfai", "sayyad", "mikaniki", "hakam", "mandoob", "muallima", "raida", "saqr", "jamal", "qattu", "computer"};
+    /** for ever: a phone keeps its own id for the next game. The careers stand in couples, a man and then a woman, from an even place, and COLS is even: a couple is never split between two rows. A new person goes before the falcon: the three animals and the computer stay last, in this order. */
+    static final String[] IDS = {"saad", "noura", "majed", "reem", "fahd", "lama", "jad", "jaddah", "haya", "sultan", "aboudi", "lulwa", "turki", "shouq", "khalid", "joud", "muhandis", "muhandisa", "fannan", "fannana", "chef", "chefa", "doctor", "doctora", "captain", "captaina", "itfai", "itfaiya", "sayyad", "sayyada", "mikaniki", "mikanikiya", "hakam", "hakama", "mandoob", "mandooba", "muallim", "muallima", "raid", "raida", "nasser", "maryam", "hamza", "salma", "saeed", "nouf", "yousef", "sara", "saqr", "jamal", "qattu", "computer"};
     /** the one that plays when the TV plays: a person only gets it by choosing it */
     static final int COMPUTER = IDS.length - 1;
     /** the faces: calm, won, thinking, lost, a wink */
@@ -31,7 +31,7 @@ final class GamePeople {
     /** how a sentence speaks of a character: 1 he, 2 she, 0 an animal, the computer or nobody */
     static int gender(String id) {
         int i = index(id); if (i < 0 || i >= COMPUTER - 3) return 0;
-        return java.util.Arrays.asList("noura", "reem", "lama", "jaddah", "haya", "lulwa", "shouq", "joud", "muallima", "raida").contains(IDS[i]) ? 2 : 1;
+        return java.util.Arrays.asList("noura", "reem", "lama", "jaddah", "haya", "lulwa", "shouq", "joud", "muhandisa", "fannana", "chefa", "doctora", "captaina", "itfaiya", "sayyada", "mikanikiya", "hakama", "mandooba", "muallima", "raida", "maryam", "salma", "nouf", "sara").contains(IDS[i]) ? 2 : 1;
     }
     /** the place of an id, -1 for anything else (an older phone, no choice, another word) */
     static int index(String id) { if (tone(id) > 0) id = id.substring(0, id.length() - 2); if (id != null) for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return i; return -1; }
@@ -71,8 +71,10 @@ final class GamePeople {
 
     /** the page where the remote chooses one: rows of COLS; a step stays on the page, `dx` is toward the end of the line */
     static final int COLS = 8;
+    /** the first row to be seen when `at` has the focus: `rows` stand on the page, it slides only as far as it must, and the row before or after the focus is always seen with it */
+    static int top(int at, int top, int rows) { int r = at / COLS, last = (IDS.length - 1) / COLS; if (r - 1 < top) top = r - 1; if (r + 1 > top + rows - 1) top = r + 2 - rows; return Math.max(0, Math.min(top, last - rows + 1)); }
     static int step(int at, int dx, int dy) {
-        if (dy != 0) { int to = at + (dy > 0 ? COLS : -COLS); return to < 0 || to >= IDS.length ? at : to; }
+        if (dy != 0) { int to = at + (dy > 0 ? COLS : -COLS); return to < 0 ? at : to < IDS.length ? to : at / COLS < (IDS.length - 1) / COLS ? IDS.length - 1 : at; }   // the last row is short: down from beside it goes to its last one
         int to = at + Integer.signum(dx); return to < 0 || to >= IDS.length || to / COLS != at / COLS ? at : to;
     }
 

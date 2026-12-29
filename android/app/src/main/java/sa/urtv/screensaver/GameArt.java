@@ -2,6 +2,7 @@ package sa.urtv.screensaver;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
@@ -22,26 +23,30 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Draws the family games' characters and places on the TV (docs/GAMES-LOOK.md): the steps of assets/art/people.json and scenes.json (paths, colours, three woven
- * patterns, gradients, a letter), into bitmaps that are kept while the screen is open and dropped with it (`close`). One per screen. No picture file, no network.
+ * The family games' characters and places on the TV (docs/GAMES-LOOK.md). The characters are pictures (assets/art/people, listed in people.json): one picture gives the head for a small
+ * place, head and chest for a middle one and the half figure for a large one, and a skin tone is laid on where the mask says. The places are the steps of scenes.json (paths, colours, woven
+ * patterns, gradients, a letter). Both go into bitmaps that are kept while the screen is open and dropped with it (`close`). One per screen, no network.
  * The files are read once for all the screens (a SoftReference: a TV short of memory takes them back). Nothing waits for a picture that another thread is drawing: only the list of the
  * finished ones has a lock.
  */
 final class GameArt {
-    /** a character's drawing with room for its white edge: 220 x 230 of the drawing's units, from -10, 0 */
+    /** a character's box, whatever the cut: 220 x 230 units, from -10, 0 */
     static final float BOX_W = 220, BOX_H = 230, BOX_X = -10;
 
     /** one step: a path with its fill and its line, or a word */
     private static final class Step { Path path; Object fill, line; float w; boolean cap, join; float[] dash; String text; float x, y, size, turn; boolean mid; }
-    private static final class Person { int back, skin; List<int[]> tones = new ArrayList<>(); List<Step> edge = new ArrayList<>(); Map<Character, List<Step>> faces = new HashMap<>(); }
+    /** `moods`: the faces that have a picture; `wide`: those where a hand is up beside the head; `base`: the skin's own colour in each picture */
+    private static final class Person { String id, moods, wide; int back; final Map<Character, Integer> base = new HashMap<>(); }
+    /** narrower than this (design pixels) a character is its head, from LARGE on it is the half figure */
+    static final float SMALL = 131, LARGE = 250;
     private static final class Weave { float size, turn; List<Step> steps; }
     /** a game's card and big scene */
     static final class Game { int colour, top, low; List<Step> card, front, sign, big; List<Object[]> people = new ArrayList<>(), faces = new ArrayList<>(); }
 
-    private static final class Data { int[] tones = new int[0]; final Map<String, Weave> weaves = new HashMap<>(); final List<Person> people = new ArrayList<>(); }
+    private static final class Data { int[] tones = new int[0]; final Map<Character, float[]> cuts = new HashMap<>(); final Map<String, Weave> weaves = new HashMap<>(); final List<Person> people = new ArrayList<>(); }
     private static final class Places { final Map<String, List<Step>> all = new HashMap<>(); final Map<String, Game> games = new HashMap<>(); List<Step> back; }
 
-    private final Context ctx; private final Typeface face; private final long room;
+    private final Context ctx; private final Typeface face; private final long room; private final float unit;
     private volatile Data data; private volatile Places places; private volatile boolean closed;
     /** a thread's own pen: the page's painter and the screen may draw at the same moment */
     private final ThreadLocal<Paint> pens = new ThreadLocal<Paint>() { @Override protected Paint initialValue() { return new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG); } };
@@ -49,41 +54,81 @@ final class GameArt {
     private final LinkedHashMap<String, Bitmap> kept = new LinkedHashMap<>(32, .75f, true); private long bytes;
 
     /** `low`: a TV with little memory keeps about half as many bitmaps, but never fewer than the games' page shows at once (7.6 MB at 1080p: with less, every picture was drawn again at every key; tests/game_people_test.py) */
-    GameArt(Context c, Typeface display, boolean low) { ctx = c.getApplicationContext(); face = display; room = (low ? 8L : 14L) << 20; }
+    GameArt(Context c, Typeface display, boolean low) { ctx = c.getApplicationContext(); face = display; unit = c.getResources().getDisplayMetrics().widthPixels / 1920f; room = (low ? 8L : 14L) << 20; }
 
     // ---------------------------------------------------------------- the bitmaps
 
-    /** the character `who` (GamePeople.look: with its skin tone) with a face, `w` pixels for the 200 units of the drawing; null when the drawings cannot be read */
-    Bitmap person(int who, char look, int w) {
+    /** the character `who` (GamePeople.look: with its skin tone) with a face, `w` pixels for 200 units of its box; a face with no picture is the calm one, a picture that cannot be read a plain figure (R-1430); null only when the screen is closed or there is no memory at all */
+    Bitmap person(int who, char look, int w) { return person(who, look, w, true); }
+    /** the same when it is there already, else null: nothing is read or drawn, so the screen's own thread may ask */
+    Bitmap personKept(int who, char look, int w) { return person(who, look, w, false); }
+    private Bitmap person(int who, char look, int w, boolean make) {
         if (closed || w < 8) return null;
-        String key = "p" + who + look + w; Bitmap b = kept(key);
-        if (b != null) return b;
-        Data d = data(); int tone = GamePeople.tone(who); who = GamePeople.who(who);
-        if (d == null || who < 0 || who >= d.people.size()) return null;
-        Person p = d.people.get(who); List<Step> steps = p.faces.get(look);
-        if (steps == null) steps = p.faces.get('n');
-        if (tone > 0 && tone < p.tones.size()) steps = tinted(steps, p.tones.get(0), p.tones.get(tone));
-        float k = w / 200f;
-        b = blank(Math.round(BOX_W * k), Math.round(BOX_H * k), true); if (b == null) return null;
-        Canvas c = new Canvas(b); c.scale(k, k); c.translate(-BOX_X, 0);
-        draw(c, p.edge, k); draw(c, steps, k);
+        Data d = make ? data() : data != null ? data : inHand(oldData); int tone = GamePeople.tone(who); who = GamePeople.who(who);
+        if (d == null || who >= d.people.size()) return make && who >= 0 ? nobody(who, w) : null;
+        if (who < 0) return null;
+        Person p = d.people.get(who); char mood = p.moods.indexOf(look) >= 0 ? look : GamePeople.CALM;
+        if (tone > d.tones.length || !p.base.containsKey(mood)) tone = 0;
+        String key = "p" + who + mood + tone + "." + w; Bitmap b = kept(key);
+        if (b != null || !make) return b;
+        char cut = w < SMALL * unit ? p.wide.indexOf(mood) >= 0 ? 'b' : 's' : w < LARGE * unit ? 'b' : 'h'; float[] part = d.cuts.get(cut);
+        int bw = Math.round(BOX_W * w / 200), bh = Math.round(BOX_H * w / 200); String file = p.id + (mood == GamePeople.CALM ? "" : "-" + mood);
+        if (cut == 's' && mood == GamePeople.CALM) { file = "small/" + file; part = WHOLE; }
+        b = cutOut(file + ".webp", part, bw, bh); if (b == null) return closed ? null : mood == GamePeople.CALM ? nobody(who, w) : person(GamePeople.look(who, tone), GamePeople.CALM, w, true);   // not kept: the next drawing tries the picture again
+        if (tone > 0) { Bitmap skin = cutOut(file + ".m.webp", part, bw, bh); if (skin != null) { toned(b, skin, p.base.get(mood), d.tones[tone - 1]); skin.recycle(); } }
+        if (cut == 'h') fade(b);
         return keep(key, b);
     }
-    /** the same steps with the skin's colours in another tone; the paths are shared */
-    private static List<Step> tinted(List<Step> steps, int[] own, int[] tone) {
-        List<Step> r = new ArrayList<>(steps.size());
-        for (Step s : steps) {
-            Object f = tint(s.fill, own, tone), l = tint(s.line, own, tone); if (f == s.fill && l == s.line) { r.add(s); continue; }
-            Step t = new Step(); t.path = s.path; t.fill = f; t.line = l; t.w = s.w; t.cap = s.cap; t.join = s.join; t.dash = s.dash; t.text = s.text; t.x = s.x; t.y = s.y; t.size = s.size; t.turn = s.turn; t.mid = s.mid; r.add(t);
-        }
-        return r;
+    /** head and shoulders in one soft colour, for a character whose picture cannot be read: the seat is never empty, and the character's own box and name still say who it is */
+    private Bitmap nobody(int who, int w) {
+        Bitmap b = blank(Math.round(BOX_W * w / 200), Math.round(BOX_H * w / 200), true); if (b == null) return null;
+        Canvas c = new Canvas(b); c.scale(w / 200f, w / 200f); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFFB9AF9C); c.drawRoundRect(new RectF(28, 150, 192, 330), 70, 70, p); c.drawRect(92, 120, 128, 165, p);
+        p.setColor(0xFFD8CFBD); c.drawOval(new RectF(66, 34, 154, 142), p); return b;
     }
-    private static Object tint(Object c, int[] own, int[] tone) { if (c instanceof Integer) for (int i = 0; i < own.length; i++) if (own[i] == (Integer) c) return tone[i]; return c; }
+    /** a half figure stands free on the page: its lower end goes out softly, never in a cut line */
+    private static void fade(Bitmap b) {
+        int w = b.getWidth(), h = b.getHeight(); Paint pen = new Paint(); pen.setShader(new LinearGradient(0, h * .88f, 0, h, 0xFF000000, 0, Shader.TileMode.CLAMP));
+        pen.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN)); new Canvas(b).drawRect(0, h * .88f, w, h, pen);
+    }
+    private static final float[] WHOLE = {0, 0, 1, 1};
+    /** a part of a picture file, w x h pixels, read no larger than that needs */
+    private Bitmap cutOut(String file, float[] part, int w, int h) {
+        BitmapFactory.Options o = new BitmapFactory.Options(); o.inJustDecodeBounds = true;
+        try {
+            try (java.io.InputStream in = ctx.getAssets().open("art/people/" + file)) { BitmapFactory.decodeStream(in, null, o); }
+            if (o.outWidth <= 0) return null;
+            o.inJustDecodeBounds = false; o.inScaled = false; o.inSampleSize = 1; while (o.outWidth * part[2] / (o.inSampleSize * 2) >= w) o.inSampleSize *= 2;
+            Bitmap all; try (java.io.InputStream in = ctx.getAssets().open("art/people/" + file)) { all = BitmapFactory.decodeStream(in, null, o); }
+            Bitmap b = all == null ? null : blank(w, h, true);
+            if (b != null) {
+                int W = all.getWidth(), H = all.getHeight(); Paint pen = new Paint(Paint.FILTER_BITMAP_FLAG); Matrix m = new Matrix();
+                m.setTranslate(-part[0] * W, -part[1] * H); m.postScale(w / (part[2] * W), h / (part[3] * H)); new Canvas(b).drawBitmap(all, m, pen);
+            }
+            if (all != null) all.recycle();
+            return b;
+        } catch (java.io.IOException | OutOfMemoryError e) { return null; }   // a TV with no room left shows the screen without the person, never a crash
+    }
+    /** puts a tone on the skin: as much as the mask's grey says, its shadows and lips follow, nothing else changes. The same table is in games/art/people_cut.js and the phones' pages. */
+    private static void toned(Bitmap b, Bitmap mask, int own, int tone) {
+        int w = b.getWidth(), h = b.getHeight(); int[] row = new int[w], m = new int[w], t = new int[768];
+        for (int c = 0; c < 3; c++) { int s = 16 - 8 * c, from = own >> s & 255, to = tone >> s & 255; for (int v = 0; v < 256; v++) t[c << 8 | v] = v <= from || to <= from ? Math.min(255, v * to / Math.max(1, from)) : to + (v - from) * (255 - to) / Math.max(1, 255 - from); }
+        for (int y = 0; y < h; y++) {
+            mask.getPixels(m, 0, w, 0, y, w, 1); boolean any = false; for (int v : m) if ((v & 255) > 8) { any = true; break; }
+            if (!any) continue;
+            b.getPixels(row, 0, w, 0, y, w, 1);
+            for (int x = 0; x < w; x++) {
+                int k = m[x] & 255, v = row[x]; if (k <= 8 || v >>> 24 == 0) continue; int R = v >> 16 & 255, G = v >> 8 & 255, B = v & 255;
+                row[x] = v & 0xFF000000 | R + (t[R] - R) * k / 255 << 16 | G + (t[256 | G] - G) * k / 255 << 8 | B + (t[512 | B] - B) * k / 255;
+            }
+            b.setPixels(row, 0, w, 0, y, w, 1);
+        }
+    }
     /** the colour behind a character */
     int back(int who) { Data d = data(); who = GamePeople.who(who); return d == null || who < 0 || who >= d.people.size() ? 0xFF55585E : d.people.get(who).back; }
 
     /** the character's own skin, 0 for one that has no tones (an animal, the computer) */
-    int skin(int who) { Data d = data(); who = GamePeople.who(who); return d == null || who < 0 || who >= d.people.size() ? 0 : d.people.get(who).skin; }
+    int skin(int who) { Data d = data(); who = GamePeople.who(who); return d == null || who < 0 || who >= d.people.size() || !d.people.get(who).base.containsKey(GamePeople.CALM) ? 0 : d.people.get(who).base.get(GamePeople.CALM); }
     /** the colour of a tone, 1 to GamePeople.TONES */
     int tone(int i) { Data d = data(); return d == null || i < 1 || i > d.tones.length ? 0xFF55585E : d.tones[i - 1]; }
 
@@ -154,10 +199,8 @@ final class GameArt {
     /** nothing is drawn outside the box's round corners (the view cuts them too; this holds where a TV does not) */
     private static void corners(Canvas c, float w, float h, float r) { Path p = new Path(); p.addRoundRect(new RectF(0, 0, w, h), r, r, Path.Direction.CW); c.clipPath(p); }
     private void figure(Canvas c, Object[] f, float k) {
-        Data d = data(); int who = GamePeople.index((String) f[0]); if (d == null || who < 0) return;
-        float s = ((Number) f[3]).floatValue() / 200; Person p = d.people.get(who);
-        c.save(); c.translate(((Number) f[1]).floatValue(), ((Number) f[2]).floatValue()); c.scale(s, s);
-        draw(c, p.edge, k * s); draw(c, p.faces.get(((String) f[4]).charAt(0)), k * s); c.restore();
+        float w = ((Number) f[3]).floatValue(), s = w / 200, x = ((Number) f[1]).floatValue() + BOX_X * s, y = ((Number) f[2]).floatValue();
+        Bitmap b = person(GamePeople.index((String) f[0]), ((String) f[4]).charAt(0), Math.round(w * k)); if (b != null) c.drawBitmap(b, null, new RectF(x, y, x + BOX_W * s, y + BOX_H * s), pens.get());
     }
 
     /** leaving the screen: everything goes (the screen has already taken its views away) */
@@ -262,7 +305,7 @@ final class GameArt {
         if (places == null) places = inHand(oldPlaces);
         return data != null && places != null;
     }
-    /** reads them (about 600 KB of text), from a thread */
+    /** reads them (about 250 KB of text), from a thread */
     void read() { data(); places(); }
 
     private Object json(String name) {
@@ -273,13 +316,11 @@ final class GameArt {
         Object o = json("people.json"); if (!(o instanceof Map)) return null;
         Data d = new Data(); Map<?, ?> all = (Map<?, ?>) o; List<?> tn = (List<?>) all.get("tones"); d.tones = new int[tn.size()]; for (int i = 0; i < d.tones.length; i++) d.tones[i] = parse((String) tn.get(i));
         for (Map.Entry<?, ?> e : ((Map<?, ?>) all.get("pat")).entrySet()) { Map<?, ?> v = (Map<?, ?>) e.getValue(); Weave w = new Weave(); w.size = num(v.get("size")); w.turn = num(v.get("turn")); w.steps = steps(v.get("o")); d.weaves.put((String) e.getKey(), w); }
+        for (Map.Entry<?, ?> e : ((Map<?, ?>) all.get("cuts")).entrySet()) d.cuts.put(((String) e.getKey()).charAt(0), floats(e.getValue()));
         for (Object x : (List<?>) all.get("people")) {
             Map<?, ?> v = (Map<?, ?>) x; Person p = new Person(); p.back = parse((String) v.get("b"));
-            for (Object y : (List<?>) v.get("sil")) { Step s = new Step(); s.path = path((String) ((List<?>) y).get(0)); s.w = num(((List<?>) y).get(1)); s.fill = s.line = 0xFFFFFDF7; s.cap = s.join = true; p.edge.add(s); }
-            if (v.get("k") instanceof List) for (Object row : (List<?>) v.get("k")) { List<?> l = (List<?>) row; int[] c = new int[l.size()]; for (int i = 0; i < c.length; i++) c[i] = parse((String) l.get(i)); p.tones.add(c); }
-            if (p.tones.size() > 1 && v.get("s") instanceof String) p.skin = parse((String) v.get("s"));
-            List<Step> own = steps(v.get("o"));
-            for (Map.Entry<?, ?> f : ((Map<?, ?>) v.get("e")).entrySet()) { List<Step> l = new ArrayList<>(); for (Object n : (List<?>) f.getValue()) l.add(own.get(((Number) n).intValue())); p.faces.put(((String) f.getKey()).charAt(0), l); }
+            p.id = (String) v.get("id"); p.moods = String.valueOf(v.get("m")); p.wide = v.get("u") instanceof String ? (String) v.get("u") : "";
+            if (v.get("s") instanceof String) for (char m : p.moods.toCharArray()) { Object own = v.get("t") instanceof Map ? ((Map<?, ?>) v.get("t")).get(String.valueOf(m)) : null; p.base.put(m, parse((String) (own instanceof String ? own : v.get("s")))); }
             d.people.add(p);
         }
         return d;
