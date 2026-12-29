@@ -10,6 +10,8 @@ final class EndFacts {
 
     /** named: Android itself opens ours for Home; wanted: the person's home is ours and its trial passed; bound: the add-on runs now; on: it stands in the TV's list of services that are on */
     final boolean named, wanted, bound, extras, on;
+    /** R-1445: this TV may take Home back at its next start, and the add-on that holds it there is not on (SetupHook.watchOpen) */
+    boolean open;
     /** how many of the TV's apps are off because of us */
     final int off;
 
@@ -22,6 +24,9 @@ final class EndFacts {
 
     /** Home opens ours. {@code missed}: see {@link #missed} */
     boolean ours(int missed) { return named || wanted && (bound || extras && on && missed < PATIENCE); }
+
+    /** R-1445: the home step is done today and not safe yet: the page says so and offers the add-on */
+    boolean left(int missed) { return open && ours(missed); }
 
     /** the add-on should run and does not: it is on and stays away, or Home needs it and it is not on. Installed, not on and not needed is no fault */
     boolean stopped(int missed) { return extras && !bound && missed >= PATIENCE && (on || wanted && !named); }

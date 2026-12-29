@@ -23,6 +23,7 @@ final class ProblemSender {
     static void note(Context c, String wrong, boolean whole) {
         FileStore s = new FileStore(c);
         if (wrong.isEmpty() || !ProblemReport.allowed(s)) return;
+        SetupHook.lookStock(c);   // R-1446
         long now = System.currentTimeMillis();
         String number = String.valueOf(10_000_000 + new java.security.SecureRandom().nextInt(90_000_000));
         String version = sa.urtv.home.BuildConfig.MARKETING + " (build " + sa.urtv.home.BuildConfig.VERSION_CODE + ")";

@@ -33,7 +33,7 @@ import java.util.Set;
  */
 public class ExtrasActivity extends Activity {
     private static final String TAG = "UrTVExtras", RESULT = "sa.urtv.home.EXTRAS_INSTALL_RESULT";
-    /** what asked: "sleep", "type", "keys", "overlay" («فوق تطبيق آخر»: the notice over another app) (else the plain line) */
+    /** what asked: "sleep", "type", "keys", "overlay" («فوق تطبيق آخر»: the notice over another app), "home" (R-1445: a TV that takes Home back at its start) (else the plain line) */
     static final String EXTRA_FOR = "sa.urtv.home.EXTRAS_FOR";
 
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
@@ -76,6 +76,7 @@ public class ExtrasActivity extends Activity {
 
     /** the line that names what asked for the add-on */
     static String lead(String what) {
+        if ("home".equals(what)) return S.t("هذا التلفزيون يرجّع شاشته الأصلية كل ما اشتغل. إضافات تلفزيونك ترجّعك لتلفزيونك، وما نحذف منه شي.");   // R-1445
         String f = "sleep".equals(what) ? S.t("إطفاء الشاشة") : "type".equals(what) ? S.t("الكتابة من الجوال") : "keys".equals(what) ? S.t("أزرار الجوال داخل التطبيقات") : "pin".equals(what) ? S.t("الرمز مع أزرار الريموت") : "overlay".equals(what) ? S.t("التنبيه فوق تطبيق آخر") : "settingskey".equals(what) ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات)") : S.t("هذه الميزة");
         return S.t("عشان %s تحتاج إضافة صغيرة منّا، وتجيك معها:", f);
     }

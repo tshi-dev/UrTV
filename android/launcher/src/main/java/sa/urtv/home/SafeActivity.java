@@ -234,6 +234,7 @@ public class SafeActivity extends Activity {
         stage = LEAVES;
         page.count(0, 0, "");
         final String off = disabledStock();
+        if (off == null && stockHome() == null && gone()) { returns(mine); return; }
         switch (StockHome.decide(off, stockHome() != null, sa.urtv.home.setup.SetupHook.hasKey(this))) {
             case StockHome.ENABLE:
                 say(S.tv(ENABLING));
@@ -248,6 +249,16 @@ public class SafeActivity extends Activity {
             case StockHome.OPEN: launch(); return;
             default: none(S.tv(NO_STOCK));
         }
+    }
+
+    /** R-1444: the TV's own home was removed for the user, and somebody pressed its button: it is brought back over our key first */
+    private boolean gone() { return sa.urtv.home.setup.SetupHook.stockGone(this) && sa.urtv.home.setup.SetupHook.hasKey(this); }
+
+    private void returns(final int mine) {
+        say(S.tv(ENABLING));
+        final Context app = getApplicationContext();
+        new Thread(() -> { sa.urtv.home.setup.SetupHook.returnStock(app, 0); on(mine, () -> { if (stockHome() != null) launch(); else none(S.tv(NO_STOCK)); }); }, "safe-stock").start();
+        handler.postDelayed(() -> { if (mine == asks) none(S.tv(NO_STOCK)); }, STEP_MS);
     }
 
     private void launch() {
@@ -415,7 +426,7 @@ public class SafeActivity extends Activity {
 
     private void page(String title, String body, Button... buttons) { draw(title, body, null, buttons); }
 
-    private void list(List<SafePage.App> apps) { draw(APPS_TITLE, APPS_BODY, apps, retry(), update(), settings()); }
+    private void list(List<SafePage.App> apps) { draw(APPS_TITLE, APPS_BODY, apps, retry(), !hasStock() && gone() ? button(S.tv(STOCK), v -> openStock()) : null, update(), settings()); }
 
     private void draw(String title, String body, List<SafePage.App> apps, Button... buttons) {
         state = page.line;

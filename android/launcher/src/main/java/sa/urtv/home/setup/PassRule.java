@@ -26,6 +26,14 @@ final class PassRule {
         return homePress && rest ? stock && !broken ? PASS : APPS : decide(homePress, t, held, stock, broken);
     }
 
+    /**
+     * R-1444: ... and {@code only}: the TV has no other home at all, on or off (it was removed for the user, or there never was one). Then Home shows ours whatever its remote's trial said: a page
+     * that promises the TV's own home would be a TV without a home. A home of ours that keeps failing still gives way to the page with the apps.
+     */
+    static int decide(boolean homePress, boolean rest, HomeTrust t, boolean held, boolean stock, boolean broken, boolean only) {
+        return only && !rest ? SHOW : decide(homePress, rest, t, held, stock, broken);
+    }
+
     /** the TV's own home has this long to cover our empty page, and once more the same while it is still coming (a slow TV) */
     static final long COMES_MS = 10_000;
     /** it came, and Home was ours again by itself within this time: this many in a row, then the plain page */

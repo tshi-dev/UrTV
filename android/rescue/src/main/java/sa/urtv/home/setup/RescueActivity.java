@@ -156,6 +156,13 @@ public class RescueActivity extends Activity {
                 () -> say("اختر السماح دائماً في رسالة التلفزيون عن تصحيح USB"), bytes -> Base64.encodeToString(bytes, Base64.NO_WRAP));
             Set<String> installed = RescuePlan.packages(adb.run("pm list packages; echo END_OF_LIST").output);
             Set<String> off = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
+            // R-1444: the TV's own home was removed with a computer: Android puts it back out of its system image, before anything else
+            String gone = RescuePlan.missing(installed, RescuePlan.packages(adb.run("pm list packages -s -u; echo END_OF_LIST").output), adb.run(RescueHome.HOMES).output);
+            if (gone != null) {
+                adb.run(RescuePlan.BACK + gone);
+                installed = RescuePlan.packages(adb.run("pm list packages; echo END_OF_LIST").output);
+                off = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
+            }
             if (installed == null || off == null) { say("التلفزيون ما قال قائمة تطبيقاته، فما غيّرنا شيئاً. اضغط الزر مرة ثانية."); return; }
             String fromHome = homeLedger();
             boolean fromCopy = LedgerKeep.useCopy(fromHome, LedgerReceiver.read(this));   // the home is gone, did not answer, or answered an empty ledger (a reinstall wiped its data): the copy it sent earlier

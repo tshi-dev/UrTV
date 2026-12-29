@@ -170,7 +170,7 @@ public final class RescueActivity extends Activity {
     }
 
     /** R-1035: the TV's own home that is off, when no other home of the TV is on; null: it is on, or none is known. Asks Android: never on the UI thread */
-    private static String shut(Context app) {
+    static String shut(Context app) {
         try {
             if (HomeDoor.stock(app) != null) return null;
             String known = sa.urtv.home.SafeActivity.disabledStock(app), was = SetupHook.field(String.valueOf(new FileStore(app).get("home-switch.json")), "stock");
@@ -213,6 +213,13 @@ public final class RescueActivity extends Activity {
         handler.removeCallbacks(after);
         new Thread(() -> {
             final String off = shut(app);
+            if (off == null && HomeDoor.other(app) == null && !Rescue.working()) {   // R-1444: no home but ours is there: first the TV's own is brought back, and nothing of ours ends before it is
+                runOnUiThread(() -> { if (mine == asks && !isDestroyed()) state.setText(S.t("نرجّع الشاشة الأصلية، وتاخذ دقيقة تقريباً. لو سألك التلفزيون عن تصحيح USB، اضغط السماح.")); });
+                final boolean back;
+                synchronized (RETURNS) { back = HomeDoor.other(app) != null || SetupHook.returnStock(app, ASK_MS); }
+                if (!back) { runOnUiThread(() -> { if (mine == asks && !isDestroyed()) state.setText(S.tv(SetupEngine.NO_HOME)); }); return; }
+                if (mine != asks) return;   // pressed again meanwhile: that press goes on
+            }
             final boolean later;
             synchronized (RescueActivity.class) {   // the call comes back after the give-back has begun (HomeStateProvider is in this process): two quick presses begin one
                 boolean works = Rescue.working();
@@ -224,8 +231,9 @@ public final class RescueActivity extends Activity {
         }, "rescue-asked").start();
     }
 
+    private static final Object RETURNS = new Object();
     /** the press this page answers; a later one takes over */
-    private int asks;
+    private volatile int asks;
     private boolean more;
 
     /** what comes after the press, while this page is still here. The TV's own home was off: it is being turned on (the TV may ask first), and when that did not work, the way by hand */
