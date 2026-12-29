@@ -109,20 +109,26 @@ public class ForeheadActivity extends PartyActivity {
     @Override protected void onPauseChanged(boolean paused, long now) { super.onPauseChanged(paused, now); if (game != null) { if (paused) game.pause(); else game.resume(); } }
     @Override protected void onEndRound() { if (game != null) { game.finish(); ended(); } }
 
-    @Override protected void onTick(long now) {
-        if (game == null || !onPhones()) return;
-        if (screen == Screen.READY) { if (phones.room.replied(seat)) count(); else if (turns.gone(seat, now) && playerSeat() != seat) ready(); return; }
-        if (screen != Screen.COUNT && screen != Screen.PLAY) return;
-        ForeheadGame.Phase was = game.phase; game.tick();
-        if (was == ForeheadGame.Phase.COUNT && game.phase == ForeheadGame.Phase.PLAY) { sendWord(); rest(S.p("وصّفوا الكلمة بدون ما تقولوها")); go(Screen.PLAY); return; }
-        if (game.phase == ForeheadGame.Phase.TURN_END) { sync(); play(QuizSound.CHIME); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.TURN_END); return; }
-        if (screen != Screen.PLAY) return;
-        if (away(seat) && phones.room.active() > 0) { seat = playerSeat(); sendWord(); }   // the turn goes on with another phone
+    /** what the phone on the forehead sent: right, or another word */
+    private boolean taps() {
         boolean changed = false;
         for (int a : phones.room.take(seat)) {
             if (a == GamePhoneRoom.ACT_OK && game.right()) { changed = true; play(QuizSound.CHIME); }
             else if (a == GamePhoneRoom.ACT_SKIP && game.skip()) changed = true;
         }
+        return changed;
+    }
+
+    @Override protected void onTick(long now) {
+        if (game == null || !onPhones()) return;
+        if (screen == Screen.READY) { if (phones.room.replied(seat)) count(); else if (turns.gone(seat, now) && playerSeat() != seat) ready(); return; }
+        if (screen != Screen.COUNT && screen != Screen.PLAY) return;
+        boolean changed = screen == Screen.PLAY && taps();   // before the clock: the last tilt of a turn counts (R-1607)
+        ForeheadGame.Phase was = game.phase; game.tick();
+        if (was == ForeheadGame.Phase.COUNT && game.phase == ForeheadGame.Phase.PLAY) { sendWord(); rest(S.p("وصّفوا الكلمة بدون ما تقولوها")); go(Screen.PLAY); return; }
+        if (game.phase == ForeheadGame.Phase.TURN_END) { sync(); play(QuizSound.CHIME); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.TURN_END); return; }
+        if (screen != Screen.PLAY) return;
+        if (away(seat) && phones.room.active() > 0) { seat = playerSeat(); sendWord(); }   // the turn goes on with another phone
         if (changed) { sync(); sendWord(); redraw(); } else setTime();
     }
 

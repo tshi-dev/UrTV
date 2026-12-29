@@ -125,6 +125,8 @@ public class LinkActivity extends PartyActivity {
         screen = Screen.PASS; number = 2; final LinkGame g = game; String t = names[game.turn - 1];
         handOver(together() ? S.t("الكابتن") : nth > 0 && game.clues < 2 ? S.t("كابتن جديد من %s", t) : S.t("كابتن %s", t), null, null, () -> { if (g == game && game.phase == LinkGame.Phase.CLUE) go(Screen.KEY); });
     }
+    /** from what happened to the next clue: the captain has the card since the turn ended and may be writing on it, so it is not sent again (R-1608) */
+    private void onward() { if (onPhones() && !captains() && captains[game.turn - 1] >= 0) go(Screen.PLAY); else turn(); }
     /** who the captains are now (LinkCaptains); true when one of them changed */
     private boolean captains() { return caps.settle(game.phase == LinkGame.Phase.CLUE ? game.turn - 1 : -1, System.currentTimeMillis()); }
     private int teamOf(int seat) { return names.length == 1 ? LinkGame.TEAM1 : 1 + seat % 2; }
@@ -201,22 +203,29 @@ public class LinkActivity extends PartyActivity {
     @Override protected void onTick(long now) {
         if (blackAt != 0 && screen == Screen.BOARD && now - blackAt >= BLACK_MS) { blackAt = 0; redraw(); }
         if (game == null) return;
-        if (ran(now)) { timeOver(); return; }
+        if (ran(now)) { if (screen == Screen.PLAY && onPhones() && heard()) return; timeOver(); return; }   // what the phones sent before the end counts (R-1607)
         if (screen == Screen.KEY) { if (age() >= KEY_MS) turn(); return; }   // a key left on the screen hides by itself
         if (!onPhones() || screen != Screen.PLAY && screen != Screen.TURN) return;
         if (captains()) { if (game.phase == LinkGame.Phase.CLUE && screen == Screen.PLAY) turn(); else { sendCards(); redraw(); } return; }
         if (game.phase == LinkGame.Phase.CLUE) {
-            int cap = captains[game.turn - 1]; if (cap >= 0 && phones.room.replied(cap)) heard(cap); else if (screen == Screen.TURN && age() >= TURN_MS) turn();
+            int cap = captains[game.turn - 1]; if (cap >= 0 && phones.room.replied(cap)) heard(cap); else if (screen == Screen.TURN && age() >= TURN_MS) onward();
             return;
         }
+        heard();
+    }
+    /** what the phones sent: the captain's clue, or where the team points; true when it gave the clue, opened a word or ended the turn */
+    private boolean heard() {
+        if (game.phase == LinkGame.Phase.CLUE) { int cap = captains[game.turn - 1]; if (cap >= 0 && phones.room.replied(cap)) heard(cap); return game.phase != LinkGame.Phase.CLUE; }
+        if (game.phase != LinkGame.Phase.GUESS) return false;
         boolean moved = false;
         for (int s : guessers()) for (int a : phones.room.take(s)) {
             if (a < LinkGame.CELLS) { if (!game.shown[a]) { picks.point(s, a); moved = true; } }
-            else if (a == STOP) { if (game.mayStop()) { pick(LinkGame.CELLS); return; } }
-            else if (picks.opens(s, guessers(), agree())) { pick(picks.of(s)); return; }
+            else if (a == STOP) { if (game.mayStop()) return pick(LinkGame.CELLS); }
+            else if (picks.opens(s, guessers(), agree())) return pick(picks.of(s));
         }
         int here = guessers().hashCode(); if (here != awake) { awake = here; moved = true; }   // somebody fell asleep or came back: nobody waits for a phone that is not there
         if (moved) { pointed(); came(); redraw(); }
+        return false;
     }
     private int awake;
     /** the captain's phone sent the number, and perhaps the word */
@@ -241,7 +250,7 @@ public class LinkActivity extends PartyActivity {
                 int to = sel; if (sel == LinkGame.CELLS) { if (dy > 0) to = 3; } else if (dy < 0 && sel < 5) to = LinkGame.CELLS; else if (dy != 0) { int v = sel + 5 * dy; if (v >= 0 && v < LinkGame.CELLS) to = v; } else if (dx != 0 && sel % 5 + dx >= 0 && sel % 5 + dx < 5) to = sel + dx;
                 if (to != sel) { sel = to; redraw(); }
                 return;
-            case TURN: if (back) openPause(); else if (ok) turn(); return;
+            case TURN: if (back) openPause(); else if (ok) onward(); return;
             case BOARD: if (back) openPause(); else if (ok) { if (blackAt != 0) { blackAt = 0; redraw(); } else go(Screen.END); } return;
             case END: keyEnd(back, ok, dx, this::start, () -> { game = null; go(Screen.SETUP); }); return;
             default:

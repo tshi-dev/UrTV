@@ -146,7 +146,9 @@ public class WhoSaidActivity extends ChoiceActivity {
         if (ok) play(QuizSound.CHIME);   // a wrong answer has no sound: a name of honour is on the screen
         redraw();
     }
-    private void reveal() { if (game.reveal()) answered(); }
+    /** what the phones have sent so far: also read once more before an answer is shown, or what came in the last moment would be lost (R-1607) */
+    private void read() { if (onPhones()) for (int p = 0; p < game.players; p++) if (!game.answered(p)) { int r = phones.room.reply(p); if (r >= 0) game.answer(p, r, phones.room.repliedAt(p)); } }
+    private void reveal() { read(); if (game.reveal()) answered(); }
     private void next() {
         if (screen != Screen.ANSWER) return;
         if (turns != null) turns.next(); else game.next();
@@ -182,7 +184,7 @@ public class WhoSaidActivity extends ChoiceActivity {
     }
     private void fromPhones() {
         if (screen == Screen.ASK) {
-            for (int p = 0; p < game.players; p++) if (!game.answered(p)) { int r = phones.room.reply(p); if (r >= 0) game.answer(p, r, phones.room.repliedAt(p)); }
+            read();
             boolean came = game.answers() > Math.max(0, answers); if (came) effect(GameSounds.TAP, .4f, 0);
             if (everyoneIn()) { reveal(); return; }
             if (game.answers() != answers) { answers = game.answers(); redraw(); }

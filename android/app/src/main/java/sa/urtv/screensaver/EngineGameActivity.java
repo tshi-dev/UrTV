@@ -103,7 +103,7 @@ public class EngineGameActivity extends PartyActivity {
     }
     private static int[] range(int n) { int[] r = new int[n]; for (int i = 0; i < n; i++) r[i] = i; return r; }
 
-    private void toReveal() { if (eng.item().t.equals("draw")) strokes = phones.room.strokes(eng.drawer()); eng.reveal(); boolean any = false; for (int p = 0; p < eng.players; p++) any |= eng.rightOf(p); homeCount(); shown(any); }
+    private void toReveal() { if (!eng.item().t.equals("buzz")) read(); if (eng.item().t.equals("draw")) strokes = phones.room.strokes(eng.drawer()); eng.reveal(); boolean any = false; for (int p = 0; p < eng.players; p++) any |= eng.rightOf(p); homeCount(); shown(any); }
     /** a question that has a right answer, for the numbers of the home: not a vote, a drawing, a buzzer or the closest number */
     private void homeCount() { if (java.util.Arrays.asList("choose", "odd", "tf", "word", "blank").contains(eng.item().t)) for (int p = 0; p < eng.players; p++) if (eng.hasAnswered(p)) homeAnswer(phones.room.name(p), "g:" + countId(), eng.rightOf(p)); }
     private void shown(boolean right) { sync(); if (right) play(QuizSound.CHIME); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.REVEAL); }
@@ -124,20 +124,7 @@ public class EngineGameActivity extends PartyActivity {
                 boolean waits = heard() && eng.buzzer < 0;
                 if (age >= total && eng.buzzer < 0 && !(age < total + 500 && waits)) { toReveal(); return; }
             } else {
-                for (int p = 0; p < eng.players; p++) {
-                    if (eng.hasAnswered(p)) continue;
-                    Object a = null; String[] t = null;
-                    switch (it.t) {
-                        case "choose": case "odd": { int r = phones.room.reply(p); if (r >= 0) a = r; break; }
-                        case "tf": { int r = phones.room.reply(p); if (r >= 0) a = r == 0; break; }
-                        case "vote": { int r = phones.room.reply(p); if (r >= 0) a = r; break; }
-                        case "word": case "blank": case "draw": { t = p == eng.drawer() && it.t.equals("draw") ? null : phones.room.typed(p); if (t != null) a = t[0]; break; }
-                        case "closest": { t = phones.room.typed(p); if (t != null) { double v = GameEngine.parseNumber(t[0]); if (!Double.isNaN(v)) a = v; } break; }
-                        default: { t = phones.room.typed(p); if (t != null) try { a = ints(t[0]); } catch (RuntimeException e) { a = null; } }   // order and pairs
-                    }
-                    if (a != null && eng.answer(p, a, tookOf(p))) { came(); changed = true; }
-                    else if (t != null) phones.room.again(p, it.t.equals("closest") ? S.p("اكتب رقم فقط") : "");   // not an answer: the phone writes again
-                }
+                changed = read();
                 if (it.t.equals("draw")) {
                     int d = eng.drawer(), rev = phones.room.drawRev(d);
                     if (rev != strokeRev) { strokeRev = rev; strokes = phones.room.strokes(d); if (board != null) board.set(strokes); }
@@ -151,6 +138,25 @@ public class EngineGameActivity extends PartyActivity {
         } else if (screen == Screen.REVEAL && age >= REVEAL_MS || screen == Screen.BOARD && age >= BOARD_MS) onward();
     }
 
+    /** what the phones have sent so far: also read once more before an answer is shown, or what came in the last moment would be lost (R-1607) */
+    private boolean read() {
+        GameDef.Item it = eng.item(); boolean changed = false;
+        for (int p = 0; p < eng.players; p++) {
+            if (eng.hasAnswered(p)) continue;
+            Object a = null; String[] t = null;
+            switch (it.t) {
+                case "choose": case "odd": { int r = phones.room.reply(p); if (r >= 0) a = r; break; }
+                case "tf": { int r = phones.room.reply(p); if (r >= 0) a = r == 0; break; }
+                case "vote": { int r = phones.room.reply(p); if (r >= 0) a = r; break; }
+                case "word": case "blank": case "draw": { t = p == eng.drawer() && it.t.equals("draw") ? null : phones.room.typed(p); if (t != null) a = t[0]; break; }
+                case "closest": { t = phones.room.typed(p); if (t != null) { double v = GameEngine.parseNumber(t[0]); if (!Double.isNaN(v)) a = v; } break; }
+                default: { t = phones.room.typed(p); if (t != null) try { a = ints(t[0]); } catch (RuntimeException e) { a = null; } }   // order and pairs
+            }
+            if (a != null && eng.answer(p, a, tookOf(p))) { came(); changed = true; }
+            else if (t != null) phones.room.again(p, it.t.equals("closest") ? S.p("اكتب رقم فقط") : "");   // not an answer: the phone writes again
+        }
+        return changed;
+    }
     /** the buzzer: true when somebody has just been named, or pressed and who was first is not known yet */
     private boolean heard() {
         if (eng.buzzer >= 0) return false;

@@ -49,4 +49,25 @@ check("R-1605: the switch in the hive: who was answering is let go through again
 check("R-1606: «خمس خانات»: the first phone is the finisher when the clock ends the writing and when the host presses «خلّصنا»; its eight seconds stand still in a pause and never reach the next letter",
       "game.stopWith(onPhones() ? firstSeat : -1)" in khanat and "hear(System.currentTimeMillis()); if (firstSeat >= 0) { written(); return; }" in khanat and "graceAt += now - pausedAt" in khanat and before(part(khanat, "private void sendForms() {"), "firstSeat = -1;", "if (!onPhones()) return;"))
 
+# R-1607: what came in the last moment is read before the answer is shown
+def first_in(s, start, a, b): return before(part(s, start), a, b)
+S = {n: src(n + "Activity.java") for n in ("Author", "Draw", "Guess", "Liar", "Night", "MissingWord", "Forehead", "QuranReciter", "Link", "Charades", "Leagues", "Game")}
+reads = {
+    "the question games": first_in(ask, "private void reveal() {", "read();", "game.reveal();"),
+    "blocks": 'if (!eng.item().t.equals("buzz")) read();' in engine and before(engine, 'equals("buzz")) read();', "eng.reveal();"),
+    "who said it": "private void reveal() { read(); if (game.reveal())" in said,
+    "the reciter": "private void reveal() { read(); if (game.reveal())" in S["QuranReciter"] and "else { reveal(); return; }" in S["QuranReciter"],
+    "who wrote it": first_in(S["Author"], "private void reveal() {", "read();", "game.reveal();") and "{ read(); game.endWrite();" in S["Author"],
+    "draw": first_in(S["Draw"], "private void toReveal() {", "read();", "game.endRound();"),
+    "guess": first_in(S["Guess"], "private void toAnswer() {", "read();", "game.endBids();") and "answered(t == null ? new ArrayList<>() : Arrays.asList(t));" in S["Guess"],
+    "the liar": first_in(S["Liar"], "private void reveal() {", "read();", "game.reveal();"),
+    "the night": first_in(S["Night"], "private void toDay() {", "read();", "game.endNight();"),
+    "the missing word": before(part(S["MissingWord"], "protected void onKey("), "if (heard()) return;", "game.reveal();"),
+    "the forehead": first_in(S["Forehead"], "protected void onTick(", "taps();", "game.tick();"),
+    "the hidden word": before(part(S["Link"], "protected void onTick("), "heard()) return;", "timeOver();"),
+}
+check("R-1607: every game reads the phones once more before it shows an answer or ends the time", all(reads.values()), [k for k, v in reads.items() if not v])
+link = S["Link"]
+check("R-1608: «الكلمة المخفية»: going on from the end of a turn never sends the captain's card again, so a clue that is being written stays; only a new captain gets one",
+      "if (onPhones() && !captains() && captains[game.turn - 1] >= 0) go(Screen.PLAY); else turn();" in link and "case TURN: if (back) openPause(); else if (ok) onward(); return;" in link and "age() >= TURN_MS) onward();" in link)
 sys.exit(1 if failed else 0)
