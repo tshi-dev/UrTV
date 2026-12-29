@@ -76,7 +76,7 @@ public final class Ram {
      * the tier for what nobody sees (memory given back behind another app, the add-on's key filter): on "auto" the TV's own, so a 1 GB TV is not
      * asked for more while light mode waits for a yes
      */
-    static int memory(Context c) {
+    public static int memory(Context c) {
         int t = tier(c);
         try {
             android.content.SharedPreferences sp = c.getApplicationContext().getSharedPreferences("ram", Context.MODE_PRIVATE);

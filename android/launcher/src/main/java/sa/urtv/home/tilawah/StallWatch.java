@@ -16,10 +16,25 @@ final class StallWatch {
     private int n;
 
     /** A new station (or the person's own pick): nothing is held against it. */
-    void reset() { lastPos = -1; lastMoveAt = -1; n = 0; idleSince = -1; }
+    void reset() { lastPos = -1; lastMoveAt = -1; n = 0; idleSince = -1; gainedAt = 0; }
 
     /** A new player for the same station (after a quiet restart): the position starts again, the count of restarts stays. */
-    void newPlayer() { lastPos = -1; lastMoveAt = -1; idleSince = -1; }
+    void newPlayer() { lastPos = -1; lastMoveAt = -1; idleSince = -1; gainedAt = 0; }
+
+    /** 4.5: what was in at the last look, and when it last grew */
+    private long filledMs, gainedAt;
+
+    /**
+     * 4.5: since when a station that ran dry gains nothing (0: it is not dry). Its sound comes no faster than it is heard, so filling ten seconds takes ten
+     * seconds and more: the watch restarted it at twelve and threw away all that was in, again and again. Now only a filling that stands still is a stall.
+     * filled: the player's bufferedMs (-1: not known, the time counts from the start of the silence as before).
+     */
+    long drySince(long now, long rebufferSince, long filled) {
+        if (rebufferSince <= 0) { gainedAt = 0; return 0; }
+        if (gainedAt == 0) { gainedAt = rebufferSince; filledMs = Math.max(0, filled); }
+        else if (filled > filledMs) { gainedAt = now; filledMs = filled; }
+        return gainedAt;
+    }
 
     /**
      * 4.4 beta 4 (the tester, build 629: station 8 stood at «state 0, position 23» for 3 minutes, no error, no restart, and the S-26 stall handling never

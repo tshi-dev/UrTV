@@ -381,6 +381,7 @@ public class MusicReceiver extends BroadcastReceiver {
                 + "|last_error_at=" + MusicService.lastErrorAt()
                 + "|radio_fault=" + MusicService.radioFaultRecord().replace(' ', ';')
                 + "|buffering=" + (MusicService.isBuffering() ? 1 : 0)
+                + "|buffered_ms=" + MusicService.buffered()
                 + "|player=" + MusicService.playerKind()
                 + "|stall_restarts=" + MusicService.stallRestartCount()
                 + "|reconnects=" + MusicService.reconnectCount()   // 4.4: joins made because the network came back

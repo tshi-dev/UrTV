@@ -68,24 +68,51 @@ public final class ExoPlayback extends Playback {
         return out;
     };
 
+    /** 4.5: what the TV's line has been through, for stations and for surahs (SteadyBuffer): kept while the app lives, over every new player */
+    private static final SteadyBuffer.Line STATIONS = new SteadyBuffer.Line(), SURAHS = new SteadyBuffer.Line();
+    private final SteadyBuffer steady;
+    private String station;   // setStation
+    private volatile boolean heard;   // it was ready once: from then on a surah's connection is asked for again without an end
+    private int from = -1;
+
+    /** 4.5: after `n` tries in a row: Media3's own waits (up to 5 s), then a quieter pace */
+    static long patientMs(int n, long usual) { return n > 60 ? 30_000 : n > 20 ? 15_000 : usual; }
+
+    /** an answer that will not change by asking again (404 and the like); «too many» and «took too long» do change */
+    static boolean refused(int status) { return status >= 400 && status < 500 && status != 408 && status != 429; }
+
+    private static int status(Throwable t) {
+        for (; t != null; t = t.getCause()) if (t instanceof androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) return ((androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) t).responseCode;
+        return 0;
+    }
+
     public ExoPlayback(Context c, boolean live) {
         this.live = live;
-        DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
+        steady = new SteadyBuffer(live, live ? STATIONS : SURAHS, live ? SteadyBuffer.ROOM : SteadyControl.room(c));
+        DefaultHttpDataSource.Factory net = new DefaultHttpDataSource.Factory()
                 .setUserAgent(UA)
                 .setConnectTimeoutMs(10_000)
                 .setReadTimeoutMs(15_000)
                 .setAllowCrossProtocolRedirects(false);   // https stays https (the app allows cleartext for radiojar.com only)
+        androidx.media3.datasource.DataSource.Factory http = () -> new SteadyHttp(net.createDataSource(), live && station != null && !StallWatch.isHls(url) ? station : null);
         // 4.4 beta 4: a surah's MP3 decoded by the platform's software decoder first (DecoderOrder: a vendor decoder with the wrong sample rate plays it slowed)
         exo = (live ? new ExoPlayer.Builder(c) : new ExoPlayer.Builder(c, new androidx.media3.exoplayer.DefaultRenderersFactory(c).setMediaCodecSelector(SURAH_DECODERS)))
                 .setLooper(Looper.getMainLooper())
-                .setLoadControl(live ? new DefaultLoadControl.Builder().setBufferDurationsMs(MIN_BUFFER_MS, MAX_BUFFER_MS, START_MS, RESTART_MS).build()
+                .setLoadControl(new SteadyControl(live ? new DefaultLoadControl.Builder().setBufferDurationsMs(MIN_BUFFER_MS, MAX_BUFFER_MS, START_MS, RESTART_MS).build()
                         : new DefaultLoadControl.Builder().setBufferDurationsMs(FILE_MIN_BUFFER_MS, FILE_MAX_BUFFER_MS, FILE_START_MS, FILE_RESTART_MS)
-                            .setPrioritizeTimeOverSizeThresholds(true).build())   // a surah: the time read ahead counts, not the bytes
+                            .setPrioritizeTimeOverSizeThresholds(true).build(), steady))   // a surah: the time read ahead counts, not the bytes; 4.5: SteadyBuffer says when and how far
                 .setMediaSourceFactory((live ? new DefaultMediaSourceFactory(c).setDataSourceFactory(http)
                         // a surah: a file path too, and an MP3 without a seek table can still be sought (CBR): «متابعة» and a resume go on from the place
                         : new DefaultMediaSourceFactory(new androidx.media3.datasource.DefaultDataSource.Factory(c, http),
                             new androidx.media3.extractor.DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true).setConstantBitrateSeekingAlwaysEnabled(true)))
-                        .setLoadErrorHandlingPolicy(new DefaultLoadErrorHandlingPolicy(live ? RETRIES : FILE_RETRIES)))
+                        .setLoadErrorHandlingPolicy(new DefaultLoadErrorHandlingPolicy(live ? RETRIES : FILE_RETRIES) {
+                            // 4.5: a surah that was heard is never ended by the line: its connection is asked for again, quietly, for as long as it takes
+                            @Override public int getMinimumLoadableRetryCount(int type) { return !live && heard ? Integer.MAX_VALUE : super.getMinimumLoadableRetryCount(type); }
+                            @Override public long getRetryDelayMsFor(LoadErrorInfo i) {
+                                long usual = super.getRetryDelayMsFor(i);
+                                return live || usual == C.TIME_UNSET ? usual : refused(status(i.exception)) ? C.TIME_UNSET : patientMs(i.errorCount, usual);
+                            }
+                        }))
                 .setHandleAudioBecomingNoisy(false)
                 .build();
         exo.setPlayWhenReady(false);
@@ -94,6 +121,7 @@ public final class ExoPlayback extends Playback {
                 if (state == Player.STATE_READY) {
                     if (!prepared) {
                         prepared = true;
+                        heard = true;
                         if (onPrepared != null) onPrepared.onPrepared(ExoPlayback.this);
                     } else if (rebuffering) {
                         rebuffering = false;
@@ -150,12 +178,20 @@ public final class ExoPlayback extends Playback {
         MediaItem.Builder item = new MediaItem.Builder().setUri(url);
         if (live) item.setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build());   // 4.3.1 never speeds up to chase the live edge: a 12 s window leaves no room to starve
         if (StallWatch.isHls(url)) item.setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8);   // an .m3u8 behind a query string too
-        exo.setMediaItem(item.build());
+        if (!live && from > 0) exo.setMediaItem(item.build(), from); else exo.setMediaItem(item.build());   // 4.5: filled from the place it goes on from, not from the beginning first
         exo.prepare();
     }
     @Override void start() { exo.play(); }
     @Override void pause() { exo.pause(); }
-    @Override void seekTo(int ms) { exo.seekTo(ms); }
+    @Override void seekTo(int ms) {
+        boolean there = ms == from;   // prepared at that very place: a seek would throw away what was filled
+        from = -1;
+        if (!there) exo.seekTo(ms);
+    }
+    @Override void startAt(int ms) { from = ms > 0 ? ms : -1; }   // (0 stays a real step: the key that goes back to the beginning)
+    @Override void setStation(String address) { station = address; }
+    @Override long bufferedMs() { return Math.max(0, exo.getTotalBufferedDuration()); }
+    @Override boolean slowLine() { return steady.slow(); }
     @Override int getCurrentPosition() { return (int) Math.max(0, exo.getCurrentPosition()); }
     @Override int getDuration() { long d = exo.getDuration(); return d == C.TIME_UNSET ? -1 : (int) d; }
     @Override void reset() { exo.stop(); prepared = false; rebuffering = false; }

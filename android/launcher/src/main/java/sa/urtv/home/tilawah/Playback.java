@@ -64,6 +64,13 @@ abstract class Playback {
     abstract int getDuration();
     abstract void reset();
     abstract void release();
+    /** 4.5, before prepareAsync: the place it goes on from, so that place is filled first; the station's own address, for a new connection under the player */
+    void startAt(int ms) { }
+    void setStation(String address) { }
+    /** 4.5: sound that is in and not heard yet, in ms (-1: this player does not say) */
+    long bufferedMs() { return -1; }
+    /** 4.5: the line brought the sound slower than it is heard */
+    boolean slowLine() { return false; }
 
     /** The TV's MediaPlayer, as MusicService always used it. */
     static final class Platform extends Playback {
