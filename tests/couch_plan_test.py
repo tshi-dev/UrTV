@@ -116,6 +116,9 @@ bar, card, down = r("PillBar.java"), r("HomeCard.java"), r("SceneDownload.java")
 cut = lambda s, a, b: s[s.index(a):s.index(b, s.index(a))]
 check("a button that leaves the row: the others are shaped at once, before the home looks for one that can take the focus", "settle();" in cut(bar, "void onViewRemoved(", "/** the home's material") and "settle();" in cut(bar, "void onMeasure(", "}"))
 check("a card that is not on the screen has no focus target, and its arrows lead nowhere (Android 8.0 goes round for ever)", card.count("getVisibility() == View.VISIBLE) l.add(") == 3 and "if (want == View.GONE) pointNowhere(v);" in card)
+none = cut(card, "private void noCards()", "private void applyUrl(")
+check("R-1389: no page can be made (no WebView on this TV, or its renderer keeps dying): no card is counted, so no empty glass stands beside the home's message",
+      "cards = 0;" in none and "tasks = stocks = false;" in none and "if (couch) sizer.box(0, false);" in none and "|| !create(want)) { noCards(); return; }" in card)
 check("the card in focus is not the one that goes", "if (!held(turn + 1)) return;" in card)
 side = cut(main, "private boolean moveFocusSideways(", "/** 16:9 container. */")
 check("from the notice the arrows lead on to the cards beside it", "couch.holds(parent)" in side and side.index("couch.holds(parent)") < side.index("ViewGroup row = null;"))

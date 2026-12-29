@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory() as tmp:   # the computer's way, on a small fa
 shift 2
 case "$1" in
   --batch) cat >> "$T/batch" ;;
-  "pm list packages") echo package:android; echo package:sa.urtv.home; [ "$W" != there ] || echo package:com.google.android.apps.tv.launcherx ;;
+  "pm list packages") echo package:android; echo package:sa.urtv.home; { [ "$W" != there ] && ! grep -q "install-existing.*launcherx" "$T/batch"; } || echo package:com.google.android.apps.tv.launcherx ;;
   "pm list packages -s -u") echo package:android; echo package:com.google.android.apps.tv.launcherx ;;
   "cmd package query"*) echo "    sa.urtv.home/.MainActivity"; [ "$W" != maker ] || echo "    com.maker.tv/.Home" ;;
 esac
@@ -63,6 +63,45 @@ esac
     check("... run: brought back first and then given Home; a TV that has it, or a maker's own home, gets no such command", 0 <= got["gone"].find("install-existing --user 0 " + lx) < got["gone"].find("add-role-holder --user 0 android.app.role.HOME " + lx)
           and "install-existing" not in got["there"] + got["maker"] and "add-role-holder" in got["there"] and lx not in got["maker"], got)
 
+# 1b (R-1384): the net under the TV (the rescue's own screen, the safety switch of the last home switch) goes only after the TV's own home is on, holds Home and is on the screen
+with tempfile.TemporaryDirectory() as tmp:
+    fake = Path(tmp) / "py"
+    fake.write_text(r"""#!/bin/bash
+shift 2
+lx=com.google.android.apps.tv.launcherx
+one() { echo "$1" >> "$T/log"
+  case "$1" in
+    "cmd package install-existing"*) [ "$W" = noimage ] || touch "$T/in" ;;
+    "pm list packages") echo package:android; echo package:sa.urtv.home; echo package:sa.urtv.rescue; [ ! -e "$T/in" ] || echo package:$lx ;;
+    "pm list packages -d") echo package:com.some.off; [ "$W" != staysoff ] || echo package:$lx ;;
+    "pm list packages -s -u") echo package:android; echo package:$lx ;;
+    "echo BACK_LIST; "*) echo BACK_LIST; echo BACK_OFF; echo $lx/.home.HomeActivity; echo BACK_HOLDS; [ "$W" = black ] || echo "mResumedActivity: u0 $lx/.home.HomeActivity"; echo BACK_END ;;
+  esac; }
+if [ "$1" = --batch ]; then while IFS= read -r l; do one "$l"; done; else one "$1"; fi
+""", encoding="utf-8"); fake.chmod(0o755)
+    (Path(tmp) / "bin").mkdir(); (Path(tmp) / "bin/sleep").write_text("#!/bin/sh\n"); (Path(tmp) / "bin/sleep").chmod(0o755)
+    env, ran = __import__("os").environ, {}
+    for w in ("good", "noimage", "staysoff", "black"):
+        run = Path(tmp) / ("run-" + w); run.mkdir(); (Path(tmp) / "in").unlink(missing_ok=True); (Path(tmp) / "log").write_text("")
+        (run / "home-switch.json").write_text('{\n  "nonce": "n1",\n  "state": "done",\n  "stock": "com.google.android.apps.tv.launcherx/.home.HomeActivity",\n  "step": "verify"\n}\n')
+        r = subprocess.run(["bash", str(ROOT / "optimize/restore.sh")], env=dict(env, T=tmp, W=w, PY=str(fake), URTV_RUN_DIR=str(run), PACKAGE_SETTLE_S="0", PATH=tmp + "/bin:" + env["PATH"]), capture_output=True, text=True, timeout=120)
+        ran[w] = (r.returncode, r.stdout, (Path(tmp) / "log").read_text().splitlines())
+    net = lambda l: [x for x in l if "RescueHome" in x or "home_ok" in x]
+    code, out, log = ran["good"]
+    seen_at = max([i for i, x in enumerate(log) if x.startswith("echo BACK_LIST")] or [999])
+    check("R-1384: the computer's restore: brought back, read back as Home on the screen, and only then the rescue and the safety switch go", code == 0 and "Restored." in out and len(net(log)) >= 3 and all(log.index(x) > seen_at for x in net(log)), log)
+    for w, what in (("noimage", "the TV would not put it back"), ("staysoff", "it stays turned off")):
+        code, out, log = ran[w]
+        check(f"... {what}: said plainly, exit 1, the rescue, the safety switch and Home are left as they are", code == 1 and "Restored." not in out and "!! restore:" in out and "nothing was moved" in out and not net(log) and not any("add-role-holder" in x or "set-home-activity" in x for x in log), (code, out, log))
+    code, out, log = ran["black"]
+    check("... it holds Home and nothing of it comes to the screen: said plainly, exit 1, the rescue and the safety switch stay", code == 1 and "Restored." not in out and "did not come to the front" in out and "rescue" in out and not net(log), (code, out, log))
+sw, eng, ra = read(SETUP / "HomeSwitch.java"), read(SETUP / "SetupEngine.java"), read(ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/RescueActivity.java")
+mv = part(sw, "private boolean move(Seen s, String stock, String holder, boolean helpers) throws IOException {")
+check("... on the TV: the give-back takes the rescue's screen away only where Home was read back", "RescueHome.DISARM" not in mv and mv.count("if (given(back)) return aside();") == 2 and "if (given(back)) return true;" not in mv and mv.count("aside()") == 3
+      and "private boolean aside() throws IOException { e.run(RescueHome.DISARM); return true; }" in sw and sw.count("RescueHome.DISARM") == 1)
+check("... the two repairs of an old switch: only when a home of the TV's own answers Home", eng.count("if (RescueHome.stockHomeOn(RescueHome.packages(text(RescueHome.HOMES)))) sh.run(RescueHome.DISARM);") == 2)
+check("... the rescue app: its own screen goes only after the TV's home was seen on the screen, and it says so when it was not", 0 < ra.find("RescuePlan.opened(p.home,") < ra.find("if (opened) {") < ra.find("COMPONENT_ENABLED_STATE_DISABLED") and "RescuePlan.NOT_SEEN" in ra)
+
 # 2: the TV that takes Home back at its start
 back = part(hook, "public static int homeBack(Context c) {")
 check("the bar's button there: the add-on's watch before everything else, and never a promise that the role alone holds", 0 < back.find("RoleBootRule.needsWatch(") < back.find("return extrasBound(app) ? AT_PRESS : WATCH;") < back.find("reapplyHomeRole"))
@@ -71,8 +110,8 @@ check("... it opens the add-on's own page, which says why in one line and asks",
 check("a start of the TV without a press of Home that reached us is known", "SetupHook.homePressed(a);" in part(door, "public static boolean handled(Activity a, Intent i) {") and "l.atStart = l.ours && tookStart(app);" in hook)
 done = part(act, "private void buildDone(SetupRunner r) {")
 check("the setup's end: on Android 12 and later with Google TV's home on and no add-on, it is not called done: one line and the button first",
-      done.find("watchLeft = (full || whole) && ours && SetupHook.watchOpen(this);") < done.find("if (whole && watchLeft) {") < done.find("} else if (whole) {") and "if (hold != null && again == null) page.focusFirst(hold);" in done and '"home")), () -> { });' in done and "SetupGate.guard(" in done)
-check("... and the page follows when it was turned on", 'if (f.left(missed) != watchLeft) { mode = ""; SetupActivity.this.show(); return; }' in act)
+      done.find("watchLeft = (full || whole) && EndFacts.left(SetupHook.watchOpen(this), named, wanted);") < done.find("if (whole && watchLeft) {") < done.find("} else if (whole) {") and "if (hold != null && again == null) page.focusFirst(hold);" in done and '"home")), () -> { });' in done and "SetupGate.guard(" in done)
+check("... and the page follows when it was turned on", 'other = f.other(watchLeft, other);\n            if (other >= EndFacts.TWICE) { mode = ""; SetupActivity.this.show(); return; }' in act)
 check("the add-on is never turned on by itself here", "enableWatch" not in act + main + hook)
 
 # 4: the reports

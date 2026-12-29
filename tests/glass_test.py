@@ -174,7 +174,7 @@ check("the phone page's veil follows the TV's per photo (--vd, --vl) and starts 
 
 # ---- R-968 (the owner, 25 Dec 2026: the line round the boxes and the underline look made by a machine): no box, row, tile, tab or field has a line round it
 check("the glass of both apps draws no line: its light goes into the fill (GlassStyle.lit), and the contrast below is measured on that fill",
-      "d.setColor(GlassStyle.lit(color, line));" in paint and paint.count("setStroke(") == 3 and "int tile = lit(l.panel, l.line);" in style)
+      "d.setColor(GlassStyle.lit(color, line));" in paint and paint.count("setStroke(") == 2 and "l.ring" not in paint and "int tile = lit(l.panel, l.line);" in style)
 xml = {p.name: read(p) for p in (ROOT / "android/launcher/src/main/res/drawable").glob("*.xml")}
 check("…nor do the audio pages' drawings: rows, cards, pills, the sleep box and the tabs (the chosen one is a lighter block)",
       not [n for n in ("row_bg.xml", "card_bg.xml", "pill_bg.xml", "dialog_bg.xml", "tab_bg.xml", "row_selected.xml") if "<stroke" in xml[n]] and "?attr/gChosen" in xml["tab_bg.xml"])

@@ -79,8 +79,8 @@ def size(p):   # a JPEG's width and height, from its own header
     while i < len(b):
         if b[i + 1] in (0xC0, 0xC1, 0xC2): return int.from_bytes(b[i + 7:i + 9], "big"), int.from_bytes(b[i + 5:i + 7], "big")
         i += 2 + int.from_bytes(b[i + 2:i + 4], "big")
-check("R-1080: each look's picture is in the app as large as the page shows it (1120 x 630) and its photo beside it (640 x 360), nothing else is there, all together under 700 KB",
-      have == sorted([k + ".jpg" for k in keys] + ["bg-" + k + ".jpg" for k in keys]) and all(size(PRE / (k + ".jpg")) == (1120, 630) and size(PRE / ("bg-" + k + ".jpg")) == (640, 360) for k in keys)
+check("R-1080: each look's picture is in the app as large as the page shows it (1120 x 630) and its photo beside it (640 x 360), and the piece of photo for a home with no cards (R-1392), nothing else is there, all together under 700 KB",
+      have == sorted([k + ".jpg" for k in keys] + ["bg-" + k + ".jpg" for k in keys] + ["tv-none.jpg"]) and size(PRE / "tv-none.jpg") == (688, 120) and all(size(PRE / (k + ".jpg")) == (1120, 630) and size(PRE / ("bg-" + k + ".jpg")) == (640, 360) for k in keys)
       and sum(p.stat().st_size for p in PRE.iterdir()) < 700 * 1024, (have, sum(p.stat().st_size for p in PRE.iterdir())))
 tool = (ROOT / ".github/tools/look_pictures.py").read_text(encoding="utf-8")
 check("…and how they are made again is a tool", f"KEYS = {keys}".replace("'", '"') in tool and "(1120, 630), (640, 360), 700 * 1024" in tool)

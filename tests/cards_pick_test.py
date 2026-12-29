@@ -70,7 +70,36 @@ check("the page is not loaded again for an order it already has; one that was no
 check("the family lock and kids mode hold here as on an app's long OK", main.count("if (cleanShown || guests != null || Parental.state(this).kids) return;") == 2 and cut(main, "private void openCards(", "private java.util").count("ParentalPolicy.MENU") == 1 and "guarded(ParentalPolicy.MENU, null" in cut(main, "private void holdCard(", "/** the keys while"))
 check("a focus target that goes points nowhere (Android 8.0 follows it for ever)", "pointNowhere(s.view); parent.removeView(s.view);" in card)
 check("«tvOS»: OK held on the large card is its place, by the person's own card and not by what it shows", "home.hold(card)" in tv and 'j.optString("c", kind)' in tv and "c: HERO_AT.kind" in src)
-check("the ring round the card in focus is drawn on «كنبة» (seen: a stronger rule of the older rows hid it)", "html.couch.widget .mid .week.week.lf{box-shadow:inset" in src)
+# R-1383, the owner's rule: no outlines. (Until 29 Dec 2026 this asked for the opposite, an inset ring round the card on «كنبة».) The card in focus is one solid block: far brighter than the
+# glass of the cards beside it (or, on pale glass with dark words, far darker), and bigger than them. The page itself, card by card in every look: couch_form.test.mjs
+rules = [l for l in re.sub(r"/\*.*?\*/", "", src, flags=re.S).replace("}", "}\n").split("\n") if re.search(r"\.(lf|held)\b[^{]*\{", l)]
+lined = [l.strip() for l in rules if re.search(r"(?:box-shadow|outline|border(?:-width|-top|-bottom|-left|-right)?|text-decoration):(?!0[;}]|0 *!|none)", l)]
+check("R-1383 no rule of a card in focus, or in the hand, draws a ring, an edge or a line", len(rules) > 8 and not lined, lined)
+light = lambda c: sum(k * (v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4) for k, v in zip((.2126, .7152, .0722), (int(c[i:i + 2], 16) / 255 for i in (0, 2, 4))))
+apart = lambda a, b: (max(light(a), light(b)) + .05) / (min(light(a), light(b)) + .05)
+style = r(HOME / "GlassStyle.java")
+mid = lambda c, under: "".join("%02X" % round(int(c[i:i + 2], 16) * (int(c[:2], 16) / 255) + under * (1 - int(c[:2], 16) / 255)) for i in (2, 4, 6))   # that glass over a grey photo
+blocks = re.findall(r"0x([0-9A-F]{8})", re.search(r"CARD_BLOCKS = \{([^}]*)\}", style).group(1))
+white, ink = "EEF0F2", "1E2126"
+check("R-1383 its brightness: at least three times its neighbours' in the look's own glass and in every level, over a grey photo and a dark one; the dark block on pale glass the same",
+      f"--fblock:#{white}" in src and f"--fblock:#{ink}" in src and f"'#{ink}' : '#{white}'" in src and len(blocks) == 3
+      and all(apart(white, mid(g, u)) >= 3 for g in blocks + ["8C2A2E35"] for u in (0x80, 0x20)) and all(apart(ink, mid("9EFFFFFF", u)) >= 3 for u in (0x80, 0xE0)), [round(apart(white, mid(g, 0x80)), 2) for g in blocks])
+grown, inhand = (int(re.search(n + r" = (\d+)", card).group(1)) for n in ("GROWN", "GROWN_HELD"))
+plan, grid = r(HOME / "CouchPlan.java"), r(HOME / "HomeGrid.java")
+n = lambda k: int(re.search(rf"\b{k} = (\d+)", plan).group(1))
+lay = cut(card, "private void lay() {", "private static final Object PLACED")
+check("R-1383 its size: a tenth higher than its neighbours or more, more again in the hand, and it never touches the card beside it",
+      2 * grown >= .1 * n("CARD_H") and inhand >= grown + 4 and inhand < min(n("CARD_GAP"), n("COL_GAP")) and "p.width += 2 * g; p.height += 2 * g;" in lay and "held != null ? GROWN_HELD : GROWN" in lay)
+check("R-1383 the block stands behind the card with the focus alone, in the page's own colour, with no line; gone with the focus and with the page", "if (t.hasFocus()) on = t;" in lay and "fill.setColor(blockColor);" in lay
+      and "setStroke" not in card and "block.setVisibility(View.GONE); return;" in lay and "if (block != null) { parent.removeView(block); block = null; blockColor = 0; }" in card and "parent.addView(block, parent.indexOfChild(web)" in card)
+looks = re.findall(r"public static final Look (\w+) = new Look\((.*?)\);", style, re.S)
+bad = []
+for name, args in looks:
+    v = [x.strip() for x in args.replace("\n", " ").split(",")]
+    base, words, focus, on = v[1][4:], v[4][4:], v[11][4:], v[12][4:]
+    if len(v) != 15 or apart(focus, base) < 3 or apart(on, focus) < 4.5: bad.append((name, len(v), round(apart(focus, base), 2), round(apart(on, focus), 2)))
+check(f"R-1383 and in each of the {len(looks)} colours of the home, the settings and the pages: a solid focus far from its page, its words read, and no look has a ring of its own", len(looks) >= 13 and not bad
+      and "int ring;\n\n        Look(" not in style and all("l.ring" not in r(p) and "look.ring" not in r(p) for d in (HOME, APP) for p in d.rglob("*.java")), bad)
 face, words = r(HOME / "CardFace.java"), act
 fig = cut(src, "function couchFig(g){", "const couchSides")
 check("a card's small picture is drawn by the same numbers on the home and in the pictures of it: the arc, the line, the colours",

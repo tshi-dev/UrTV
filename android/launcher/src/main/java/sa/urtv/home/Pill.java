@@ -116,7 +116,6 @@ final class Pill extends LinearLayout {
         if (!f) bg.setStroke(0, 0);
         else if ("frame".equals(style)) bg.setStroke(dp(3), l.accent);
         else if ("glow".equals(style)) bg.setStroke(dp(4), (l.accent & 0x00FFFFFF) | 0x80000000);
-        else if (l.ring != 0) bg.setStroke(dp(2), l.ring);
         else bg.setStroke(0, 0);
         name.setTextColor(f ? l.onFocus : l.text);
         glyph.setTint(f ? l.onFocus : accent ? l.accent : l.text);

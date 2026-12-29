@@ -46,6 +46,19 @@ final class RescuePlan {
         return first;
     }
 
+    /** R-1384: who holds Home and what is on the screen, read after the plan was sent */
+    static final String LOOK = "cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN; echo ON_SCREEN; "
+        + "dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'; echo END_OF_LOOK";
+
+    /** the TV's own home is on ({@code off}: the TV's turned-off packages, null: not said), holds Home and is on the screen ({@code look}: the answer to LOOK). Anything not said: no */
+    static boolean opened(String pkg, Set<String> off, String look) {
+        if (pkg == null || pkg.isEmpty() || off == null || off.contains(pkg) || look == null || !look.contains("END_OF_LOOK")) return false;
+        int i = look.indexOf("ON_SCREEN");
+        return i > 0 && ("\n" + look.substring(0, i).replace("\r", "")).contains("\n" + pkg + "/") && look.substring(i).contains(" " + pkg + "/");
+    }
+
+    static final String NOT_SEEN = "أرسلنا الأوامر، بس ما شفنا الشاشة الأصلية تفتح.\nخلّينا شاشة إنقاذ تلفزيونك شغّالة احتياطاً، ولا تحذف شي.\nاضغط الزر مرة ثانية.";
+
     static final String BACK = "cmd package install-existing --user 0 ";
 
     /**

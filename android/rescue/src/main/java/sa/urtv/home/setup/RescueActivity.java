@@ -171,14 +171,21 @@ public class RescueActivity extends Activity {
             RescuePlan.Plan p = RescuePlan.plan(installed, off, ledger, a11y);
             for (String c : p.commands) adb.run(c);
             Set<String> after = RescuePlan.packages(adb.run("pm list packages -d; echo END_OF_LIST").output);
-            StringBuilder said = new StringBuilder("تم.\n");
+            // R-1384: seen on the screen, or nothing that keeps this TV safe is put away
+            boolean opened = false;
+            for (int i = 0; i < 4 && !opened && !p.home.isEmpty(); i++) {
+                if (i > 0) adb.run("input keyevent KEYCODE_HOME");
+                android.os.SystemClock.sleep(2500);
+                opened = RescuePlan.opened(p.home, after, adb.run(RescuePlan.LOOK).output);
+            }
+            StringBuilder said = new StringBuilder(p.home.isEmpty() || opened ? "تم.\n" : "");
             int back = 0;
             for (String e : p.enabled) if (after == null || !after.contains(e)) back++;
             said.append(p.enabled.isEmpty() ? "ما كان شيء من تطبيقات التلفزيون موقوفاً.\n" : "شغّلنا " + back + " من " + p.enabled.size() + " تطبيقاً كان موقوفاً.\n");
-            said.append(p.home.isEmpty() ? "ما عرفنا الشاشة الأصلية: اختر الشاشة الرئيسية من إعدادات التلفزيون ← التطبيقات.\n" : "زر الرئيسية يفتح الشاشة الأصلية الآن.\n");
+            said.append(p.home.isEmpty() ? "ما عرفنا الشاشة الأصلية: اختر الشاشة الرئيسية من إعدادات التلفزيون ← التطبيقات.\n" : opened ? "زر الرئيسية يفتح الشاشة الأصلية الآن.\n" : RescuePlan.NOT_SEEN + "\n");
             if (p.a11yChanged) said.append("أطفأنا إضافات تلفزيونك.\n");
             if (RescuePlan.keepsOurSaver(lastLine(adb.run("settings get secure screensaver_components").output))) said.append(RescuePlan.SAVER_KEPT).append('\n');   // 4.4 (R-471): kept, said
-            if (!p.home.isEmpty()) {   // 4.4 (R7): the stock home has Home again: the fallback home steps aside (two homes would ask the person which one)
+            if (opened) {   // 4.4 (R7): the stock home has Home again, and was seen on the screen: the fallback home steps aside (two homes would ask the person which one)
                 try {
                     getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(this, RescueHome.ALIAS_CLASS),
                         android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED, android.content.pm.PackageManager.DONT_KILL_APP);
@@ -186,7 +193,7 @@ public class RescueActivity extends Activity {
             }
             if (fromCopy) said.append("(استخدمنا النسخة المحفوظة من قائمة ما أوقفه الإعداد، لأن تطبيق تلفزيونك ما ردّ.)\n");
             if (ledger == null) said.append("(ما ردّ تطبيق تلفزيونك، فشغّلنا ما نعرفه من تطبيقات التلفزيون الأساسية. لو بقي تطبيق موقوفاً شغّله من إعدادات التلفزيون ← التطبيقات.)\n");
-            said.append("اضغط زر الرئيسية في الريموت.");
+            if (p.home.isEmpty() || opened) said.append("اضغط زر الرئيسية في الريموت.");
             say(said.toString());
         } catch (IOException e) {
             String m = e.getMessage() == null ? "" : e.getMessage();

@@ -16,6 +16,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **أشكال جاهزة أوضح:** صفحة وحدة فيها صورة كل شكل كاملة، واللي رتبته بنفسك ما يضيع إذا غيّرت الشكل. (Ready looks are clearer: one page with a whole picture of each look, and what you arranged yourself is not lost when you change it.)
 - **اسم التطبيق وأيقونته على كيفك:** ضغطة طويلة على أي تطبيق، ثم الاسم والأيقونة. (Your own name and picture for any app: a long press on it, then Name and icon.)
 - **ضغطة طويلة على البطاقة تختار غيرها:** وفي كنبة اضغط بعدها اختيار. (A long press on a card chooses another one; in the Couch home press OK after it.)
+- **البطاقة اللي عليها التحديد أوضح:** تصير مربع كامل واضح وأكبر من اللي جنبها، بدون خط حولها، في كل الأشكال. (The card you are on is clearer: one clear solid block, larger than the ones beside it, with no line round it, in every look.)
 - **صفحة لكل دوري ولكل نادي:** مبارياته الجاية، والجولات، والترتيب، والأبطال، ومتى تبدأ المباراة بالنسبة للصلاة. (A page for every league and every club: next games, rounds, table, champions, and when a match starts next to the prayers.)
 - **الوضع البسيط، والنسخة الاحتياطية، وصفوف تطبيقاتك، وأذان لكل صلاة:** والتفاصيل كلها تحت. (Simple mode, a backup of your settings, rows of your apps, an adhan for each prayer; the details are below.)
 - **تحتاج إضافات تلفزيونك مرة وحدة** إذا كنت تستخدم إطفاء الشاشة بمؤقت النوم، أو الكتابة من الجوال، أو زر الإعدادات داخل التطبيقات. (Install UrTV Extras once if you use the sleep timer's screen-off, typing from the phone, or the Settings key inside apps.)

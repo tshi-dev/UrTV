@@ -376,6 +376,7 @@ public class MainActivity extends Activity {
     private void lookChangedNow() {
         lookPreview = null;   // a look was kept (OK) or the saved one is wanted: no preview over it any more
         homeCard.preview(null, null);
+        GlassStyle.previewGlass(null);   // R-1386: the glass that was only tried goes with it, whoever changed the look
         ConfigSnapshot.expire();
         final Context app = getApplicationContext();
         clockReads.execute(() -> {
@@ -436,8 +437,6 @@ public class MainActivity extends Activity {
     private void previewEnd() {
         if (lookPreview == null) return;
         lookPreview = null;
-        homeCard.preview(null, null);
-        GlassStyle.previewGlass(null);
         lookChangedNow();
     }
 
@@ -678,6 +677,7 @@ public class MainActivity extends Activity {
         homeCard.destroy();
         if (sideCards != null) sideCards.drop();   // review F121: «كنبة»'s side cards are a second page in memory: let go with the first (onResume makes it again)
         if (stage() != null) stage().trim();
+        if (couch != null) couch.glass.trim(); if (tv != null) tv.glass.trim();   // R-1388: their cards' own glass too
         if (sceneHome != null) sceneHome.trim();   // the scene not showing lets its pictures go
         if (!WallKeep.keep(level)) { wallKept = null; wallKeptKey = null; }   // 4.4 beta 4: the photo's bitmap stays through a light trim (WallKeep), for an instant return
         thinWallpaper();   // the photos go, one tiny stand-in stays so the way back is not black until the next photo decodes
@@ -7741,7 +7741,7 @@ public class MainActivity extends Activity {
 
     /** the quick buttons' look with the soft words */
     private GlassStyle.Look nightGlass(GlassStyle.Look l) {
-        return !nightOn ? l : new GlassStyle.Look(l.light, l.base, l.scrim, l.scrimMin, NightPics.INK, NightPics.SOFT, NightPics.INK, l.warn, l.panel, l.line, l.dialog, l.focus, l.onFocus, l.onFocusSub, l.hint, l.ring);
+        return !nightOn ? l : new GlassStyle.Look(l.light, l.base, l.scrim, l.scrimMin, NightPics.INK, NightPics.SOFT, NightPics.INK, l.warn, l.panel, l.line, l.dialog, l.focus, l.onFocus, l.onFocusSub, l.hint);
     }
 
     /** nextWallpaper at night: our dark photos (in the app) and the person's own that are dark; theirs alone when they asked for theirs only and enough are (NightPics.alone) */

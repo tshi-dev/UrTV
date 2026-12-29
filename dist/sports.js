@@ -1,4 +1,4 @@
-const SP_STAMP='SPORTS_BUILD:20261229045053:';
+const SP_STAMP='SPORTS_BUILD:20261229051713:';
 const SP_COL={'136013':['#1E4FA1','#FFFFFF'],'136022':['#F7C600','#1B3A8A'],'136018':['#F2C200','#111111'],'137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'],'136017':['#0B8A3E','#D4232B'],'136015':['#C8102E','#F2C200'],'136011':['#1D6B3A','#FFFFFF'],'136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'],'147445':['#111111','#E2001A'],'136014':['#F28C00','#1A1A1A'],'137852':['#E30613','#111111'],'136200':['#E30613','#FFFFFF'],
@@ -73,9 +73,9 @@ html.widget #spkick.out{transform:translateY(-130%)}
 html.row #spkick{top:0;bottom:0;left:0;right:0;border-radius:inherit;display:flex;flex-direction:column;justify-content:center;padding:0 1em}
 html.row #spkick .kt{display:none}html.row #spkick .km{margin:0}html.row #spkick .kb{position:absolute;bottom:0;left:0;right:0;margin:0}
 /* a light look on the home («نظيف»، «رملي»، «شفق»: html.hlt): the boxes, the time bar and a white half of a club's colours keep an edge on white, the live minute a darker red */
-html.hlt .week .spbox{background:rgba(0,0,0,.06)}html.hlt .week .spbox.on{background:#EBC77F}
-html.hlt .week .spbar{background:rgba(0,0,0,.1)}html.hlt .week .splive{color:#B3261E}
-html.hlt .week .spband,html.hlt .week .spsw,html.hlt .week .spfm i{box-shadow:0 0 0 1px rgba(0,0,0,.22)}`;
+html .week.dk .spbox{background:rgba(0,0,0,.06)}html .week.dk .spbox.on{background:#EBC77F}
+html .week.dk .spbar{background:rgba(0,0,0,.1)}html .week.dk .splive{color:#B3261E}
+html .week.dk .spband,html .week.dk .spsw,html .week.dk .spfm i{box-shadow:0 0 0 1px rgba(0,0,0,.22)}`;
 oldStyle(st);
 document.head.appendChild(st);
 })();

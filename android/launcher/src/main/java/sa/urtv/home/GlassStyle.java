@@ -35,19 +35,12 @@ public final class GlassStyle {
         public final int dialog;      // a dialog's own fill
         public final int focus, onFocus, onFocusSub;   // the focused tile: a solid fill and its text
         public final int hint;        // the hint line's pill
-        /** a line drawn round the focused tile, over its fill; 0: none (the solid fill alone shows the focus, as every look before «رملي») */
-        public final int ring;
 
         Look(boolean light, int base, int scrim, float scrimMin, int text, int sub, int accent, int warn, int panel, int line, int dialog,
              int focus, int onFocus, int onFocusSub, int hint) {
-            this(light, base, scrim, scrimMin, text, sub, accent, warn, panel, line, dialog, focus, onFocus, onFocusSub, hint, 0);
-        }
-
-        Look(boolean light, int base, int scrim, float scrimMin, int text, int sub, int accent, int warn, int panel, int line, int dialog,
-             int focus, int onFocus, int onFocusSub, int hint, int ring) {
             this.light = light; this.base = base; this.scrim = scrim; this.scrimMin = scrimMin; this.text = text; this.sub = sub;
             this.accent = accent; this.warn = warn; this.panel = panel; this.line = line; this.dialog = dialog; this.focus = focus;
-            this.onFocus = onFocus; this.onFocusSub = onFocusSub; this.hint = hint; this.ring = ring;
+            this.onFocus = onFocus; this.onFocusSub = onFocusSub; this.hint = hint;
         }
     }
 
@@ -61,7 +54,7 @@ public final class GlassStyle {
 
     public static Look of(boolean light) { return clearer(light ? LIGHT : DARK); }
 
-    /** the chosen tab while the focus is elsewhere: a lighter solid block, no ring */
+    /** the chosen tab while the focus is elsewhere: a lighter solid block */
     public static int chosen(Look l) { return l.light ? 0x3314161A : 0x3DFFFFFF; }
 
     /**
@@ -97,29 +90,29 @@ public final class GlassStyle {
             0xFAFFFFFF, 0x1414181E, 0xFFFFFFFF, 0xFF0B5E51, 0xFFFFFFFF, 0xFFCFE6E1, 0xFAFFFFFF);
 
     /**
-     * د · رملي (docs/UX-REVIEW.md): white cards on sand, hairline borders, and a calm focus: a soft green fill with a DGA green line
-     * round it (sa-flag 600 #1B8354 in the light, 400 #54C08A in the dark) instead of a solid block; green words in the light are a darker flag green,
-     * #166A45, as 600 reads at 4.3:1 on sand, under MIN_CONTRAST. The photo shows more under a lighter veil.
+     * د · رملي (docs/UX-REVIEW.md): white cards on sand; green words in the light are a darker flag green, #166A45, as 600 reads at 4.3:1 on sand, under MIN_CONTRAST. The photo shows more
+     * under a lighter veil. R-1383 (the owner: no outlines): here and in the four looks below that had a pale or dark focus with a line round it, the focus is one solid block in the look's
+     * own words' colour, its words in the page's.
      */
     public static final Look SAND_LIGHT = new Look(true, 0xFFF6F4EF, 0xF6F4EF, 0.55f, 0xFF1B1F1D, 0xFF545A57, 0xFF166A45, 0xFF8E2A10,
-            0xE6FFFFFF, 0xFFE3DFD5, 0xFFFFFFFF, 0xFFEEF6F1, 0xFF1B1F1D, 0xFF3F4A44, 0xF2FFFFFF, 0xFF1B8354);
+            0xE6FFFFFF, 0xFFE3DFD5, 0xFFFFFFFF, 0xFF1B1F1D, 0xFFFFFFFF, 0xFFCDD2CF, 0xF2FFFFFF);
     public static final Look SAND_DARK = new Look(false, 0xFF151A17, 0x151A17, 0.80f, 0xFFF2F1EC, 0xFFB8BDB9, 0xFF54C08A, 0xFFFFB4A0,
-            0xE61E2420, 0x1AFFFFFF, 0xFF1E2420, 0xFF1F3A2C, 0xFFF2F1EC, 0xFFC9D6CE, 0xF21E2420, 0xFF54C08A);
+            0xE61E2420, 0x1AFFFFFF, 0xFF1E2420, 0xFFF2F1EC, 0xFF151A17, 0xFF3F4A44, 0xF21E2420);
 
     // ---------------------------------------------------------------- 4.3: four more looks (docs: design/43), dark ones; their light is the glass light
 
-    /** سينمائي: near black, a red accent, a white ring round the focus */
+    /** سينمائي: near black, a red accent, the focus a warm white block */
     public static final Look CINEMA_DARK = new Look(false, 0xFF0A0A0C, 0x0A0A0C, 0.86f, 0xFFF5F1EA, 0xFFB4AEA5, 0xFFE5484D, 0xFFFFB4A0,
-            0xF20B0B0D, 0x14FFFFFF, 0xFF141417, 0xFF2A2A2F, 0xFFF5F1EA, 0xFFD8D2C8, 0xF2141417, 0xFFFFFFFF);
-    /** أفق: a deep blue night with an amber horizon; the focus is a warm solid with an amber ring */
+            0xF20B0B0D, 0x14FFFFFF, 0xFF141417, 0xFFF5F1EA, 0xFF0A0A0C, 0xFF3D3A36, 0xF2141417);
+    /** أفق: a deep blue night with an amber horizon; the focus a cream block */
     public static final Look HORIZON_DARK = new Look(false, 0xFF0E1424, 0x0E1424, 0.78f, 0xFFFFF6EA, 0xFFD2C6B6, 0xFFF2A65A, 0xFFFFB4A0,
-            0xE0101828, 0x4DF2A65A, 0xFF141C30, 0xFF3A2E24, 0xFFFFF6EA, 0xFFE6D8C4, 0xF2141C30, 0xFFF2A65A);
+            0xE0101828, 0x4DF2A65A, 0xFF141C30, 0xFFFFF6EA, 0xFF0E1424, 0xFF3F3A38, 0xF2141C30);
     /** شفق: violet to teal, white glass, the focus a solid white */
     public static final Look DAWN_DARK = new Look(false, 0xFF1E1536, 0x1E1536, 0.80f, 0xFFFFFFFF, 0xFFE2DCF0, 0xFFB7A6FF, 0xFFFFB4A0,
             0xD92A2050, 0x33FFFFFF, 0xFF2A2050, 0xFFFFFFFF, 0xFF241A3E, 0xFF4A4066, 0xF22A2050);
-    /** بسيط: black, nothing but text and a line, the focus a thin white ring */
+    /** بسيط: black, nothing but text, the focus a white block */
     public static final Look MINIMAL_DARK = new Look(false, 0xFF000000, 0x000000, 0.55f, 0xFFFFFFFF, 0xFFE6E6E6, 0xFFFFFFFF, 0xFFFFB4A0,
-            0x66000000, 0x1FFFFFFF, 0xFF121212, 0xFF2C2C2C, 0xFFFFFFFF, 0xFFE0E0E0, 0xCC000000, 0xFFFFFFFF);
+            0x66000000, 0x1FFFFFFF, 0xFF121212, 0xFFFFFFFF, 0xFF000000, 0xFF333333, 0xCC000000);
 
     /** the looks «المظهر ← الشكل» offers, in its order; the first is the default */
     public static final String[] LOOKS = {"glass", "graphite", "navy", "clean", "sand", "cinema", "horizon", "dawn", "minimal"};
@@ -188,10 +181,10 @@ public final class GlassStyle {
         Material(boolean light, boolean ownInk, int fill, int line, Look l, String focusStyle) {
             this.light = light; this.ownInk = ownInk; this.fill = fill; this.line = line; this.text = l.text; this.sub = l.sub; this.accent = l.accent;
             this.focus = l.focus; this.onFocus = l.onFocus; this.focusStyle = focusStyle;
-            // «شكل التركيز», as GlassPaint.focused and Pill draw it: frame a thick accent line, glow a soft wide one, solid the look's own ring
+            // «شكل التركيز», as GlassPaint.focused and Pill draw it: frame a thick accent line, glow a soft wide one; solid: no line (this one is for an app's icon, which has no block)
             if ("frame".equals(focusStyle)) { ring = l.accent; ringWidth = 4; }
             else if ("glow".equals(focusStyle)) { ring = (l.accent & 0x00FFFFFF) | 0x80000000; ringWidth = 6; }
-            else { ring = l.ring != 0 ? l.ring : 0xFF000000 | l.focus; ringWidth = 3; }
+            else { ring = 0xFF000000 | l.focus; ringWidth = 3; }
         }
     }
 
@@ -248,7 +241,7 @@ public final class GlassStyle {
     private static Look onGlass(Look l) {
         int a = l.accent;
         for (int i = 0; i < 20 && contrast(a, GLASS_MOST) < MIN_CONTRAST; i++) a = over(0x26FFFFFF, a);
-        return new Look(false, l.base, l.scrim, l.scrimMin, 0xFFFFFFFF, tweakClear ? 0xFFFFFFFF : GLASS_SUB, a, l.warn, l.panel, 0, l.dialog, l.focus, l.onFocus, l.onFocusSub, l.hint, l.ring);
+        return new Look(false, l.base, l.scrim, l.scrimMin, 0xFFFFFFFF, tweakClear ? 0xFFFFFFFF : GLASS_SUB, a, l.warn, l.panel, 0, l.dialog, l.focus, l.onFocus, l.onFocusSub, l.hint);
     }
 
     /** everything material() reads, as one word: a change of it repaints the home */
@@ -312,7 +305,7 @@ public final class GlassStyle {
     /** the look with its secondary text as clear as its main text (and the secondary text on a focused tile as clear as the focused one's); nothing else changes */
     private static Look clearer(Look l) {
         if (!tweakClear) return l;
-        return new Look(l.light, l.base, l.scrim, l.scrimMin, l.text, l.text, l.accent, l.warn, l.panel, l.line, l.dialog, l.focus, l.onFocus, l.onFocus, l.hint, l.ring);
+        return new Look(l.light, l.base, l.scrim, l.scrimMin, l.text, l.text, l.accent, l.warn, l.panel, l.line, l.dialog, l.focus, l.onFocus, l.onFocus, l.hint);
     }
 
     private static int accentColor(String key) {
@@ -330,8 +323,7 @@ public final class GlassStyle {
         int focus = solid ? a : l.focus;
         int onFocus = solid ? (contrast(0xFF14161A, a) >= contrast(0xFFFFFFFF, a) ? 0xFF14161A : 0xFFFFFFFF) : l.onFocus;   // the ink that reads better on this accent
         int onSub = solid ? onFocus : l.onFocusSub;
-        int ring = l.ring == l.accent && l.ring != 0 ? a : l.ring;
-        return new Look(l.light, l.base, l.scrim, l.scrimMin, l.text, l.sub, text, l.warn, l.panel, l.line, l.dialog, focus, onFocus, onSub, l.hint, ring);
+        return new Look(l.light, l.base, l.scrim, l.scrimMin, l.text, l.sub, text, l.warn, l.panel, l.line, l.dialog, focus, onFocus, onSub, l.hint);
     }
 
     private static int darker(int c) {

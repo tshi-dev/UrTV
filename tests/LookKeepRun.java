@@ -128,6 +128,11 @@ public final class LookKeepRun {
     is("its line", LookKeep.about(at(p, 2, T + 24 * HOUR).look), "كنبة، مع الأسهم والمباريات");
     p.setPreset("clean"); is("no card", LookKeep.about(LookKeep.now(p)), "صورة وساعة، بدون بطاقات");
     p.setPreset("couch-prayers"); is("a mix by its name", LookKeep.about(LookKeep.now(p)), "كنبة + الصلوات، مع الصلوات");
+    String two = "preset=tv\ncards=nextprayer,nextmatch", none = "preset=tv\ncards=none", other = "preset=tv\ncards=stocks,verse";
+    is("the ready look's own picture where it shows these very cards", LookKeep.standIn(two), "presets/tv.jpg"); is("no cards: a home without any", LookKeep.standIn(none), "presets/tv-none.jpg");
+    is("... also where nothing was ever chosen", LookKeep.standIn("preset=tv"), "presets/tv-none.jpg"); is("others: the photo alone", LookKeep.standIn(other), "presets/bg-tv.jpg");
+    for (String key : Prefs.PRESETS) { p.setPreset(key); String say = LookKeep.about(LookKeep.now(p)), pic = LookKeep.standIn(LookKeep.now(p)); is(key + ": «no cards» never beside cards (" + pic + ")", !say.endsWith("بدون بطاقات") || pic.matches("presets/(tv-none|clean|bg-\\w+)\\.jpg"), true);
+      is(key + ": the picture is there", new java.io.File(System.getProperty("assets"), pic).isFile(), true); }
     done("a week later the two last are there, and each says its look and its cards");
 
     // what is stored goes in a backup, small

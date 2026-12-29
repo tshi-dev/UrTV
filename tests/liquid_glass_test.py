@@ -55,7 +55,7 @@ check("R-1423 a card's picture is made on one shared thread and never while draw
 check("R-1423 the screen's small copy is blurred once for all the cards of a page", "look.equals(sheetOf) ? sheet.get() : null" in cut and "new SoftReference<>(s)" in cut)
 check("R-1423 a card on its way (the focus makes it grow) shows its last picture in the new box; a new one is made when it has stood", "host.postDelayed(go, STOOD_MS)" in cut and "m.setScale(box.width() / b.getWidth(), box.height() / b.getHeight());" in cut)
 check("R-1423 a weak TV: the plain block in the level's colour, no picture made or kept", "weak = Ram.low(host.getContext());" in cut and "String key = weak ? null : ground.key();" in cut and "Card k = weak ||" in cut and "plain.setColor(GlassStyle.CARD_BLOCKS[level]);" in cut)
-check("R-1423 short memory lets the pictures go, and no memory for one leaves the last or the block", "RuntimeException | OutOfMemoryError" in cut and "glass.trim()" in frost and "void trim() { cards = new Card[0]; }" in cut)
+check("R-1423 short memory lets the pictures go, and no memory for one leaves the last or the block", "RuntimeException | OutOfMemoryError" in cut and "glass.trim()" in frost and "cards = new Card[0];" in body(cut, "void trim() {") and "picture.setShader(null);" in body(cut, "void trim() {"))
 check("the glass, its bright edge and the card's box are one shape: one picture, drawn in the very box with its corners", "c.drawRoundRect(box, radius, radius, p);" in cut and cut.count("drawRoundRect(") == 2 and "radius * to" in cut)
 
 # ---- every look, and nobody's home before they choose
@@ -84,6 +84,9 @@ check("R-1420 its words are plain: no quote marks, no long dashes", not re.searc
 check("R-1420 the settings' picture of the home is drawn with the same glass", "LiquidGlass.sheet(px, LiquidGlass.W, LiquidGlass.H, level)" in sketch and "LiquidGlass.card(sheet," in sketch and "+ glass; }" in sketch and "Ram" not in code(sketch))
 mainact = read(HOME / "MainActivity.java")
 check("R-1420 on the home itself the level under the focus is shown at once, and leaving without OK brings the kept one back", '.putExtra("glass", p.length > 6 ? p[6] : null)' in panel and "GlassStyle.previewGlass(p[6]);" in mainact and mainact.count("GlassStyle.previewGlass(null);") == 2)
+now = body(mainact, "private void lookChangedNow() {")
+check("R-1386 a look that changes while a level is only tried (from the phone, or with Back) shows the kept level: the try ends before the look is read", 0 <= now.find("GlassStyle.previewGlass(null);") < now.find("ConfigSnapshot.read(app)")
+      and "lookChangedNow();" in body(mainact, "private void previewEnd() {"))
 check("R-1420 no second setting says the same: with a level chosen «الألوان والإضاءة» leaves the cards' own steps out", "if (s == GlassStyle.CARDS && GlassStyle.cardGlass() >= 0) continue;" in read(APP / "AppearanceActivity.java"))
 
 # ---- the crest

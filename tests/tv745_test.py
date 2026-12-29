@@ -23,7 +23,7 @@ card, main, foot, control = java("HomeCard.java"), java("MainActivity.java"), ja
 
 # ---- R-1160
 say = body(card, "    private void sayFocus() {")
-check("R-1160 the page is told which of all the cards has the focus, or that none has", "for (View t : targets()) if (t.hasFocus()) k = kindOf(t);" in say and "setLiveFocus(\" + (k != null) + \",'\"" in say and "typeof setLiveFocus==='function'" in say, say)
+check("R-1160 the page is told which of all the cards has the focus, or that none has", "for (View t : targets()) if (t.hasFocus()) k = kindOf(t);" in say and "focused(k != null, k == null ? \"tasks\" : k);" in say and "typeof setLiveFocus==='function'?setLiveFocus(\" + has + \",'\" + kind" in card, say)
 fin = card[card.index("public void onPageFinished(WebView v, String u) {"):card.index("public WebResourceResponse shouldInterceptRequest")]
 check("…as soon as its page is there, for every kind of card (the target took the focus before it was)", "sayFocus();" in fin and fin.index("sayFocus();") < fin.index("if (target == null && market == null) return;")
       and card.index(".requestFocus(); }\n        again = -1;") < card.index("web.loadUrl(ScreenFit.page(web, u));"))

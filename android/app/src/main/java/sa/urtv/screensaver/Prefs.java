@@ -1235,10 +1235,12 @@ final class Prefs {
             + packsParam();
     }
 
-    /** The city's name for the page and the home: as saved, or with «اللغة» English the built-in city's English name (Places; a place of one's own keeps its name) */
+    /** The city's name for the page and the home: as saved, or with «اللغة» English its English name where we know one (R-1390: the built-in list, the search list, any Arabic name of the lists; a place of one's own keeps its name) */
     private String pageCity(String[] city) {
         if (!Tr.EN.equals(lang())) return city[0];
         String en = Places.city(city[0], city[1], city[2]);
+        if (en == null) en = CitiesMore.english(city[0], city[1], city[2]);
+        if (en == null) en = Places.name(city[0]);
         return en != null ? en : city[0];
     }
 

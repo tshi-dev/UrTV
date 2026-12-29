@@ -105,11 +105,7 @@ final class PillBar extends LinearLayout {
         setScaleX(k);
         setScaleY(k);
         float in = CouchPlan.px(side, screenH) - CouchPlan.px(HomeGrid.EDGE, screenH) - Math.round(4 * dp);
-        int air = getWidth();   // the end button's own margin: the button itself stands on the edge
-        for (int i = 0; i < getChildCount(); i++) {
-            View v = getChildAt(i);
-            if (v.getVisibility() == VISIBLE && v.getWidth() > 0) air = Math.min(air, rtl ? v.getLeft() : getWidth() - v.getRight());
-        }
+        int air = air();   // the end button's own margin: the button itself stands on the edge
         in -= air * k;
         setTranslationX(rtl ? in : -in);
         float lift = 0f;
@@ -120,7 +116,17 @@ final class PillBar extends LinearLayout {
         setTranslationY(CouchPlan.px(up, screenH) - Math.round(36 * dp) - (float) Math.ceil(lift));
     }
 
-    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) { super.onLayout(changed, l, t, r, b); corner(); aside(); }
+    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) { super.onLayout(changed, l, t, r, b); if (couch == null) setTranslationX(Dir.rtl() ? -air() : air()); corner(); aside(); }
+
+    /** what the row keeps free after its last button (the end margins of the buttons, the shut ones' too): the panel's own edge stands on the grid's, not this air (R-1391) */
+    private int air() {
+        int air = getWidth();
+        for (int i = 0; i < getChildCount(); i++) {
+            View v = getChildAt(i);
+            if (v.getVisibility() == VISIBLE && v.getWidth() > 0) air = Math.min(air, Dir.rtl() ? v.getLeft() : getWidth() - v.getRight());
+        }
+        return air == getWidth() ? 0 : air;
+    }
 
     /** the open row reaches the date: the date is away until it closes */
     private void aside() {

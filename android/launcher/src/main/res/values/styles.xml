@@ -176,9 +176,9 @@
         <item name="gTile">#E72B302D</item>
         <item name="gChosen">#3DFFFFFF</item>
         <item name="gDialogSolid">#1E2420</item>
-        <item name="gFocus">#FF1F3A2C</item>
-        <item name="gOnFocus">#F2F1EC</item>
-        <item name="gOnFocusSub">#C9D6CE</item>
+        <item name="gFocus">#FFF2F1EC</item>
+        <item name="gOnFocus">#151A17</item>
+        <item name="gOnFocusSub">#3F4A44</item>
     </style>
     <style name="Tilawah.Sand.Light" parent="App">
         <item name="gBg">#F6F4EF</item>
@@ -192,8 +192,8 @@
         <item name="gTile">#F3F0EEE9</item>
         <item name="gChosen">#3314161A</item>
         <item name="gDialogSolid">#FFFFFF</item>
-        <item name="gFocus">#FFEEF6F1</item>
-        <item name="gOnFocus">#1B1F1D</item>
-        <item name="gOnFocusSub">#3F4A44</item>
+        <item name="gFocus">#FF1B1F1D</item>
+        <item name="gOnFocus">#FFFFFF</item>
+        <item name="gOnFocusSub">#CDD2CF</item>
     </style>
 </resources>

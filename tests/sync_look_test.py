@@ -91,8 +91,8 @@ check("the update shots: the home in the glass, the graphite and the light look 
       'for spec in "glass dark on" "graphite dark on" "glass light on" "glass dark off"; do' in shots and 'shoot "after-home-sync-$1-$2-$3" sa.urtv.home/.DebugSnapShot sa.urtv.home/.MainActivity live' in shots
       and 'saver --es look "$1" --es lang ar --es appearance "$2" --es looksync "$3"' in shots)
 page = read(ROOT / "src/template.html")
-check("the page: html.hsync maps the cards' colours to the look's ink, html.hlt is a light look's; validated like the fill, all three or none",
-      "html.hsync .week{--sand:var(--hink);--dim:var(--hsub);--gold:var(--hacc);" in page and "if (ok(ink) && ok(sub) && ok(acc)) {" in page and "r.classList.add('hsync');" in page and "html.hlt .week li{color:var(--hink)}" in page)
+check("the page: html.hsync maps the cards' colours to the look's ink, html.hlt is a light look's (its cards are .dk: dark words, turned while a card has the focus, R-1383); validated like the fill, all three or none",
+      "html.hsync .week{--sand:var(--hink);--dim:var(--hsub);--gold:var(--hacc);" in page and "if (ok(ink) && ok(sub) && ok(acc)) {" in page and "r.classList.add('hsync');" in page and "html .week.dk li{color:var(--hink)}" in page and "const DARK_INK = /(^| )(hlt|inkd)( |$)/" in page)
 
 print(f"\n{failed} FAILED" if failed else "\nall sync look checks passed")
 sys.exit(1 if failed else 0)

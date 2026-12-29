@@ -68,7 +68,7 @@ final class LooksPage {
         k = Math.min(m.widthPixels / 1920f, m.heightPixels / 1080f);
         letters = Math.max(1f, S.letters(a));   // the person's own; the page is in the screen's px, so the settings' fit to a small screen (TextScale) is not asked again
         calm = Motion.lite(a);
-        // the block alone says where the focus is, no line round it: a look whose own is close to its page («رملي» light, «بسيط» dark: they draw a ring) has its words' colour as the block
+        // the block alone says where the focus is, no line round it: a look whose own would be too close to its page has its words' colour as the block
         boolean own = GlassStyle.contrast(look.focus | 0xFF000000, look.base) >= 3;
         block = own ? look.focus | 0xFF000000 : look.text;
         ink = own ? look.onFocus : look.base;
@@ -256,7 +256,7 @@ final class LooksPage {
         io.execute(() -> {
             if (asked != i) return;
             Bitmap mine = it.own == null || guests ? null : LookKeep.load(a, it.own);
-            final Bitmap big = mine != null ? mine : read(a, "presets/" + it.key + ".jpg"), behind = first ? null : read(a, "presets/bg-" + it.key + ".jpg");
+            final Bitmap big = mine != null ? mine : it.own == null || guests ? read(a, "presets/" + it.key + ".jpg") : standIn(a, it.own), behind = first ? null : read(a, "presets/bg-" + it.key + ".jpg");
             a.runOnUiThread(() -> {
                 if (asked != i) { if (big != null) big.recycle(); if (behind != null) behind.recycle(); return; }
                 picture.put(big, !calm);
@@ -344,6 +344,19 @@ final class LooksPage {
         p.setMarginStart(px(start));
         p.topMargin = px(top);
         root.addView(v, p);
+    }
+
+    /** the picture that stands for an earlier look (LookKeep.standIn); a home with no cards is «تلفزيونك»'s own picture with its photo back where the cards are (a small piece, not a second picture) */
+    static Bitmap standIn(Context c, String look) {
+        String path = LookKeep.standIn(look);
+        if (!LookKeep.NO_CARDS.equals(path)) return read(c, path);
+        Bitmap whole = read(c, "presets/tv.jpg"), piece = read(c, path), out = null;
+        try {
+            if (whole != null && piece != null && (out = whole.copy(Bitmap.Config.RGB_565, true)) != null) new android.graphics.Canvas(out).drawBitmap(piece, LookKeep.NO_CARDS_AT[0], LookKeep.NO_CARDS_AT[1], null);
+        } catch (OutOfMemoryError e) { out = null; }
+        if (whole != null) whole.recycle();
+        if (piece != null) piece.recycle();
+        return out != null ? out : read(c, "presets/bg-tv.jpg");   // no room for it: the photo alone, still no cards
     }
 
     static Bitmap read(Context c, String path) {

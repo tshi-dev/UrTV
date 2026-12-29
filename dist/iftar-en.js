@@ -1,4 +1,4 @@
-const IFT_STAMP='IFTAR_BUILD:20261229045053:';
+const IFT_STAMP='IFTAR_BUILD:20261229051713:';
 const IFT_AFTER=600000,IFT_FLOOR=Date.UTC(2026,11,1);
 let IFT='',IFT_OF='',IFT_EL=null,IFT_T=0,IFT_SAID='',IFT_KEY='',IFT_CARD=false;
 function iftarPhase(now,fajr,maghrib,month,lead,suhoor){

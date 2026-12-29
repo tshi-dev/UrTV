@@ -247,9 +247,8 @@ final class ControlCenter {
         BLOCK = l.dialog & 0x00FFFFFF | 0xC4000000;   // the photo is felt through it
         FOCUSED = GlassStyle.over(l.focus, GlassStyle.over(l.dialog, l.base));
         TEXT = l.text; SUB = l.sub; ON = l.onFocus; ON_SUB = l.onFocusSub;
-        // R-1072: what is on and what has the focus never look alike: a dark look whose focus is a gold of its own, or only a line round a dark block, has the white one here
-        if (!l.light && (l.ring != 0 || GlassStyle.contrast(FOCUSED, LIT) < 1.7)) { FOCUSED = PLATE; ON = LIT_INK; ON_SUB = PLATE_SUB; }
-        else if (l.light && l.ring != 0) { FOCUSED = l.text; ON = 0xFFFFFFFF; ON_SUB = 0xFFCDD2CF; }   // «رملي» by day: its pale green is lost on a pale glass, so the focus is its dark ink, a solid block
+        // R-1072: what is on and what has the focus never look alike: a dark look whose focus is a gold of its own has the white one here
+        if (!l.light && GlassStyle.contrast(FOCUSED, LIT) < 1.7) { FOCUSED = PLATE; ON = LIT_INK; ON_SUB = PLATE_SUB; }
         game = null;
         gameAsked = false;
         saverPhoto = null;

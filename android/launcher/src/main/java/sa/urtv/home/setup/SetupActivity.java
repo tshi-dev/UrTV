@@ -438,7 +438,7 @@ public class SetupActivity extends Activity {
         /** the page's line «كل شي اشتغل», which must not stand beside an add-on that stopped; null on a page that does not say it */
         private final TextView fine;
         private final String fineWords;
-        private int left = RESULT_RECHECK, missed;
+        private int left = RESULT_RECHECK, missed, other;
         private boolean reading;
 
         EndLook(boolean failed, TextView fine) { this.failed = failed; this.fine = fine; fineWords = fine == null ? "" : fine.getText().toString(); }
@@ -456,7 +456,8 @@ public class SetupActivity extends Activity {
 
         private void show(EndFacts f) {
             missed = f.missed(missed);
-            if (f.left(missed) != watchLeft) { mode = ""; SetupActivity.this.show(); return; }   // R-1445: the add-on was turned on (or off) meanwhile: the page says what is so now
+            other = f.other(watchLeft, other);
+            if (other >= EndFacts.TWICE) { mode = ""; SetupActivity.this.show(); return; }   // R-1445, R-1385: the add-on was turned on (or off) meanwhile: the page says what is so now
             boolean ours = f.ours(missed), stopped = f.stopped(missed);
             role.setText(!ours ? S.t("الشاشة الأصلية للتلفزيون") : failed ? S.t("ما خلص تبديلها") : S.t("تلفزيونك"));
             String w = watchLeft ? S.t("باقي تشغيل إضافات تلفزيونك") : f.bound && ours ? S.t("إضافات تلفزيونك شغّالة، وهي اللي ترجّعك لتلفزيونك من زر الرئيسية") : stopped && (ours || f.wanted) ? S.t("إضافات تلفزيونك مثبّتة لكنها ما هي شغّالة")
@@ -879,8 +880,8 @@ public class SetupActivity extends Activity {
         final List<SetupRunner.Step> steps = r.steps();
         final FileStore files = new FileStore(this);
         final boolean whole = !e.bad && SetupRunner.DONE_TEXT.equals(e.text), good = whole || undone && SetupRunner.UNDONE_TEXT.equals(e.text);
-        final boolean ours = SetupHook.oursIsDefault(this) || SetupHook.oursWanted(this);   // R-1001: Android 8 and 9 and a Google TV name their own home also when Home opens ours
-        watchLeft = (full || whole) && ours && SetupHook.watchOpen(this);
+        final boolean named = SetupHook.oursIsDefault(this), wanted = SetupHook.oursWanted(this), ours = named || wanted;   // R-1001: Android 8 and 9 and a Google TV name their own home also when Home opens ours
+        watchLeft = (full || whole) && EndFacts.left(SetupHook.watchOpen(this), named, wanted);
         String title, line;
         if (whole && watchLeft) {   // R-1445: it works today; this TV would take Home back at its next start, so it is not called done
             title = S.t("باقي خطوة وحدة");
@@ -944,7 +945,7 @@ public class SetupActivity extends Activity {
                 finish();
             }
         });
-        both.addView(ok, share(whole ? 1.3f : again != null ? 1 : 2, again != null ? dp(12) : 0));
+        both.addView(ok, share(1, again != null ? dp(12) : 0));
         undo = button(whole ? S.t("رجّعه زي ما كان") : S.t("تراجع"));
         undo.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(true); } });
         both.addView(undo, share(1, dp(12)));

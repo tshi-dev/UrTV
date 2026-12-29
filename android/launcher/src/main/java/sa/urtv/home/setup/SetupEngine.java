@@ -890,7 +890,7 @@ final class SetupEngine {
         if (after == null) return null;
         for (String p : turn) if (after.contains(p)) return failed("ما قبل التلفزيون تشغيل بعض ما أوقفه الإعداد القديم؛ نجرّب مرة ثانية عند التشغيل القادم.");
         if (ours) giveUs(seen(stock));   // ours stays Home, also when the TV went to its own one now that it is on
-        sh.run(RescueHome.DISARM);   // 4.4 (R7): the stock home is back
+        if (RescueHome.stockHomeOn(RescueHome.packages(text(RescueHome.HOMES)))) sh.run(RescueHome.DISARM);   // 4.4 (R7), R-1384: a home of the TV's own answers Home again; else the rescue's screen stays
         store.put(StockMigration.MARK, "done " + stamp + "\n");
         return done(StockMigration.NOTICE);
     }
@@ -916,7 +916,7 @@ final class SetupEngine {
         Set<String> after = packages("pm list packages -d");
         if (after == null || after.contains(stockPkg)) return null;   // tried again at the next start
         if (ours) giveUs(seen(stockPkg));   // ours stays Home
-        sh.run(RescueHome.DISARM);
+        if (RescueHome.stockHomeOn(RescueHome.packages(text(RescueHome.HOMES)))) sh.run(RescueHome.DISARM);
         store.put(StockMigration.MARK, "done " + stamp + "\n");
         return done(StockMigration.NOTICE);
     }

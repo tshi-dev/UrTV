@@ -27,7 +27,14 @@ final class EndFacts {
     boolean ours(int missed) { return named || wanted && (bound || extras && on && missed < PATIENCE); }
 
     /** R-1445: the home step is done today and not safe yet: the page says so and offers the add-on */
-    boolean left(int missed) { return open && ours(missed); }
+    boolean left() { return left(open, named, wanted); }
+
+    /** R-1385: the one rule, for the page when it is built and for its look once a second. Home is meant to be ours, or is: whether the add-on ran a moment ago is not asked (that is what is left to do) */
+    static boolean left(boolean open, boolean named, boolean wanted) { return open && (named || wanted); }
+
+    /** looks in a row that say something else than the page ({@code page}: how it was built), this one counted; at {@link #TWICE} the page is built again, so one odd look moves nothing */
+    int other(boolean page, int before) { return left() == page ? 0 : before + 1; }
+    static final int TWICE = 2;
 
     /** the add-on should run and does not: it is on and stays away, or Home needs it and it is not on. Installed, not on and not needed is no fault */
     boolean stopped(int missed) { return extras && !bound && missed >= PATIENCE && (on || wanted && !named); }

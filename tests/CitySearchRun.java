@@ -33,6 +33,9 @@ public final class CitySearchRun {
                .append('\t').append(p.row[1]).append('\t').append(p.row[2]).append('\t').append(p.builtin).append('\t')
                .append(p.builtin ? String.valueOf(Cities.find(p.row[0], p.row[1], p.row[2]) != null) : "-").append('\n');
         }
+        for (CitiesMore.Place p : CitiesMore.all()) if (p.id.equals("292261") || p.id.equals("2657896")) {   // R-1390: the name of a saved place for the English page; the same name elsewhere is another place
+            out.append("E\t").append(p.row[0]).append('\t').append(p.row[4]).append('\t').append(CitiesMore.english(p.row[0], p.row[1], p.row[2])).append('\t').append(CitiesMore.english(p.row[0], "1.0", "2.0")).append('\n');
+        }
         out.append("N\t").append(CitiesMore.all().size()).append('\n');
         System.out.write(out.toString().getBytes(StandardCharsets.UTF_8));
         System.out.flush();
