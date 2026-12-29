@@ -31,6 +31,10 @@ public final class SettingsCopyRun {
             && !SettingsCopyRule.shouldRestore(new HashSet<String>(), true), "");
         check("the home keeps a real copy that differs, never an empty or broken one over the kept copy",
             SettingsCopyRule.worthKeeping(t, "old") && !SettingsCopyRule.worthKeeping(t, t) && !SettingsCopyRule.worthKeeping("", t) && !SettingsCopyRule.worthKeeping(null, t), "");
+        int full = 0; boolean waits = true;
+        for (int i = 0; i < 50; i++) { full = SettingsCopyRule.startsAfter(full, 5, true, true); waits &= full < 5; }
+        check("R-1474: a full disk uses up no start, however often: the home's good copy is still waited for", waits && full == 0 && SettingsCopyRule.startsAfter(3, 5, true, true) == 3 && SettingsCopyRule.startsAfter(4, 5, true, true) == 4, full);
+        check("... a home that does not answer is still asked five times at most, and an answer ends it", SettingsCopyRule.startsAfter(3, 5, false, false) == 4 && SettingsCopyRule.startsAfter(4, 5, false, false) == 5 && SettingsCopyRule.startsAfter(0, 5, true, false) == 5, "");
         System.exit(failed == 0 ? 0 : 1);
     }
 }

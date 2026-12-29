@@ -43,8 +43,7 @@ public final class FactoryRun {
         List<String> enabled = new ArrayList<>();
         for (String l : t4.log) if (l.startsWith("pm enable ")) enabled.add(l.substring("pm enable ".length()).replace("--user 0 ", "").trim());
         TreeSet<String> allowed = new TreeSet<>(ledger4);
-        allowed.add(stock); allowed.add(SetupEngine.WRAITH); allowed.addAll(Arrays.asList(SetupLists.HOME_HELPERS));   // (and the rescue's fallback home, armed by the step itself: 4.4 R7)
-        allowed.add(RescueHome.ALIAS);
+        allowed.add(stock); allowed.add(SetupEngine.WRAITH); allowed.addAll(Arrays.asList(SetupLists.HOME_HELPERS));   // (the rescue's fallback home is no «pm enable»: R-1477)
         TreeSet<String> extra = new TreeSet<>(enabled); extra.removeAll(allowed);
         System.out.println("F5 " + u5.status + " same=" + SetupEngineRun.snapshot(t4).equals(before) + " home=" + t4.home().startsWith(stock) + " ledgerEmpty=" + m4.get("disabled-by-us.txt").trim().isEmpty()
                 + " enabledAllLedger=" + enabled.containsAll(ledger4) + " extraEnabled=[" + String.join(",", extra) + "] mark=" + m4.get(SetupEngine.FACTORY).startsWith("off") + " isOff=" + e4.factoryIsOff());

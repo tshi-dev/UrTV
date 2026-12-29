@@ -476,6 +476,9 @@ final class SetupEngine {
         clearFile(HOME_WANTED);
     }
 
+    /** R-1471: Home is with the TV's own home, not seen yet: ours is not brought back over it; the deadline and the journal stay */
+    void unwanted() throws IOException { clearFile(HOME_WANTED); }
+
     private Result stopped() { return failed("توقف تبديل الشاشة الرئيسية، والشاشة الأصلية للتلفزيون هي اللي تبقى."); }
 
     static final String NEEDS_TRIAL = "الشاشة الأصلية بقيت كما هي: تلفزيونك ما يصير الشاشة الرئيسية إلا بعد تجربة الريموت. افتحه من أيقونته في صف التطبيقات.";
@@ -890,7 +893,7 @@ final class SetupEngine {
         if (after == null) return null;
         for (String p : turn) if (after.contains(p)) return failed("ما قبل التلفزيون تشغيل بعض ما أوقفه الإعداد القديم؛ نجرّب مرة ثانية عند التشغيل القادم.");
         if (ours) giveUs(seen(stock));   // ours stays Home, also when the TV went to its own one now that it is on
-        if (RescueHome.stockHomeOn(RescueHome.packages(text(RescueHome.HOMES)))) sh.run(RescueHome.DISARM);   // 4.4 (R7), R-1384: a home of the TV's own answers Home again; else the rescue's screen stays
+        // R-1472: the TV's own home answers Home again and nobody saw it work: the rescue's screen stays on behind ours, until a give-back sees that home stand (HomeSwitch.aside)
         store.put(StockMigration.MARK, "done " + stamp + "\n");
         return done(StockMigration.NOTICE);
     }
@@ -916,7 +919,7 @@ final class SetupEngine {
         Set<String> after = packages("pm list packages -d");
         if (after == null || after.contains(stockPkg)) return null;   // tried again at the next start
         if (ours) giveUs(seen(stockPkg));   // ours stays Home
-        if (RescueHome.stockHomeOn(RescueHome.packages(text(RescueHome.HOMES)))) sh.run(RescueHome.DISARM);
+        // R-1472: as above, the rescue's screen stays on
         store.put(StockMigration.MARK, "done " + stamp + "\n");
         return done(StockMigration.NOTICE);
     }

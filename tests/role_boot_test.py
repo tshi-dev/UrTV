@@ -26,6 +26,10 @@ check("the holder is read from RoleManager and the resolver, and logged through 
 check("no log line joins the raw package", not any("+ pkg" in l for l in rb.splitlines() if "Log.i(" in l))
 check("ours again clears the notice", 'if (ours) { oursNow(store); if (!notice.isEmpty()) store.put(ROLE_NOTICE, "");' in rb)
 check("once Android names ours, the home of the trial's day is no excuse any more (a person may choose it later): at the boot and at every look", 'if (ours) { PROOF.found(in); oursNow(f); }' in hook and 'f.put(AT_PASS, "");' in hook)
+lost = hook[hook.index("public static void reapplyIfLost("):].split("\n    }\n")[0]
+check("R-1473: the boot's look and the home's own take the same claim before the thread, look once more under it, and free it at the end, also when no thread is to be had",
+      all(x.count("ROLE.take()") == 1 and x.count("ROLE.free(); return; }") == 1 and x.index("ROLE.take()") < x.index("claimed(new Thread(") and "} finally {\n                        ROLE.free();" in x for x in (rb, lost))
+      and "ROLE.free(); throw e;" in hook and "roleGiving" not in hook and "reapplying" not in hook)
 check("the decision is RoleBootRule's, busy = an offer, a pending switch or a running setup", "RoleBootRule.decide(wanted, false, pkg," in rb
       and "stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running()" in rb)
 check("given back over the kept key only (no approval wait: no new key offered, R-307), off the boot's thread",

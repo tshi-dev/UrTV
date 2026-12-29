@@ -84,4 +84,6 @@ check("R-735: ... and the rescue's own, which holds the factory guard now, throu
       and work.index("SetupRevertReceiver.work(this,") < work.index("factoryGuard(app);") and "factoryGuard" not in code)
 check("every task takes a hold before its thread and lets go in finally; onReceive lets go once at its end",
       code.count("count.hold();") >= 2 and code.count("count.release();") >= 3 and "pending.finish()" in code and code.count("pending.finish()") == 1)
+holds = re.findall(r"count\.hold\(\);\s*try \{\s*new Thread\(.*?\.start\(\);\s*\} catch \(RuntimeException \| OutOfMemoryError e\) \{\s*count\.release\(\);", code, re.S)
+check("R-1475: a thread that can not be started keeps no hold: every start of the receiver lets go then", len(holds) == code.count("count.hold();") == code.count(".start();") == 2, len(holds))
 sys.exit(1 if failed else 0)

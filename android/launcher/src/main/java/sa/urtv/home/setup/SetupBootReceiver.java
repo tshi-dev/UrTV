@@ -60,13 +60,13 @@ public class SetupBootReceiver extends BroadcastReceiver {
             final boolean ours = ("1".equals(String.valueOf(new FileStore(app).get(SetupEngine.HOME_WANTED)).trim()) || SetupHook.oursIsDefault(app)) && HomeState.mayTake(app);
             if (!sa.urtv.home.BootHome.on(app)) return;
             count.hold();
-            new Thread(new Runnable() {
+            try { new Thread(new Runnable() {
                 @Override public void run() {
                     try { Thread.sleep(sa.urtv.home.BootHome.DELAY_MS); sa.urtv.home.BootHome.bring(app, ours, busy); }
                     catch (InterruptedException | RuntimeException ignored) { }
                     finally { count.release(); }
                 }
-            }, "boot-home").start();
+            }, "boot-home").start(); } catch (RuntimeException | OutOfMemoryError e) { count.release(); }   // no thread to be had: its hold is not kept
         } catch (Exception ignored) {
             // the boot must not be broken by this
         }

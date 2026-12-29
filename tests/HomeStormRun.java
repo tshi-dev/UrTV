@@ -120,7 +120,7 @@ public final class HomeStormRun {
         void power() {
             say("power");
             kill(home); kill(rescue); events.removeIf(e -> e instanceof Landing); giveBack = ofTrial = null; locks.clear();
-            boot++; bootAt = now; front = "";
+            boot++; bootAt = now; front = ""; tv.top = null;   // R-1471: what adb says is in front is what the person sees there
             at(some(60_000), () -> spawn(rescue, "boot", () -> {   // RescueBootReceiver
                 settle();
                 HomeBook.Due d = book().due("");
@@ -198,7 +198,7 @@ public final class HomeStormRun {
         long stateAt = -FAR, pickedAt = -FAR; String picked = "", moved = "";
         boolean tvTook;
         /** the person picks another home in the TV's settings */
-        void pick(String pkg) { if (tv.roleHolder.equals(pkg)) return; tv.roleHolder = front = picked = pkg; pickedAt = now; tvTook = false; say("picked " + pkg); }
+        void pick(String pkg) { if (tv.roleHolder.equals(pkg)) return; tv.roleHolder = front = picked = pkg; tv.top = null; pickedAt = now; tvTook = false; say("picked " + pkg); }
         private void judge(String cmd) {
             Actor a = cur;
             if (!cmd.contains("add-role-holder") && !cmd.contains("set-home-activity")) return;
@@ -295,11 +295,11 @@ public final class HomeStormRun {
         /** the TV took Home by itself: SetupHook gives it back once, unless the person chose */
         void lost() {
             if (!oursHolds() || !trust().mayTake()) return;
-            tv.roleHolder = front = tv.stockPkg; tvTook = true;
+            tv.roleHolder = front = tv.stockPkg; tv.top = null; tvTook = true;
             spawn(home, "reapply", () -> { pause(some(chance(0.3) ? 60_000 : 3_000)); if (tvTook) try { reapply(); } catch (IOException | RuntimeException gone) { } });
         }
         /** optimize/restore-home.sh on the computer */
-        void computer() { tv.off.clear(); tv.roleHolder = front = tv.stockPkg; tvTook = false; }
+        void computer() { tv.off.clear(); tv.roleHolder = front = tv.stockPkg; tv.top = null; tvTook = false; }
         HomeTrust first = HomeTrust.of(HomeTrust.State.NONE);
 
         /** HomeDoor.warm: the start of our home's process, from Home or from its tile */
@@ -307,7 +307,7 @@ public final class HomeStormRun {
 
         /** Home: Android opens who holds it; ours asks HomeDoor */
         void press() {
-            if (!oursHolds()) { front = tv.roleHolder; Proc p = home; if (p.trial.stage() == HomeTrial.Stage.HOME) p.trial.away(); return; }
+            if (!oursHolds()) { front = tv.roleHolder; tv.top = null; Proc p = home; if (p.trial.stage() == HomeTrial.Stage.HOME) p.trial.away(); return; }
             Proc p = home;
             spawn(p, "press", () -> {
                 warm(p);

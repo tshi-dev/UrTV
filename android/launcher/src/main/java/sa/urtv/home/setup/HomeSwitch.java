@@ -33,6 +33,14 @@ final class HomeSwitch {
         try { long until = Long.parseLong(mark.substring(i + 1).trim()); return clock >= until || until - clock > LANDS_LATE_MS; } catch (NumberFormatException ex) { return true; }
     }
 
+    /**
+     * R-1471: the TV's own home that got Home and was not seen to stand (it did not open, or the TV did not say what is in front). While this is written, its name alone ends nothing: the
+     * switch stays open, with its deadline and its debt, and the later tries only look, they press nothing over whatever the person is watching.
+     */
+    static final String UNSEEN = "home-unseen.txt";
+    private static String unseen(SetupEngine.Store s) { String v = s.get(UNSEEN); return v == null ? "" : v.trim(); }
+    private void seenNow() throws IOException { if (!unseen(store).isEmpty()) store.put(UNSEEN, ""); }
+
     /** what the caller decided on, taken before anything waits */
     static final class Seen {
         final HomeTrust trust;
@@ -88,6 +96,7 @@ final class HomeSwitch {
                 if (c.equals(US_ROLE) && e.resolveHome().startsWith(SetupEngine.SELF + "/")) s = new Seen(s.trust, SetupEngine.HOME_ACTIVITY, s.still);   // ours has it: another home from here on is somebody's choice
             }
             store.put(GIVING, "");
+            seenNow();   // ours has Home: what was not seen before is over
             return !s.trust.same(store.trust()) ? Give.CUT : ok ? Give.OURS : Give.REFUSED;
         }
     }
@@ -119,6 +128,7 @@ final class HomeSwitch {
                 if (late) return false;   // a command over the add-on was cut and may still land. The stock home is back, the mark, the debt and its alarm stay until it no longer can
                 store.put(GIVING, "");
             }
+            seenNow();
             e.restored();
             return true;
         }
@@ -149,6 +159,7 @@ final class HomeSwitch {
                 if (!off.contains(back)) e.run("cmd role add-role-holder --user 0 android.app.role.HOME " + back);
                 if (SetupEngine.SELF.equals(e.roleNow())) return false;   // read back: with the role still ours the next start may open ours again
             }
+            if (pkg(h).equals(unseen(store)) && !stood(pkg(h))) return false;   // R-1471
             return !off.contains(stockPkg);
         }
         // before Home is moved the TV's own home must be on and seen in front; else ours stays where it is (never a TV with no home that works)
@@ -158,7 +169,7 @@ final class HomeSwitch {
         for (String c : cmds) {
             if (c == null) continue;
             Now n = now(s, back);
-            if (n != Now.AS_SEEN) return n == Now.THEIRS && aside(pkg(e.resolveHome()));
+            if (n != Now.AS_SEEN) return n == Now.THEIRS && aside(pkg(e.resolveHome()), stockPkg);
             e.run(c);
         }
         if (stockPkg.equals(SetupEngine.LAUNCHERX)) e.run("cmd notification allow_listener " + SetupEngine.NOTIFICATION_LISTENER);
@@ -173,15 +184,27 @@ final class HomeSwitch {
             }
             if (f == Front.THERE) return aside();
             // R-1461: Home names it and something else is on the screen each time: it does not open (or ends at once). Not a home that works: nothing that keeps this TV safe goes
-            if (i == 3) return has && f == Front.UNSAID;
+            // R-1471: the TV does not say what is in front: Home stays with it, and nothing brings ours back, but it is not confirmed: the later tries look again
+            if (i == 3) {
+                if (has) store.put(UNSEEN, back + "\n");
+                if (has && f == Front.UNSAID) e.unwanted();
+                return false;
+            }
         }
     }
 
     /** 4.4 (R7), R-1384, R-1461: a home that is not ours holds Home, was seen in front and stayed there: only now the rescue's own screen is not needed */
     private boolean aside() throws IOException { e.run(RescueHome.DISARM); return true; }
 
-    /** the same for a home somebody chose meanwhile: Home stays with it either way; the rescue goes only when it stands. True: Home is not ours */
-    private boolean aside(String theirs) throws IOException { return stands(theirs) != Front.THERE || aside(); }
+    /** the same for a home somebody chose meanwhile: Home stays with it either way; the rescue goes only when it stands. True: Home is not ours, and the TV's own one was seen to stand */
+    private boolean aside(String theirs, String stockPkg) throws IOException {
+        if (stood(theirs)) return true;
+        if (!theirs.equals(stockPkg)) return true;
+        store.put(UNSEEN, theirs + "\n");
+        return false;
+    }
+
+    private boolean stood(String pkg) throws IOException { return stands(pkg) == Front.THERE && aside(); }
 
     /** what is on the screen: THERE, and still there a moment later; OTHER; UNSAID: the TV did not say (nothing in front, or a TV whose window cannot be read) */
     enum Front { THERE, OTHER, UNSAID }
@@ -220,6 +243,7 @@ final class HomeSwitch {
         try (java.io.Closeable l = store.lock("home", 5_000)) {
             HomeTrust t = store.trust();
             if (l == null || String.valueOf(store.get(GIVING)).startsWith("1") || !SetupEngine.realHome(tv.home())) return false;
+            if (pkg(tv.home()).equals(unseen(store))) return false;   // R-1471: named, and not seen to stand yet
             for (String p : SetupEngine.turnedOff(store)) if (!tv.on(p)) return false;
             if (t.owed() && !book.paid(t.get("id"))) return false;
             String j = store.get("home-switch.json");   // R-620: the switch's own record is closed too, or every start of the TV would go on trying and at last say that nothing came back

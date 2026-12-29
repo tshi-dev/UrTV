@@ -31,7 +31,7 @@ check("R-1443: ... the dead remote's safety is as strong as before: the alarm wr
 # R-1440: the bar
 nudge, press, back = part(main, "private void updateHomeNudge("), part(main, "private void homeBack() {"), part(hook, "public static int homeBack(Context c) {")
 check("the look: after the first frame of every visit, on a thread of its own, after the home's own give-back", "AfterFrame.run(getWindow().getDecorView(), this::checkLost);" in part(main, "protected void onResume() {")
-      and "new Thread(() -> {" in part(main, "private void checkLost() {") and "(roleGiving || reapplying)" in part(hook, "public static int lookLost(Context c) {"))
+      and "new Thread(() -> {" in part(main, "private void checkLost() {") and "ROLE.held()" in part(hook, "public static int lookLost(Context c) {"))
 check("the bar: not for children, over a recitation or an adhan, or while a setup runs; guests and the simple home have no bar; after a home that does not open, before the rest",
       "nudgeIsLost = lost != 0 && !askStock && !kids && !quiet && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHold.on();" in nudge and nudge.find("if (cleanShown || guests != null)") < nudge.find("nudgeIsLost =") < nudge.find("askStock |= nudgeIsLost;") < nudge.find("UpdateNotice.Card card")
       and "nudgeIsStock = askStock && !nudgeIsLost;" in nudge)

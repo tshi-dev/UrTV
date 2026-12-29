@@ -110,7 +110,7 @@ if [ "$stands" = yes ]; then
   jback "${STOCK_LAUNCHER%%/*}" || back=$?   # «restored» only when it was read back: on, holds Home, on the screen. (It stops the safety switch of the last home switch itself)
   # only now the nets go: an old safety switch, and the rescue's own screen (4.4 R7, RescueHome.DISARM)
   if [ "$back" = 0 ]; then
-    printf '%s\n' "touch /data/local/tmp/home_ok" "pm disable sa.urtv.rescue/sa.urtv.home.setup.RescueHome 2> /dev/null" | "$PY" -I optimize/tv.py --batch \
+    printf '%s\n' "touch /data/local/tmp/home_ok" "am broadcast --user 0 --include-stopped-packages -n sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver -a sa.urtv.rescue.HOME_OFF 2> /dev/null" | "$PY" -I optimize/tv.py --batch \
       || echo "Note: the TV's own home is back; the rescue's own screen could not be put aside now. It steps aside by itself the next time it opens."
   fi
 fi
