@@ -22,13 +22,13 @@ final class PhonePlay {
     static PhonePlay open(final GameActivity ctx, final String game) {
         InetAddress lan = QuizActivity.lanAddress();
         if (lan == null) return null;
-        final String id = ctx.howtoKey(); final GameHowTo.Content words = ctx.howtoContent();
+        final GameHowTo.Content words = ctx.howtoContent();
         Random rnd = new java.security.SecureRandom();   // the room code and the tokens are not guessable from a seed
         GamePhoneRoom room = new GamePhoneRoom(QuizRoom.freshCode(rnd, System.currentTimeMillis()), System::currentTimeMillis, rnd);
         room.simple(GamePrefs.simple(ctx)); room.homes(HomeStore.homes(ctx));
         QuizServer server = new QuizServer(room, new QuizServer.Assets() {
-            @Override public byte[] page() { return PhoneHowTo.mark(GamePeople.page(asset(ctx, "quiz/game.html"), asset(ctx, "art/people.json"), HomeStore.json(ctx), GamePrefs.simple(ctx), game), id); }
-            @Override public byte[] howto() { return PhonePlay.howto(ctx, id, words); }
+            @Override public byte[] page() { return PhoneHowTo.mark(GamePeople.page(asset(ctx, "quiz/game.html"), asset(ctx, "art/people.json"), HomeStore.json(ctx), GamePrefs.simple(ctx), game), ctx.howtoKey()); }
+            @Override public byte[] howto() { return PhonePlay.howto(ctx, ctx.howtoKey(), words); }   // asked for each time: the way may be changed while the room is open
             @Override public byte[] font(String n) { return asset(ctx, "fonts/" + n + ".woff2"); }
             @Override public byte[] picture(String n) { return asset(ctx, "art/people/" + n); }
         }, true);

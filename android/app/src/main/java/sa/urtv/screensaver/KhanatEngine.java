@@ -48,6 +48,9 @@ final class KhanatEngine {
     /** which team said «خلّصنا» (-1: nobody, a slip of the remote) */
     void finishedFirst(int team) { if (phase != Phase.WHO) return; finisher = team >= 0 && team < score.n ? team : -1; phase = Phase.REVEAL; }
 
+    /** with phones: the writing time is over, by the clock, by the grace after the first one or by OK; `first` sent all its boxes before the others (-1: nobody did) and stays the finisher in each case */
+    void stopWith(int first) { stop(first >= 0); finishedFirst(first); }
+
     /** OK on a team's chip: none, valid, the same as another team's, none again */
     void cycle(int team) { if (phase == Phase.REVEAL && team >= 0 && team < score.n) marks[box][team] = (marks[box][team] + 1) % 3; }
     void set(int team, int state) { if (phase == Phase.REVEAL && team >= 0 && team < score.n && state >= NONE && state <= SAME) marks[box][team] = state; }

@@ -72,7 +72,7 @@ public class NumbersActivity extends Activity {
     }
     private final android.content.BroadcastReceiver maskChanged = new android.content.BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { if (GuestsMask.on(c)) finish(); } };
     @Override protected void onPause() { super.onPause(); try { unregisterReceiver(maskChanged); } catch (IllegalArgumentException never) { /* it closed before it was registered */ } }
-    @Override protected void onDestroy() { drawn = -1; painter.shutdownNow(); super.onDestroy(); }
+    @Override protected void onDestroy() { drawn = -1; painter.shutdownNow(); super.onDestroy(); if (art != null) art.close(); }
     @Override public boolean onKeyDown(int k, KeyEvent e) {
         if (k == KeyEvent.KEYCODE_BACK && back != null) { Runnable r = back; back = null; r.run(); return true; }
         return super.onKeyDown(k, e);

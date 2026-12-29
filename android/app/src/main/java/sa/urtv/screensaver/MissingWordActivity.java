@@ -120,8 +120,15 @@ public class MissingWordActivity extends GameActivity {
         } else go(Screen.SHOWN);
     }
 
+    /** what the phones have sent so far: also read once more before an answer is shown, or what came in the last moment would be lost (R-1607) */
+    private boolean heard() {
+        if (screen != Screen.ASK || !onPhones() || game.turn >= phones.room.count()) return false;
+        String[] t = phones.room.typed(game.turn); if (t == null) return false;
+        fromPhone(t[0]); return true;
+    }
+
     @Override protected void onTick(long now) {
-        if (screen == Screen.ASK && onPhones() && game.turn < phones.room.count()) { String[] t = phones.room.typed(game.turn); if (t != null) { fromPhone(t[0]); return; } }
+        if (heard()) return;
         if (screen != Screen.ASK || !clock.running()) return;
         if (bar != null) bar.set(clock.leftMs(now));
         if (clock.over(now)) { clock.stop(); timeUp = true; play(QuizSound.LOW); redraw(); }   // the word is not shown by the clock: the host presses OK
@@ -138,6 +145,7 @@ public class MissingWordActivity extends GameActivity {
                 int v = keyButtons(sel, 2, ok, dx);
                 if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
                 if (v == -2) { if (game.hint()) { sel = 0; redraw(); } return; }
+                if (heard()) return;
                 clock.stop(); game.reveal(); effect(GameSounds.FLIP, .5f, 0); go(Screen.SHOWN);
                 return;
             }

@@ -25,7 +25,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     protected Screen screen = Screen.SETUP; protected GameChips chips; protected AskRound game; protected String[] names = new String[0]; protected final Random rnd = new Random();
     /** the ids of the questions in the order they are asked (null: made by code, nothing to remember), for «nothing repeats on this TV» */
     protected final List<String> ids = new ArrayList<>();
-    private GameTurns turns; private GameScore score; private int[][] who = new int[0][]; private String more; private int sel; private long phaseAt, askMs, pausedAt; private long[] took = new long[0];   // how long each phone needed for this question
+    private GameTurns turns; private GameScore score; private int[][] who = new int[0][]; private String more; private int sel; private long phaseAt, askMs, pausedAt; private final AnswerClock answers = new AnswerClock(); private long[] took = new long[0];   // how long each phone needed for this question
     private TimeBar bar; private TextView secs; private int shownSecs;
     private final List<View[]> strip = new ArrayList<>();
     /**
@@ -133,7 +133,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         for (int i = 0; i < Math.min(n, ids.size()); i++) if (ids.get(i) != null) r.add(ids.get(i));
         if (!r.isEmpty()) { Collections.reverse(r); GamePrefs.remember(this, id(), r); }
     }
-    private void go(Screen s) { screen = s; sel = 0; phaseAt = System.currentTimeMillis(); redraw(); }
+    private void go(Screen s) { screen = s; sel = 0; phaseAt = System.currentTimeMillis(); answers.start(phaseAt); redraw(); }
 
     private void start() {
         if (!ready()) { toast(S.t("قريبًا")); go(Screen.SETUP); return; }
@@ -201,7 +201,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         took = new long[game.players()]; effect(GameSounds.FLIP, .5f, 0); go(Screen.ASK);
     }
     private void reveal() {
-        game.reveal(); boolean any = false; int[] of = new int[game.players()]; for (int p = 0; p < of.length; p++) of[p] = side(p);
+        read(); game.reveal(); boolean any = false; int[] of = new int[game.players()]; for (int p = 0; p < of.length; p++) of[p] = side(p);
         for (int s = 0; s < names.length; s++) { int g = team ? game.right(of, s) ? 1 : 0 : game.gained(s); if (drawn != null) g = drawn[s] ? Math.min(1, g) : 0; score.last[s] = g; score.points[s] += g; any |= g > 0; }   // a question of a draw is one point, for those who play it
         if (any) play(QuizSound.CHIME);
         if (rightOrWrong()) for (int p = 0; p < game.players(); p++) if (game.gave(p) && plays(p)) homeAnswer(phones.room.name(p), "g:" + id(), game.gained(p) > 0);
@@ -217,6 +217,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
 
     @Override protected void onPauseChanged(boolean paused, long now) {
         if (turns != null) { if (paused) turns.g.pause(); else turns.g.resume(); }
+        if (paused) answers.pause(now); else answers.resume(now);
         if (paused) pausedAt = now; else if (pausedAt != 0) { phaseAt += now - pausedAt; pausedAt = 0; }
     }
     @Override protected void onEndRound() { if (turns != null) { turns.g.finish(); result(); } else if (game != null) { game.finish(); ended(false); } }
@@ -225,16 +226,21 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         if (screen == Screen.TURNS) { turns.tick(); return; }
         long age = now - phaseAt;
         if (screen == Screen.ASK) {
-            boolean all = true, typed = typed(), came = false;
-            for (int k = 0; k < game.players(); k++) {   // the places take turns: on the same millisecond it is not always the same one that is first (FirstPress)
-                int p = (k + game.index()) % game.players(); boolean had = game.gave(p);
-                if (typed) { String[] t = phones.room.typed(p); if (t != null && !had && !game.give(p, -1, t[0], phones.room.repliedAt(p))) phones.room.again(p, S.p("اكتب رقم فقط")); } else { int a = phones.room.reply(p); if (a >= 0) game.give(p, a, null, phones.room.repliedAt(p)); }
-                if (!had && game.gave(p)) { came = true; took[p] = phones.room.repliedAt(p) - phaseAt; } all &= game.gave(p) || phones.room.left(p) || !plays(p);
-            }
-            if (came) effect(GameSounds.TAP, .4f, 0);
+            boolean all = read();
             if (all || askMs > 0 && age >= askMs) { reveal(); return; }
             live(Math.max(0, askMs - age));
         } else if (screen == Screen.REVEAL && age >= REVEAL_MS || screen == Screen.BOARD && age >= BOARD_MS) onward();
+    }
+    /** what the phones have sent so far: also read once more before an answer is shown, or what came in the last moment would be lost (R-1607) */
+    private boolean read() {
+        boolean all = true, typed = typed(), came = false;
+        for (int k = 0; k < game.players(); k++) {   // the places take turns: on the same millisecond it is not always the same one that is first (FirstPress)
+            int p = (k + game.index()) % game.players(); boolean had = game.gave(p);
+            if (typed) { String[] t = phones.room.typed(p); if (t != null && !had && !game.give(p, -1, t[0], phones.room.repliedAt(p))) phones.room.again(p, S.p("اكتب رقم فقط")); } else { int a = phones.room.reply(p); if (a >= 0) game.give(p, a, null, phones.room.repliedAt(p)); }
+            if (!had && game.gave(p)) { came = true; took[p] = answers.elapsed(phones.room.repliedAt(p)); } all &= game.gave(p) || phones.room.left(p) || !plays(p);
+        }
+        if (came) effect(GameSounds.TAP, .4f, 0);
+        return all;
     }
     private void live(long left) {
         if (bar != null) { bar.set(left); int s = (int) ((left + 999) / 1000); if (s != shownSecs) { shownSecs = s; secs.setText(num(s)); } }

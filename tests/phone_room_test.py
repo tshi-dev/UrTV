@@ -79,7 +79,7 @@ check("domino: a hand is only ever sent to its owner's phone, also while they wa
 gu, ask, eg = src("GuessActivity.java"), src("AskActivity.java"), src("EngineGameActivity.java")
 check("a number the game cannot take («كم تقدر؟», the question games, the games from data): the card is sent again with what is allowed, or «بدون وقت» would wait for that phone for ever",
       'if (game.bidOf(p) < 0) phones.room.again(p, S.p("اكتب رقم من %s إلى %s", num(1), num(game.cap())));' in gu and 'if (t != null && !had && !game.give(p, -1, t[0], phones.room.repliedAt(p))) phones.room.again(p, S.p("اكتب رقم فقط"));' in ask
-      and "else if (t != null) phones.room.again(p, " in eg.split("eng.answer(p, a, age)")[1][:200])
+      and "else if (t != null) phones.room.again(p, " in eg.split("eng.answer(p, a, tookOf(p))")[1][:200])
 for name, a in (("domino", dm), ("word5", w5), ("missing-word", mw), ("letter-hive", hv), ("khanat", kh), ("charades", cha)):
     st = a.split("private void start() {")[1].split("\n    }")[0]
     check(f"{name}: «تغيير الإعدادات» after a phone round closes the room, and the start goes on at once only when every phone is still here: else a new room and its lobby",

@@ -66,6 +66,8 @@ public final class ClosestGame implements AskRound {
         return new ArrayList<>(fresh.subList(0, Math.min(n, fresh.size())));
     }
 
+    /** three digits and no fourth stand after the comma: «86,400», not «2,5» */
+    private static boolean thousands(String s, int at) { for (int k = 0; k < 4; k++) if ((at + k < s.length() && Character.isDigit(s.charAt(at + k))) != (k < 3)) return false; return true; }
     /** what a phone typed as a number: Arabic-Indic or Latin digits, spaces and group marks ignored, at most 13 digits; null when it is not a whole number */
     public static Long number(String raw) {
         if (raw == null) return null;
@@ -74,7 +76,7 @@ public final class ClosestGame implements AskRound {
             char c = raw.charAt(i);
             int d = Character.digit(c, 10);   // Latin, Arabic-Indic and Persian digits alike: no conversion by hand
             if (d >= 0 && c < 0x1000) b.append((char) ('0' + d));
-            else if (c == ' ' || c == ',' || c == '٬' || c == '،') continue;
+            else if (c == ' ' || c == '٬' || (c == ',' || c == '،') && thousands(raw, i + 1)) continue;
             else return null;
         }
         if (b.length() == 0 || b.length() > 13) return null;

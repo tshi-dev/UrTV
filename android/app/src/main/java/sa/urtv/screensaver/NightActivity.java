@@ -126,7 +126,7 @@ public class NightActivity extends GameActivity {
         redraw();
     }
     private void toDay() {
-        game.endNight();
+        read(); game.endNight();
         if (game.phase == NightGame.Phase.END) { toEnd(); return; }
         go(Screen.DAY); effect(GameSounds.ROOSTER, .6f, 0);
         for (int i = 0; i < game.players; i++) {
@@ -175,17 +175,23 @@ public class NightActivity extends GameActivity {
     private boolean all() { boolean any = false; for (int i = 0; i < game.players; i++) if (game.alive[i] && phones.room.connected(i)) { any = true; if (!(screen == Screen.NIGHT ? game.stands(i) : phones.room.replied(i))) return false; } return any; }
     private void recount() { int n = answers(); if (n == count) return; if (n > count && screen == Screen.VOTE) effect(GameSounds.TAP, .7f, 0); count = n; redraw(); }
 
+    /** what the phones have sent so far: also read once more before an answer is shown, or what came in the last moment would be lost (R-1607) */
+    private void read() {
+        if (!onPhones()) return;
+        for (int p = 0; p < game.players; p++) {
+            if (!game.alive[p]) continue;
+            int a = phones.room.reply(p, cards[p]); if (a < 0) continue;
+            if (changing[p]) sendPick(p); else { answered(p, a); changing[p] = true; }
+        }
+    }
+
     @Override protected void onTick(long now) {
         if (game == null || !onPhones()) return;
         long age = now - phaseAt;
         switch (screen) {
             case ROLES: if (all() || age >= ROLES_MS) toNight(); else recount(); break;
             case NIGHT:
-                for (int p = 0; p < game.players; p++) {
-                    if (!game.alive[p]) continue;
-                    int a = phones.room.reply(p, cards[p]); if (a < 0) continue;
-                    if (changing[p]) sendPick(p); else { answered(p, a); changing[p] = true; }
-                }
+                read();
                 if (!all()) allAt = 0; else if (allAt == 0) allAt = now;   // a refused choice, or one that is being changed, is waited for
                 if (age >= NIGHT_MS || allAt != 0 && age >= NIGHT_MIN_MS && now - allAt >= NIGHT_AFTER_MS) toDay(); else recount();
                 break;
