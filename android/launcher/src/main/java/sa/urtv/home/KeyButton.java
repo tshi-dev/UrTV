@@ -55,7 +55,7 @@ final class KeyButton {
             InputDevice d = InputDevice.getDevice(id);
             if (d == null) continue;
             boolean points = d.supportsSource(InputDevice.SOURCE_MOUSE) || d.supportsSource(InputDevice.SOURCE_TOUCHPAD) || d.supportsSource(InputDevice.SOURCE_GAMEPAD) || d.supportsSource(InputDevice.SOURCE_JOYSTICK);
-            if (points && KeyFilterRule.pointer(true, d.isVirtual(), d.hasKeys(KeyEvent.KEYCODE_DPAD_CENTER)[0], Build.VERSION.SDK_INT >= 29 && !d.isExternal(), strict)) return true;
+            if (points && KeyFilterRule.pointer(true, d.isVirtual(), d.hasKeys(KeyEvent.KEYCODE_DPAD_CENTER)[0], KeyFilterRule.builtIn(TV, Build.VERSION.SDK_INT, Build.VERSION.SDK_INT < 29 || d.isExternal(), d.getName()), strict)) return true;
         }
         return false;
     }
