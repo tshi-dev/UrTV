@@ -1906,10 +1906,8 @@ public class MainActivity extends Activity {
         nowCard.setOnFocusChangeListener((v, has) -> {
             if (has) { lastFocusedId = v.getId(); glideTo(0); fadeGlow(1f); }
         });
-        // taller than a pill by 10 dp, hung 5 dp over the row's top and bottom: the row stays Pill.HEIGHT, so the pills do not move; it
-        // reaches from 31 to 75 dp down, clear of the adhan bar (to 26) and the cards (from 84)
-        int hang = dp((NowCard.HEIGHT - Pill.HEIGHT) / 2f);
-        right.addView(nowCard, 0, sideLlp(-2, dp(NowCard.HEIGHT), 0, -hang, dp(Pill.GAP), -hang));
+        right.now(nowCard);   // R-1515: as tall as the bar, on a panel of its own beside it
+        right.clearOf(left);
         right.mains(centerPill, phonePill, kidsExitPill);   // the row is closed to these until the focus comes in (kids mode: its way out always shows)
         FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(-2, -2, Dir.end() | Gravity.TOP);
         barLp.setMarginEnd(dp(4));   // LAYOUT.md: the bar's panel is drawn 4 dp round its buttons (PillBar): its edge, not the buttons', is on the grid
@@ -6858,6 +6856,7 @@ public class MainActivity extends Activity {
         if (wantTv) { pillBar.digits(null); pillBar.at(TvosPlan.BAR, TvosPlan.SIDE + TvosPlan.CLOCK_GAP + 90, TvosPlan.TOP); }   // beside its clock: TvosHome says where as the clock's width is known
         else pillBar.at(CouchPlan.BUTTON, CouchPlan.SIDE, CouchPlan.BUTTON_TOP);
         pillBar.couch(want ? couch.glass : wantTv ? tv.glass : null, centerPill, want ? couch.date : null, sh());
+        pillBar.clearOf(want ? couch.hello : wantTv ? tv.pill : clockBlock);
         bigClockOn = want;
         paletteLook = "";   // every colour again
         if (sideCards != null) sideCards.drop();
@@ -7237,6 +7236,7 @@ public class MainActivity extends Activity {
         glassNow = nightGlass(glassNow);
         for (Pill p : new Pill[] {inputsPill, tasksPill, tilawahPill, centerPill, marketsPill, matchesPill, searchPill, phonePill, updatePill, bellPill}) if (p != null) p.look(glassNow);   // «رملي»: its own buttons
         if (pillBar != null) pillBar.look(GlassStyle.material(glassNow, lookNow, GlassStyle.QUICK));
+        if (nowCard != null) nowCard.look(glassNow);
         for (View v : pills) if (v instanceof Pill) ((Pill) v).look(glassNow);   // and every pill of the row, whatever else is added to it: six buttons, one style (step 28: two stayed grey circles)
         boolean h24 = cfg.clock24();   // «ساعة ٢٤»: off (12-hour with the ص or م) unless the owner turned it on
         clock.setText(ClockText.face(h, now.get(Calendar.MINUTE), h24, Digits.latin()));
@@ -7377,6 +7377,7 @@ public class MainActivity extends Activity {
         String words = cfg.partOff("prayer") || iftar != null && iftar.counts() && !NowPlaying.adhanLive() ? null : AdhanBar.text(this, cfg);   // 4.4 «أجزاء UrTV»: no prayer part, no bar
         int was = adhanBar.getVisibility(), now = words == null ? View.GONE : View.VISIBLE;
         adhanBar.setVisibility(now);
+        if (pillBar != null) pillBar.strip(words == null ? 0 : dp(26));
         View f = getCurrentFocus();   // the bar came (or went) while the apps page's first row is up: the page makes room under it (or takes it back)
         if (was != now && f != null && gridCards.contains(f) && f.getParent() instanceof View && gridFirst == 0) scrollToRow((View) f.getParent());
         if (words != null) adhanBar.setText(words);

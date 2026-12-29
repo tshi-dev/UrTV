@@ -16,7 +16,7 @@ import java.util.Set;
 
 /**
  * The top row's one bar (design/43): the buttons stand on a single panel of the look's glass (its fill and hairline, as thin as «شفافية الشريط» says), not each in a round
- * shape of its own. The bar is drawn behind the Pills and the bar's members (the network icon), not behind the «يُتلى الآن» card, 4 dp wider than the first and last of them.
+ * shape of its own. The bar is drawn behind the Pills and the bar's members (the network icon), the «يُتلى الآن» bubble on a panel of its own beside it (bubble), 4 dp wider than the first and last of them.
  *
  * Collapsed by default (design/43): only the main buttons (phone control, the control center) and the members (the network status) show; the other Pills have no width, no margin, no
  * alpha and no focus. When the focus comes into the bar it opens (about 220 ms, ease-out: width, margin and fade), and it closes again when the focus has left. Nothing is removed or
@@ -43,6 +43,77 @@ final class PillBar extends LinearLayout {
         setClipChildren(false);
     }
 
+    // ---- «يُتلى الآن» (R-1515): the row's first child, on a panel of its own: the bar's glass, height and corners, NOW_GAP from it
+    /** dp between the bar's panel and the bubble's; how much of the screen stays free between the bubble and the words at the row's other end */
+    static final int NOW_GAP = 12, NOW_CLEAR = 12, PANEL = 4;
+    private NowCard now;
+    private CouchGlass.Pane nowGlass;
+    private View words;   // what stands at the other end: the greeting's block, or the look's own words
+
+    void now(NowCard card) {
+        now = card;
+        LayoutParams p = new LayoutParams(-2, Math.round(dp * Pill.HEIGHT));
+        addView(card, 0, p);
+        nowPlace();
+    }
+
+    private boolean nowShown() { return now != null && now.getVisibility() == VISIBLE; }
+
+    /** the gap is between the two panels as they are drawn: the classic bar's reach PANEL over what stands on them, «كنبة»'s and «tvOS»' do not, and those two draw the row larger */
+    private void nowPlace() {
+        if (now == null) return;
+        LayoutParams p = (LayoutParams) now.getLayoutParams();
+        int end = Math.round(couch == null ? (NOW_GAP + 2 * PANEL) * dp : NOW_GAP * dp / scale()), start = couch == null ? Math.round(PANEL * dp) : 0;
+        if (p.getMarginEnd() == end && p.getMarginStart() == start) return;
+        p.setMarginEnd(end);
+        p.setMarginStart(start);
+        p.resolveLayoutDirection(Dir.layout());   // asked for while the row is measured: no new layout for it
+    }
+
+    /** the words at the row's other end: the bubble never reaches them */
+    void clearOf(View v) {
+        if (words == v) return;
+        if (words != null) words.removeOnLayoutChangeListener(wordsMoved);
+        words = v;
+        if (v != null) v.addOnLayoutChangeListener(wordsMoved);
+        requestLayout();
+    }
+
+    private final OnLayoutChangeListener wordsMoved = (v, l, t, r, b, ol, ot, or, ob) -> { if (r - l != or - ol && nowShown()) post(this::requestLayout); };
+
+    /** how wide the bubble may be: the row's whole way to those words, less every button of the open row, so it is one size with the row open or shut, focused or not */
+    private void nowRoom(int spec) {
+        if (!nowShown()) return;
+        nowPlace();
+        float k = scale();
+        boolean there = words != null && words.getVisibility() == VISIBLE;
+        int far = there ? Math.max(words.getMeasuredWidth(), words.getWidth()) : 0, edge = 0;
+        if (there && couch != null && words.getLayoutParams() instanceof MarginLayoutParams) edge = ((MarginLayoutParams) words.getLayoutParams()).rightMargin;
+        float whole = couch != null ? getResources().getDisplayMetrics().widthPixels - CouchPlan.px(side, screenH) - edge
+                : MeasureSpec.getMode(spec) == MeasureSpec.UNSPECIFIED ? Float.MAX_VALUE : MeasureSpec.getSize(spec);
+        float row = 0;
+        for (int i = 0; i < getChildCount(); i++) {
+            View v = getChildAt(i);
+            if (v == now || v.getVisibility() == GONE) continue;
+            row += Math.max(Math.round(dp * Pill.HEIGHT), v.getMeasuredWidth()) + Math.round(dp * Pill.GAP);
+        }
+        LayoutParams p = (LayoutParams) now.getLayoutParams();
+        now.most(NowCardRule.most(whole - far - (far > 0 ? NOW_CLEAR * dp : 0), k, row + p.getMarginStart() + p.getMarginEnd()));
+        now.forceLayout();
+    }
+
+    /** the bubble's panel: the bar's glass at rest, focused the solid block of a focused button; t and b are the bar's own */
+    private void bubble(Canvas c) {
+        if (!nowShown() || now.getWidth() == 0) return;
+        float more = couch == null ? PANEL * dp : 0f, round = couch == null ? radius : CouchPlan.px(20, screenH);
+        r.set(now.getLeft() - more, now.getTop() - more, now.getRight() + more, now.getBottom() + more);
+        if (now.hasFocus()) now.block(c, r, round);
+        else if (couch != null) nowGlass.draw(c, r, round);
+        else { c.drawRoundRect(r, radius, radius, fill); c.drawRoundRect(r, radius, radius, line); }
+    }
+
+    private float scale() { return couch == null ? 1f : CouchPlan.px(size, screenH) / (float) Math.round(dp * Pill.HEIGHT); }
+
     /** the buttons that stay when the row is closed */
     void mains(View... v) { for (View x : v) if (x != null) mains.add(x); }
 
@@ -56,6 +127,7 @@ final class PillBar extends LinearLayout {
         if (this.date != null) this.date.setAlpha(1f);
         this.date = date;
         couch = glass == null ? null : glass.pane(this, CouchPlan.ROUND, 0);
+        nowGlass = glass == null ? null : glass.pane(this, CouchPlan.ROUND, 0);   // of its own: a pane remembers the place it was measured for
         only = button;
         this.screenH = screenH;
         stay = anchor();
@@ -92,28 +164,40 @@ final class PillBar extends LinearLayout {
     void digits(int[] box) {
         if (java.util.Arrays.equals(box, digits)) return;
         digits = box == null ? null : box.clone();
-        if (couch != null && open > 0f) corner();
+        if (couch != null && (open > 0f || nowShown())) corner();
     }
 
     /** «كنبة»: its size and its corner of the screen, whatever the header's own margins are */
     private void corner() {
         if (couch == null) return;
-        float k = CouchPlan.px(size, screenH) / (float) Math.round(dp * Pill.HEIGHT);
         boolean rtl = Dir.rtl();
+        float s = 1080f / screenH, k = scale(), out = nowShown() ? 1f : open, beside = 0f, top = 0f;   // the «يُتلى الآن» bubble reaches as far as an open row
+        int air = air();   // the end button's own margin: the button itself stands on the edge
+        if (digits != null && out > 0f) {   // a wide time reaches under the open row: the row goes up as it opens, ROW_AIR over the digits
+            float w = (getWidth() - air) * k, l = rtl ? CouchPlan.px(CouchPlan.SIDE, screenH) : getResources().getDisplayMetrics().widthPixels - CouchPlan.px(CouchPlan.SIDE, screenH) - w;
+            beside = (Math.min(l + w, digits[2]) - Math.max(l, digits[0])) * s;
+            if (nowShown() && beside > 0f) beside = Math.max(60f, beside);   // the bubble stays there: the whole way at once
+            top = digits[1] * s;
+        }
+        float[] shut = CouchPlan.row(size, up, strip * s, 0f, 0f), at = CouchPlan.row(size, up, strip * s, top, beside);
+        float high = shut[0] + (at[0] - shut[0]) * out, y = shut[1] + (at[1] - shut[1]) * out;
+        k *= high / size;
         setPivotX(rtl ? 0 : getWidth());
         setPivotY(0);
         setScaleX(k);
         setScaleY(k);
-        float in = CouchPlan.px(side, screenH) - CouchPlan.px(HomeGrid.EDGE, screenH) - Math.round(4 * dp);
-        int air = air();   // the end button's own margin: the button itself stands on the edge
-        in -= air * k;
+        float in = CouchPlan.px(side, screenH) - CouchPlan.px(HomeGrid.EDGE, screenH) - Math.round(4 * dp) - air * k;
         setTranslationX(rtl ? in : -in);
-        float lift = 0f;
-        if (digits != null && open > 0f) {   // a wide time reaches under the open row: the row goes up as it opens, ROW_AIR over the digits
-            float s = 1080f / screenH, w = (getWidth() - air) * k, l = rtl ? CouchPlan.px(CouchPlan.SIDE, screenH) : getResources().getDisplayMetrics().widthPixels - CouchPlan.px(CouchPlan.SIDE, screenH) - w;
-            lift = CouchPlan.rowLift(CouchPlan.BUTTON_TOP + CouchPlan.BUTTON, digits[1] * s, (Math.min(l + w, digits[2]) - Math.max(l, digits[0])) * s) * open / s;
-        }
-        setTranslationY(CouchPlan.px(up, screenH) - Math.round(36 * dp) - (float) Math.ceil(lift));
+        setTranslationY((float) Math.floor(y / s) - Math.round(36 * dp));
+    }
+
+    private int strip;   // the foot of the adhan's strip over the top edge, px; 0: none
+
+    /** the adhan's strip came or went: the row keeps under it (R-1515) */
+    void strip(int foot) {
+        if (strip == foot) return;
+        strip = foot;
+        corner();
     }
 
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b) { super.onLayout(changed, l, t, r, b); if (couch == null) setTranslationX(Dir.rtl() ? -air() : air()); corner(); aside(); }
@@ -135,7 +219,12 @@ final class PillBar extends LinearLayout {
         getLocationInWindow(me);
         date.getLocationInWindow(it);
         boolean over = me[0] < it[0] + date.getWidth() && it[0] < me[0] + getWidth() * getScaleX();
-        date.setAlpha(over ? 1f - open : 1f);
+        float away = open;
+        if (over && nowShown()) {   // the bubble reaches it with the row shut too
+            float in = Dir.rtl() ? me[0] + getWidth() * getScaleX() - it[0] : it[0] + date.getWidth() - me[0];
+            away = Math.max(open, Math.min(1f, in / (NOW_GAP * dp)));
+        }
+        date.setAlpha(over ? 1f - away : 1f);
     }
 
     /** one of the buttons that stay when the row is closed */
@@ -168,7 +257,7 @@ final class PillBar extends LinearLayout {
         invalidate();
     }
 
-    @Override protected void onMeasure(int w, int h) { settle(); super.onMeasure(w, h); }
+    @Override protected void onMeasure(int w, int h) { settle(); nowRoom(w); super.onMeasure(w, h); }
 
     /** a part of the bar that is not a Pill (the network status): drawn on the bar, always shown */
     void member(View v) { members.add(v); }
@@ -213,11 +302,12 @@ final class PillBar extends LinearLayout {
         if (!(raw instanceof LinearLayout.LayoutParams)) return;
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) raw;
         int[] m = margins.get(v);
-        if (m == null) { m = new int[] {lp.getMarginStart(), lp.getMarginEnd()}; margins.put(v, m); }
-        if (open >= 1f || stays(v)) { lp.width = ViewGroup.LayoutParams.WRAP_CONTENT; lp.setMarginStart(m[0]); lp.setMarginEnd(m[1]); v.setAlpha(1f); v.setFocusable(true); return; }
+        if (m == null) { lp.resolveLayoutDirection(Dir.layout()); m = new int[] {lp.getMarginStart(), lp.getMarginEnd()}; margins.put(v, m); }   // R-1515: read before the row had its direction, the gap was put back on the button's other side
+        if (open >= 1f || stays(v)) { lp.width = ViewGroup.LayoutParams.WRAP_CONTENT; lp.setMarginStart(m[0]); lp.setMarginEnd(m[1]); lp.resolveLayoutDirection(Dir.layout()); v.setAlpha(1f); v.setFocusable(true); return; }
         lp.width = Math.round(dp * Pill.HEIGHT * open);
         lp.setMarginStart(Math.round(m[0] * open));
         lp.setMarginEnd(Math.round(m[1] * open));
+        lp.resolveLayoutDirection(Dir.layout());   // R-1515: else the row is laid out with the gaps of before
         v.setAlpha(open);
         v.setFocusable(open > 0.5f);   // closed it cannot take the focus; opening, it can once it is mostly there
     }
@@ -259,10 +349,11 @@ final class PillBar extends LinearLayout {
             float round = (b - t) / 2f, panel = CouchPlan.px(20, screenH);   // alone a round button; open a panel, never a capsule round the row
             couch.draw(c, r, round + (panel - round) * open);
         } else if (l < rt) {
-            r.set(l - 4 * dp, t - 4 * dp, rt + 4 * dp, b + 4 * dp);
+            r.set(l - PANEL * dp, t - PANEL * dp, rt + PANEL * dp, b + PANEL * dp);
             c.drawRoundRect(r, radius, radius, fill);
             c.drawRoundRect(r, radius, radius, line);
         }
+        bubble(c);
         super.dispatchDraw(c);
     }
 }
