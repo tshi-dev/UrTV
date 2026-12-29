@@ -49,6 +49,6 @@ def to(name):
     s = "السؤال لـ " + name
     for x, y in steps: s = s.replace(x, y)
     return s
-check("«لـ» is joined to a name as people write it (R-1297), and the winner's line has none: it reads right with a man, a woman and a team (R-1387)", [to(n) for n in ("الصقور", "النجوم", "الليث", "فريق النخيل", "خالد")] == ["السؤال للصقور", "السؤال للنجوم", "السؤال لليث", "السؤال لفريق النخيل", "السؤال لـ خالد"]
+check("«لـ» is joined to a name as people write it (R-1297), and the winner's line has none: it reads right with a man, a woman and a team (R-1432)", [to(n) for n in ("الصقور", "النجوم", "الليث", "فريق النخيل", "خالد")] == ["السؤال للصقور", "السؤال للنجوم", "السؤال لليث", "السؤال لفريق النخيل", "السؤال لـ خالد"]
       and lk.count('TeamTurnView.to(S.n("الفوز من نصيب %s")') == 2 and not [f.name for f in APP.glob("*.java") if "الفوز لـ" in f.read_text(encoding="utf-8")], steps)
 print("OK" if not failed else f"{failed} failed"); sys.exit(1 if failed else 0)

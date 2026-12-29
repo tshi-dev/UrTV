@@ -58,7 +58,7 @@ final class GameArt {
 
     // ---------------------------------------------------------------- the bitmaps
 
-    /** the character `who` (GamePeople.look: with its skin tone) with a face, `w` pixels for 200 units of its box; a face with no picture is the calm one, a picture that cannot be read a plain figure (R-1385); null only when the screen is closed or there is no memory at all */
+    /** the character `who` (GamePeople.look: with its skin tone) with a face, `w` pixels for 200 units of its box; a face with no picture is the calm one, a picture that cannot be read a plain figure (R-1430); null only when the screen is closed or there is no memory at all */
     Bitmap person(int who, char look, int w) { return person(who, look, w, true); }
     /** the same when it is there already, else null: nothing is read or drawn, so the screen's own thread may ask */
     Bitmap personKept(int who, char look, int w) { return person(who, look, w, false); }

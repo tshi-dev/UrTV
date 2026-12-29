@@ -1456,7 +1456,7 @@ public abstract class GameActivity extends Activity {
     protected final void scores(String head, String sub, GameScore s, String[] names, int[] who, boolean withLast, int btn) {
         if (btn >= 0) { int[] r = new int[s.n]; for (int i = 0; i < r.length; i++) r[i] = s.rank(i); homeOver(names, s.nobody() ? null : r); }
         boolean full = scene.on(), end = btn >= 0; int[] order = s.ranked(); int n = order.length, best = s.nobody() ? -1 : order[0];
-        if (end && confetti && !calm && !s.nobody()) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));   // behind everything (R-1388)
+        if (end && confetti && !calm && !s.nobody()) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));   // behind everything (R-1433)
         root.addView(text(head, fitSize(head, 92, full ? 1150 : 1728, 130, 1), GameLook.WHITE, true), at(full ? 1180 : 1728, 134, 96, full ? 92 : 60));
         if (sub != null) root.addView(text(sub, fitLine(sub, 46, full ? 1120 : 1700), GameLook.LAMP, true), at(full ? 1180 : 1728, 72, 96, full ? 222 : 190));
         if (end && homeLine != null && full) endLine(homeLine, 500);
@@ -1476,7 +1476,7 @@ public abstract class GameActivity extends Activity {
             root.addView(row, at(w, h, 96, y));
         }
         if (full) {   // the winner, large; with nobody ahead everyone's place stays the list
-            int show = best >= 0 ? best : order[0]; float mw = 400;   // no wider than the name's plate, and it ends behind the plate's edge: no soft end over it (R-1389)
+            int show = best >= 0 ? best : order[0]; float mw = 400;   // no wider than the name's plate, and it ends behind the plate's edge: no soft end over it (R-1434)
             scene.manBehind(who[show], calm ? GamePeople.CALM : best >= 0 ? GamePeople.WON : GamePeople.THINK, 370 - mw / 2, 420, mw, 804, calm ? GameScene.STILL : best >= 0 ? GameScene.ACT : GameScene.BOB);
             root.addView(plate(names[show], 60, best >= 0, 460), scene.box(460, 100, 140, 800));
         }
@@ -1559,7 +1559,7 @@ public abstract class GameActivity extends Activity {
      */
     protected final void stage(String head, String sub, String more, String[] names, String[] points, int[] who, int[] rank, int[] order, boolean won, int sel) {
         homeOver(names, won || calm ? rank : null); boolean full = scene.on(); int n = Math.min(3, order.length);
-        if (confetti && won) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));   // behind everything: no piece lies on a face, a name or the points (R-1388)
+        if (confetti && won) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));   // behind everything: no piece lies on a face, a name or the points (R-1433)
         root.addView(text(head, fitSize(head, 80, 700, 116, 1), GameLook.WHITE, true), at(720, 120, 96, 78)); if (sub != null) root.addView(text(sub, fitLine(sub, 46, 560), GameLook.LAMP, true), at(580, 74, 96, 196));
         if (more != null) endLine(more, 490); else if (homeLine != null) endLine(homeLine, 760);
         float[] hs = full ? new float[] {236, 190, 156} : new float[] {470, 390, 340}, ws = {300, 250, 235}, xs = {720, 1215, 225}; int[] fill = {GameLook.GOLD, GameLook.STONE, GameLook.FOOT};   // first in the middle and tallest, second at its right hand on the screen, third at the other side

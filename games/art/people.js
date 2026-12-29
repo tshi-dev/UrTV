@@ -1,5 +1,5 @@
 /* The people of UrTV's family games: the ONE list of the 52 characters, for the TV and the phones (docs/GAMES-LOOK.md). id: for ever, a phone sends its own; b: the colour behind;
-   g: a career, which has a man and a woman; the word is only spoken by a screen reader, English has one name for both. s: has a skin that takes a tone (not the animals, nor the computer). The careers stand in couples, the man and then the woman, from an even place (R-1383). A new person goes before the falcon. Their pictures are in assets/art/people, written by people_pics.mjs;
+   g: a career, which has a man and a woman; the word is only spoken by a screen reader, English has one name for both. s: has a skin that takes a tone (not the animals, nor the computer). The careers stand in couples, the man and then the woman, from an even place (R-1428). A new person goes before the falcon. Their pictures are in assets/art/people, written by people_pics.mjs;
    make_art.mjs puts this list, the tones, the cuts and what pictures there are into assets/art/people.json, the file the TV and the phones read. */
 export const PEOPLE = [
   { id: 'saad', n: 'سعد', en: 'Saad', b: '#A8342A', s: 1 },

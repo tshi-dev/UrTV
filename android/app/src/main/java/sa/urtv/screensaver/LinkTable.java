@@ -32,7 +32,7 @@ final class LinkTable {
 
     static int[] ink(int kind) { return GameLook.LINK_KIND[kind]; }
 
-    /** the card into its view: at once when it was drawn before or has no person (the simple look), else from the painter (R-1386): a person's picture is never read while the keys wait, the paper in the card's colour shows until then */
+    /** the card into its view: at once when it was drawn before or has no person (the simple look), else from the painter (R-1431): a person's picture is never read while the keys wait, the paper in the card's colour shows until then */
     void card(android.widget.ImageView v, int kind, int n, float w, float h, float strip) {
         String[] all = WHO[kind]; String who = scene.on() ? all[Math.abs(n) % all.length] : "", key = who + kind + "," + px(w) + "," + px(strip); Bitmap b = kept.get(key);
         if (b != null || who.isEmpty()) v.setImageBitmap(b != null ? b : card(kind, who, key, w, h, strip)); else scene.later(v, () -> card(kind, who, key, w, h, strip));

@@ -28,7 +28,7 @@ check("the 52 characters are the same ids in the same order in the app's list an
 check("the list is the one games/art writes from its one source (make_art.mjs --check), and every id is in that source",
       all(re.search(r"id:\s*'%s'" % i, source) for i in ids) and shutil.which("node") and subprocess.run(["node", str(ROOT / "games/art/make_art.mjs"), "--check"], capture_output=True, text=True).returncode == 0,
       [i for i in ids if not re.search(r"id:\s*'%s'" % i, source)])
-check("every character has an Arabic name of its own and its colour, and an English one: only the two of a career share it, and there the list says man or woman for the screen reader (R-1384)",
+check("every character has an Arabic name of its own and its colour, and an English one: only the two of a career share it, and there the list says man or woman for the screen reader (R-1429)",
       all(re.search("[ء-ي]", p["n"]) and re.fullmatch(r"[A-Za-z ]+", p["en"]) and re.fullmatch(r"#[0-9A-Fa-f]{6}", p["b"]) for p in data["people"])
       and len({p["n"] for p in data["people"]}) == 52 and len({(p["en"], p.get("g")) for p in data["people"]}) == 52 and [p["g"] for p in data["people"] if "g" in p] == ["man", "woman"] * 12)
 # ---- the pictures
@@ -92,22 +92,22 @@ check("the phones get a picture by its plain name only, from the pictures' own f
 check("no picture is read or coloured on the screen's own thread: the screen asks only for the finished one, the rest is the pictures' own thread, which ends with the screen (the numbers' page has its own painter)",
       "painter.execute(() -> { if (mine != drawn) return; art.read(); Bitmap b = art.person(" in src("NumbersActivity.java") and "art.personKept(" in scene and '"game-people"' in scene and not re.search(r"\.person\(", "".join(code(src(f + ".java")) for f in ("GameActivity", "DominoActivity", "OddOneActivity", "AskActivity", "PartyActivity", "QuizActivity"))))
 faces_java, table_java, link_java = src("GameFaces.java"), src("LinkTable.java"), src("LinkActivity.java")
-check("R-1385: a picture that cannot be read is a plain figure (a broken face is the calm one), and the large picture beside the list never stays another character's",
+check("R-1430: a picture that cannot be read is a plain figure (a broken face is the calm one), and the large picture beside the list never stays another character's",
       "mood == GamePeople.CALM ? nobody(who, w) : person(GamePeople.look(who, tone), GamePeople.CALM, w, true);" in art and "into.setImageBitmap(b != null && !b.isRecycled() ? b : null);" in faces_java and "v.setImageBitmap(made != null && !made.isRecycled() ? made : null);" in scene)
-check("R-1386: the hidden words' cards read a person's picture on the painter, never while the keys wait; a card that was drawn is there at once",
+check("R-1431: the hidden words' cards read a person's picture on the painter, never while the keys wait; a card that was drawn is there at once",
       "else scene.later(v, () -> card(kind, who, key, w, h, strip));" in table_java and "private Bitmap card(" in table_java and "ConcurrentHashMap" in table_java and "table.card(v, kind, person," in link_java and "new HashMap" not in table_java)
 ga, hive = src("GameActivity.java"), src("LetterHiveActivity.java")
 def before(text, start, first, then): b = text[text.index(start):][:9000]; return "ConfettiView" in b and b.index("ConfettiView") < b.index(then) and (not first or b.index(first) < b.index("ConfettiView"))
-check("R-1388: what falls at the end is behind the points, the names and the people, in every game", before(ga, "protected final void podium(", "", "title(") and before(ga, "protected final void scores(", "", "root.addView(text(head") and before(ga, "protected final void stage(", "", "root.addView(text(head")
+check("R-1433: what falls at the end is behind the points, the names and the people, in every game", before(ga, "protected final void podium(", "", "title(") and before(ga, "protected final void scores(", "", "root.addView(text(head") and before(ga, "protected final void stage(", "", "root.addView(text(head")
       and before(src("Word5Activity.java"), "private void drawEnd(", "", "root.addView(text(head") and before(src("NightActivity.java"), 'S.t("وهذي أدواركم")', "", "village(wolf, role)") and sum(src(f.name).count("new QuizActivity.ConfettiView(") for f in APP.glob("*.java")) == 5)
 big = re.search(r"float mw = (\d+);.*\n\s+scene\.manBehind\(who\[show\].*, 370 - mw / 2, (\d+), mw, (\d+),", ga); plate = re.search(r"plate\(names\[show\], 60, best >= 0, (\d+)\), scene\.box\(\1, 100, (\d+), (\d+)\)", ga); mw, my, edge = map(float, big.groups()); pw, px, py = map(float, plate.groups())
-check("R-1389: the large winner is no wider than the name's plate, stands over its middle, and its soft end is behind the plate, also while it jumps",
+check("R-1434: the large winner is no wider than the name's plate, stands over its middle, and its soft end is behind the plate, also while it jumps",
       mw * 1.1 <= pw and px + pw / 2 == 370 and py <= edge <= py + 20 and my + mw * 1.15 * .88 - 20 >= py, (mw, my, edge, pw, px, py))
 m3, s3, s2 = map(float, re.search(r"card \* \.(\d+)f : one, step = m == 3 \? card \* \.(\d+)f : w \* \.(\d+)f", hive).groups())
 _u = {p["id"]: p.get("u", "") for p in json.loads((ROOT / "assets/art/people.json").read_text(encoding="utf-8"))["people"]}
 check("the referees' small round picture has no slice of the red card: it is taken out there, so the head keeps the size of the others", all("n" not in _u[i] for i in ("hakam", "hakama")) and "fix.small ? [without(" in (ROOT / "games/art/people_cut.js").read_text(encoding="utf-8"), _u["hakam"] + _u["hakama"])
-check("R-1389: nor does the soft end of somebody on a block of the end show over it", "base - h - mw * .94f, mw, base - h," in ga)
-check("R-1389: the letters' game keeps its people inside their card, two or three of them", all((m3 / 100 * .55 + s3 / 100) * c <= c / 2 and w * (.55 + s2 / 200) <= c / 2 for c, w in ((300, float(re.search(r"300, h, (\d+)\)", hive).group(1))), (336, float(re.search(r"336, 720, (\d+)\)", hive).group(1))))))
+check("R-1434: nor does the soft end of somebody on a block of the end show over it", "base - h - mw * .94f, mw, base - h," in ga)
+check("R-1434: the letters' game keeps its people inside their card, two or three of them", all((m3 / 100 * .55 + s3 / 100) * c <= c / 2 and w * (.55 + s2 / 200) <= c / 2 for c, w in ((300, float(re.search(r"300, h, (\d+)\)", hive).group(1))), (336, float(re.search(r"336, 720, (\d+)\)", hive).group(1))))))
 play_page = play; page = (ROOT / "assets/quiz/game.html").read_text(encoding="utf-8")
 check("the phone page takes the drawings from the TV (one place, once) and gives every pattern and gradient an id of its own", page.count('"@people@"') == 1 and page.count('"@room@"') == 1 and "uid++" in page.replace("++uid", "uid++") and "typeof CAST === 'string'" in page)
 
