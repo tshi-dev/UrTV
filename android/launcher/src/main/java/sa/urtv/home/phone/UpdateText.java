@@ -12,6 +12,8 @@ public final class UpdateText {
     public static final String OPEN_PERMISSION = "فتح شاشة السماح";
     public static final String WORKING = "جاري التحقق…";
     public static final String DOWNLOADING = "ننزّل التحديث ونتأكد منه…";
+    /** R-1670: the line broke during the download, which goes on by itself */
+    public static final String WEAK = "الإنترنت ضعيف، ونكمّل من حيث وقفنا";
     public static final String CONFIRM = "أكّد التثبيت على شاشة أندرويد بالريموت.";
     public static final String SHOW_CONFIRM = "اعرض شاشة التثبيت";
     public static final String NOT_DONE = "ما تم التحديث";

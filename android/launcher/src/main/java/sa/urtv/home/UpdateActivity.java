@@ -47,6 +47,7 @@ public class UpdateActivity extends Activity {
         S.n("فتح شاشة السماح"),
         S.n("جاري التحقق…"),
         S.n("ننزّل التحديث ونتأكد منه…"),
+        S.n("الإنترنت ضعيف، ونكمّل من حيث وقفنا"),
         S.n("أكّد التثبيت على شاشة أندرويد بالريموت."),
         S.n("اعرض شاشة التثبيت"),
         S.n("ما تم التحديث"),
@@ -275,7 +276,7 @@ public class UpdateActivity extends Activity {
             case "downloading": {
                 long[] pr = progress();
                 steps(pr[2] == 1 ? 1 : 0);
-                title(S.tv(UpdateText.DOWNLOADING), GOLD);
+                title(S.tv(PhoneUpdater.lineWeak() ? UpdateText.WEAK : UpdateText.DOWNLOADING), GOLD);
                 bar(pr[0], pr[1]);
                 return null;
             }

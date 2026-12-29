@@ -18,7 +18,6 @@ import android.util.Log;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -95,7 +94,10 @@ public final class PhoneUpdater {
 
     // ---- what the TV's update screen draws while the files come: read-only counters, they decide nothing
     private static volatile long dlDone, dlTotal, dlAt;
-    private static volatile boolean verifying;
+    private static volatile boolean verifying, lineWeak;
+
+    /** the line broke during the download and it waits to go on (R-1670) */
+    public static boolean lineWeak() { return lineWeak; }
 
     /** {bytes received, bytes expected (0: not known), 1 while a file is being checked else 0}: for UpdateActivity's progress bar */
     public static long[] progress() { return new long[] {dlDone, dlTotal, verifying ? 1 : 0}; }
@@ -534,37 +536,33 @@ public final class PhoneUpdater {
     /** The one place a file is deleted: a file of the update's own folder (clean, or one just installed). */
     private static void gone(File f) { f.delete(); }
 
+    /** One file of our release. R-1670: over a weak line it goes on from where it stopped (ApkFetch). */
     private static boolean fetch(String url, File out) throws Exception {
         if (!UpdateRules.isReleaseUrl(url)) return false;
-        HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
-        con.setConnectTimeout(10000);
-        con.setReadTimeout(30000);
         try {
-            if (con.getResponseCode() != HttpURLConnection.HTTP_OK) return false;
-            long len = con.getContentLength();
-            if (len > UpdateRules.MAX_APK_BYTES) return false;
-            long total = 0;
-            InputStream in = con.getInputStream();
-            OutputStream o = new FileOutputStream(out);
-            try {
-                byte[] buf = new byte[64 * 1024];
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    total += n;
-                    if (total > UpdateRules.MAX_APK_BYTES) return false;
-                    o.write(buf, 0, n);
+            return ApkFetch.get(url, out, UpdateRules.MAX_APK_BYTES, new ApkFetch.Watcher() {
+                @Override public void bytes(int n) {
                     dlDone += n;
+                    alive();
                     tickProgress();
                 }
-            } finally {
-                o.close();
-                in.close();
-            }
-            return total > 0;
+
+                @Override public void waiting(boolean on) {
+                    lineWeak = on;
+                    alive();
+                    dlAt = 0;   // the words change now
+                    tickProgress();
+                }
+
+                @Override public void sleep(long ms) throws InterruptedException { Thread.sleep(ms); }
+            });
         } finally {
-            con.disconnect();
+            lineWeak = false;
         }
     }
+
+    /** R-1671: the download moves: «stuck» (STUCK_MS) counts from its last sign of life, not from its start. */
+    private static synchronized void alive() { if (state.equals("downloading")) since = SystemClock.elapsedRealtime(); }
 
     // ---- the check of the file against the installed app
 
