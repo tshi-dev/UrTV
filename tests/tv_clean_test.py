@@ -124,6 +124,7 @@ check("… nor in English", not bad, bad)
 check("R-1546: every line without the font's own room has room of its own above and below: the dots of a last ya and the tail of a ha are never cut",
       "t.setPadding(0, px(LETTERS), 0, px(LETTERS))" in page and "t.setPadding(0, px(LETTERS), 0, px(LETTERS))" in pill and page.count("t.setPadding(0, px(LETTERS)") == page.count("setIncludeFontPadding(false)") == 2 and "px(6 - 2 * LETTERS)" in page and "px(8 - 2 * LETTERS)" in pill)
 check("R-1546: the title is as wide as its own words, not as the line under it", "head.addView(t, new LinearLayout.LayoutParams(-2, -2));" in page)
+check("R-1546: the line of the home is never narrower than the row under it", "left = Math.min(left, at[0]); right = Math.max(right, at[0] + tray.getWidth());" in body(main_, "android.graphics.RectF cardsPlace("))
 check("R-1546: a picked box on the white row under the focus is dark with a white check", "ticked ? (has ? look.onFocus : look.accent)" in page and "box.setColorFilter(GlassStyle.contrast(0xFFFFFFFF, full)" in page)
 
 print("FAILED" if failed else "all passed")

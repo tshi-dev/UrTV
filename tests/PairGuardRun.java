@@ -53,7 +53,7 @@ public final class PairGuardRun {
         p("cmd_trim", PairGuard.allowed("pm trim-caches 999G"));
         p("cmd_trim_other", PairGuard.allowed("pm trim-caches 1G") || PairGuard.allowed("pm trim-caches 999") || PairGuard.allowed("pm trim-caches 999G internal") || PairGuard.allowed("pm clear com.example.other"));
         p("cmd_kill", PairGuard.allowed("am kill com.example.other") && PairGuard.allowed(TvCleanCmds.RUNNING) && PairGuard.allowed(TvCleanCmds.PLAYING));
-        p("cmd_kill_other", PairGuard.allowed("am kill com.example.other; id") || PairGuard.allowed("am kill-all") || PairGuard.allowed("am kill --user all com.example.other") || PairGuard.allowed("am force-stop com.example.other") || PairGuard.allowed("pm uninstall com.example.other"));
+        p("cmd_kill_other", PairGuard.allowed("am kill com.example.other; id") || PairGuard.allowed("am kill-all") || PairGuard.allowed("am kill --user all com.example.other") || PairGuard.allowed("am kill com.example.other com.example.app") || PairGuard.allowed("killall com.example.other"));
         p("cmd_unknown", PairGuard.allowed("rm -rf /sdcard"));
         p("cmd_injected", PairGuard.allowed("pm disable-user --user 0 com.tcl.logkit; rm -rf /sdcard"));
         p("cmd_subst", PairGuard.allowed("pm disable-user --user 0 $(id)"));

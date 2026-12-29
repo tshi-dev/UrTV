@@ -2168,9 +2168,9 @@ public class MainActivity extends Activity {
         int[] at = new int[2];
         if (homeCard != null && homeCard.inRow()) for (View v : homeCard.targets()) if (v.getWidth() > 0 && v.isShown()) { v.getLocationInWindow(at); r.union(at[0], at[1], at[0] + v.getWidth(), at[1] + v.getHeight()); }
         if (r.width() > w * 0.6f && r.height() < h * 0.4f && r.top > h * 0.2f) return r;
-        float low = h * 0.77f;
-        if (dockRow != null && dockRow.getHeight() > 0) { View tray = dockRow.getParent() instanceof View ? (View) dockRow.getParent() : dockRow; tray.getLocationInWindow(at); if (at[1] > h * 0.4f && at[1] < h * 0.9f) low = at[1] - h * 0.026f; }
-        return new android.graphics.RectF(w * 0.0974f, low - h * 0.117f, w * 0.9026f, low);
+        float low = h * 0.77f, left = w * 0.0974f, right = w * 0.9026f;
+        if (dockRow != null && dockRow.getHeight() > 0) { View tray = dockRow.getParent() instanceof View ? (View) dockRow.getParent() : dockRow; tray.getLocationInWindow(at); if (at[1] > h * 0.4f && at[1] < h * 0.9f) { low = at[1] - h * 0.026f; left = Math.min(left, at[0]); right = Math.max(right, at[0] + tray.getWidth()); } }   // never narrower than the row under it: it would cut the name over a tile in two
+        return new android.graphics.RectF(left, low - h * 0.117f, right, low);
     }
 
     /** the quick buttons hidden in the settings (#52), read with the minute tick */
