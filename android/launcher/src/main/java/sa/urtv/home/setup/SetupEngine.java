@@ -1496,6 +1496,7 @@ final class SetupEngine {
         // 4.4 (R7): only where Home does not open ours without it (the switch, the add-on's watch included, failed: HomeFails), and only with the rescue's fallback home
         if (HomeFails.count(store.get(HomeFails.FILE)) < 1) return new FactoryOffer(RescueHome.NOT_NEEDED, "", new ArrayList<String>());
         if (!pk.contains(RescueHome.PKG)) return new FactoryOffer(RescueHome.NEED, "", new ArrayList<String>());
+        if (RescueHome.old(text(RescueHome.HEARS))) return new FactoryOffer(RescueHome.OLD, "", new ArrayList<String>());   // R-1486: the update screen brings all our apps to one build
         String stock = ownHome(pk, resolveHome());   // R-620
         if (keepsOwnHome() || !testedFirmware()) return new FactoryOffer(HomeKeep.NO_FACTORY, "", new ArrayList<String>());
         if (stock == null || stock.isEmpty()) return new FactoryOffer("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فما نعطّل شيئاً.", "", new ArrayList<String>());

@@ -98,9 +98,9 @@ if [ "$1" = --batch ]; then while IFS= read -r l; do one "$l"; done; else one "$
 sw, eng, ra = read(SETUP / "HomeSwitch.java"), read(SETUP / "SetupEngine.java"), read(ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/RescueActivity.java")
 mv = part(sw, "private boolean move(Seen s, String stock, String holder, boolean helpers) throws IOException {")
 check("... on the TV: the give-back takes the rescue's screen away only where Home was read back AND that home stands on the screen (R-1461), also when somebody chose another meanwhile",
-      "RescueHome.DISARM" not in mv and mv.count("return aside();") == 1 and "if (f == Front.THERE) return aside();" in mv and mv.count("f = has ? stands(back) : Front.OTHER") == 2
-      and "return n == Now.THEIRS && aside(pkg(e.resolveHome()), stockPkg);" in mv and mv.count("aside(") == 2 and "private boolean stood(String pkg) throws IOException { return stands(pkg) == Front.THERE && aside(); }" in sw and sw.count("aside();") == 2
-      and "private boolean aside() throws IOException { e.run(RescueHome.DISARM); return true; }" in sw and sw.count("RescueHome.DISARM") == 1)
+      "RescueHome.DISARM" not in mv and mv.count("return aside()") == 1 and "if (f == Front.THERE) return aside() || pending(back);" in mv and mv.count("f = has ? stands(back) : Front.OTHER") == 2
+      and "return n == Now.THEIRS && aside(pkg(e.resolveHome()), stockPkg);" in mv and mv.count("aside(") == 2 and "private boolean stood(String pkg) throws IOException { return stands(pkg) == Front.THERE && aside(); }" in sw and "boolean there = stands(theirs) == Front.THERE;\n        if (there && aside() || !there && !theirs.equals(stockPkg)) return true;" in sw
+      and "private boolean aside() throws IOException { e.run(RescueHome.DISARM); return gone(); }" in sw and sw.count("RescueHome.DISARM") == 1)
 check("... the two repairs of an old switch never take it away (R-1472): the engine itself does so only where the alias did not arm", eng.count("RescueHome.DISARM") == 1 and "if (!RescueHome.armed(text(RescueHome.HOMES))) { sh.run(RescueHome.DISARM);" in eng)
 check("... the rescue app: its own screen goes only after the TV's home was seen on the screen, and it says so when it was not", 0 < ra.find("RescuePlan.opened(p.home,") < ra.find("if (opened) {") < ra.find("COMPONENT_ENABLED_STATE_DISABLED") and "RescuePlan.NOT_SEEN" in ra)
 

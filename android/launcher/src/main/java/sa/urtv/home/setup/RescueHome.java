@@ -32,6 +32,13 @@ final class RescueHome {
     static final String NOT_ARMED = "ما قبل التلفزيون تجهيز إنقاذ تلفزيونك كشاشة احتياطية، فما عطّلنا واجهة المصنع. ما تغيّر شيء.";
     static final String NOT_NEEDED = "زر الرئيسية في هذا التلفزيون يفتح UrTV بدون تعطيل واجهة المصنع، فما نحتاج نعطّلها. تبقى شغّالة احتياطاً.";
 
+    /** R-1486: who on this TV hears ARM. A rescue app from before it knows nothing of it, and Android says nothing when nobody hears */
+    static final String HEARS = "cmd package query-receivers --brief -a " + ON + " 2> /dev/null";
+    static final String OLD = "تطبيق إنقاذ تلفزيونك اللي على التلفزيون نسخته قديمة. حدّث UrTV من إعداداته، والتحديث يشمل تطبيق الإنقاذ، ثم ارجع هنا. ما تغيّر شيء.";
+
+    /** the rescue on this TV is too old for ARM (the HEARS answer). A TV that says nothing at all: false, for ARM is read back anyway */
+    static boolean old(String hearsText) { return hearsText != null && !hearsText.trim().isEmpty() && !hearsText.contains(PKG + "/"); }
+
     /** the rescue's alias answers Home now (the HOMES answer, read back after ARM) */
     static boolean armed(String homesText) {
         if (homesText == null) return false;

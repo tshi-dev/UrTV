@@ -46,7 +46,7 @@ psb = psb[:psb.index("\n    }\n")]
 rf = eng[eng.index("Result restoreFactory()"):]
 ms = eng[eng.index("Result migrateStockHome()"):eng.index("Result migrateStockNoJournal()")]
 check("the alias goes from one place only, after the stock home was seen (R-1384); the two migrations, where nobody sees it, leave it on (R-1472)",
-      psb.index('e.run("pm enable " + p);') < psb.index("if (f == Front.THERE) return aside();") and "RescueHome.DISARM" not in rf and "{ e.run(RescueHome.DISARM); return true; }" in sw
+      psb.index('e.run("pm enable " + p);') < psb.index("if (f == Front.THERE) return aside() || pending(back);") and "RescueHome.DISARM" not in rf and "{ e.run(RescueHome.DISARM); return gone(); }" in sw
       and "RescueHome.DISARM" not in ms and "RescueHome.DISARM" not in eng[eng.index("Result migrateStockNoJournal()"):eng.index("// ---- 4.4: the Home key")])
 rs = text(ROOT / "optimize/restore.sh")
 check("the PC's restore (and reset, through it) disarms the alias only after the stock home was read back on the screen (R-1384)",
@@ -134,6 +134,13 @@ for how, wanted in (("unsaid", ""), ("crashes", "1")):
     check(f"R-1471 {how}: the deadline, the journal and the alarm stay; a later try looks and presses nothing, the name alone pays nothing; seen to stand, all of it ends", got.get("U-" + how) ==
           f"U-{how} FAILED {OPEN} wanted={wanted} | FAILED {OPEN} paid=asks/no pressed=0 | DONE deadline=false switching=false alarm=false armed=false pressed=0 mark=", got.get("U-" + how))
 check("R-1472: the two repairs of an old switch: the TV's own home is on again and the rescue stays on behind ours", got.get("MIG") == "MIG DONE stockOn=true armed=true / DONE stockOn=true armed=true", (got.get("MIG"), out.stderr[-600:]))
+check("R-1486: a rescue app too old to hear the setup: the offer and the step say to update it, nothing is changed and the stock home stays on", got.get("OLD") == "OLD FAILED update=true/true changes=0 stockOn=true", got.get("OLD"))
+for how in ("stays", "silent"):
+    check(f"R-1487 {how}: the TV's home stands and the rescue's screen is not read back as off: not done, all of it stays open, a later try presses nothing and ends it once it is off",
+          got.get("A-" + how, "").startswith(f"A-{how} FAILED deadline=true switching=true alarm=true armed=") and " mark=true | FAILED pressed=0 | DONE deadline=false switching=false alarm=false armed=false pressed=0" in got["A-" + how], got.get("A-" + how))
+check("... the same for a home somebody chose in the middle of it", got.get("A-theirs0") == "A-theirs0 false asked=true home=true armed=true mark=true" and got.get("A-theirs1") == "A-theirs1 true asked=true home=true armed=false mark=false", (got.get("A-theirs0"), got.get("A-theirs1")))
+check("... no rescue app on the TV: nothing to put aside, the give-back is done", got.get("A-none") == "A-none true", got.get("A-none"))
+check("R-1488: Home was asked for ours and refused: the mark of the unseen home stays; it goes when ours is read back", got.get("G") == f"G REFUSED mark={STOCK} OURS mark=", got.get("G"))
 check("... it works: one press, seen twice, and the rescue goes", got.get("C-works", "").startswith("C-works DONE armed=false presses=1 home=true") and "armed=false" in got["C-works"].split(" undo ")[1], got.get("C-works"))
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

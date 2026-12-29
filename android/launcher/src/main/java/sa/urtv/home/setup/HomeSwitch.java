@@ -96,7 +96,7 @@ final class HomeSwitch {
                 if (c.equals(US_ROLE) && e.resolveHome().startsWith(SetupEngine.SELF + "/")) s = new Seen(s.trust, SetupEngine.HOME_ACTIVITY, s.still);   // ours has it: another home from here on is somebody's choice
             }
             store.put(GIVING, "");
-            seenNow();   // ours has Home: what was not seen before is over
+            if (e.resolveHome().startsWith(SetupEngine.SELF + "/")) seenNow();   // ours has Home, read back (R-1488): what was not seen before is over
             return !s.trust.same(store.trust()) ? Give.CUT : ok ? Give.OURS : Give.REFUSED;
         }
     }
@@ -182,7 +182,7 @@ final class HomeSwitch {
                 has = given(back);
                 f = has ? stands(back) : Front.OTHER;
             }
-            if (f == Front.THERE) return aside();
+            if (f == Front.THERE) return aside() || pending(back);
             // R-1461: Home names it and something else is on the screen each time: it does not open (or ends at once). Not a home that works: nothing that keeps this TV safe goes
             // R-1471: the TV does not say what is in front: Home stays with it, and nothing brings ours back, but it is not confirmed: the later tries look again
             if (i == 3) {
@@ -194,12 +194,28 @@ final class HomeSwitch {
     }
 
     /** 4.4 (R7), R-1384, R-1461: a home that is not ours holds Home, was seen in front and stayed there: only now the rescue's own screen is not needed */
-    private boolean aside() throws IOException { e.run(RescueHome.DISARM); return true; }
+    private boolean aside() throws IOException { e.run(RescueHome.DISARM); return gone(); }
 
-    /** the same for a home somebody chose meanwhile: Home stays with it either way; the rescue goes only when it stands. True: Home is not ours, and the TV's own one was seen to stand */
+    /** R-1487: read back: the rescue's screen no longer answers Home. A TV that does not say: only where the rescue app is not there at all */
+    private boolean gone() throws IOException {
+        String homes = e.run(RescueHome.HOMES).output;
+        if (RescueHome.armed(homes)) return false;
+        if (!RescueHome.packages(homes).isEmpty()) return true;
+        Set<String> on = e.packages("pm list packages");
+        return on != null && !on.contains(RescueHome.PKG);
+    }
+
+    /** the TV's own home stands and the rescue's screen is still beside it: Home stays with it, ours is not brought back, and the later tries look and ask again (they press nothing) */
+    private boolean pending(String back) throws IOException {
+        store.put(UNSEEN, back + "\n");
+        e.unwanted();
+        return false;
+    }
+
+    /** the same for a home somebody chose meanwhile: Home stays with it either way; the rescue goes only when it stands. True: Home is not ours, and the TV's own one was seen to stand, or it is another whose own look says nothing (the rescue stays) */
     private boolean aside(String theirs, String stockPkg) throws IOException {
-        if (stood(theirs)) return true;
-        if (!theirs.equals(stockPkg)) return true;
+        boolean there = stands(theirs) == Front.THERE;
+        if (there && aside() || !there && !theirs.equals(stockPkg)) return true;
         store.put(UNSEEN, theirs + "\n");
         return false;
     }
