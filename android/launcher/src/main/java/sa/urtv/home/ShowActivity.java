@@ -112,7 +112,7 @@ public class ShowActivity extends Activity {
     }
 
     private TextView text(String weight, int size, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setTypeface(Wide.font(this, "Thmanyah-" + weight));
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size) * Math.max(1f, Math.min(1.3f, getResources().getConfiguration().fontScale)));
         t.setTextColor(color);

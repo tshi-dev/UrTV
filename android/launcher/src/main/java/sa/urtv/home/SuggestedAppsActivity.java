@@ -70,7 +70,9 @@ public class SuggestedAppsActivity extends Activity {
         super.onCreate(b);
         Digits.init(this);
         ScrollView scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);   // R-969: a card cut at the foot says there is more
+        scroll.setVerticalScrollBarEnabled(false);   // R-969: a card that goes out at the foot says there is more
+        scroll.setVerticalFadingEdgeEnabled(!Ram.low(this));   // R-1576: softly; a weak TV keeps the plain edge (the fade is a layer more in every frame)
+        scroll.setFadingEdgeLength(dp(56));
         look = GlassSource.page(this, scroll);
         FrameLayout frame = new FrameLayout(this);
         scroll.addView(frame);
@@ -97,7 +99,7 @@ public class SuggestedAppsActivity extends Activity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setLayoutDirection(Dir.layout());
             for (int j = 0; j < 2; j++) {
-                if (i + j >= shown.size()) { row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f)); continue; }
+                if (i + j >= shown.size()) { LinearLayout.LayoutParams none = new LinearLayout.LayoutParams(0, 1, 1f); none.setMargins(dp(8), 0, dp(8), 0); row.addView(new View(this), none); continue; }   // R-1521: the empty place as wide as a tile, or the last tile grows out of its column
                 final SuggestedApps.App a = shown.get(i + j);
                 LinearLayout tile = new LinearLayout(this);
                 tile.setOrientation(LinearLayout.VERTICAL);
@@ -110,7 +112,7 @@ public class SuggestedAppsActivity extends Activity {
                 head.setLayoutDirection(Dir.layout());
                 head.setGravity(Gravity.CENTER_VERTICAL);
                 head.addView(iconFor(a), new LinearLayout.LayoutParams(dp(36), dp(36)));
-                TextView name = text(S.tv(a.name), 20, "Medium", look.text);
+                TextView name = text(S.tv(a.name), 20, "Medium", look.text); name.setTextDirection(Dir.text());   // R-1521: a name in Latin letters stands beside its icon too, not at the far edge
                 LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, -2, 1f);
                 np.setMarginStart(dp(12));
                 head.addView(name, np);
@@ -119,7 +121,7 @@ public class SuggestedAppsActivity extends Activity {
                 TextView state = text("", 17, "Medium", look.accent);
                 tile.addView(state, lp(0));
                 GlassPaint.card(tile, look, 14);
-                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);
+                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -1, 1f);   // R-1524: two tiles of a row are of one height
                 tp.setMargins(dp(8), dp(8), dp(8), dp(8));
                 row.addView(tile, tp);
                 buttons.put(a.id, state);
@@ -249,7 +251,7 @@ public class SuggestedAppsActivity extends Activity {
         }
     }
 
-    private TextView text(String s, float sp, String weight, int color) { return dress(new TextView(this), s, sp, weight, color); }
+    private TextView text(String s, float sp, String weight, int color) { return dress(new WordsText(this), s, sp, weight, color); }
 
     private TextView dress(TextView t, String s, float sp, String weight, int color) {
         t.setText(s);

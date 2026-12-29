@@ -76,6 +76,7 @@ public class MainActivity extends Activity {
         Ui.text((TextView) findViewById(R.id.hint), "Thmanyah-Regular.otf", 14, R.color.dim);
 
         list = findViewById(R.id.list);
+        Ui.fade(list);
         adapter = new RowsAdapter();
         list.setAdapter(adapter);
         list.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {

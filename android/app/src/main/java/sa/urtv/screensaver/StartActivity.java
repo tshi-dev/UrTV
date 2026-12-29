@@ -325,7 +325,7 @@ public class StartActivity extends Activity {
     }
 
     private TextView text(String s, int sp, int color, String weight) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         words.add(t);

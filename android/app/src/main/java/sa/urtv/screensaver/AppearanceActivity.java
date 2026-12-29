@@ -55,6 +55,7 @@ public class AppearanceActivity extends Activity {
         look = GlassSource.page(this, root);
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
+        WideBox.fade(scroll);
         col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());
@@ -616,7 +617,7 @@ public class AppearanceActivity extends Activity {
     private String conv(String s) { return DigitsText.convert(s, "latin".equals(prefs.digits())); }
 
     private TextView text(String s, int sp, String font, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(s));
         t.setTextColor(color);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);

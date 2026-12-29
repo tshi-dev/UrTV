@@ -15,6 +15,7 @@ import android.widget.TextView;
 
 import java.util.List;
 
+import sa.urtv.home.WordsText;
 import sa.urtv.home.Compact;
 import sa.urtv.home.Dir;
 import sa.urtv.home.GlassPaint;
@@ -178,7 +179,7 @@ final class SetupProgressView extends LinearLayout {
     }
 
     private TextView text(float sp, boolean bold, int color) {
-        TextView t = new TextView(getContext());
+        TextView t = new WordsText(getContext());
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         t.setTypeface(bold ? medium : regular);

@@ -372,7 +372,7 @@ final class ReminderCard {
     }
 
     private TextView text(float sp, String weight) {
-        TextView t = new TextView(c);
+        TextView t = new WordsText(c);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setGravity(Dir.start());
         t.setTextDirection(Dir.text());

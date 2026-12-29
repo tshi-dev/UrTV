@@ -274,7 +274,7 @@ public class ParentalActivity extends Activity {
         r.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
         for (View c : cells) {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(146), -2);
-            p.setMarginStart(dp(8));
+            if (c != cells[0]) p.setMarginStart(dp(8));   // R-1522: the first stands on the edge of the card and the buttons over it
             c.setMinimumHeight(dp(40));   // taller when large letters need two lines
             r.addView(c, p);
         }
@@ -384,7 +384,7 @@ public class ParentalActivity extends Activity {
     }
 
     private TextView text(String s, float sp, String weight, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(S.tv(s));   // the screen's words given as Arabic (OnOff's, a pill's name) are said in «اللغة»; one already said stays
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

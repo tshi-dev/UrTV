@@ -106,6 +106,11 @@ check("the line under the question is on the page", re.search(r"^[^/\n]*TextView
 photo = ROOT / "android/app/src/main/assets/play/najran.jpg"
 check("the photo is in the app, light, and has its credit", photo.exists() and photo.stat().st_size < 110_000 and "`play/najran.jpg`" in (ROOT / "docs/PHOTO-CREDITS.md").read_text(encoding="utf-8"))
 cast = re.findall(r'"(\w+)(?:\.[1-6])?"', page[page.index("String[] BIG"):page.index("private static final int OFFER")])
+import json
+cuts = json.loads((ROOT / "assets/art/people.json").read_text(encoding="utf-8"))["cuts"]; art = src("GameArt.java"); drawn = re.search(r"GamePeople\.WON, px\((\d+)\)", page); wider = re.search(r"WIDER = ([.\d]+)f / ([.\d]+)f, ROOM = (\d+);", page)
+check("R-1577: «وش نلعب؟»: the people are asked for as large as the widest cut needs, so a raised fist is whole, and their place is wider by just that and has room for it",
+      drawn and int(drawn[1]) >= int(re.search(r"LARGE = (\d+)", art)[1]) and wider and float(wider[1]) == cuts["h"][2] and float(wider[2]) == cuts["b"][2] and int(wider[3]) >= 250 * (float(wider[1]) / float(wider[2]) - 1) / 2
+      and "px(w * WIDER), px(h * WIDER)" in page and "900 + 2 * ROOM" in page, (drawn and drawn[1], wider and wider.groups()))
 check("our own people stand on it, and none in red beside green", set(cast) <= set(re.findall(r'"(\w+)"', src("GamePeople.java"))) and not {"joud", "reem", "majed", "mandoob"} & set(cast), cast)
 check("R-1334: the offer is an offer until it is answered, also when the page is made anew", 'getBooleanExtra("offer", false) && !GamePrefs.playBox(this)) step = OFFER;' in low)
 check("R-1335: «الأسرع» keeps «للأطفال» with its questions, not what this one evening was told", 'QuizBank.save(this, cat, level, countIdx, c.kept("kids") == 1, sound);' in src("QuizActivity.java"))

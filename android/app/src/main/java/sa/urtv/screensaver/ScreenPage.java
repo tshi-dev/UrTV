@@ -721,7 +721,7 @@ final class ScreenPage {
     private static String says(String name, String more) { return SettingsActivity.conv(name) + (more == null || more.isEmpty() ? "" : ". " + SettingsActivity.conv(more)); }
 
     private TextView text(String s, float size, int color, Typeface face) {
-        TextView t = new TextView(a);
+        TextView t = new WordsText(a);
         t.setText(SettingsActivity.conv(s));
         t.setTextColor(color);
         t.setTypeface(face);

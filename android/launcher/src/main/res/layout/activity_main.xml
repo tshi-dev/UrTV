@@ -30,7 +30,7 @@
             android:minHeight="84dp"
             android:orientation="horizontal">
 
-            <TextView
+            <sa.urtv.home.WordsText
                 android:id="@+id/title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -38,7 +38,7 @@
                 android:textColor="@color/sand"
                 android:textSize="38sp" />
 
-            <TextView
+            <sa.urtv.home.WordsText
                 android:id="@+id/tagline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -55,7 +55,7 @@
             android:layout_marginTop="14dp"
             android:orientation="horizontal">
 
-            <TextView
+            <sa.urtv.home.WordsText
                 android:id="@+id/tab_reciters"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
@@ -69,7 +69,7 @@
                 android:textColor="@color/tab_text"
                 android:textSize="19sp" />
 
-            <TextView
+            <sa.urtv.home.WordsText
                 android:id="@+id/tab_stations"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
@@ -84,7 +84,7 @@
                 android:textColor="@color/tab_text"
                 android:textSize="19sp" />
 
-            <TextView
+            <sa.urtv.home.WordsText
                 android:id="@+id/tab_adhan"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
@@ -130,7 +130,7 @@
                 android:scrollbars="none" />
         </LinearLayout>
 
-        <TextView
+        <sa.urtv.home.WordsText
             android:id="@+id/hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

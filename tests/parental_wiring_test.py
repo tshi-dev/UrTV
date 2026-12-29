@@ -111,6 +111,8 @@ check("the only adhan calls are the ones the home screen already makes (live? st
 check("the lock never decides about tilawah's pages: the adhan's own screen (AdhanActivity) and its alarm are not targets",
       "AdhanActivity" not in policy + parental and "tilawah" not in policy)
 
+check("R-1522: a row's first button stands on the line of the buttons above it", "if (c != cells[0]) p.setMarginStart(dp(8));" in src("ParentalActivity.java"))
+
 # ---- 4. no accessibility service; the PIN is only a hash
 manifest_text = MAN.read_text(encoding="utf-8")
 check("4.3.3: no accessibility service in the home; the one service is in the optional add-on «إضافات تلفزيونك», turned on by the owner",

@@ -507,7 +507,7 @@ public class UpdateActivity extends Activity {
     }
 
     private TextView text(String s, float sp, String weight, int color, int gravity) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

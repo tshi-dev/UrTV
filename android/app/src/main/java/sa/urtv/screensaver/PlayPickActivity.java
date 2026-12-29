@@ -192,10 +192,12 @@ public class PlayPickActivity extends Activity {
         // the offer says it in two or three lines
         TextView u = text(under, step == OFFER ? 38 : fit(medium, under, 40, w), DIM, medium); LinearLayout.LayoutParams up = new LinearLayout.LayoutParams(-1, -2); up.topMargin = px(14); l.addView(u, up);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(w), -1, Gravity.START); p.setMarginStart(px(70)); f.addView(l, p);
-        crowd = new FrameLayout(this); crowd.setLayoutDirection(Dir.layout()); p = new FrameLayout.LayoutParams(px(900), -1, Gravity.END); p.setMarginEnd(px(60)); f.addView(crowd, p);
+        crowd = new FrameLayout(this); crowd.setLayoutDirection(Dir.layout()); p = new FrameLayout.LayoutParams(px(simple ? 900 : 900 + 2 * ROOM), -1, Gravity.END); p.setMarginEnd(px(simple ? 60 : 60 - ROOM)); f.addView(crowd, p);
         crowd.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
     }
     /** `n` of our people; the simple look has none: the number, or the game's sign */
+    /** R-1577: the wider cut of a character (people.json, h: .92 of the picture, b: .77), so a raised fist is whole; the people are as large as before, and what is lower than the card's edge stays under it */
+    private static final float WIDER = .92f / .77f, ROOM = 30;   // of the crowd's own place, on both sides, for the first's elbow and the last's shoulder
     private void crowd(int n, boolean small) {
         crowd.removeAllViews(); int now = drawn;
         if (simple) {
@@ -207,8 +209,8 @@ public class PlayPickActivity extends Activity {
         for (int i = 0; i < n; i++) {
             boolean child = small && i % 2 == 1; String id = child ? LITTLE[i / 2] : BIG[i]; int who = GamePeople.look(GamePeople.index(id), GamePeople.tone(id));
             ImageView v = picture(); float h = w * GameArt.BOX_H / GameArt.BOX_W;
-            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(w), px(h), Gravity.END | Gravity.BOTTOM); p.setMarginEnd(px((n - 1 - i) * w * .85f)); p.bottomMargin = -px(w * .1f);
-            crowd.addView(v, p); painter.execute(() -> { if (now != drawn) return; Bitmap b = art.person(who, GamePeople.WON, px(227)); runOnUiThread(() -> put(v, b, now)); });   // one size for all: the view makes it smaller
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(w * WIDER), px(h * WIDER), Gravity.END | Gravity.BOTTOM); p.setMarginEnd(px((n - 1 - i) * w * .85f - w * (WIDER - 1) / 2 + ROOM)); p.bottomMargin = -px(w * .191f);
+            crowd.addView(v, p); painter.execute(() -> { if (now != drawn) return; Bitmap b = art.person(who, GamePeople.WON, px(272)); runOnUiThread(() -> put(v, b, now)); });   // one size for all: the view makes it smaller
         }
     }
     private interface Paints { Bitmap run(); }
@@ -255,7 +257,7 @@ public class PlayPickActivity extends Activity {
     /** `size`, or what brings the words into one line `w` wide */
     private float fit(Typeface face, String s, float size, float w) { Paint p = new Paint(); p.setTypeface(face); p.setTextSize(size); float m = p.measureText(s); return m <= w ? size : size * w / m; }
     private TextView text(String s, float size, int color, Typeface face) {
-        TextView v = new TextView(this); v.setText(s); v.setTextColor(color); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * scale); v.setTypeface(face); v.setIncludeFontPadding(false);
+        TextView v = new WordsText(this); v.setText(s); v.setTextColor(color); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * scale); v.setTypeface(face); v.setIncludeFontPadding(false);
         v.setTextDirection(Dir.text()); v.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); return v;
     }
     private ImageView picture() { ImageView v = new ImageView(this); v.setScaleType(ImageView.ScaleType.FIT_CENTER); return v; }

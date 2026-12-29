@@ -332,7 +332,7 @@ public final class AllAppsActivity extends Activity {
     }
 
     private TextView label(float sp, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTypeface(medium);
         t.setTextColor(color);

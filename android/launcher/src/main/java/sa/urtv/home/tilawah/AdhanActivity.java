@@ -56,6 +56,7 @@ public class AdhanActivity extends Activity {
         Ui.text((TextView) findViewById(R.id.hint), "Thmanyah-Regular.otf", 14, R.color.dim);
 
         list = findViewById(R.id.list);
+        Ui.fade(list);
         adapter = new Voices();
         list.setAdapter(adapter);
         list.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {

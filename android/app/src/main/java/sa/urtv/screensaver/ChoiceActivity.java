@@ -81,11 +81,11 @@ abstract class ChoiceActivity extends GameActivity {
     }
     /** the two teams under the tent: who sits in which, from the moment they come in */
     protected final void legend() {
-        String[] t = teamNames(2); int[] in = phones.room.sitting(); float w = scene.on() ? 560 : 475, y = 954;   // down to 1026: inside the 5% that some TVs cut
+        String[] t = teamNames(2); int[] in = phones.room.sitting(); float w = scene.on() ? 470 : 475, y = 954;   // down to 1026: inside the 5% that some TVs cut; R-1575: in the tent the coffee stands beside them from 1047 on, not under them
         for (int s = 0; s < 2; s++) {
             StringBuilder b = new StringBuilder(); for (int i = s; i < in.length; i += 2) b.append(b.length() == 0 ? "" : en ? ", " : "، ").append(phones.room.name(in[i]));
             String all = team(t[s], true) + (b.length() == 0 ? "" : ": " + b); boolean one = measure(all, 30) <= w - 40; TextView v = centered(all, one ? fitLine(all, 36, w - 40) : 26, GameLook.WORD, true); v.setMaxLines(one ? 1 : 2); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setLineSpacing(0, .92f); float h = one ? 72 : 92; v.setBackground(round(s == 0 ? GameLook.GOLD : GameLook.CARD, 20)); v.setPadding(px(16), 0, px(16), px(6));
-            root.addView(v, scene.box(w, h, (scene.on() ? 1240 : 1080) - w - s * (w + 20), y - (h - 72)));
+            root.addView(v, scene.box(w, h, (scene.on() ? 1034 : 1080) - w - s * (w + 20), y - (h - 72)));
         }
     }
 

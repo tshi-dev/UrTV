@@ -72,6 +72,10 @@ doc = (ROOT / "docs/PHOTO-PACKS.md").read_text(encoding="utf-8")
 check("docs/PHOTO-PACKS.md names every field the index has", all(f"`{k}`" in doc for k in ("id", "name", "name_en", "source", "source_en", "cover", "url", "sha256", "count", "bytes")))
 check("docs/SETTINGS.md has the row", "صور شاشة التوقف" in (ROOT / "docs/SETTINGS.md").read_text(encoding="utf-8"))
 
+page = (APP / "PhotoPacksActivity.java").read_text(encoding="utf-8")
+check("R-1524: the cards of a row are of one height", "cp = new LinearLayout.LayoutParams(0, -1, 1f);" in page)
+check("R-1570: a pack's name without the mark begins where the words under it do", "mark.setVisibility(active ? View.VISIBLE : View.GONE);" in page and "np.setMarginStart(active ? dp(8) : 0);" in page)
+
 if not shutil.which("javac"):
     print("SKIP photo packs: no javac here")
     sys.exit(1 if failed else 0)

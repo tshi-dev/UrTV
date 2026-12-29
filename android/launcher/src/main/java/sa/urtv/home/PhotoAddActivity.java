@@ -58,13 +58,13 @@ public final class PhotoAddActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         look = GlassSource.page(this, root);   // R-951: the home's photo and the look of now, as every page has
         root.setPadding(dp(48), dp(32), dp(48), dp(24));
-        TextView title = new TextView(this);
+        TextView title = new WordsText(this);
         title.setText(S.t("أضف من فلاشة أو التنزيلات"));
         title.setTextColor(look.text);
         title.setTextSize(28);
         title.setTypeface(Wide.font(this, "Thmanyah-Medium"));
         root.addView(title);
-        note = new TextView(this);
+        note = new WordsText(this);
         note.setTextColor(look.sub);
         note.setTextSize(16);
         note.setTypeface(Wide.font(this, "Thmanyah-Regular"));

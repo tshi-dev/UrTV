@@ -141,6 +141,8 @@ check("the row «الجديد في التحديث» in «حول والتحديث
       and '{"الجديد في التحديث", UPDATE}' in hub and '"التحديثات", "تحديث تلفزيوني", "التحديث التلقائي للصفحة", "تحديث صفحة شاشة التوقف", "الجديد في التحديث",' in hub and '{"وش الجديد", "الجديد في التحديث"}' in hub
       and "| حول ← الجديد في التحديث |" in read(ROOT / "docs/SETTINGS.md"))
 
+page = read(ROOT / "android/launcher/src/main/java/sa/urtv/home/WhatsNewPage.java")
+check("R-1572: the title's row is as high as its words with letters of 1.5: 14 more above and under it, in the same middle", "put(root, top, 1920 - 2 * SIDE, TOP - 54 + 28, SIDE, 40 - 14);" in page)
 print("FAILED: %d" % failed if failed else "all passed")
 check("R-697: the page's title is in the person's language", "WhatsNewRule.title(S.tv(WhatsNewRule.NEW_IN), p.version, Digits.latin())" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/WhatsNewActivity.java").read_text(encoding="utf-8"))
 sys.exit(1 if failed else 0)

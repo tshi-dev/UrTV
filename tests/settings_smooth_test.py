@@ -17,7 +17,7 @@ def check(name, ok, detail=""):
 
 st, hub = ((APP / f).read_text(encoding="utf-8") for f in ("SettingsActivity.java", "SettingsHub.java"))
 rowfn = st[st.index("    private View row(String label, String value, int icon, final Runnable onClick) {"):].split("\n    }\n")[0]
-views_per_row = len(re.findall(r"= new (?:android\.widget\.)?(?:LinearLayout|ImageView|TextView)\(this\)", rowfn)) + 1   # and the mark (onMark)
+views_per_row = len(re.findall(r"= new (?:android\.widget\.)?(?:LinearLayout|ImageView|TextView|WordsText)\(this\)", rowfn)) + 1   # and the mark (onMark)
 side = collections.Counter(c for _, c in re.findall(r'\{"([^"]+)", ([A-Z]+)\}', hub[hub.index("static final String[][] ROWS = {"):hub.index("static final String[][] HEADERS = {")]))
 total = sum(side.values())
 print(f"NUMBERS one render, before: every row of every section built, {total} rows, about {total * views_per_row} views")
@@ -27,7 +27,7 @@ side_ms = re.search(r"SIDE_MS = (\d+)", st)
 print(f"NUMBERS a focus move in the side list, before: a whole render ({total} rows); after: none until the focus rests {side_ms.group(1) if side_ms else '?'} ms")
 check("a row of another section is not built: its action is kept (the search runs it) and row() gives one shared view, never added",
       "if (onClick != null) actions.put(FocusKey.key(label), onClick);\n        if (!on(cat)) return offscreen();" in rowfn
-      and rowfn.index("if (!on(cat)) return offscreen();") < rowfn.index("new TextView(this);", rowfn.index("actions.put")) and "new RowText(this, name, " in rowfn and 'n.setTag("name");' in st)
+      and rowfn.index("if (!on(cat)) return offscreen();") < rowfn.index("new WordsText(this);", rowfn.index("actions.put")) and "new RowText(this, name, " in rowfn and 'n.setTag("name");' in st)
 check("the side list opens a section once the focus rests on its item, so holding the arrow builds nothing on the way",
       "side.removeCallbacks(sideOpen);" in st and "side.postDelayed(sideOpen, SIDE_MS);" in st and "static final long SIDE_MS = 120;" in st)
 paint = st[st.index("    private void paintState(TextView v"):].split("\n    }\n")[0]

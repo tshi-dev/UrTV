@@ -80,6 +80,7 @@ public class LeaguesActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setFocusable(false);   // R-1047: it took the focus as the page opened, and no row was marked
         scroll.setVerticalScrollBarEnabled(false);
+        WideBox.fade(scroll);
         col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());
@@ -236,7 +237,7 @@ public class LeaguesActivity extends Activity {
         for (int i = 0; i < 4; i++) sections.add(new ArrayList<View>());
         for (final String[] l : Prefs.LEAGUES) {
             if (!LeagueGroups.matches(query, l[1], l[0])) continue;
-            sections.get(LeagueGroups.ofBuiltIn(l[0])).add(row("lg:" + l[0], chosen(l[0]), l[1], "", v -> toggleLeague(l[0], "lg:" + l[0])));
+            sections.get(LeagueGroups.ofBuiltIn(l[0])).add(row("lg:" + l[0], chosen(l[0]), S.tv(l[1]), "", v -> toggleLeague(l[0], "lg:" + l[0])));
         }
         int found = 0;
         boolean more = false;
@@ -327,7 +328,7 @@ public class LeaguesActivity extends Activity {
     private String conv(String s) { return DigitsText.convert(s, "latin".equals(prefs.digits())); }
 
     private TextView text(String s, int sp, String fontName, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(s));
         t.setTextColor(color);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);

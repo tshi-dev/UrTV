@@ -12,6 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import sa.urtv.home.WordsText;
 import sa.urtv.home.Digits;
 import sa.urtv.home.Dir;
 import sa.urtv.home.S;
@@ -1337,7 +1338,7 @@ public class SetupActivity extends Activity {
     }
 
     private TextView text(String s, float sp, String weight, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

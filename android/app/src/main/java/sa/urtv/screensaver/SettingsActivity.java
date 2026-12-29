@@ -258,7 +258,7 @@ public class SettingsActivity extends Activity {
         panesLp.bottomMargin = Math.round(getResources().getDisplayMetrics().heightPixels * 0.03f);   // the list down to the 3 % safe area (the hint is on top now)
         if (cs != null) panesLp.bottomMargin = cs.px(CouchStyle.HINT_BOTTOM + 3.25f);   // «كنبة»: the line of help has the band under the rows
         column.addView(panes, panesLp);
-        hint = new TextView(this);
+        hint = new WordsText(this);
         hint.setTextColor(look.sub);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         hint.setTypeface(font("Thmanyah-Regular"));
@@ -685,7 +685,7 @@ public class SettingsActivity extends Activity {
         sidePane();
         if (cs != null) couchHead(); else {
         // the pane's head: the section's name, its line, and what is set in it now (the mockup)
-        TextView title = new TextView(this);
+        TextView title = new WordsText(this);
         title.setText(conv(SettingsHub.name(screen)));
         if (group != null) title.setText(conv(group));
         title.setTextColor(look.text);
@@ -1406,7 +1406,7 @@ public class SettingsActivity extends Activity {
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(0, 0, 0, dp(16));
-        TextView title = new TextView(this);
+        TextView title = new WordsText(this);
         title.setText(Words.of(screen == null ? "الإعدادات" : SettingsHub.name(screen)));   // the audit: one title (it was «تلفزيونك» over «الإعدادات»)
         title.setTextColor(look.text);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 44);
@@ -1515,7 +1515,7 @@ public class SettingsActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(Dir.layout());
         box.setPadding(dp(16), dp(4), dp(16), dp(8));
-        TextView intro = new TextView(this);
+        TextView intro = new WordsText(this);
         intro.setText(conv(line));
         intro.setTextColor(look.sub);
         intro.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
@@ -1535,13 +1535,13 @@ public class SettingsActivity extends Activity {
                 LinearLayout r = new LinearLayout(SettingsActivity.this);
                 r.setOrientation(LinearLayout.VERTICAL);
                 r.setPadding(dp(16), dp(10), dp(16), dp(10));
-                TextView t = new TextView(SettingsActivity.this);
+                TextView t = new WordsText(SettingsActivity.this);
                 t.setText(conv(labels[i]));
                 t.setTextColor(focusColors(look.text, look.onFocus));
                 t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
                 t.setTypeface(font("Thmanyah-Medium"));
                 r.addView(t);
-                TextView a = new TextView(SettingsActivity.this);
+                TextView a = new WordsText(SettingsActivity.this);
                 a.setText(conv(subs[i]));
                 a.setTextColor(focusColors(look.sub, look.onFocusSub));
                 a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -1628,7 +1628,7 @@ public class SettingsActivity extends Activity {
         d.setTint(look.accent);
         ic.setImageDrawable(d);
         side.addView(ic, new LinearLayout.LayoutParams(dp(52), dp(52)));
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(SettingsHub.name(screen)));
         if (group != null) t.setText(conv(group));
         t.setTextColor(look.text);
@@ -1636,7 +1636,7 @@ public class SettingsActivity extends Activity {
         t.setTypeface(font("ThmanyahDisplay-Bold"));
         t.setPadding(0, dp(16), 0, dp(10));
         side.addView(t);
-        TextView a = new TextView(this);
+        TextView a = new WordsText(this);
         a.setText(conv(SettingsHub.about(screen)));
         if (group != null) a.setText(conv(SettingsHub.groupLine(group)));
         a.setTextColor(look.sub);
@@ -1645,7 +1645,7 @@ public class SettingsActivity extends Activity {
         a.setLineSpacing(dp(4), 1f);
         a.setTextDirection(Dir.text());
         side.addView(a);
-        TextView up = new TextView(this);
+        TextView up = new WordsText(this);
         up.setText(Words.of(SettingsHub.parent(screen) == null ? "رجوع إلى الأقسام" : "رجوع إلى " + SettingsHub.name(SettingsHub.parent(screen))));   // words, not «‹›» (mirrored or not by the renderer)
         up.setTextColor(look.sub);
         up.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -1717,14 +1717,14 @@ public class SettingsActivity extends Activity {
         card.addView(ic, ip);
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
-        TextView n = new TextView(this);
+        TextView n = new WordsText(this);
         n.setText(conv(name));
         n.setTextColor(look.text);
         n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
         n.setTypeface(font("Thmanyah-Medium"));
         n.setSingleLine(true);
         texts.addView(n);
-        final TextView v = new TextView(this);
+        final TextView v = new WordsText(this);
         if (!summary.isEmpty()) {
             v.setTextColor(look.sub);
             v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -1805,7 +1805,7 @@ public class SettingsActivity extends Activity {
         if (sideItems.isEmpty() && cs != null) { couchSide(); } else
         if (sideItems.isEmpty()) {
             side.removeAllViews();
-            TextView t = new TextView(this);
+            TextView t = new WordsText(this);
             t.setText(conv("الإعدادات"));
             t.setTextColor(look.text);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
@@ -1863,7 +1863,7 @@ public class SettingsActivity extends Activity {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(22), dp(22));
         ip.setMarginStart(dp(8));
         card.addView(ic, ip);
-        TextView n = new TextView(this);
+        TextView n = new WordsText(this);
         n.setText(conv(SettingsHub.name(cat)));
         n.setTextColor(look.text);
         n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
@@ -2045,7 +2045,7 @@ public class SettingsActivity extends Activity {
         top.setLayoutDirection(Dir.layout());
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.setPaddingRelative(cs.px(CouchStyle.TITLE_SIDE), 0, 0, cs.px(1f));
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv("الإعدادات"));
         t.setTextColor(CouchStyle.WHITE);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.TITLE));
@@ -2104,7 +2104,7 @@ public class SettingsActivity extends Activity {
         box.setLayoutDirection(Dir.layout());
         box.setGravity(Gravity.CENTER_VERTICAL);
         box.setPaddingRelative(cs.px(CouchStyle.PAD), 0, cs.px(CouchStyle.PAD), cs.px(1f));
-        TextView crumb = new TextView(this);
+        TextView crumb = new WordsText(this);
         crumb.setText(page != null ? conv(SettingsHub.name(screen)) : "");
         crumb.setVisibility(page != null ? View.VISIBLE : View.GONE);
         if (group != null) { crumb.setText(conv(SettingsHub.name(screen))); crumb.setVisibility(View.VISIBLE); }
@@ -2113,7 +2113,7 @@ public class SettingsActivity extends Activity {
         crumb.setTypeface(font("Thmanyah-Regular"));
         crumb.setTextDirection(Dir.text());
         box.addView(crumb, new LinearLayout.LayoutParams(-1, -2));
-        TextView head = new TextView(this);
+        TextView head = new WordsText(this);
         head.setText(page != null ? page.title : conv(search ? "بحث في الإعدادات" : group != null ? group : SettingsHub.name(screen)));
         head.setTextColor(CouchStyle.WHITE);
         head.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.HEAD));
@@ -2166,7 +2166,7 @@ public class SettingsActivity extends Activity {
             tl.setMarginEnd(gap);
             card.addView(th, tl);
         }
-        TextView name = new TextView(this);
+        TextView name = new WordsText(this);
         name.setTag("name");   // adjRow changes it in place
         name.setText(label);
         name.setDuplicateParentStateEnabled(true);
@@ -2176,7 +2176,7 @@ public class SettingsActivity extends Activity {
         name.setTextDirection(Dir.text());
         TextView v = null;
         if (value != null && value.length() > 0) {
-            v = new TextView(this);
+            v = new WordsText(this);
             v.setText(value);
             v.setDuplicateParentStateEnabled(true);
             v.setTextColor(CouchStyle.ink(CouchStyle.VALUE, CouchStyle.VALUE, CouchStyle.INK_SUB));
@@ -2309,7 +2309,7 @@ public class SettingsActivity extends Activity {
         LinearLayout box = new LinearLayout(this);   // couch-tv's typing box; R-1480: the focus is a whole light block with dark words, as on every row, no white edge
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPaddingRelative(cs.px(CouchStyle.PAD), cs.px(0.875f), cs.px(CouchStyle.PAD), cs.px(1f));
-        TextView label = new TextView(this);
+        TextView label = new WordsText(this);
         label.setText(conv("اكتب كلمة، مثل: صوت، لون، مدينة"));
         label.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.TYPE_LABEL));
         label.setTypeface(font("Thmanyah-Medium"));
@@ -3766,13 +3766,13 @@ public class SettingsActivity extends Activity {
                 LinearLayout r = new LinearLayout(SettingsActivity.this);
                 r.setOrientation(LinearLayout.VERTICAL);
                 r.setPadding(dp(16), dp(10), dp(16), dp(10));
-                TextView n = new TextView(SettingsActivity.this);
+                TextView n = new WordsText(SettingsActivity.this);
                 n.setText(conv(labels[i]));
                 n.setTextColor(focusColors(look.text, look.onFocus));   // the selected row is the solid focus fill
                 n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
                 n.setTypeface(font("Thmanyah-Medium"));
                 r.addView(n);
-                TextView a = new TextView(SettingsActivity.this);
+                TextView a = new WordsText(SettingsActivity.this);
                 a.setText(conv(about[i]));
                 a.setTextColor(focusColors(look.sub, look.onFocusSub));
                 a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
@@ -4717,7 +4717,7 @@ public class SettingsActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());
         col.setPadding(dp(14), dp(12), dp(14), dp(12));
-        TextView title = new TextView(this);
+        TextView title = new WordsText(this);
         title.setText(Words.of(half ? (l.light ? "فاتح" : "داكن") : "الإعدادات"));
         title.setTextColor(l.text);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
@@ -4726,7 +4726,7 @@ public class SettingsActivity extends Activity {
         LinearLayout tiles = new LinearLayout(this);
         tiles.setLayoutDirection(Dir.layout());
         for (int k = 0; k < (half ? 1 : 2); k++) {
-            TextView t = new TextView(this);
+            TextView t = new WordsText(this);
             t.setText(Words.of(k == 0 ? "الموقع" : "الأذان"));
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             t.setTypeface(font("Thmanyah-Medium"));
@@ -4738,7 +4738,7 @@ public class SettingsActivity extends Activity {
             tiles.addView(t, tp);
         }
         col.addView(tiles, llp(-1, -2, dp(8)));
-        TextView row = new TextView(this);
+        TextView row = new WordsText(this);
         row.setText(Words.of("المدينة، الرياض"));
         row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         row.setTypeface(font("Thmanyah-Regular"));
@@ -4931,7 +4931,7 @@ public class SettingsActivity extends Activity {
 
     private View headerView(String text) {
         if (cs != null) {   // couch-tv's group heading: small, dim, above its rows
-            TextView t = new TextView(this);
+            TextView t = new WordsText(this);
             t.setText(conv(text));
             t.setTextColor(CouchStyle.DIM);
             t.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.SHEAD));
@@ -4942,7 +4942,7 @@ public class SettingsActivity extends Activity {
             t.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
             return t;
         }
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(text));
         t.setTextColor(look.accent);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
@@ -5003,7 +5003,7 @@ public class SettingsActivity extends Activity {
 
     /** One plain line in the list, in no button (nothing to focus): the first-run note at the top, the help under «الموقع». */
     private void line(String text, int color, int bottom) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(text));
         t.setTextColor(cs != null ? 0xADFFFFFF : color);   // couch-tv's info line: 68 %
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -5017,7 +5017,7 @@ public class SettingsActivity extends Activity {
 
     /** Plain lines at the end, in no button: nothing to focus, so the last row scrolls them into view. */
     private TextView note(View last, String... lines) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(android.text.TextUtils.join("\n", lines)));
         t.setTextColor(look.sub);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -5169,7 +5169,7 @@ public class SettingsActivity extends Activity {
 
         // one line, one size (the owner, build 413): the name at the start, the value at the far end (a long one wraps there, tester S7), then
         // where the row shows (4.4 the owner) after it in the same line; more than two lines go under the name (RowText)
-        final TextView name = new TextView(this);
+        final TextView name = new WordsText(this);
         name.setTag("name");   // adjRow changes it in place
         name.setText(rowTitle != null ? rowTitle : noConv ? Words.of(label) : conv(label));
         name.setTextColor(look.text);
@@ -5177,7 +5177,7 @@ public class SettingsActivity extends Activity {
         name.setTypeface(font("Thmanyah-Medium"));
         String where = SettingsHub.scopeWords(FocusKey.key(label));   // 4.4 the owner: where the row shows (the home, the screensaver, both, the whole TV)
         String full = CouchText.rowValue(value, false, where, s -> noConv ? Words.of(s) : conv(s), S.sep());   // each part into the language, then joined
-        final TextView val = new TextView(this);
+        final TextView val = new WordsText(this);
         final String shown = full == null ? "" : full;
         if (full != null) {
             val.setText(shown);
@@ -5189,7 +5189,7 @@ public class SettingsActivity extends Activity {
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);
         tp.setMarginStart(dp(14));
         card.addView(new RowText(this, name, full == null ? null : val, dp(16), 0), tp);
-        final TextView chevron = new TextView(this);
+        final TextView chevron = new WordsText(this);
         chevron.setTypeface(font("Thmanyah-Regular"));
         chevron.setText("›");   // shown mirrored (‹) in the RTL row
         chevron.setTextColor(look.sub);
@@ -5272,7 +5272,7 @@ public class SettingsActivity extends Activity {
     private View offscreen() {
         if (offscreenRow == null) {
             LinearLayout v = new LinearLayout(this);
-            TextView n = new TextView(this);
+            TextView n = new WordsText(this);
             n.setTag("name");
             v.addView(n);
             offscreenRow = v;
@@ -5367,7 +5367,7 @@ public class SettingsActivity extends Activity {
     private void notice(String s) {
         if (root == null) return;
         if (noticeView == null) {
-            noticeView = new TextView(this);
+            noticeView = new WordsText(this);
             noticeView.setSingleLine(true);
             noticeView.setEllipsize(android.text.TextUtils.TruncateAt.END);
             noticeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
