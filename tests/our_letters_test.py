@@ -81,7 +81,7 @@ rows = [n for n in noid if not re.search(r"R\.layout\.%s\b(?:(?!\n    \}).){0,70
 check("a layout that is one text (a heading, a choice of the sleep timer) is dressed where it is made", noid and not rows, rows)
 
 # ---- the pages: ours first, wherever a font is named; the generic names only behind it
-OURS = ("Thmanyah", "ThmanyahDisplay", "Th", "UthmanicHafs", "NotoMarks")
+OURS = ("Thmanyah", "ThmanyahDisplay", "Th", "UthmanicHafs", "NotoMarks", "MarksOnly")
 pages = [ROOT / "src/template.html", ROOT / "assets/quiz/play.html", ROOT / "assets/quiz/game.html", ROOT / "assets/quiz/howto.js", *sorted((ROOT / "src").glob("*.js")),
          *sorted((ROOT / "android/launcher/src/main/assets/phone").glob("*.html")), ROOT / "android/app/src/main/java/sa/urtv/screensaver/QuizServer.java"]
 wrong = []

@@ -19,7 +19,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   @font-face{font-family:'Thmanyah';font-weight:400;font-style:normal;font-display:block;src:url("__F_REGULAR__") format("woff2")}
   @font-face{font-family:'Thmanyah';font-weight:500;font-style:normal;font-display:block;src:url("__F_MEDIUM__") format("woff2")}
   /* ﷺ and ﴿﴾ only (2 KB subset of Noto Naskh Arabic, OFL): Thmanyah has no glyph for them */
-  @font-face{font-family:'NotoMarks';font-style:normal;font-weight:400;src:url("__F_MARKS__") format("woff2");unicode-range:U+FD3E-FD3F,U+FDFA}   /* the range: its line height never counts for other words */
+  @font-face{font-family:'NotoMarks';font-style:normal;font-weight:400;src:url("__F_MARKS__") format("woff2")}
   /* the Quran text only (verse of the day, Quranic adhkar), with the KFGQPC Uthmani text made for it: assets/fonts/UthmanicHafs-NOTICE.txt */
   @font-face{font-family:'UthmanicHafs';font-weight:400;font-style:normal;font-display:block;src:url("__F_HAFS__") format("woff2")}
   @font-face{font-family:'ThmanyahDisplay';font-weight:700;font-style:normal;font-display:block;src:url("__F_DISPLAY__") format("woff2")}
@@ -247,7 +247,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   html.widget .week.boxes{padding:1.7vh 1.4vw;padding:max(1.7vh,10px) max(1.4vw,14px)}   /* the prayer boxes keep a clear, even distance from the card's edge */
   html,body{
     height:100%;overflow:hidden;background:#040E09;color:var(--sand);
-    font-family:'Thmanyah','NotoMarks',system-ui,sans-serif;   /* the second has only what ours lacks and we carry: the ornate brackets and the sign after the Prophet's name (R-1368) */
+    font-family:'Thmanyah','MarksOnly',system-ui,sans-serif;   /* the second has only what ours lacks and we carry: the ornate brackets and the sign after the Prophet's name (R-1368) */
     -webkit-user-select:none;user-select:none;cursor:none;
   }
 
@@ -1782,6 +1782,8 @@ if (FROST) {
 // 4.4 «كنبة» (#couch=1, LAYOUT.md §10): the words of the cards on the launcher's own glass, in its ink (#hink=, #hsub=)
 // 4.4 «tvOS» (#hero=1, LAYOUT.md §11): the same way, but one card at a time and large, on the photo itself (heroForm); the launcher says whose turn it is (heroTurn)
 const HERO = CONFIG.widget && _Q.get('hero') === '1';
+// R-1368: the carried signs (﴿ ﴾ ﷺ) as the second face of every word: NotoMarks's own file, for those three signs alone, so its line height never counts for other words
+for(const s of document.styleSheets) for(const r of s.cssRules) if(r.style && window.FontFace && r.type === 5 && /NotoMarks/.test(r.style.getPropertyValue('font-family'))) document.fonts.add(new FontFace('MarksOnly', r.style.getPropertyValue('src'), {unicodeRange: 'U+FD3E-FD3F,U+FDFA'}));
 const ISLAM = CONFIG.widget && _Q.get('islam') === '1';   // the look «إسلامي»: its card is the ayah of the day, not a hadith every other day (the screensaver keeps the person's own kind)
 const COUCH = HERO || CONFIG.widget && _Q.get('couch') === '1' && _Q.get('row') === '1';
 if(COUCH){

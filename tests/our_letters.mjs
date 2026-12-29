@@ -1,6 +1,6 @@
 // R-1368 (the owner, 29 Dec 2026: every word in our letters): what on this page is drawn in another font than ours, for the tests that open pages (phone_bars.test.mjs, our_letters.test.mjs).
 // Two questions: is our family the first of every element that has words (the hidden ones too), and, in Chromium, which font really drew what is seen.
-export const OURS = ['Thmanyah', 'ThmanyahDisplay', 'Th', 'UthmanicHafs', 'NotoMarks'];   // Th: Thmanyah on the games' phone pages; the last two: the Quran's own letters and its marks, by their licence
+export const OURS = ['Thmanyah', 'ThmanyahDisplay', 'Th', 'UthmanicHafs', 'NotoMarks', 'MarksOnly'];   // Th: Thmanyah on the games' phone pages; the last two: the Quran's own letters and its marks, by their licence
 /** The last ways out that are right: drawings Thmanyah does not have, so the phone or the TV draws them itself, and the point of an Arabic number («٫» «٬»: Thmanyah has no such sign). A letter or a digit is never one. */
 export const DRAWN = /[\u066B\u066C\u2190-\u21FF\u2300-\u23FF\u2500-\u27BF\u2900-\u2BFF\u{1F000}-\u{1FAFF}\uFE0F\u200D\u200E\u200F\u2066-\u2069\u00A0]/gu;   // arrows, ticks, keys, shapes, small pictures; and what has no ink
 export async function foreign(p) {
