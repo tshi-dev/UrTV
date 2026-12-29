@@ -69,7 +69,7 @@ check("R-1254: the largest letters have their room: the names under the pictures
 check("R-1256: the name under a «كنبة» icon gets its whole box, also when that was asked for inside a layout pass", "if (zoomName.getWidth() != zoomName.getLayoutParams().width) zoomName.requestLayout();" in read(H / "MainActivity.java"))
 check("R-1255: a picture the strip has passed is not drawn over the rows, and is there again when the focus is", "setAlpha(i < off ? 0f : 1f)" in page and "for (View t : tileViews) t.setAlpha(1f);" in page)
 cell = read(H / "MainActivity.java").split("LayoutParams dockCell(int i, int n, int favs, String way) {", 1)[1].split("\n    }", 1)[0]
-check("R-1326: an icon of «كنبة» is as wide as its tray is measured for", "couch != null && FavBar.ICONS.equals(way) ? bar(CouchPlan.icon()) : FavBar.cellW(" in cell)
+check("R-1326: an icon of «كنبة» is as wide as its tray is measured for", "couch != null && FavBar.ICONS.equals(way) ? bar(i < n - ownTiles() ? couch.room.cell() : couch.room.icon()) : FavBar.cellW(" in cell and "int cell() { return wide ? Math.round(icon() * 16 / 9f) : icon(); }" in read(H / "RoomPlan.java"))
 check("R-1326: «كل التطبيقات» grows its icons with the seat, and a page in a process of its own reads the seat again with the language",
       "dp(56 * SitSize.things(S.sit()))" in read(H / "AllAppsActivity.java") and 'sit = SitSize.of(sp.getString("sit", null));' in read(H / "S.java").split("void reread(", 1)[1].split("\n    }", 1)[0])
 sh, mv, rc, bk = read("optimize/saver.sh"), read("optimize/settings_move.py"), read(A / "SaverReceiver.java"), read(H / "BackupRule.java")

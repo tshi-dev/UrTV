@@ -9,9 +9,9 @@ public final class SettingsClassicRun {
             System.out.println(l + "\ttiles\t" + String.join(",", SettingsHub.tiles(null)));
             System.out.println(l + "\tcards\t" + String.join(",", SettingsHub.tiles("cards")));
             System.out.println(l + "\tmore\t" + String.join(",", SettingsHub.tiles("more")));
-            for (String row : new String[] {"المدينة", "شكل كنبة", "الأذان", "المحتوى", "الأرقام", "التصنيفات", "مسح الملفات المؤقتة", "فرق التاريخ الهجري", "بحث في الإعدادات"})
+            for (String row : new String[] {"المدينة", "شكل رَحب", "الأذان", "المحتوى", "الأرقام", "التصنيفات", "مسح الملفات المؤقتة", "فرق التاريخ الهجري", "بحث في الإعدادات"})
                 System.out.println(l + "\tof\t" + row + "\t" + SettingsHub.of(row, null));
-            for (String q : new String[] {"مدينه", "صوت", "كنبه", "واجهه المصنع"}) {
+            for (String q : new String[] {"مدينه", "صوت", "كنبه", "رحب", "واجهه المصنع"}) {
                 StringBuilder b = new StringBuilder();
                 for (String[] r : SettingsHub.search(q)) b.append(r[0]).append("@").append(r[1]).append(";");
                 System.out.println(l + "\tsearch\t" + q + "\t" + b);

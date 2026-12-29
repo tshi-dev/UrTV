@@ -1121,10 +1121,10 @@
 عادية	Plain
 زجاجية خلف الصورة	Glass, behind the photo
 شكل تلفزيونك	UrTV look
-شكل كنبة	Couch look
+شكل رَحب	Rahb look
 مخصّص	Custom
 الألوان	Colors
-كنبة	Couch
+رَحب	Rahb
 مربعات	Boxes
 مواقيت اليوم مربعات في صف، والصلاة القادمة مضيئة وتحتها كم باقي	Today’s prayers as boxes in a row, the next one lit with the time left under it
 الشكل السابق	Previous look
@@ -1139,14 +1139,14 @@
 ظاهر فوق الصفحة	Shown at the top of the page
 الشركات الكبيرة	Big companies
 ظاهرة تحت الصفحة	Shown at the bottom of the page
-شكل كنبة والتخطيط	Couch look and layout
+شكل رَحب والتخطيط	Rahb look and layout
 الخلفية والآفاق	Background and horizons
 الرئيسية	Home
 الرئيسية والتوقف	Home and screensaver
 كل التلفزيون	Whole TV
-شكل كنبة والتخطيط، والخلفية والآفاق، والساعة والنص، والتطبيقات، والبطاقات، والصور.	Couch look and layout, background and horizons, clock and text, apps, cards, and photos.
+شكل رَحب والتخطيط، والخلفية والآفاق، والساعة والنص، والتطبيقات، والبطاقات، والصور.	Rahb look and layout, background and horizons, clock and text, apps, cards, and photos.
 الشكل: %s، والإضاءة: %s	Look: %s, lighting: %s
-مفعّل (التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، التطبيقات أيقونات؛ إيقافه يرجّع اختياراتك)	On (layout Couch, background horizons, glass clock, apps as icons; turning it off brings your own choices back)
+مفعّل (التخطيط رَحب، الخلفية الآفاق، الساعة زجاجية، التطبيقات أيقونات؛ إيقافه يرجّع اختياراتك)	On (layout Rahb, background horizons, glass clock, apps as icons; turning it off brings your own choices back)
 مفعّل (مخصّص: غيّرت صفًا من الأربعة؛ إيقافه يرجّع اختياراتك قبل التشغيل)	On (custom: you changed one of the four rows; turning it off brings back your choices from before)
 زر يوتيوب في الريموت	Remote’s YouTube button
 زر نتفليكس في الريموت	Remote’s Netflix button
@@ -1189,12 +1189,11 @@
 صورة وساعة	Photo and clock
 شكلك المعتاد: ساعتك وبطاقاتك والتطبيقات تحت	Your usual look: your clock and cards, the apps below
 ساعة كبيرة ورا الجبل، وثلاث بطاقات فوق التطبيقات	A large clock behind the mountain, three cards above the apps
-بطاقة وحدة كبيرة تتبدل، وتطبيقات مربعة	One large card that changes, and square apps
 مباراة فريقك كبيرة في الوسط، والمباشر والترتيب جنبها	Your team’s match large in the middle, live scores and the table beside it
 شاشة معتّمة والصلاة الجاية بس، للسهر والنوم	A dim screen with only the next prayer, for late nights and sleep
 صورتك والساعة والتطبيقات بس، بدون أي بطاقة	Only your photo, the clock and the apps, no cards
-كنبة + الصلوات	Couch + prayers
-كنبة، وأوقات الصلوات كلها مكان البطاقات	Couch, with all the prayer times in place of the cards
+رَحب + الصلوات	Rahb + prayers
+رَحب، وأوقات الصلوات كلها مكان البطاقات	Rahb, with all the prayer times in place of the cards
 صورة وساعة + أيقونات	Photo and clock + icons
 صورتك والساعة بس، والتطبيقات أيقونات	Only your photo and the clock, the apps as icons
 الملعب + ليل هادئ	Stadium + quiet night
@@ -1581,7 +1580,7 @@
 صف واحد	One row
 صفّان	Two rows
 ثلاثة صفوف	Three rows
-tvOS	tvOS
+قائمة وصورة	List and picture
 لغة التلفزيون، والأرقام، والتقويم، ونظام الساعة	The TV’s language, the digits, the calendar and the clock
 المدينة، ومنها الطقس ومواقيت الصلاة	The city, and from it the weather and the prayer times
 الأشكال الجاهزة، والتخطيط، والخلفية، والساعة، والتطبيقات	The ready looks, the layout, the background, the clock and the apps
@@ -1695,7 +1694,7 @@ tvOS	tvOS
 من فلاشة أو التنزيلات أو الجوال، ويصير هو الأذان	From a USB stick, Downloads or the phone; it becomes the adhan
 ابدأ من جديد	Start over
 أجزاء UrTV	UrTV’s parts
-بسيط، كامل، كنبة، والمزيد	Simple, Full, Couch, and more
+بسيط، كامل، رَحب، والمزيد	Simple, Full, Rahb, and more
 كلها مفعّلة	All on
 الجزء مقفل، فعّله	This part is off: turn it on
 للصغار يحتاج رمزًا: حط الرمز، ثم اختر شكل للصغار مرة ثانية	Kids needs a PIN: set the PIN, then choose the Kids look again
@@ -1802,8 +1801,7 @@ tvOS	tvOS
 اختيار للتغيير، رجوع للخروج	OK to change, Back to leave
 اختيار للتغيير، رجوع للصفحة السابقة	OK to change, Back to the page before
 اختيار يحدد، رجوع للصفحة السابقة	OK to choose, Back to the page before
-ثابت في شكل كنبة	fixed in the Couch look
-ثابت في شكل tvOS	fixed in the tvOS look
+ثابت في شكل رَحب	fixed in the Rahb look
 # 4.4 «صفوف تحت المفضلة» and «نسخة احتياطية» (the settings rows; the screens are the home's: i18n/en/home.tsv)
 صفوف تحت المفضلة	Rows under the favorites
 مفعّل، تظهر لما تنزل تحت المفضلة	On, shown when you go down past the favorites
@@ -2865,3 +2863,34 @@ tvOS	tvOS
 لون سادة أفتح شوي، خفيف على تلفزيونك	One plain color, a little lighter, light on your TV
 أفتح لون سادة، خفيف على تلفزيونك	The lightest plain color, light on your TV
 مفعّل: الأزرار العلوية وشريط التطبيقات بشكل واحد، والبطاقات لها زجاجها.	On: the top buttons and the app tray share one look, and the cards have their own glass.
+شكل الشاشة	Screen style
+البطاقات %s، والساعة %s	Cards %s, clock %s
+أيقونات عريضة	Wide icons
+أيقونات مربعة	Square icons
+رجّع الأصل	Back to the original
+كل الخيارات مثل ما جا الشكل	Every choice as the look comes
+بطاقات ظاهرة	Cards shown
+بطاقات مخفية	Cards hidden
+عرض الشريط	Bar width
+زجاج الشريط	Bar glass
+الأيقونات	Icons
+طويلة	Tall
+عريض	Wide
+على قد التطبيقات	Fits the apps
+عريضة	Wide
+مربعة	Square
+بطاقاتك فوق التطبيقات	Your cards above the apps
+الطقس والصلاة الجاية فوق الساعة	Weather and next prayer above the clock
+أرقام طويلة وكبيرة	Tall, large numbers
+أرقام بشكلها العادي	Numbers in their regular shape
+من أول الشاشة إلى آخرها	From one side of the screen to the other
+بعرض تطبيقاتك بس	Only as wide as your apps
+زجاج داكن هادي	Calm dark glass
+صورتك تبان من وراه	Your photo shows through it
+أصفى زجاج، وحوافه تلمع	The clearest glass, with bright edges
+كل تطبيق في مربع	Each app in a square
+لون داكن سادة	A plain dark color
+لون سادة أفتح شوي	A slightly lighter plain color
+أفتح لون سادة	The lightest plain color
+زجاج الشكل نفسه	The look’s own glass
+%s، والبطاقات مثله	%s, and the cards match

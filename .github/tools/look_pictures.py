@@ -3,8 +3,8 @@
 
     python3 .github/tools/look_pictures.py SCREENS_DIR --photo couch=night.jpg
 
-SCREENS_DIR holds one 1920 x 1080 screen a look, named by its key (tv.png, couch.png, tvos.png, sport.png, family.png, calm.png, clean.png): the home itself as the app
-draws it once `optimize/saver.sh preset KEY` is on. All seven at one moment (17:46, 17 degrees and clear, the same five apps, one example match), Arabic, nothing of a real
+SCREENS_DIR holds one 1920 x 1080 screen a look, named by its key (tv.png, couch.png, sport.png, family.png, calm.png, clean.png): the home itself as the app
+draws it once `optimize/saver.sh preset KEY` is on. All six at one moment (17:46, 17 degrees and clear, the same five apps, one example match), Arabic, nothing of a real
 person on them, no hint or notice over them; an emulator's or a TV's screenshot does, or the app's own views drawn on a computer. Each becomes
   assets/presets/KEY.jpg      1120 x 630, the size it has on the page of a 1080p TV
   assets/presets/bg-KEY.jpg   640 x 360, the photo alone, its brightest parts quieter, for behind the page (there it is under a 68 % veil)
@@ -16,9 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "android/app/src/main/assets/presets"
-PHOTOS = {"tv": "t3dlLOhdEzs", "tvos": "LAj90eAXOZA", "family": "e5UUZcgQ5IU", "calm": "uqAUg1zvMXQ", "clean": "WpOMM4uE-F8"}
+PHOTOS = {"tv": "t3dlLOhdEzs", "family": "e5UUZcgQ5IU", "calm": "uqAUg1zvMXQ", "clean": "WpOMM4uE-F8"}
 SPORT = ROOT / "android/launcher/src/main/assets/scenes/saudi/riyadh.jpg"
-KEYS = ["tv", "couch", "tvos", "sport", "family", "calm", "clean"]
+KEYS = ["tv", "couch", "sport", "family", "calm", "clean"]
 SIZE, BEHIND, LIMIT, QUIET = (1120, 630), (640, 360), 700 * 1024, 122
 
 

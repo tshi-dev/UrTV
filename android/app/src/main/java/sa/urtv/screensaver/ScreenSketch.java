@@ -28,7 +28,8 @@ final class ScreenSketch {
         String time = "", sit = SitSize.USUAL;   // «مكان جلوسك»
         boolean calm;                            // «ألوان الأيقونات»: one colour for all
         int glass = -1;                          // R-1420 «زجاج البطاقات»: its level, -1: the look's own
-        String key() { return layout + "|" + bg + "|" + clock + "|" + apps + "|" + light + "|" + android.text.TextUtils.join(",", cards) + "|" + lit + "|" + time + "|" + sit + calm + glass; }
+        boolean natural, fit, wide;              // R-1561 «رَحب»: its clock, its bar as wide as the apps, its icons
+        String key() { return layout + "|" + bg + "|" + clock + "|" + apps + "|" + light + "|" + android.text.TextUtils.join(",", cards) + "|" + lit + "|" + time + "|" + sit + calm + glass + natural + fit + wide; }
     }
 
     static final String PHOTO = "backgrounds/LAj90eAXOZA.jpg", SCENE = "scenes/saudi/riyadh.jpg";
@@ -94,9 +95,9 @@ final class ScreenSketch {
 
         p.setTypeface(display);
         p.setColor(glass ? (light ? 0xCC14161A : 0xCCFFFFFF) : ink);
-        p.setTextSize(glass ? 330 : 150 * letters);
+        p.setTextSize(glass ? s.natural ? 250 : 330 : 150 * letters);
         p.setTextAlign(glass ? Paint.Align.CENTER : Paint.Align.RIGHT);
-        v.drawText(s.time, glass ? 960 : 1795, glass ? 380 : 270, p);
+        v.drawText(s.time, glass ? 960 : 1795, glass ? s.natural ? 350 : 380 : 270, p);
         p.setColor(sub);
         if (!glass) { box(v, p, 1455, 320, 1795, 340, 10); box(v, p, 1595, 362, 1795, 380, 9); }
 
@@ -122,11 +123,11 @@ final class ScreenSketch {
 
         String apps = couch ? "icons" : s.apps;
         boolean tv = "glass".equals(apps), icons = "icons".equals(apps), tiles = "tiles".equals(apps);
-        p.setColor(tv ? (light ? 0xCCFFFFFF : 0x73FFFFFF) : panel);
-        box(v, p, 125, 770, 1795, 985, tv ? 56 : 34);
-        int n = icons ? 7 : tiles ? 6 : 5, gap = icons ? 70 : 26, h = icons ? 136 : 160, w = icons ? 136 : (1610 - gap * (n - 1)) / n;
+        int n = couch && s.wide ? 5 : icons ? 7 : tiles ? 6 : 5, gap = couch && s.wide ? 34 : icons ? 70 : 26, h = icons ? 136 : 160, w = couch && s.wide ? 242 : icons ? 136 : (1610 - gap * (n - 1)) / n;
         if (things != 1f) { h = Math.round(h * things); w = Math.round(w * things); n = Math.min(n + (things < 1f ? 1 : 0), (1610 + gap) / (w + gap)); }
-        int start = 1920 / 2 + (n * w + (n - 1) * gap) / 2;
+        int start = 1920 / 2 + (n * w + (n - 1) * gap) / 2, end = couch && s.fit ? Math.min(1795, start + 40) : 1795;
+        p.setColor(tv ? (light ? 0xCCFFFFFF : 0x73FFFFFF) : panel);
+        box(v, p, 1920 - end, 770, end, 985, tv ? 56 : 34);
         for (int i = 0; i < n; i++) {
             int r = start - i * (w + gap), grow = i == 0 ? 10 : 0, y = 877 - h / 2;
             p.setColor(s.calm ? 0xFF34383E : tiles || tv ? TILES[i % TILES.length] : 0xFFF4F4F2);

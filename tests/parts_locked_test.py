@@ -32,7 +32,8 @@ public class LockedRun { public static void main(String[] a) {
 """
 with tempfile.TemporaryDirectory() as tmp:
     Path(tmp, "LockedRun.java").write_text(RUN, encoding="utf-8")
-    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(APP / "Parts.java"), str(Path(tmp, "LockedRun.java"))], capture_output=True, text=True)
+    Path(tmp, "S.java").write_text("package sa.urtv.screensaver; final class S { static String n(String s) { return s; } static String t(String s) { return s; } }", encoding="utf-8")
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(APP / "Parts.java"), str(APP / "OneLook.java"), str(Path(tmp, "S.java")), str(Path(tmp, "LockedRun.java"))], capture_output=True, text=True)
     out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.screensaver.LockedRun"], capture_output=True, text=True).stdout.splitlines() if r.returncode == 0 else []
 check("Parts.withLocked compiles", r.returncode == 0, r.stderr[-600:])
 check("part off: the adhan's row is kept (not dropped), marked locked and put LAST (review F154: it never pushes a reachable row out of the search's 12), the others are not", out[:1] == ["n=2 first=false second=true label=مباريات اليوم section=content"], out)

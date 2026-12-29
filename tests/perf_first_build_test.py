@@ -40,11 +40,15 @@ CASES = [("the default home", "tiles,classic,100,1,d", "tiles,classic,100,1,d", 
          ("changed: another way", "tiles,classic,100,1,d", "icons,classic,100,1,d", 2), ("changed: another size", "glass,classic,80,2,d", "glass,classic,120,1,d", 2),
          ("changed: the light", "tiles,classic,100,1,d", "tiles,classic,100,1,l", 2), ("changed: «كنبة» left", "tiles,couch,100,1,d", "tiles,classic,100,1,d", 2),
          ("changed: «كنبة» chosen", "tiles,classic,100,1,d", "tiles,couch,100,1,d", 2),
+         ("«رَحب» with choices of its own (R-1561)", "icons,couch,100,1,d,,icons=wide;bar=fit;", "icons,couch,100,1,d,,icons=wide;bar=fit;", 1),
+         ("changed: the bar's width and the clock of «رَحب»: the same row, laid again", "icons,couch,100,1,d", "icons,couch,100,1,d,,bar=fit;clock=natural;", 1),
+         ("changed: the wide icons of «رَحب»", "icons,couch,100,1,d", "icons,couch,100,1,d,,icons=wide;", 2),
          ("the icons calm", "icons,classic,100,1,d,calm", "icons,classic,100,1,d,calm", 1), ("changed: the icons calm", "icons,classic,100,1,d", "icons,classic,100,1,d,calm", 2)]
 with tempfile.TemporaryDirectory() as tmp:
     src = (ROOT / "tests/PerfFirstBuildRun.java.txt").read_text(encoding="utf-8").replace("@FIRSTLOOK@", first).replace("@ROW@", row).replace("@OWNWAY@", next(l for l in main.splitlines() if "private String ownWay(" in l))
     (Path(tmp) / "PerfFirstBuildRun.java").write_text(src, encoding="utf-8")
-    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(H / "FavBar.java"), str(H / "CalmIcon.java"), tmp + "/PerfFirstBuildRun.java"], capture_output=True, text=True)
+    (Path(tmp) / "S.java").write_text("package sa.urtv.home; final class S { static String n(String s) { return s; } static String t(String s) { return s; } static boolean english() { return false; } }", encoding="utf-8")
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, tmp + "/S.java", str(H / "RoomPlan.java"), str(H / "CouchPlan.java"), str(H / "NightPics.java"), str(H / "FavBar.java"), str(H / "CalmIcon.java"), tmp + "/PerfFirstBuildRun.java"], capture_output=True, text=True)
     check("the home's own lines compile in the counter", r.returncode == 0, r.stderr[-900:])
     if r.returncode == 0:
         out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.PerfFirstBuildRun", *[x for c in CASES for x in c[1:3]]], capture_output=True, text=True).stdout.split("\n")

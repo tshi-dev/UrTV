@@ -84,8 +84,8 @@ check("the setting: «بنرات» / «أيقونات» / «مربعات ملو�
       and 'sp.getString("appsStyle", "frame")' in prefs and "Prefs.appsWay(prefs.appsStyle())" in st)
 check("«مربعات ملونة» keeps the tiles' own focus when they are already the way, else the ring",
       'if ("tiles".equals(v)) { if (!"tiles".equals(appsWay(appsStyle()))) sp.edit().putString("appsStyle", "frame").apply(); return; }' in prefs)
-check("the presets: «شكل كنبة» → «أيقونات», «شكل تلفزيونك» → «مربعات ملونة»; a TV set to Couch before («تكبير وظل») still reads Couch",
-      '{"couch", "شكل كنبة", "couch", "scenes", "glass", "icons"}' in prefs and '{"urtv", "شكل تلفزيونك", "classic", "photos", "plain", "frame"}' in prefs
+check("the presets: «رَحب» → «أيقونات», «شكل تلفزيونك» → «مربعات ملونة»; a TV set to Couch before («تكبير وظل») still reads Couch",
+      '{"couch", OneLook.NAME, "couch", "scenes", "glass", "icons"}' in prefs and '{"urtv", "شكل تلفزيونك", "classic", "photos", "plain", "frame"}' in prefs
       and 'presetApps(l[5], appsStyle())' in prefs)
 check("saver.sh appsstyle tiles|banners|icons, and the receiver accepts them (and the first two)",
       "appsstyle tiles|banners|icons" in read(ROOT / "optimize/saver.sh") and "!Arrays.asList(Prefs.APPS_STORED).contains(appsStyle)" in recv)

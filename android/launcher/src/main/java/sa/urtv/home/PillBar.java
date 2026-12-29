@@ -110,8 +110,8 @@ final class PillBar extends LinearLayout {
         setTranslationX(rtl ? in : -in);
         float lift = 0f;
         if (digits != null && open > 0f) {   // a wide time reaches under the open row: the row goes up as it opens, ROW_AIR over the digits
-            float s = 1080f / screenH, w = (getWidth() - air) * k, l = rtl ? CouchPlan.px(CouchPlan.SIDE, screenH) : getResources().getDisplayMetrics().widthPixels - CouchPlan.px(CouchPlan.SIDE, screenH) - w;
-            lift = CouchPlan.rowLift(CouchPlan.BUTTON_TOP + CouchPlan.BUTTON, digits[1] * s, (Math.min(l + w, digits[2]) - Math.max(l, digits[0])) * s) * open / s;
+            float s = 1080f / screenH, w = (getWidth() - air) * k, l = rtl ? CouchPlan.px(side, screenH) : getResources().getDisplayMetrics().widthPixels - CouchPlan.px(side, screenH) - w;
+            lift = CouchPlan.rowLift(up + size, digits[1] * s, (Math.min(l + w, digits[2]) - Math.max(l, digits[0])) * s) * open / s;
         }
         setTranslationY(CouchPlan.px(up, screenH) - Math.round(36 * dp) - (float) Math.ceil(lift));
     }

@@ -70,7 +70,7 @@ else:
 
 # ---- the numbers on it are the code's
 saver, tiles = read(APP / "Prefs.java"), read(HOME / "WhatsNewTiles.java")
-looks = re.findall(r'"(\w+)"', re.search(r"String\[\] PRESETS = \{(.*?)\};", saver).group(1))
+looks = re.findall(r'"(\w+)"', re.search(r"String\[\] PRESETS = \{(.*?)\};", saver).group(1).replace("OneLook.KEY", '"couch"'))
 WORDS = {5: "خمسة", 6: "ستة", 7: "سبعة", 8: "ثمانية", 9: "تسعة"}
 check("R-1147: as many ready looks as the settings have (Prefs.PRESETS), and «الملعب» is one of them", f'"{WORDS[len(looks)]} أشكال جاهزة"' in tiles and "sport" in looks, looks)
 IN_43 = {"quiz", "khanat", "missing-word", "odd-one", "charades", "letter-hive", "word5", "domino"}   # GameRegistry of 4.3.737; «packs» is a page, not a game

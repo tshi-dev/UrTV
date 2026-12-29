@@ -25,17 +25,15 @@ main, card, box, bar = read(HOME / "MainActivity.java"), read(HOME / "HomeCard.j
 page = read(ROOT / "src/template.html")
 
 # ---- the look
-check("the preset «tvOS» after «كنبة»: the layout tvos, the photos, the plain clock, the tvOS bar; the rest the person's own (no forced dark)",
-      'PRESETS = {"tv", "couch", "tvos",' in prefs and '{"tvos", "photos", "plain", "glass", null, null, null, null, null, null, null, null},' in prefs)
-check("a full design: it sets the tvOS settings screen, and «شكلك المعتاد» gives the person's back", 'm.put("tvos", "tvos");' in prefs and "FULL_DESIGN_STYLE.get(key)" in prefs)
-check("the layout tvos only through the full look: «التخطيط» lists it only while it is the layout; saver.sh homelayout tvos is refused with the way",
-      'if (Prefs.TVOS_LAYOUT.equals(Prefs.HOME_LAYOUTS[i]) && !Prefs.TVOS_LAYOUT.equals(prefs.homeLayout())) continue;' in st
-      and 'if (Prefs.TVOS_LAYOUT.equals(homeLayout)) return "error: tvos comes with the full look: optimize/saver.sh preset tvos";' in recv)
-check("its picture in the app, 1120 x 630 now and still small (all of them together: tests/presets_test.py)", 20_000 < (ROOT / "android/app/src/main/assets/presets/tvos.jpg").stat().st_size < 160_000)
+# R-1561 (the owner, 29 December 2026: "can we set them both as one?"): the look, its layout and its picture went into the one look (tests/one_look_test.py)
+check("R-1561: no look, layout, column or picture of «tvOS» to choose any more", '"tvos"' not in prefs[prefs.index("PRESETS = {"):].split("};")[0] and '"tvos"' not in prefs[prefs.index("HOME_LAYOUTS = {"):].split(";")[0] and 'm.put("tvos"' not in prefs
+      and "tvOS" not in prefs[prefs.index("HOME_LAYOUT_NAMES = {"):].split(";")[0] and not (ROOT / "android/app/src/main/assets/presets/tvos.jpg").exists())
+check("...and its old key still gives the one look, with what it had, from a command, a phone's page or a backup", "if (OneLook.OLD.equals(key))" in prefs and "v = OneLook.now(v);" in prefs and "contains(OneLook.now(homeLayout))" in recv)
+check("a full design still sets its settings screen, and «شكلك المعتاد» gives the person's back", 'm.put("couch", "couch");' in prefs and "FULL_DESIGN_STYLE.get(key)" in prefs)
 
 # ---- the cards
 check("each slot's CardFit decision for the look and the background is a provider column (card_fit), the only copy the home and the page read",
-      '"card_fit", "apps_align", "lite_asked", "cards_place", "look_id"});' in prov and "CardFit.decide(cards.get(i), p.cardLook(), p.homeBg())" in prov and 'String cardLook() { return homeLayout(); }' in prefs
+      '"card_fit", "apps_align", "lite_asked", "cards_place", "look_id", "room"});' in prov and "CardFit.decide(cards.get(i), p.cardLook(), p.homeBg())" in prov and 'String cardLook() { return homeLayout(); }' in prefs
       and 'getColumnIndex("card_fit")' in (ROOT / "android/launcher/src/main/java/sa/urtv/home/ConfigSnapshot.java").read_text(encoding="utf-8") and "fit = cfg.cardFit();" in card and "CardFit" not in card.replace("CardFit:", "").replace("CardFit decision", ""))
 check("the home: the layout tvos is the large card (#hero=1) in one fixed place, no row, no slots; and the old row's sums are gone",
       '"&hero=1&u="' in card and "tvosSlots" not in card + main + box and "tvosRow" not in card + main + box)

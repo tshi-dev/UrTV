@@ -26,7 +26,7 @@ check("the family lock asks first, over the window, for the same thing it asks o
 menu = cut(main, "private void showAppMenuNow(")
 check("one menu, not a second one: the home's own, its choices done by the home once the window has gone", "o.each(r -> () -> { afterWindow = r; window.finish(); });" in menu and "AppOptions.show(this, anchor," in menu
       and "Runnable go = afterWindow; afterWindow = null; handler.post(go); return;" in cut(main, "protected void onActivityResult(") and "AppOptions.show(this, cell," in cut(window, "void options("))
-spec = box[box.index("static final class Spec"):box.index("/** the height of the box")]
+spec = box[box.index("static final class Spec"):box.index("/** Shows the menu over")]
 kinds = [w.strip() for l in spec.splitlines() if l.strip().startswith("Runnable ") for w in l.split("Runnable ")[1].split(";")[0].split(",")]
 check("no choice is left out of that", len(kinds) == 10 and all(f"{k} = with(f, {k});" in spec for k in kinds), kinds)
 check("the menu goes with the window", "options.dismiss();" in cut(window, "protected void onPause()"))

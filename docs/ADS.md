@@ -9,7 +9,7 @@ opened and scanned is added up without a name or an id, and has a switch: [COUNT
 | The games page (`QuizGamesActivity`) | Takka's small banner beside the title, 800 x 128: the whole logo with its clock, «ألعاب تفهمك», «اضغط لمزيد من التفاصيل», and a game's name in the website's own box | `TakkaStrip` |
 | OK on it | Takka's page: the logo's intro, the slogan, nine games' names in the order its owner gave, the QR code | `TakkaActivity` |
 | «تلاوة» (`tilawah.MainActivity`) | Zadhm's banner in the empty corner | `ZadhmBanner` |
-| The settings (4.3.2, football, «كنبة», «tvOS») | Zadhm's thin line over everything | `ZadhmLine` (screensaver app) |
+| The settings (4.3.2, football, «رَحب», «قائمة وصورة») | Zadhm's thin line over everything | `ZadhmLine` (screensaver app) |
 | OK on either | Zadhm's page: the logo, the slogan, a phone's picture, the QR code | `ZadhmActivity` (home app) |
 
 ## Leave one out of a release
@@ -36,7 +36,7 @@ One constant each. `false` takes the ad out of every place, its page too:
 The settings open on their ad (the owner, 27 Dec 2026), once for each opening and only when no key was pressed yet; opened at one place of theirs (a card, a search) they stay there.
 The games page opens on a game, the one played last (since 29 Dec 2026, R-1367: OK right after it opened started the ad); its banner comes a moment later and never takes the focus, and a return from a game stays on that game. «تلاوة» opens on its reciter. An arrow up reaches the ad, an arrow down gives the focus back, the arrows that lead nowhere stay on it.
 On a page the X has the focus; it and Back close the page, and the ad behind it has the focus again.
-**No ad's view names a next focus** (`nextFocusUpId` and the rest), itself least of all: that froze Android 8.0 (`FocusLoop`). In the 4.3.2 and the «tvOS» settings the top buttons lead up to `R.id.ad_line` instead,
+**No ad's view names a next focus** (`nextFocusUpId` and the rest), itself least of all: that froze Android 8.0 (`FocusLoop`). In the 4.3.2 and the «قائمة وصورة» settings the top buttons lead up to `R.id.ad_line` instead,
 and no button there names itself: at an edge the way is empty and the key ends (`TvosHub.ends`).
 
 ## Movement
@@ -55,7 +55,7 @@ The sizes are the approved drawing's, in pixels of a 1920 wide screen (`AdKit.Bo
 In English the layout mirrors; the ads' own Arabic words stay, and TalkBack reads an English description. The words are vector pictures made from three open fonts by
 `.github/tools/make_ad_words.py` (no font is shipped); the QR codes come from the app's own `QrCode`. `AdKit.java` is the same file in both apps.
 
-## The «tvOS» settings
+## The settings «قائمة وصورة»
 
 There the line is a row of that screen: its width (the list and the preview together), a row's height and glass, white with dark words in focus, dark in its day look. The title, the list and the preview start 92 lower.
 

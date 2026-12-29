@@ -24,6 +24,9 @@ final class CouchDepth {
     /** this scene's own dark, the clock in front of it at its usual height */
     CouchDepth front() { return cut == null && top == CouchPlan.CLOCK_TOP ? this : new CouchDepth(bytes, CouchPlan.CLOCK_TOP, null, null, tint); }
 
+    /** R-1561: the clock in its letters' own shape stands in front of the picture, whole, its foot over the scenery's top as far as the words above it let it (RoomPlan.clockTop) */
+    CouchDepth natural() { return new CouchDepth(bytes, CouchPlan.naturalTop(at == null ? 1080 : at[1]), null, null, tint); }
+
     static Map<String, CouchDepth> parse(String tsv) {
         Map<String, CouchDepth> m = new HashMap<>();
         if (tsv == null) return m;

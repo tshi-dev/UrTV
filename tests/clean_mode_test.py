@@ -105,9 +105,9 @@ if not shutil.which("javac"):
     print("SKIP the rules: no javac"); sys.exit(1 if failed else 0)
 cfg = src("ConfigSnapshot.java")
 top = cfg[cfg.index("final class ConfigSnapshot {"):cfg.index("    private ConfigSnapshot(String fragment, ")]
-top = "\n".join(l for l in top.split("\n") if "Uri.parse" not in l) + body(cfg, "    private ConfigSnapshot(String fragment, ") + body(cfg, "    ConfigSnapshot withLook(") + body(cfg, "    private ConfigSnapshot with(ConfigSnapshot c)") \
+top = "\n".join(l for l in top.split("\n") if "Uri.parse" not in l) + body(cfg, "    private ConfigSnapshot(String fragment, ") + body(cfg, "    ConfigSnapshot withLook(") + body(cfg, "    private static ConfigSnapshot oneLook(") + body(cfg, "    private ConfigSnapshot with(ConfigSnapshot c)") \
     + "    boolean simple, still; private boolean weatherLine; private ConfigSnapshot whole;\n" + body(cfg, "    ConfigSnapshot simple(boolean weather, boolean scenes)")
-PRESETS = re.findall(r'"([a-z]+)"', prefsj.split("String[] PRESETS = {")[1].split("}")[0])
+PRESETS = re.findall(r'"([a-z]+)"', prefsj.replace("OneLook.KEY", '"couch"').split("String[] PRESETS = {")[1].split("}")[0])
 RUN = """package sa.urtv.home;
 import java.lang.reflect.Field;
 import java.util.*;
@@ -139,15 +139,15 @@ with tempfile.TemporaryDirectory() as tmp:
     (Path(tmp) / "ConfigSnapshot.java").write_text("package sa.urtv.home;\n" + top + "\n" + body(cfg, "    String values() {") + "}\n", encoding="utf-8")
     (Path(tmp) / "Look.java").write_text("package sa.urtv.home; final class Look { static String mode(String v) { return v; } } final class GlassStyle { static String look(String v) { return v; } }", encoding="utf-8")   # both only clean a word
     (Path(tmp) / "SimpleRound.java").write_text(RUN, encoding="utf-8")
-    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "CleanKeep.java"), str(HOME / "PrayerCardBox.java"), str(HOME / "CouchPlan.java"), str(HOME / "NightPics.java"), str(ROOT / "tests/CleanKeepRun.java"), tmp + "/ConfigSnapshot.java", tmp + "/Look.java", tmp + "/SimpleRound.java"], capture_output=True, text=True)
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "CleanKeep.java"), str(HOME / "PrayerCardBox.java"), str(HOME / "CouchPlan.java"), str(HOME / "RoomPlan.java"), str(HOME / "Tr.java"), str(ROOT / "tests/i18n_home_stub/S.java"), str(HOME / "NightPics.java"), str(ROOT / "tests/CleanKeepRun.java"), tmp + "/ConfigSnapshot.java", tmp + "/Look.java", tmp + "/SimpleRound.java"], capture_output=True, text=True)
     check("the home's own lines compile here", r.returncode == 0, r.stderr[-900:])
     if r.returncode: sys.exit(1)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.CleanKeepRun"], check=True, capture_output=True, text=True).stdout.split("\n")
     trip = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.SimpleRound", *PRESETS], capture_output=True, text=True).stdout.strip()
 last = trip.split("\n")[-1].split(" ", 2) if trip else ["0", "1", ""]
 check(f"on and off for every ready look ({len(PRESETS)}), photos and scenes, every weather and scenes choice: the person's own values are never written over, the copy has every one of them",
-      len(PRESETS) >= 7 and last[0] == str(len(PRESETS) * 8) and last[1] == "0", trip[-900:])
-check("and what the mode's home reads otherwise is only: the layout, the cards' place, the clock, the apps' way, the greeting, the scenes' turns, its own three, and that it is none of the person's kept looks", last[2] == "[appsStyle, cardsPlace, greetingOn, homeClock, homeLayout, lookId, sceneByTime, sceneByWeather, simple, still, weatherLine]", last[2])
+      len(PRESETS) >= 6 and last[0] == str(len(PRESETS) * 8) and last[1] == "0", trip[-900:])
+check("and what the mode's home reads otherwise is only: the layout, the cards' place, the clock, the look's own choices (R-1561), the apps' way, the greeting, the scenes' turns, its own three, and that it is none of the person's kept looks", last[2] == "[appsStyle, cardsPlace, greetingOn, homeClock, homeLayout, lookId, room, sceneByTime, sceneByWeather, simple, still, weatherLine]", last[2])
 check("the rules: never set = the next prayer's line and the scenes; set to nothing = nothing; unknown names go, the page's order, no repeats; 3, 5 or 7 apps; the computer's unknown word is refused",
       out[:4] == ["scenes", "", "weather,match", "weather,scenes"] and out[4 + 8:14] == ["3 5 7 5 5", "weather,match null "], out)
 check("a TV that chose «بطاقة الصلاة» and its place in 4.3 keeps both: the same file, the same names, the same values; OK goes round, the arrows stop at the ends",

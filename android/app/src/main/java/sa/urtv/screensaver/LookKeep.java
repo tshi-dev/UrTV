@@ -36,7 +36,7 @@ final class LookKeep {
     private static String[][] more() {
         List<String[]> m = new ArrayList<>(Arrays.asList(new String[][] {{"look", "s", GlassStyle.LOOKS[0]}, {"accent", "s", ""}, {"barPercent", "i", "100"}, {"focusStyle", "s", "solid"}, {"glowMode", "s", "off"},
             {"lookSync", "b", "true"}, {"appsAlign", "s", "center"}, {"glassSize", "s", "100"}, {"glassRows", "s", "1"}, {"cardStyle", "s", "current"}, {"cardCorner", "s", "style"}, {"cardSize", "s", "m"},
-            {"cardsPlace", "s", Prefs.CARDS_PLACES[0]}, {"cardGlass", "s", ""}, {"sideCards", "s", Prefs.SIDE_CARDS_DEFAULT}, {"iconLook", "s", "own"}, {"scenePacks", "s", ""}, {"homeMine", "s", ""}, {"homeSame", "b", "true"}, {"homePacksOn", "s", ""}, {"homeOursOn", "b", "true"}}));
+            {"cardsPlace", "s", Prefs.CARDS_PLACES[0]}, {"cardGlass", "s", ""}, {OneLook.LINE, "s", ""}, {OneLook.WERE, "s", ""}, {OneLook.CLOCK, "s", ""}, {OneLook.BAR, "s", ""}, {OneLook.ICONS, "s", ""}, {OneLook.GLASS, "s", ""}, {"sideCards", "s", Prefs.SIDE_CARDS_DEFAULT}, {"iconLook", "s", "own"}, {"scenePacks", "s", ""}, {"homeMine", "s", ""}, {"homeSame", "b", "true"}, {"homePacksOn", "s", ""}, {"homeOursOn", "b", "true"}}));
         for (int i = 0; i < GlassStyle.SURFACES.length; i++) { m.add(new String[] {"surfacePercent" + i, "i", ""}); m.add(new String[] {"surfaceFill" + i, "s", ""}); }
         return m.toArray(new String[0][]);
     }
@@ -80,6 +80,11 @@ final class LookKeep {
         for (String line : before.split("\n")) { int eq = line.indexOf('='); if (eq > 0) m.put(line.substring(0, eq), line.substring(eq + 1)); }
         m.put("preset", "tv");
         m.remove("presetCombo");
+        if (m.containsKey(OneLook.LINE) && !m.get(OneLook.LINE).isEmpty()) {   // R-1561: the cards were hidden for the look that is on, not in that home
+            String were = m.get(OneLook.WERE);
+            m.put("cardsPlace", were == null || were.isEmpty() ? Prefs.CARDS_PLACES[0] : were);
+            for (String k : OneLook.KEYS) if (m.containsKey(k)) m.put(k, "");
+        }
         String style = m.get("settingsStyleBefore");
         for (String n : NOTES) m.remove(n);
         if (style != null) m.put("-settingsStyle", style);   // the settings screen they had before the full design
@@ -127,7 +132,7 @@ final class LookKeep {
         if (ownTo) e.remove("presetBefore").remove("presetApplied");
         else e.putString("presetBefore", under).putString("presetApplied", applied).putBoolean("homePanelNever", never);
         e.putBoolean("couchOn", "couch".equals(to)).remove("couchBefore").remove("fitNote");
-        // the settings screen is a part of a full design alone («كنبة», «tvOS»): where one of the two brought its own, it is as it was then; anywhere else the person's own is not touched
+        // the settings screen is a part of a full design alone («رَحب»): where it brought its own, it is as it was then; anywhere else the person's own is not touched
         if (Prefs.fullDesign(was) || Prefs.fullDesign(to) || sp.contains("settingsStyleBefore") || then.containsKey("settingsStyleBefore")) for (String n : new String[] {"settingsStyle", "settingsStyleBefore"}) {
             if (then.containsKey(n)) e.putString(n, then.get(n)); else if ("settingsStyleBefore".equals(n)) e.remove(n);
         }
@@ -150,7 +155,7 @@ final class LookKeep {
         if (list != null) return list;
         SharedPreferences sp = p.store();
         LookHistory h = new LookHistory();
-        h.now = sp.getString(KEPT + "now", null);
+        h.now = one(sp.getString(KEPT + "now", null));
         int n = 0;
         try {
             String[] at = sp.getString(KEPT + "at", "0,0").split(",");
@@ -160,9 +165,23 @@ final class LookKeep {
         for (int i = 0; i < n && i <= LookHistory.MOST; i++) {
             String v = sp.getString(KEPT + i, "");
             int nl = v.indexOf('\n');
-            try { if (nl > 0) h.before.add(new LookHistory.Was(v.substring(nl + 1), Long.parseLong(v.substring(0, nl)))); } catch (NumberFormatException e) { }
+            try { if (nl > 0) h.before.add(new LookHistory.Was(one(v.substring(nl + 1)), Long.parseLong(v.substring(0, nl)))); } catch (NumberFormatException e) { }
         }
         return list = h;
+    }
+    /** R-1561: a look kept while «tvOS» was one of its own, in today's words and order; any other as it is */
+    private static String one(String look) {
+        if (look == null || !look.contains("=" + OneLook.OLD)) return look;
+        Map<String, String> v = LookHistory.values(look), out = new LinkedHashMap<>();
+        if (!OneLook.move(v, "layout", "preset")) return look;
+        List<String> order = new ArrayList<>(Arrays.asList("preset", "presetCombo"));
+        order.addAll(Arrays.asList(Prefs.PRESET_FIELDS));
+        for (String[] x : MORE) order.add(x[0]);
+        order.addAll(Arrays.asList(NOTES));
+        List<String> quiet = new ArrayList<>(QUIET);
+        quiet.addAll(Arrays.asList(NOTES));
+        for (String k : order) if (v.containsKey(k)) out.put((quiet.contains(k) ? "-" : "") + k, v.get(k));
+        return LookHistory.text(out);
     }
     private static void save(Prefs p, LookHistory h) {
         SharedPreferences.Editor e = p.store().edit().putString(KEPT + "now", h.now).putString(KEPT + "at", h.touched + "," + h.before.size());
@@ -328,17 +347,23 @@ final class LookKeep {
     static String preset(String look) { String v = LookHistory.values(look).get("preset"); return Arrays.asList(Prefs.PRESETS).contains(v) ? v : "tv"; }
 
     /** the cards each ready look's picture shows (assets/presets), in the order of Prefs.PRESETS */
-    private static final String[] PICTURED = {"nextprayer,nextmatch", Prefs.COUCH_CARDS, "nextprayer", "livenow,nextmatches,minitable", Prefs.ISLAM_CARDS, "nextprayer", "none"};
+    private static final String[] PICTURED = {"nextprayer,nextmatch", Prefs.COUCH_CARDS, "livenow,nextmatches,minitable", Prefs.ISLAM_CARDS, "nextprayer", "none"};
     /** the photo's piece that lies over the cards of presets/tv.jpg, and where */
     static final String NO_CARDS = "presets/tv-none.jpg";
     static final int[] NO_CARDS_AT = {56, 88};
     /** the picture that stands for a look of theirs with no picture of its own (R-1392): the ready look's only while it shows the very cards of the look; a home with no cards has one without;
      *  for any other the look's photo alone, never cards that are not theirs beside a line that says so */
     static String standIn(String look) {
-        String key = preset(look), cards = LookHistory.values(look).get("cards");
-        if (cards == null || cards.isEmpty()) cards = "none";
+        String key = preset(look), cards = cards(look);
         if (cards.equals(PICTURED[Arrays.asList(Prefs.PRESETS).indexOf(key)])) return "presets/" + key + ".jpg";
         return "tv".equals(key) && "none".equals(cards) ? NO_CARDS : "presets/bg-" + key + ".jpg";
+    }
+
+    /** the cards the look shows; none where they are hidden in «رَحب» */
+    private static String cards(String look) {
+        Map<String, String> v = LookHistory.values(look);
+        String cards = v.get("cards");
+        return cards == null || cards.isEmpty() || OneLook.KEY.equals(v.get("layout")) && "none".equals(v.get("cardsPlace")) ? "none" : cards;
     }
 
     private static final String[][] SHORT = {{"shows", "المسلسلات"}, {"prayers", "الصلوات"}, {"prayerrow", "الصلوات"}, {"nextprayer", "الصلاة الجاية"}, {"forecast", "الطقس"}, {"hourly", "الطقس"}, {"matches", "المباريات"},
@@ -354,8 +379,7 @@ final class LookKeep {
     static String about(String look) {
         List<String> of = new ArrayList<>();
         of.add(name(look));
-        String cards = LookHistory.values(look).get("cards");
-        if (cards != null) for (String k : cards.split(",")) {
+        for (String k : cards(look).split(",")) {
             if (k.isEmpty() || "none".equals(k)) continue;
             String n = Prefs.panelName(k);
             for (String[] s : SHORT) if (s[0].equals(k)) n = s[1];

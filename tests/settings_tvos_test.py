@@ -23,8 +23,8 @@ saver = read(ROOT / "optimize/saver.sh")
 th, words = read(APP / "TvosHub.java"), read(APP / "Words.java")
 cut = lambda s, a, b: s[s.index(a):s.index(b, s.index(a))]
 
-check("«tvOS» is the third choice of «شكل شاشة الإعدادات» (stored tvos), from the one list the row, the command and the receiver read",
-      'SETTINGS_STYLES = {"buttons", "couch", "tvos"};' in prefs and 'SETTINGS_STYLE_NAMES = {"أزرار", "كنبة", "tvOS"};' in prefs
+check("the list and picture (its name was «tvOS» until R-1561) is the third choice of «شكل شاشة الإعدادات» (stored tvos), from the one list the row, the command and the receiver read",
+      'SETTINGS_STYLES = {"buttons", "couch", "tvos"};' in prefs and 'SETTINGS_STYLE_NAMES = {"أزرار", OneLook.NAME, "قائمة وصورة"};' in prefs
       and "Prefs.SETTINGS_STYLES" in recv and "settingsstyle buttons|couch|tvos" in saver)
 check("an update changes nothing: the style read the first time is the screen the TV shows (never tvOS by itself)",
       'v = couchOn() || sp.getBoolean("uiOneForm", false) || SIDE_FOR_NEW_SETUPS && FreshInstall.is(ctx) ? "couch" : "buttons";' in prefs and "static final boolean SIDE_FOR_NEW_SETUPS = true;" in prefs)   # 4.4 the owner: the side list for new setups (on; R-470)

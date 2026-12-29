@@ -733,6 +733,7 @@ final class HomeCard {
             // Unreadable settings (the screensaver is missing, too old, or signed with another key, e.g. reinstalled
             // before this app): keep the last cards chosen, «بدون» included. Only with nothing remembered, the prayers.
             if (previewLayout != null) layout = previewLayout;   // 4.5 «المظهر»'s preview: what is under the focus, never saved
+            if (RoomPlan.OLD.equals(layout)) layout = RoomPlan.KEY;   // R-1561: the look that was «tvOS» is the one look (ConfigSnapshot.oneLook)
             if (previewCards != null) panel = previewCards;
             // 4.4 «أجزاء UrTV»: the cards of a part that is off are left out (their choice is kept in the settings for when it is on), and the football
             // home is the usual one while «المباريات والأندية» is off

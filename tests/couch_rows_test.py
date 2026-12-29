@@ -75,7 +75,7 @@ for f in ("private void scrollToTvRow(View line)", "private void scrollToKindRow
     b = fn(main, f)
     check(f"{f.split('void ')[1]}: «كنبة»'s own rule before the other looks'", "if (scrollToCouchRow(line)) return;" in b and b.index("if (scrollToCouchRow(line)) return;") < b.index("0.42f"))
 check("it asks the plan with what is really laid out: the cards, the tray, every row's title, cards and name", "CouchPlan.rowsY(couch.over(), top, foot, bottom, at, sh())" in rows and "tvRowsBox, kindRowsBox" in rows
-      and "cards.at" in fn(home, "int[][] over()") and "CouchPlan.TRAY_BOTTOM + CouchPlan.TRAY_H" in fn(home, "int[][] over()"))
+      and "cards.at" in fn(home, "int[][] over()") and "room.trayBottom() + room.trayH()" in fn(home, "int[][] over()"))
 check("the page can go far enough for the last row", "bar(CouchPlan.ROWS_FOOT)" in fn(main, "private void rowsRoom()") and "rowsRoom();" in fn(main, "private void showKindRows()"))
 card = fn(main, "private View kindCard(")
 check("the focused app's name is under its card, laid out with the row and only shown by the focus", "stage() == null ? null : rowName(app.label)" in card and "if (under != null) under.animate().alpha(has ? 1f : 0f)" in card and "t.setAlpha(0f);" in fn(main, "private TextView rowName("))

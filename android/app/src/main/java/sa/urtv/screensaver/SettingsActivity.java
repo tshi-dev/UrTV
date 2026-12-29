@@ -955,7 +955,7 @@ public class SettingsActivity extends Activity {
         // «المظهر»: one page for everything about the look of both apps (AppearanceActivity), each choice with its picture
         // 4.3.3 «الواجهة»: the home as it was (the default), the football home, or «الآفاق» (a scene with the glass clock behind its scenery); and the scene packs
         // 4.4 the owner: one switch; on applies the Couch preset and keeps the person's own values, off puts them back (Prefs.setCouch)
-        // 4.4 the owner: «أشكال جاهزة», seven looks at once (Prefs.setPreset); with PRESETS_REPLACE_COUCH it takes the place of «شكل كنبة»
+        // 4.4 the owner: «أشكال جاهزة», six looks at once (Prefs.setPreset); with PRESETS_REPLACE_COUCH it takes the place of «شكل كنبة»
         // 4.5 «المظهر» over the live home (LookPanelActivity): the looks and the parts, each shown on the home under the focus, kept with OK
         if (prefs.uiPanel()) row("المظهر على الرئيسية", "الأشكال الجاهزة والتخطيط والخلفية والساعة وشكل التطبيقات، تراها على الرئيسية قبل ما تختار", R.drawable.ic_eye,
             new Runnable() { public void run() {
@@ -985,17 +985,21 @@ public class SettingsActivity extends Activity {
         // 4.4 beta 2 (the owner, docs/mockups/full-look 06): after «… بدون بطاقات», the hidden cards come back from here, fitted to the look
         if (!prefs.hiddenCards().isEmpty()) row("رجّع بطاقاتك", "بطاقاتك قبل التصميم، بنفس ترتيبها", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.restoreHiddenCards(); String n = prefs.takeFitNote(); render(); if (n != null) notice(n); } });
-        if (!Prefs.PRESETS_REPLACE_COUCH) row("شكل كنبة", prefs.couchLabel(), R.drawable.ic_eye, new Runnable() { public void run() { flipCouch(); } });
+        if (!Prefs.PRESETS_REPLACE_COUCH) row("شكل رَحب", prefs.couchLabel(), R.drawable.ic_eye, new Runnable() { public void run() { flipCouch(); } });
         row("التخطيط", Prefs.homeLayoutLabel(prefs.homeLayout()), R.drawable.ic_eye, new Runnable() { public void run() { pickHomeLayout(); } });
         // 4.4 «ترتيب الشاشة»: where the cards are, by picture (the home's page: LayoutsActivity)
         row("ترتيب الشاشة", "couch".equals(prefs.homeLayout()) ? Prefs.cardsPlaceLabel(prefs.cardsPlace()) : "صف بطاقات أو بطاقة كبيرة أو على الجنب", R.drawable.ic_eye, new Runnable() { public void run() {
             if (Boolean.TRUE.equals(homeCleanSeen())) { toast("طفّ الوضع البسيط أول، عشان تشوف الأشكال على شاشتك"); openClean(); return; }
             openHomePage("LayoutsActivity"); } });
+        // R-1561: the five choices of «رَحب», the same as in the control centre's «شكل الشاشة»; only while it is the look
+        if (roomy()) row("شكل الشاشة", S.t("البطاقات %s، والساعة %s", conv(prefs.roomSaid("cards")), conv(prefs.roomSaid("clock"))), R.drawable.ic_eye, new Runnable() { public void run() { pickRoom(0); } });
         row("الخلفية", Prefs.homeBgLabel(prefs.homeBg()), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("الخلفية", Prefs.HOME_BG_NAMES, java.util.Arrays.asList(Prefs.HOME_BGS).indexOf(prefs.homeBg()), i -> prefs.setLookPart("bg", Prefs.HOME_BGS[i])); } });
-        row("الساعة", Prefs.homeClockLabel(prefs.homeClock()) + couchFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("الساعة", roomy() ? prefs.roomSaid("clock") : Prefs.homeClockLabel(prefs.homeClock()), R.drawable.ic_eye, new Runnable() { public void run() {
+            if (roomy()) { pickRoomRow("clock"); return; }
             pickOne("الساعة", Prefs.HOME_CLOCK_NAMES, java.util.Arrays.asList(Prefs.HOME_CLOCKS).indexOf(prefs.homeClock()), i -> prefs.setLookPart("clock", Prefs.HOME_CLOCKS[i])); } });
-        row("شكل التطبيقات", Prefs.appsStyleLabel(prefs.appsStyle()) + couchFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("شكل التطبيقات", roomy() ? ("wide".equals(prefs.room("icons")) ? "أيقونات عريضة" : "أيقونات مربعة") : Prefs.appsStyleLabel(prefs.appsStyle()), R.drawable.ic_eye, new Runnable() { public void run() {
+            if (roomy()) { pickRoomRow("icons"); return; }
             pickOne("شكل التطبيقات", Prefs.HOME_APPS_NAMES, java.util.Arrays.asList(Prefs.HOME_APPS).indexOf(Prefs.appsWay(prefs.appsStyle())), i -> prefs.setLookPart("apps", Prefs.HOME_APPS[i])); } });
         row("مكان جلوسك", Prefs.sitName(prefs.sit()), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("مكان جلوسك", Prefs.SIT_NAMES, java.util.Arrays.asList(Prefs.SITS).indexOf(prefs.sit()), i -> { prefs.setSit(Prefs.SITS[i]); root.post(() -> sitSeen()); }); } });
@@ -1005,14 +1009,14 @@ public class SettingsActivity extends Activity {
         row("زجاج البطاقات", prefs.cardGlassLabel(), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("زجاج البطاقات", Prefs.CARD_GLASS_NAMES, GlassStyle.cardGlass(prefs.cardGlass()), i -> prefs.setCardGlass(Prefs.CARD_GLASS[i])); } });
         // 4.4 beta 2 (the owner): «محاذاة التطبيقات», the apps row in the middle (the default), right or left, in every look; the clock never moves
-        row("محاذاة التطبيقات", Prefs.appsAlignLabel(prefs.appsAlign()) + (tvosFixed().isEmpty() ? couchFixed() : ""), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("محاذاة التطبيقات", Prefs.appsAlignLabel(prefs.appsAlign()) + couchFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("محاذاة التطبيقات", Prefs.APPS_ALIGN_NAMES, java.util.Arrays.asList(Prefs.APPS_ALIGNS).indexOf(prefs.appsAlign()), i -> { prefs.setAppsAlign(Prefs.APPS_ALIGNS[i]); prefs.lookChanged(); }); } });
         // 4.5 «زجاجي»: its size and rows (the two rows always here, so the way can be set up before it is chosen)
-        row("حجم الشريط الزجاجي", Prefs.glassSizeLabel(prefs.glassSize()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("حجم الشريط الزجاجي", Prefs.glassSizeLabel(prefs.glassSize()), R.drawable.ic_eye, new Runnable() { public void run() {
             String[] names = new String[Prefs.GLASS_SIZES.length];
             for (int k = 0; k < names.length; k++) names[k] = conv(Prefs.glassSizeLabel(Prefs.GLASS_SIZES[k]));   // the digits of «الأرقام»
             pickOne("حجم الشريط الزجاجي", names, java.util.Arrays.asList(Prefs.GLASS_SIZES).indexOf(prefs.glassSize()), i -> prefs.setGlassSize(Prefs.GLASS_SIZES[i])); } });
-        row("صفوف الشريط الزجاجي", Prefs.glassRowsLabel(prefs.glassRows()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("صفوف الشريط الزجاجي", Prefs.glassRowsLabel(prefs.glassRows()), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("صفوف الشريط الزجاجي", Prefs.GLASS_ROWS_NAMES, java.util.Arrays.asList(Prefs.GLASS_ROWS).indexOf(prefs.glassRows()), i -> prefs.setGlassRows(Prefs.GLASS_ROWS[i])); } });
         row("حزم الآفاق", labels(Prefs.SCENE_PACKS, prefs.scenePacks(), "آفاق السعودية"), R.drawable.ic_eye,
             new Runnable() { public void run() { pickMany("scenePacks", "حزم الآفاق", Prefs.SCENE_PACKS, "لو ما اخترت: آفاق السعودية"); } });
@@ -1419,7 +1423,7 @@ public class SettingsActivity extends Activity {
      * «شكل كنبة» flipped here: the home's look changes with it (Prefs.setCouch), and so does this screen: the settings open again in the other layout,
      * on its look section with the focus on the switch.
      */
-    /** «أشكال جاهزة»: the page of the seven looks (LooksPage, over the whole screen); OK on one sets it, Back changes nothing */
+    /** «أشكال جاهزة»: the page of the six looks (LooksPage, over the whole screen); OK on one sets it, Back changes nothing */
     private void pickPreset() {
         LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, this::backLook);
     }
@@ -1494,7 +1498,7 @@ public class SettingsActivity extends Activity {
         List<String[]> swaps = new ArrayList<>();
         String layout = Prefs.PRESET_VALUES[java.util.Arrays.asList(Prefs.PRESETS).indexOf(key)][0];
         List<String> own = prefs.keptCards(key);   // R-774: the cards the person had on this look come back with it
-        List<String> kept = own != null ? own : CardFit.fitted(mine, "tvos".equals(key) ? "tvos" : layout == null ? prefs.homeLayout() : layout, swaps);
+        List<String> kept = own != null ? own : CardFit.fitted(mine, layout == null ? prefs.homeLayout() : layout, swaps);
         StringBuilder keptNames = new StringBuilder();
         for (String c : kept) { if (keptNames.length() > 0) keptNames.append("، "); keptNames.append(Prefs.panelName(c)); }
         String intro = mine.size() == 1 ? "عندك على الرئيسية بطاقة واحدة." : mine.size() == 2 ? "عندك على الرئيسية بطاقتان."
@@ -1506,10 +1510,36 @@ public class SettingsActivity extends Activity {
         pickOneWithLines(String.format(java.util.Locale.ROOT, "%s: وش تبي مع بطاقاتك؟", name), intro, labels, subs, i -> applyPreset(key, i == 1));
     }
 
+    /** «رَحب» is the look: its own choices stand in the place of the other looks' */
+    private boolean roomy() { return OneLook.KEY.equals(prefs.homeLayout()); }
+    /** what a row of «شكل الشاشة» does now, one line */
+    String roomLine(int row) {
+        String line = OneLook.line(row, java.util.Arrays.asList(OneLook.VALUES[row]).indexOf(prefs.roomSeen(OneLook.ROWS[row])), Prefs.lowRam(this));
+        return row == 3 && !prefs.room("glass").isEmpty() && "shown".equals(prefs.room("cards")) ? S.t("%s، والبطاقات مثله", conv(line)) : line;
+    }
+    /** R-1561 «شكل الشاشة»: the five rows, each with its value; OK turns a row to its next value and the list stays, Back closes it */
+    private void pickRoom(int at) {
+        final int n = OneLook.ROWS.length;
+        final String[] labels = new String[n + 1], subs = new String[n + 1];
+        for (int i = 0; i < n; i++) { labels[i] = conv(OneLook.NAMES[i]) + ": " + conv(prefs.roomSaid(OneLook.ROWS[i])); subs[i] = roomLine(i); }
+        labels[n] = "رجّع الأصل";
+        subs[n] = "كل الخيارات مثل ما جا الشكل";
+        pickOneWithLines("شكل الشاشة", "", labels, subs, at, i -> {
+            if (i == n) prefs.setRoom(OneLook.RESET, ""); else prefs.setRoom(OneLook.ROWS[i], OneLook.after(i, prefs.roomSeen(OneLook.ROWS[i])));
+            render();
+            pickRoom(i);
+        });
+    }
+    private void pickRoomRow(String row) {
+        final int r = OneLook.number(row);
+        pickOne(OneLook.NAMES[r], OneLook.SAID[r], java.util.Arrays.asList(OneLook.VALUES[r]).indexOf(prefs.roomSeen(row)), i -> prefs.setRoom(row, OneLook.VALUES[r][i]));
+    }
+
     private interface OnChoice { void on(int i); }
 
     /** a short question: its line, then the choices each with its plain line under it; OK picks, Back cancels (nothing changes) */
-    private void pickOneWithLines(String title, String line, final String[] labels, final String[] subs, final OnChoice then) {
+    private void pickOneWithLines(String title, String line, final String[] labels, final String[] subs, final OnChoice then) { pickOneWithLines(title, line, labels, subs, 0, then); }
+    private void pickOneWithLines(String title, String line, final String[] labels, final String[] subs, final int at, final OnChoice then) {
         final LinearLayout box = new LinearLayout(this);
         box.setTag(WideBox.OWN);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -1522,7 +1552,7 @@ public class SettingsActivity extends Activity {
         intro.setTypeface(font("Thmanyah-Regular"));
         intro.setTextDirection(Dir.text());
         intro.setPadding(dp(4), 0, dp(4), dp(12));
-        box.addView(intro);
+        if (!line.isEmpty()) box.addView(intro);
         final android.widget.ListView lv = new android.widget.ListView(this);
         lv.setDividerHeight(dp(8));
         lv.setDivider(new android.graphics.drawable.ColorDrawable(0));
@@ -1553,7 +1583,7 @@ public class SettingsActivity extends Activity {
         box.addView(lv, new LinearLayout.LayoutParams(-1, -2));
         final AlertDialog dialog = new Dlg(this).setTitle(title).setView(box).create();
         lv.setOnItemClickListener((p, v, pos, id) -> { dialog.dismiss(); then.on(pos); });
-        dialog.setOnShowListener(d -> { dress(dialog); lv.requestFocus(); lv.setSelection(0); });
+        dialog.setOnShowListener(d -> { dress(dialog); lv.requestFocus(); WideBox.at(lv, at); });
         dialog.show();
     }
 
@@ -1906,8 +1936,7 @@ public class SettingsActivity extends Activity {
     // ---- 4.4 «كنبة»: the settings in couch-tv's style (CouchStyle; docs/mockups/settings-couchtv/, approved by the owner) ----
 
     /** 4.4 «كنبة» draws its clock, tray and cards one way (docs/design/LAYOUT.md §10): these rows keep the person's choice for the other looks and say so */
-    String couchFixed() { return "couch".equals(prefs.homeLayout()) ? "، ثابت في شكل كنبة" : tvosFixed(); }
-    private String tvosFixed() { return Prefs.TVOS_LAYOUT.equals(prefs.homeLayout()) ? "، ثابت في شكل tvOS" : ""; }   // the same in «tvOS» (§11): its clock, its one large card and its square apps
+    String couchFixed() { return "couch".equals(prefs.homeLayout()) ? "، ثابت في شكل رَحب" : ""; }
 
     /** «كنبة»: the veil over the home's scene, blurred, under the settings (0: another style); one flat colour on a weak TV («الوضع الخفيف») */
     private int couchVeil() {
@@ -4606,10 +4635,8 @@ public class SettingsActivity extends Activity {
 
     /** «الواجهة»: the home's layout, «العادية» (the default), «كرة القدم» (the weather, the prayers and today's games over the same favourites bar) or «الآفاق» (4.3.3). */
     private void pickHomeLayout() {
-        // 4.4 beta 2 (the owner): «tvOS» comes with the full look «tvOS» only; listed here only while it is the layout, so the row never reads empty
         final List<String> keys = new ArrayList<>(), names = new ArrayList<>();
         for (int i = 0; i < Prefs.HOME_LAYOUTS.length; i++) {
-            if (Prefs.TVOS_LAYOUT.equals(Prefs.HOME_LAYOUTS[i]) && !Prefs.TVOS_LAYOUT.equals(prefs.homeLayout())) continue;
             keys.add(Prefs.HOME_LAYOUTS[i]);
             names.add(Prefs.HOME_LAYOUT_NAMES[i]);
         }
@@ -5235,7 +5262,7 @@ public class SettingsActivity extends Activity {
     /** «ابدأ من جديد»'s line: the start chosen, or what it does */
     private String startLabel() {
         String[] st = Parts.start(prefs.start());
-        return st == null || st[4] == null ? "بسيط، كامل، كنبة، والمزيد" : st[1];
+        return st == null || st[4] == null ? "بسيط، كامل، رَحب، والمزيد" : st[1];
     }
 
     /** «أجزاء UrTV»'s line: all on, or which are off (with the adhan said when the prayers are off: the owner) */
