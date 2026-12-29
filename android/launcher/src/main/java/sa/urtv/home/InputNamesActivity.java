@@ -167,7 +167,7 @@ public class InputNamesActivity extends Activity {
     // ---------------------------------------------------------------- helpers
 
     private TextView text(String s, float sp, String weight, int color, boolean ownDirection) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

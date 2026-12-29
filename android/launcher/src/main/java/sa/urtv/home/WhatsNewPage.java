@@ -293,7 +293,7 @@ final class WhatsNewPage {
     }
 
     private TextView text(String s, float size, Typeface face, int color) {
-        TextView t = new TextView(a);
+        TextView t = new WordsText(a);
         t.setText(s);
         t.setTextColor(color);
         t.setTypeface(face);

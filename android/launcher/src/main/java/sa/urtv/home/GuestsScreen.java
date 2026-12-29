@@ -285,7 +285,7 @@ final class GuestsScreen {
     }
 
     private TextView text(CharSequence s, float size, Typeface face, int color) {
-        TextView t = new TextView(c);
+        TextView t = new WordsText(c);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size) * (size > 100 ? 1f : big));
         t.setTextColor(color);

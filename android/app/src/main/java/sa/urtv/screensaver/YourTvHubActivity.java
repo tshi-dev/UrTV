@@ -115,7 +115,7 @@ public class YourTvHubActivity extends Activity {
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(0, 0, 0, dp(16));
-        TextView title = new TextView(this);
+        TextView title = new WordsText(this);
         title.setText(Words.of("تلفزيونك"));
         title.setTextColor(look.text);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, large() ? 32 : 44);
@@ -155,7 +155,7 @@ public class YourTvHubActivity extends Activity {
         }
         column.addView(page, new LinearLayout.LayoutParams(width, 0, 1f));
         ((LinearLayout.LayoutParams) page.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
-        TextView hint = new TextView(this);
+        TextView hint = new WordsText(this);
         hint.setText(Words.of("الأسهم للتنقل، واختيار للفتح، ورجوع للخروج"));   // in words: no separator sign
         hint.setTextColor(look.sub);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -198,14 +198,14 @@ public class YourTvHubActivity extends Activity {
         card.addView(mark, new LinearLayout.LayoutParams(dp(96), dp(96)));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
-        TextView n = new TextView(this);
+        TextView n = new WordsText(this);
         n.setText(Words.of(w[1]));
         n.setTextColor(look.text);
         n.setTextSize(TypedValue.COMPLEX_UNIT_SP, large() ? 24 : 30);
         n.setTypeface(font("Thmanyah-Medium"));
         n.setSingleLine(true);
         texts.addView(n);
-        TextView v = new TextView(this);
+        TextView v = new WordsText(this);
         v.setText(Words.of(live(w[0])));
         if ("matches".equals(w[0])) nextMatchLine(v);
         v.setTextColor(look.sub);

@@ -146,7 +146,7 @@ final class WideBox {
     }
 
     private static TextView line(Context c, CharSequence s, int sp, int color, String face) {
-        TextView t = new TextView(c);
+        TextView t = new WordsText(c);
         t.setTag(OWN);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);

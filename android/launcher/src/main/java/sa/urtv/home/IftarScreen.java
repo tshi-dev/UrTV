@@ -258,7 +258,7 @@ final class IftarScreen {
     }
 
     private TextView text(float size, Typeface face, int color) {
-        TextView t = new TextView(c);
+        TextView t = new WordsText(c);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size) * (size > 100 ? 1f : big));
         t.setTextColor(color);
         t.setTypeface(face);

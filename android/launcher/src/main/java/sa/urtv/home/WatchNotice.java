@@ -101,7 +101,7 @@ final class WatchNotice {
     }
 
     private static TextView text(Context c, String s, int color, float px, boolean bold) {
-        TextView t = new TextView(c);
+        TextView t = new WordsText(c);
         t.setText(s);
         t.setTextColor(color);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);

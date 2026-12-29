@@ -249,7 +249,7 @@ public class SuggestedAppsActivity extends Activity {
         }
     }
 
-    private TextView text(String s, float sp, String weight, int color) { return dress(new TextView(this), s, sp, weight, color); }
+    private TextView text(String s, float sp, String weight, int color) { return dress(new WordsText(this), s, sp, weight, color); }
 
     private TextView dress(TextView t, String s, float sp, String weight, int color) {
         t.setText(s);

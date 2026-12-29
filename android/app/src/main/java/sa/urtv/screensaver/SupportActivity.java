@@ -78,7 +78,7 @@ public class SupportActivity extends Activity {
     private View plain(int colour, float round) { View v = new View(this); v.setBackground(ground(colour, round)); return v; }
     private GradientDrawable ground(int colour, float round) { GradientDrawable g = new GradientDrawable(); g.setColor(colour); g.setCornerRadius(round * page.scale); return g; }
     private TextView words(String s, float size, int colour, Typeface face, int gravity) {
-        TextView v = new TextView(this);
+        TextView v = new WordsText(this);
         v.setText(s); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * page.scale); v.setTextColor(colour); v.setTypeface(face); v.setGravity(gravity | Gravity.CENTER_VERTICAL); v.setIncludeFontPadding(false);
         return v;
     }

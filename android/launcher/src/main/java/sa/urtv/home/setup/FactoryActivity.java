@@ -15,6 +15,7 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
+import sa.urtv.home.WordsText;
 import sa.urtv.home.Dir;
 import sa.urtv.home.GlassPaint;
 import sa.urtv.home.GlassSource;
@@ -420,7 +421,7 @@ public class FactoryActivity extends Activity {
     }
 
     private TextView text(String s, float sp, String weight, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

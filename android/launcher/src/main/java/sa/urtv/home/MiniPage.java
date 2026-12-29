@@ -106,7 +106,7 @@ abstract class MiniPage extends Activity {
     }
 
     TextView text(String s, float size, Typeface face, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size) * big);
         t.setTextColor(color);
@@ -135,6 +135,7 @@ abstract class MiniPage extends Activity {
             setFocusable(true);
             setClickable(true);
             setId(View.generateViewId());
+            setClipChildren(false);   // R-1520: words of our face reach a little past their measured width; nothing in a row draws outside itself
             label = text("", size, size > 30 ? medium : regular, look.text);
             addView(label, new LayoutParams(0, -2, 1f));
             sw = new Switch();

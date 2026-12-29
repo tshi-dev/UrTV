@@ -327,7 +327,7 @@ public class LeaguesActivity extends Activity {
     private String conv(String s) { return DigitsText.convert(s, "latin".equals(prefs.digits())); }
 
     private TextView text(String s, int sp, String fontName, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(conv(s));
         t.setTextColor(color);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);

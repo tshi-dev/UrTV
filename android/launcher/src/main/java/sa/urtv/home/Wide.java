@@ -159,7 +159,7 @@ public final class Wide {
     }
 
     public static TextView text(Context c, String s, float sp, String weight, int color) {
-        TextView t = new TextView(c);
+        TextView t = new WordsText(c);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

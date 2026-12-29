@@ -201,7 +201,7 @@ public class TaskReminderActivity extends Activity {
     }
 
     private TextView text(String s, float sp, String weight, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(S.tv(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

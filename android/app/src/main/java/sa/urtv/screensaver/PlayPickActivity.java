@@ -254,7 +254,7 @@ public class PlayPickActivity extends Activity {
     /** `size`, or what brings the words into one line `w` wide */
     private float fit(Typeface face, String s, float size, float w) { Paint p = new Paint(); p.setTypeface(face); p.setTextSize(size); float m = p.measureText(s); return m <= w ? size : size * w / m; }
     private TextView text(String s, float size, int color, Typeface face) {
-        TextView v = new TextView(this); v.setText(s); v.setTextColor(color); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * scale); v.setTypeface(face); v.setIncludeFontPadding(false);
+        TextView v = new WordsText(this); v.setText(s); v.setTextColor(color); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * scale); v.setTypeface(face); v.setIncludeFontPadding(false);
         v.setTextDirection(Dir.text()); v.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START); return v;
     }
     private ImageView picture() { ImageView v = new ImageView(this); v.setScaleType(ImageView.ScaleType.FIT_CENTER); return v; }

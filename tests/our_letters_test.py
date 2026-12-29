@@ -24,7 +24,7 @@ LAST = {
     "OurFace.java": "neither the home nor the screensaver is on this TV (the rescue app is for that day too)",
     "InkText.java": "the key of a measured letter's place, for a paint that has no face: it chooses no font",
 }
-WIDGETS = r"TextView|Button|EditText|CheckBox|CheckedTextView|RadioButton|Switch|TextClock|Chronometer|InkText|AutoCompleteTextView|ToggleButton"
+WIDGETS = r"TextView|WordsText|Button|EditText|CheckBox|CheckedTextView|RadioButton|Switch|TextClock|Chronometer|InkText|AutoCompleteTextView|ToggleButton"
 # Views and paints whose face is given somewhere a reader of one method cannot see: who gives it.
 GIVEN = {
     ("PlainClock.java", ""): "PlainClock.line gives it, whichever of the two it makes", ("SettingsActivity.java", "n"): "SettingsActivity.offscreen: a row that is never drawn", ("SettingsActivity.java", "in"): "SettingsActivity.dressView dresses every field of a box; the code's field draws nothing (alpha 0)",
@@ -74,8 +74,8 @@ for x in sorted(ROOT.glob("android/*/src/main/res/**/*.xml")):
     if re.search(r"android:(fontFamily|typeface)=|name=\"android:(fontFamily|typeface)\"", s):
         check(f"{x.name}: a font of its own", False)
 tilawah = "\n".join(s for p, s in java.items() if "/tilawah/" in str(p))
-loose = [f"{x.name} {i}" for x in sorted((ROOT / "android/launcher/src/main/res/layout").glob("*.xml")) for i in re.findall(r'<TextView\b[^>]*?android:id="@\+id/(\w+)"', x.read_text(encoding="utf-8"), re.S) if f"R.id.{i}" not in tilawah and i != "header"]
-noid = [x.name for x in sorted((ROOT / "android/launcher/src/main/res/layout").glob("*.xml")) for t in re.findall(r"<TextView\b[^>]*>", x.read_text(encoding="utf-8"), re.S) if "android:id=" not in t or 'id/header"' in t]
+loose = [f"{x.name} {i}" for x in sorted((ROOT / "android/launcher/src/main/res/layout").glob("*.xml")) for i in re.findall(r'<(?:TextView|sa\.urtv\.home\.WordsText)\b[^>]*?android:id="@\+id/(\w+)"', x.read_text(encoding="utf-8"), re.S) if f"R.id.{i}" not in tilawah and i != "header"]
+noid = [x.name for x in sorted((ROOT / "android/launcher/src/main/res/layout").glob("*.xml")) for t in re.findall(r"<(?:TextView|sa\.urtv\.home\.WordsText)\b[^>]*>", x.read_text(encoding="utf-8"), re.S) if "android:id=" not in t or 'id/header"' in t]
 check("every text of a layout is known to its screen", not loose, loose)
 rows = [n for n in noid if not re.search(r"R\.layout\.%s\b(?:(?!\n    \}).){0,700}?(?:setTypeface\(|Ui\.text\()" % n[:-4], tilawah, re.S)]
 check("a layout that is one text (a heading, a choice of the sleep timer) is dressed where it is made", noid and not rows, rows)

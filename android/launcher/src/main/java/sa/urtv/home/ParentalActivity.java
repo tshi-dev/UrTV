@@ -384,7 +384,7 @@ public class ParentalActivity extends Activity {
     }
 
     private TextView text(String s, float sp, String weight, int color) {
-        TextView t = new TextView(this);
+        TextView t = new WordsText(this);
         t.setText(S.tv(s));   // the screen's words given as Arabic (OnOff's, a pill's name) are said in «اللغة»; one already said stays
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);

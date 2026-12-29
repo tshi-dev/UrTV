@@ -156,7 +156,7 @@ final class EidOpening extends FrameLayout {
     }
 
     private TextView text(String s, float size, Typeface face, int color) {
-        TextView t = new TextView(getContext());
+        TextView t = new WordsText(getContext());
         t.setText(s);
         t.setSingleLine(true);
         t.setTextColor(color);
