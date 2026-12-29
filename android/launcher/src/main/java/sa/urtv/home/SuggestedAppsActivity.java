@@ -119,7 +119,7 @@ public class SuggestedAppsActivity extends Activity {
                 TextView state = text("", 17, "Medium", look.accent);
                 tile.addView(state, lp(0));
                 GlassPaint.card(tile, look, 14);
-                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);
+                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -1, 1f);   // R-1524: two tiles of a row are of one height
                 tp.setMargins(dp(8), dp(8), dp(8), dp(8));
                 row.addView(tile, tp);
                 buttons.put(a.id, state);

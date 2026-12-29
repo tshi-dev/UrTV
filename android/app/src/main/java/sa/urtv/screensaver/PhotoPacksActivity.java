@@ -102,7 +102,7 @@ public class PhotoPacksActivity extends Activity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setLayoutDirection(Dir.layout());
             for (int j = 0; j < COLUMNS; j++) {
-                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, -2, 1f);
+                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, -1, 1f);   // R-1524: the cards of a row are of one height
                 cp.setMargins(dp(8), dp(8), dp(8), dp(8));
                 row.addView(j + i < cards.size() ? cards.get(i + j) : new View(this), cp);
             }
