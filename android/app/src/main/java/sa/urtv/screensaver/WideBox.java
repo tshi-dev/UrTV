@@ -151,7 +151,7 @@ final class WideBox {
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
-        t.setTypeface(font(c, face));
+        t.setTypeface(OurFace.of(c, face));
         t.setTextDirection(Dir.text());
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         return t;
@@ -172,7 +172,7 @@ final class WideBox {
         Context c = b.getContext();
         b.setTag(OWN);
         b.setAllCaps(false);
-        b.setTypeface(font(c, "Thmanyah-Medium"));
+        b.setTypeface(OurFace.of(c, "Thmanyah-Medium"));
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         b.setTextColor(new ColorStateList(new int[][] {{android.R.attr.state_focused}, {}}, new int[] {look.onFocus, look.text}));
         b.setGravity(Gravity.CENTER);
@@ -184,17 +184,6 @@ final class WideBox {
         s.addState(new int[] {android.R.attr.state_focused}, GlassPaint.focused(c, look, 15));
         s.addState(new int[] {}, GlassPaint.fill(c, look.panel, 15, look.line));
         b.setBackground(s);
-    }
-
-    private static final java.util.Map<String, Typeface> FONTS = new java.util.HashMap<>();   // the UI thread's only
-
-    static Typeface font(Context c, String name) {
-        Typeface f = FONTS.get(name);
-        if (f == null) {
-            try { f = Typeface.createFromAsset(c.getAssets(), "fonts/" + name + ".otf"); } catch (RuntimeException e) { f = Typeface.DEFAULT; }
-            FONTS.put(name, f);
-        }
-        return f;
     }
 
     private static LinearLayout column(Context c) {

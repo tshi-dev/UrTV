@@ -77,7 +77,7 @@ final class KickoffTry {
         t.setText(s);
         t.setTextColor(color);
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px);
-        t.setTypeface(WideBox.font(a, bold ? "Thmanyah-Medium" : "Thmanyah-Regular"));   // R-1368
+        t.setTypeface(OurFace.of(a, bold ? "Thmanyah-Medium" : "Thmanyah-Regular"));   // R-1368
         t.setTextDirection(Dir.text());
         t.setFocusable(false);
         return t;
