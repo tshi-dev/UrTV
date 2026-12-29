@@ -48,6 +48,13 @@ sa, page, prefs, hub = read("SettingsActivity.java"), read("ScreenPage.java"), r
 WHATS = read("RoomChoices.java")
 check("every old way to a row of the two sections (a search, an old link, what is new) goes through open() or the start, and both hand it to the page",
       re.search(r"void open\(String category\)[^\n]*\n(?:[^\n]*\n){0,14}?[^\n]*roomsFor\(category\)[^\n]*openRooms\(category,", sa) is not None and "openRooms(room, roomWant)" in sa, "open/onCreate")
+def many(name):   # how many entries a list of RoomChoices has
+    return len(re.search(name + r" = \{([^}]*)\}", WHATS).group(1).split(","))
+
+
+tiles = {r[1]: len([k for k in r[4].split("|") if k]) for r in rows if r[0] == "saver"}
+check("R-1463: every button of «الصور» and «حول الساعة» has its own picture and sign (a sixth button with five pictures closed the settings on every TV)",
+      tiles["photos"] == many("PHOTO_PICS") == many("PHOTO_ICONS") and tiles["around"] == many("AROUND_ICONS"), (tiles, many("PHOTO_PICS"), many("PHOTO_ICONS"), many("AROUND_ICONS")))
 check("the old lists are left in: a TV where the page cannot be made gets the two sections back, on the row it asked for",
       "catch (RuntimeException | OutOfMemoryError e)" in sa and "noRooms = SettingsHub.apart = true;" in sa and "forceWant = want;" in sa and "!noRooms && roomed(category)" in sa)
 check("the page has no action of its own for a row: OK runs what the settings put on that row", "Runnable act = actions.get(key); if (act != null) act.run();" in sa and "if (SettingsHub.isGroup(rare.get(i))) page(rare.get(i), null); else host.run(rare.get(i));" in page and "host.run(c.opens)" in page)
