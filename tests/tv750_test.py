@@ -23,8 +23,8 @@ check("R-1205: a club's name on the football look has room under its line for wh
       "overflow:hidden" in nm and "padding-bottom:.3em" in nm and "margin-bottom:-.3em" in nm and "padding-bottom:.08em" not in css)
 for page in ("sports.js", "sports-en.js"):
     check(f"R-1205: ... in the built {page} too", "#fs .nm{overflow:hidden;box-sizing:border-box;padding-bottom:.3em;margin-bottom:-.3em" in text(ROOT / "dist" / page))
-menu = text(HOME / "MainActivity.java").split("private void cardMenu(", 1)[1].split("\n    }\n", 1)[0]
-check("R-1206: the words of a held card's menu begin where the language begins", "r.setGravity(Gravity.CENTER_VERTICAL | Dir.start());" in menu and "Gravity.END" not in menu)
+menu = text(HOME / "MenuBox.java").split("private static LinearLayout row(", 1)[1].split("\n    }\n", 1)[0]
+check("R-1206: the words of a held card's menu begin where the language begins", "t.setGravity(Gravity.CENTER_VERTICAL | Dir.start());" in menu and "r.setLayoutDirection(Dir.layout());" in menu and "Gravity.END" not in menu)
 art = text(APP / "GameArt.java")
 k, (dx, dy) = float(re.search(r"BIG = (\.\d+)f", art).group(1)), map(float, re.search(r"if \(large\) \{ c\.translate\((\d+), (\d+)\); c\.scale\(BIG, BIG\); \}", art).groups())
 out = []

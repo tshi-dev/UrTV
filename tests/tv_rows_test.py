@@ -33,7 +33,7 @@ check("the row is its own row below the first screen (the owner: the tray never 
       and "tvRowsBox.setPadding(bar(FavBar.PAD_SIDE), 0, bar(FavBar.PAD_SIDE), 0);" in main
       and "dockRow.setPadding(bar(FavBar.PAD_SIDE), bar(FavBar.PAD_TOP), bar(FavBar.PAD_SIDE), bar(FavBar.PAD_TOP));" in main)
 check("no card is cut: no horizontal scroll, at most as many cards as favourites, at most the cells a tray shows (the bar-size setting, 5 by default, FavBar.shown), each a favourite tile (FavBar)",
-      "HorizontalScrollView" not in show and "int n = rowCells();" in show and "couch != null ? barShown() : Math.min(barShown(), TvRowsPick.cells(dockCards.size(), MIN_DOCK));" in main and "line.addView(box, underCell(i, n));" in show
+      "HorizontalScrollView" not in show and "int n = filmCells();" in show and "private int filmCells() { return tv != null ? TvosPlan.wides() : rowCells(); }" in main and "stage() != null ? barShown() : Math.min(barShown(), TvRowsPick.cells(dockCards.size(), MIN_DOCK));" in main and "line.addView(box, underCell(i, n));" in show
       and "int shown = Math.min(n, r.items.size());" in show and "line.addView(new View(this), underCell(i, n));" in show and "if (couch == null) return dockCell(i, n, dockCards.size());" in main
       and "private int barShown() { return tv != null ? TvosPlan.tiles() : FavBar.seated(FavBar.shown(barSetting, dockCards.size())); }" in main)   # the same width as the tray's tiles, whatever N is: 5 to 10 whole cards
 check("tight: the name 14 dp under the favourites and 10 dp over its cards, one row only", "tvRowsBox.addView(name, rowTitle());" in show and ": llp(-2, -2, 0, dp(14), 0, dp(10)); }" in main
@@ -140,7 +140,7 @@ check("at 960x540 dp a card is a favourite tile's size: 148.8x83.7 dp with 5 fav
       r["card_5"] == "148.8x83.7" and r["card_10"] == "64.4x36.2" and r["card_1"] == "824.0x463.5", (r["card_5"], r["card_10"], r["card_1"]))
 check("…cut like the favourites (the tray's padding, FavBar's cell) and built again when their number changes",
       "tvRowsBox.setPadding(bar(FavBar.PAD_SIDE), 0, bar(FavBar.PAD_SIDE), 0);" in main
-      and "if (!tvShown.isEmpty() && tvCells != rowCells()) tvRowsAgain();" in main)
+      and "if (!tvShown.isEmpty() && tvCells != filmCells()) tvRowsAgain();" in main)
 # the row is below the first screen: the first screen is the clock block and the tray only (FavBar's geometry, tests/fav_bar_test.py)
 check("how far in: a fraction up to 1, unknown without a position or a length",
       r["progress_half"] == "0.5" and r["progress_over"] == "1.0" and r["progress_unknown"] == "-1.0 -1.0", (r["progress_half"], r["progress_over"], r["progress_unknown"]))

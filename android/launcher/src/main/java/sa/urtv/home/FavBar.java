@@ -117,6 +117,8 @@ final class FavBar {
      * the person's («حجم الشريط الزجاجي», «صفوف الشريط الزجاجي»). The bar stays centred and the clock where it is.
      */
     static final String GLASS = "glass";
+    /** R-1494 the look «tvOS» only, never a stored value: that bar's own smooth squares, in the look's tray and in the rows under it (TvosPlan) */
+    static final String SQUARES = "squares";
     static final int GLASS_ICON = 96, GLASS_GAP = 28, GLASS_PAD = 22;
     /** the squircle's corner over its side (tvOS Launcher's smooth squircle is about the same) */
     static final float GLASS_CORNER = 0.24f;

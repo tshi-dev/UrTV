@@ -21,10 +21,10 @@ public final class ControlShapeRun {
         List<String> own = ControlShape.order("", "");
         check("nothing saved: the approved picture, four large and eight round, in its order",
                 j(ControlShape.bigs(own, none, all)).equals("games,matches,saver,settings") && j(ControlShape.first(own, none, all)).equals("net,sound,bluetooth,sleep,speed,city,tv,off"));
-        check("…and the rest on the second page", j(ControlShape.rest(own, none, all)).equals("adhan,guests,mirror,restart,apps,asleep") && ControlShape.away(own, none, all).isEmpty());
+        check("…and the rest on the second page", j(ControlShape.rest(own, none, all)).equals("room,adhan,guests,mirror,restart,apps,asleep") && ControlShape.away(own, none, all).isEmpty());
         Set<String> noBluetooth = new LinkedHashSet<>(all);
         noBluetooth.remove("bluetooth");
-        check("a TV without Bluetooth: the next one takes its place, never a hole", j(ControlShape.first(own, none, noBluetooth)).equals("net,sound,sleep,speed,city,tv,off,adhan"));
+        check("a TV without Bluetooth: the next one takes its place, never a hole", j(ControlShape.first(own, none, noBluetooth)).equals("net,sound,sleep,speed,city,tv,off,room"));
         Set<String> noSaver = new LinkedHashSet<>(all);
         noSaver.removeAll(set("games", "saver", "settings", "city"));
         check("the screensaver app is not here: the big line is the matches alone", j(ControlShape.bigs(own, none, noSaver)).equals("matches"));

@@ -21,7 +21,7 @@ body = lambda s, head: s.split(head, 1)[1].split("\n    }", 1)[0]
 
 LEVELS = ("dark", "clear", "liquid")
 A, H = ROOT / "android/app/src/main/assets", ROOT / "android/launcher/src/main/assets"
-PHOTOS = [A / f"presets/bg-{n}.jpg" for n in ("calm", "clean", "couch", "family", "sport", "tv", "tvos")] + [A / "play/najran.jpg", A / "numbers/RlktmDy3Ec.jpg", H / "scenes/saudi/riyadh.jpg", H / "scenes/saudi/riyadh-glass.jpg"]
+PHOTOS = [A / f"presets/bg-{n}.jpg" for n in ("calm", "clean", "couch", "family", "sport", "tv")] + [ROOT / "tests/bright_forest.jpg"] + [A / "play/najran.jpg", A / "numbers/RlktmDy3Ec.jpg", H / "scenes/saudi/riyadh.jpg", H / "scenes/saudi/riyadh-glass.jpg"]
 
 # ---- the words on the glass
 if not shutil.which("javac"):
@@ -59,14 +59,14 @@ check("R-1423 short memory lets the pictures go, and no memory for one leaves th
 check("the glass, its bright edge and the card's box are one shape: one picture, drawn in the very box with its corners", "c.drawRoundRect(box, radius, radius, p);" in cut and cut.count("drawRoundRect(") == 2 and "radius * to" in cut)
 
 # ---- every look, and nobody's home before they choose
-check("R-1420 a look's cards wear the level only when one was chosen", "int level = GlassStyle.cardGlass();\n        if (level >= 0) {" in frost and "kind == CouchPlan.CARD ? GlassStyle.cardGlass() : -1" in couch and "private static volatile int previewGlass = -2;" in style)
+check("R-1420 a look's cards wear the level only when one was chosen", "int level = GlassStyle.cardGlass();\n        if (level >= 0) {" in frost and "kind == CouchPlan.CARD || bar && kind == CouchPlan.TRAY ? GlassStyle.cardGlass() : -1" in couch and "private static volatile int previewGlass = -2;" in style)
 check("R-1420 …the matches alone start with the clear one", "int l = GlassStyle.cardGlass(); return l < 0 ? LiquidGlass.CLEAR : l;" in sport)
 check("R-1420 the home drawn in small wears it too", "GlassStyle.cardGlass() >= 0) { liquid(" in read(HOME / "HomeMini.java"))
 prefs, recv, prov = read(APP / "Prefs.java"), read(APP / "SaverReceiver.java"), read(APP / "ConfigProvider.java")
 check("R-1420 nothing is stored before a choice, and then no word of it goes to the home", 'sp.getString("cardGlass", "")' in prefs and 'if (!glass.isEmpty()) s.append(";glass=").append(glass);' in prefs and "&& glass.isEmpty()) return" in prefs)
 check("R-1420 a choice is written only by the person's own doors", prefs.count('"cardGlass"') == 4 and sum(read(p).count(".setCardGlass(") for p in APP.glob("*.java")) == 4)
 fields = prefs.split("PRESET_FIELDS")[1][:900]
-check("R-1420 no part of a ready look (another look never changes it), but kept with the look for «رجّع الشكل السابق»", "cardGlass" not in fields.split("};")[0] and re.search(r'PREV_KEYS = \{[^}]*"cardGlass"\}', prefs) and "rememberLook();" in body(prefs, "void setCardGlass(String v) {"))
+check("R-1420 no part of a ready look (another look never changes it), but kept with the look for «رجّع الشكل السابق»", "cardGlass" not in fields.split("};")[0] and re.search(r'PREV_KEYS = \{[^}]*"cardGlass"', prefs) and "rememberLook();" in body(prefs, "void setCardGlass(String v) {"))
 keep = APP / "LookKeep.java"
 check("R-1420 the kept earlier looks (LookKeep, when it is there) carry it", not keep.exists() or '"cardGlass"' in read(keep), "add {\"cardGlass\", \"s\", \"\"} to LookKeep.MORE")
 if not keep.exists(): print("     (LookKeep.java is not here yet: checked as soon as it is)")
@@ -81,7 +81,7 @@ hub, rooms, choices, sketch, panel, main = (read(APP / f"{n}.java") for n in ("S
 check("R-1420 one row «زجاج البطاقات» in the settings' home part, each choice with one plain line", main.count('row("زجاج البطاقات"') == 1 and '"زجاج البطاقات", LOOK' in hub and 'new Row(HOME, "glass", "زجاج البطاقات"' in rooms and 'case "home/glass":' in choices
       and all(len(re.findall(r'"[^"]+"', re.search(n + r" = \{([^}]*)\}", prefs).group(1))) == 3 for n in ("CARD_GLASS_NAMES", "CARD_GLASS_LINES", "CARD_GLASS_WEAK")))
 check("R-1420 its words are plain: no quote marks, no long dashes", not re.search(r"[«»—–]", "".join(re.search(n + r" = \{([^}]*)\}", prefs).group(1) for n in ("CARD_GLASS_NAMES", "CARD_GLASS_LINES", "CARD_GLASS_WEAK"))))
-check("R-1420 the settings' picture of the home is drawn with the same glass", "LiquidGlass.sheet(px, LiquidGlass.W, LiquidGlass.H, level)" in sketch and "LiquidGlass.card(sheet," in sketch and "+ glass; }" in sketch and "Ram" not in code(sketch))
+check("R-1420 the settings' picture of the home is drawn with the same glass", "LiquidGlass.sheet(px, LiquidGlass.W, LiquidGlass.H, level)" in sketch and "LiquidGlass.card(sheet," in sketch and "calm + glass + natural + fit + wide; }" in sketch and "Ram" not in code(sketch))
 mainact = read(HOME / "MainActivity.java")
 check("R-1420 on the home itself the level under the focus is shown at once, and leaving without OK brings the kept one back", '.putExtra("glass", p.length > 6 ? p[6] : null)' in panel and "GlassStyle.previewGlass(p[6]);" in mainact and mainact.count("GlassStyle.previewGlass(null);") == 2)
 now = body(mainact, "private void lookChangedNow() {")

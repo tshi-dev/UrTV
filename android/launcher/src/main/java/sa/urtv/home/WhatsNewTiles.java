@@ -21,7 +21,7 @@ final class WhatsNewTiles {
 
     /** key (its pictures are assets/whatsnew/KEY-ar.webp and KEY-en.webp), name, big line, words; the numbers in them are held to the code by tests/whatsnew_test.py */
     static final String[][] TILES = {
-        {LOOKS, S.n("شكل شاشتك"), S.n("سبعة أشكال جاهزة"), S.n("اختر واحد وتشوف شاشتك فيه قبل ما تثبّته. بطاقاتك وتطبيقاتك تبقى مثل ما هي.")},
+        {LOOKS, S.n("شكل شاشتك"), S.n("ستة أشكال جاهزة"), S.n("اختر واحد وتشوف شاشتك فيه قبل ما تثبّته. بطاقاتك وتطبيقاتك تبقى مثل ما هي.")},
         {GAMES, S.n("الألعاب"), S.n("١٣ لعبة جديدة للعائلة"), S.n("العبوها بالريموت، أو كل واحد من جواله.")},
         {SPORT, S.n("الملعب"), S.n("مباراة فريقك قدامك"), S.n("النتيجة مباشرة، والترتيب جنبها.")},
         {STOCKS, S.n("الأسهم"), S.n("صفحة كاملة لأسهمك"), S.n("الشركات والعملات ومحفظتك، والرسم يتغير على اليوم والشهر والسنة.")},

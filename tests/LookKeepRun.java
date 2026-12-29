@@ -52,7 +52,7 @@ public final class LookKeepRun {
     // ten small tries in one sitting, a restart in the middle
     p = fill(sp, c, "homePanel", "stocks"); own = home(p); LookKeep.note(p, T);
     int i = 0;
-    for (String k : new String[] {"couch", "tvos", "sport", "family", "calm", "clean", "couch", "tvos", "sport", "family"}) { p.setPreset(k); LookKeep.note(p, T + HOUR + i++ * 5 * MIN); if (i == 5) { LookKeep.forget(); p = new Prefs(c); } }
+    for (String k : new String[] {"couch", "tvos", "sport", "family", "calm", "clean", "couch", "couch-prayers", "sport", "family"}) { p.setPreset(k); LookKeep.note(p, T + HOUR + i++ * 5 * MIN); if (i == 5) { LookKeep.forget(); p = new Prefs(c); } }
     is("ten tries", names(p, T + 3 * HOUR), "إسلامي تلفزيونك");
     LookKeep.back(p, at(p, 0, T + 3 * HOUR).look, T + 3 * HOUR); is("and the home before them", home(p), own);
     done("ten tries five minutes apart, the app started again in the middle: one step, and the home from before them comes back");
@@ -96,10 +96,10 @@ public final class LookKeepRun {
 
     // an older version's settings: the first update
     p = fill(sp, c, "homePanel", "stocks,verse"); own = home(p); String style = p.settingsStyle(); p.setPreset("tvos"); LookKeep.forget(); LookKeep.note(p, T);
-    is("a look on, the own home under it", names(p, T), "tvOS تلفزيونك"); is("and no «when» for it", at(p, 0, T).left, 0L);
+    is("a look on, the own home under it", names(p, T), "رَحب تلفزيونك"); is("and no «when» for it", at(p, 0, T).left, 0L);
     LookKeep.back(p, at(p, 0, T).look, T); is("which comes back whole", home(p) + p.settingsStyle(), own + style);
     p = fill(sp, c, "homePanel", "stocks", "panel", "tasks", "homeLayout", "couch", "homeBg", "scenes", "homeClock", "glass", "appsStyle", "icons", "couchOn", true, "couchBefore", "classic,photos,plain,tiles");
-    LookKeep.note(p, T); is("the early «شكل كنبة»", names(p, T), "كنبة تلفزيونك");
+    LookKeep.note(p, T); is("the early «شكل كنبة»", names(p, T), "رَحب تلفزيونك");
     LookKeep.back(p, at(p, 0, T).look, T); is("and the home under it", p.homeLayout() + " " + p.homeBg() + " " + p.homePanel() + " " + p.panel(), "classic photos stocks tasks");
     p = fill(sp, c); LookKeep.note(p, T); is("a TV with no look on has nothing before", LookKeep.shown(p, T).size(), 0);
     done("the first update: the look of now is the first kept, the person's own home the one before it");
@@ -124,10 +124,10 @@ public final class LookKeepRun {
     // a week later, and the words
     p = fill(sp, c, "homePanel", "stocks,nextmatch"); LookKeep.note(p, T);
     String[] ks = {"couch", "tvos", "sport", "calm"}; for (int k = 0; k < ks.length; k++) { p.setPreset(ks[k]); LookKeep.note(p, T + (k + 1) * HOUR); }
-    is("this week", names(p, T + 24 * HOUR), "ليل هادئ الملعب tvOS كنبة تلفزيونك"); is("eight days on", names(p, T + 9 * 24 * HOUR), "ليل هادئ الملعب tvOS");
-    is("its line", LookKeep.about(at(p, 2, T + 24 * HOUR).look), "كنبة، مع الأسهم والمباريات");
+    is("this week", names(p, T + 24 * HOUR), "ليل هادئ الملعب رَحب رَحب تلفزيونك"); is("eight days on", names(p, T + 9 * 24 * HOUR), "ليل هادئ الملعب رَحب");
+    is("its line", LookKeep.about(at(p, 2, T + 24 * HOUR).look), "رَحب، مع الأسهم والمباريات");
     p.setPreset("clean"); is("no card", LookKeep.about(LookKeep.now(p)), "صورة وساعة، بدون بطاقات");
-    p.setPreset("couch-prayers"); is("a mix by its name", LookKeep.about(LookKeep.now(p)), "كنبة + الصلوات، مع الصلوات");
+    p.setPreset("couch-prayers"); is("a mix by its name", LookKeep.about(LookKeep.now(p)), "رَحب + الصلوات، مع الصلوات");
     String two = "preset=tv\ncards=nextprayer,nextmatch", none = "preset=tv\ncards=none", other = "preset=tv\ncards=stocks,verse";
     is("the ready look's own picture where it shows these very cards", LookKeep.standIn(two), "presets/tv.jpg"); is("no cards: a home without any", LookKeep.standIn(none), "presets/tv-none.jpg");
     is("... also where nothing was ever chosen", LookKeep.standIn("preset=tv"), "presets/tv-none.jpg"); is("others: the photo alone", LookKeep.standIn(other), "presets/bg-tv.jpg");

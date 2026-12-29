@@ -88,6 +88,9 @@ final class ControlCenter {
         void crests(boolean may, Consumer<String> to);
         void openOurSettings();     // «إعدادات تلفزيونك»: the screensaver app's settings screen, locked by «@urtv»
         void openSettings();        // «الإعدادات»: our settings screen itself (not the hub before it), locked by «@urtv» too
+        /** R-1562 «شكل الشاشة»: is the home on the one look with its choices; and their box */
+        boolean roomHere();
+        void openRoom();
         void openSleep(View anchor);   // «مؤقت النوم» popup, locked by «@sleep»
         boolean saverInstalled();
         Typeface font(String family);
@@ -336,6 +339,7 @@ final class ControlCenter {
             tile("settings", S.t("الإعدادات"), S.t("كل الخيارات"), R.drawable.ic_settings, () -> { dismiss(); host.openSettings(); }).as(S.t("الشكل والبطاقات وكل شي"), null, null);
         }
         tile("matches", S.t("المباريات"), matchLine(), R.drawable.ic_matches, () -> { dismiss(); host.openMatches(); }).as(S.t("الجدول والنتائج والترتيب"), matchBrief(), null);
+        if (host.roomHere()) tile("room", RoomPlan.TITLE, S.t("البطاقات والساعة والشريط"), R.drawable.ic_home, () -> { dismiss(); host.openRoom(); }).as(null, S.tv(RoomPlan.NAME), null);
         // 4.5 «وضع الضيوف»: one press; a long OK: its page (the guests' Wi-Fi, its tile in the favourites)
         Item guests = tile("guests", S.t("وضع الضيوف"), host.guestsOn() ? S.t("شغّال") : S.t("رحّب بضيوفك"), R.drawable.ic_guests, () -> { dismiss(); host.guests(); });
         guests.hold = () -> { dismiss(); host.openGuests(); };

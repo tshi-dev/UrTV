@@ -16,14 +16,14 @@ def check(name, ok, detail=""):
 read = lambda p: p.read_text(encoding="utf-8")
 
 prefs, recv, prov, st = read(APP / "Prefs.java"), read(APP / "SaverReceiver.java"), read(APP / "ConfigProvider.java"), read(APP / "SettingsActivity.java")
-check("the setting «التخطيط» (4.4): classic (the default, the home as it always was), couch or football (4.4 beta 2: and tvos, the full look «tvOS»'s only), nothing else kept",
-      'static final String[] HOME_LAYOUTS = {"classic", "couch", "football", "tvos"};' in prefs and 'sp.getString("homeLayout", HOME_LAYOUTS[0])' in prefs
+check("the setting «التخطيط» (4.4): classic (the default, the home as it always was), couch or football (R-1561: tvos of the betas is couch now, OneLook.now), nothing else kept",
+      'static final String[] HOME_LAYOUTS = {"classic", "couch", "football"};' in prefs and "v = OneLook.now(v);" in prefs and 'sp.getString("homeLayout", HOME_LAYOUTS[0])' in prefs
       and "if (!java.util.Arrays.asList(HOME_LAYOUTS).contains(v)) return;" in prefs and 'sp.edit().putString("homeLayout", v).apply();' in prefs)
 check("saver.sh homelayout: refused unless classic, couch or football (4.3.3's scenes is the couch preset), saved, and said by show",
-      'return "error: homelayout is one of "' in recv and 'if (Prefs.TVOS_LAYOUT.equals(homeLayout)) return "error: tvos comes with the full look' in recv and "if (homeLayout != null) p.setHomeLayout(homeLayout);" in recv
+      'return "error: homelayout is one of "' in recv and "contains(OneLook.now(homeLayout))" in recv and "if (homeLayout != null) p.setHomeLayout(homeLayout);" in recv
       and '"\\nhomelayout: " + p.homeLayout()' in recv and 'homelayout) set1 homelayout "${2:?usage: optimize/saver.sh homelayout classic|couch|football}" ;;' in read(ROOT / "optimize/saver.sh"))
 check("the home reads it as a column of its own after the others (an older screensaver has none: classic)",
-      '"watch_next", "look", "home_layout", "fav_bar", "pages_dark", "pills_hidden", "look_tweaks", "match_app", "page_zone", "city_chosen", "lite", "scene_packs", "scene_stay", "scene_time", "scene_weather", "home_bg", "home_clock", "apps_style", "key_apps", "kickoff", "greeting_name", "ui_smooth", "glass_size", "glass_rows", "card_fit", "apps_align", "lite_asked", "cards_place", "look_id"});' in prov and "p.look(), p.homeLayout()," in prov and "p.favBar(), p.pagesDark()" in prov
+      '"watch_next", "look", "home_layout", "fav_bar", "pages_dark", "pills_hidden", "look_tweaks", "match_app", "page_zone", "city_chosen", "lite", "scene_packs", "scene_stay", "scene_time", "scene_weather", "home_bg", "home_clock", "apps_style", "key_apps", "kickoff", "greeting_name", "ui_smooth", "glass_size", "glass_rows", "card_fit", "apps_align", "lite_asked", "cards_place", "look_id", "room"});' in prov and "p.look(), p.homeLayout()," in prov and "p.favBar(), p.pagesDark()" in prov
       and 'layout = cfg.layoutSaid() != null ? cfg.layoutSaid() : "classic";' in read(HOME / "HomeCard.java"))
 appr = read(ROOT / "android/app/src/main/java/sa/urtv/screensaver/AppearanceActivity.java")
 check("on the TV: «المظهر» (its one page, since design/43) has the «الواجهة» choice, and «المباريات والأسواق» a row that opens the page of the games",
@@ -57,7 +57,7 @@ check("R-1097 the focus: on a card the page is asked every 3 seconds where its c
 menu = main.split("private void sportMenu(")[1].split("private void sportLeagues(")[0]
 check("R-1098 OK held on a card of «الملعب» is its own menu: behind the menu's lock, nothing in kids mode or «الوضع البسيط», and never «بطاقاتك» (its cards are the other looks')",
       "if (Parental.state(this).kids || cleanShown) return;\n        guarded(ParentalPolicy.MENU, null" in menu and "sportMenu(target, which, leagues);" in main and "openCards" not in menu and "t.setOnLongClickListener(v -> { hold(key); return true; });" in ff
-      and 'acts.add(() -> sportOpen("pick"));' in menu)
+      and '() -> sportOpen("pick")));' in menu)
 check("R-1098 what is chosen is the home's own (no look writes it), goes to the page with its room, and nothing chosen leaves nothing behind", "host.hidden() + \"','\" + host.league()" in ff and "if (v.isEmpty()) e.remove(key);" in main and 'e.putString("sport_league", v)' in main and 'e.putString("sport_hide", v)' in main
       and "Dock.prefs(this).getBoolean(SportChoice.NO_PRAYER, false)) { sport.prayer(" in main and not any(k in read(ROOT / "android/app/src/main/java/sa/urtv/screensaver/Prefs.java") for k in ("sport_hide", "sport_league", "sport_prayer_off")))
 check("R-1098 …and is in the backup", "sport_hide sport_league" in read(HOME / "BackupRule.java") and "sport_prayer_off" in read(HOME / "BackupRule.java"))

@@ -57,7 +57,7 @@ final class Parts {
     static final String[][] STARTS = {
         {"clean", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null},
         {"full", "كامل", "كل شي، وتختار وش تشيل", "tv", ""},
-        {"couch", "كنبة", "ساعة كبيرة في الوسط", "couch", "cards,matches"},
+        {"couch", OneLook.NAME, "ساعة كبيرة في الوسط", "couch", "cards,matches"},
         {"prayer", "مصلّي", "المواقيت والأذان وتلاوة", "family", "matches,markets,games"},
         {"sport", "رياضة", "مباريات اليوم وفرقك", "sport", "markets,games,duas"},
         {"kids", "للصغار", "تطبيقاتهم والألعاب، والباقي مقفول", "tv", "markets,matches"},

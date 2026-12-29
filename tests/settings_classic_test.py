@@ -27,7 +27,7 @@ order = [unesc(x) for h, x in re.findall(r'(H \+ )?"([^"]*)"', hub[hub.index("st
 check("…and every row is in its section's order (none left at the end by accident; only the search's own row has no section of rows)",
       all(r in order for r in new_rows if r != "بحث في الإعدادات"), [r for r in new_rows if r not in order and r != "بحث في الإعدادات"])
 check("the 4.4 rows sit in their sections: the switch and the look's rows in «الشكل», the horizons in «صوري والخلفيات», the Hijri shift with the language, the caches with the update",
-      all(f'{{"{r}", {c}}}' in hub for r, c in (("أشكال جاهزة", "LOOK"), ("شكل شاشة الإعدادات", "LOOK"), ("شكل كنبة", "LOOK"), ("التخطيط", "LOOK"), ("حزم الآفاق", "PHOTOS"), ("الألوان والإضاءة", "LOOK"),
+      all(f'{{"{r}", {c}}}' in hub for r, c in (("أشكال جاهزة", "LOOK"), ("شكل شاشة الإعدادات", "LOOK"), ("شكل رَحب", "LOOK"), ("شكل الشاشة", "LOOK"), ("التخطيط", "LOOK"), ("حزم الآفاق", "PHOTOS"), ("الألوان والإضاءة", "LOOK"),
                                                ("فرق التاريخ الهجري", "LANG"), ("مسح الملفات المؤقتة", "UPDATE"))))
 
 if shutil.which("javac"):
@@ -47,9 +47,9 @@ if shutil.which("javac"):
           and r[("432", "wide")] == ["true"] and r[("432", "direct")] == ["null", "بحث في الإعدادات"], r)
     check("each row in its one section: the city with the language, the adhan with the prayers, the card beside the clock in the screensaver, the digits with the language, the shows' filters with the matches",
           [r[("432", "of", x)] for x in ("المدينة", "الأذان", "المحتوى", "الأرقام", "التصنيفات")] == ["lang", "pray", "saver", "lang", "content"])
-    check("search, in every style, answers with the row's own section: «مدينه», «صوت» (an alias), «كنبه», «واجهه المصنع»",
+    check("search, in every style, answers with the row's own section: «مدينه», «صوت» (an alias), «كنبه» and «رحب» (R-1561: the old name and the new one with no fatha), «واجهه المصنع»",
           r[("432", "search", "مدينه")].startswith("المدينة@lang") and "الأذان@pray" in r[("432", "search", "صوت")]
-          and "شكل كنبة@look" in r[("432", "search", "كنبه")] and "@apps" in r[("432", "search", "واجهه المصنع")], {k: v for k, v in r.items() if k[1] == "search"})
+          and "أشكال جاهزة@look" in r[("432", "search", "كنبه")] and "أشكال جاهزة@look" in r[("432", "search", "رحب")] and "شكل الشاشة@look" in r[("432", "search", "رحب")] and "@apps" in r[("432", "search", "واجهه المصنع")], {k: v for k, v in r.items() if k[1] == "search"})
     check("an old or a new section key lands somewhere right in every style (4.3.2's «cards» on the screensaver)", r[("432", "canon")] == ["pray", "look", "saver"], r)
 else:
     print("SKIP the layouts on a JVM: no javac here")
@@ -63,7 +63,7 @@ check("4.3.2's own ways: its screens of buttons (hub, tile), Back up a screen, i
 check("4.4 beta 2: «شكل شاشة الإعدادات» is a row of «الشكل» in every style, and choosing another style opens the settings again in it, on that row",
       'row("شكل شاشة الإعدادات", Prefs.settingsStyleLabel(prefs.settingsStyle())' in st and '.putExtra("want", "شكل شاشة الإعدادات")' in st
       and "finish();" in st[st.index('row("شكل شاشة الإعدادات"'):][:900])
-check("one row registry: each row is built once by render (no second copy of a row's code for the old screen)", st.count('row("شكل كنبة"') == 1 and st.count('row("المدينة"') == 1
+check("one row registry: each row is built once by render (no second copy of a row's code for the old screen)", st.count('row("شكل رَحب"') == 1 and st.count('row("المدينة"') == 1
       and st.count('row("الأذان"') == 1)
 tree = (ROOT / "docs/SETTINGS-TREE.md").read_text(encoding="utf-8")
 check("docs/SETTINGS-TREE.md has the one tree of every style, and not the old two", "شجرة واحدة لكل أشكال شاشة الإعدادات" in tree and "شاشة ٤.٣.٢" not in tree)

@@ -77,7 +77,7 @@ man = text(ROOT / "android/launcher/src/main/AndroidManifest.xml")
 check("the activity is in the manifest", 'android:name=".MarketsActivity"' in man)
 card = text(HOME / "HomeCard.java")
 check("the home's stocks card is a button: its own target, the solid block of the focus, OK opens «الأسواق»",
-      "if (stocks && !tvos) addMarket();" in card and 'return "tasks".equals(kind) || "stocks".equals(kind) || "khatma".equals(kind);' in text(HOME / "TvosCards.java") and 'focused(has, "stocks");' in card and "market.setOnClickListener(v -> live.markets())" in card
+      "if (stocks && !tvos) addMarket();" in card and 'if ("stocks".equals(kind)) live.markets();' in card and 'focused(has, "stocks");' in card and "market.setOnClickListener(v -> live.markets())" in card
       and "launch(new Intent(MainActivity.this, MarketsActivity.class))" in text(HOME / "MainActivity.java"))
 check("the page: the stocks card gets the solid block, no line, and no mic mark (that is the tasks' only); with no kind, both calls still mean «المهام»",
       "c.kind === 'stocks' ? c.el.classList.add('tap')" in page and "function setLiveFocus(on, kind = 'tasks')" in page

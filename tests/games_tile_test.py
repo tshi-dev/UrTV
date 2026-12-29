@@ -41,7 +41,7 @@ apps = fn(main, "private List<App> loadApps(")
 check("in the row where it stands, else with «كل التطبيقات», on the home's grid and in its own page", "if (Dock.gamesHere(this))" in apps and "out.add(calm(gamesApp(), null, pm))" in apps
       and "Dock.gamesHere(this)" in fn(allapps, "private List<Item> items()") and "GamesTile.PKG" in fn(allapps, "private List<Item> items()"))
 art, mark, center = fn(main, "private App gamesApp()"), src("GamesMark.java"), src("ControlCenter.java")
-check("its own art in every way of the row: the wide tile with its name, the square, the glass's squircle", 'games("games:", a.label, false)' in art and 'games(glass ? "games:g:" : "games:q:", null, glass)' in art and "GlassArt.appIcon(d" in fn(main, "private Drawable gamesArt(")
+check("its own art in every way of the row: the wide tile with its name, the square, the glass's squircle", 'games("games:", a.label, false)' in art and 'games(glass ? "games:g:" + squareArt() + ":" : "games:q:", null, glass)' in art and "GlassArt.appIcon(d" in fn(main, "private Drawable gamesArt(")
       and "GamesMark.tile(new Canvas(tile), w, h, name," in fn(main, "private Drawable gamesArt("))
 check("the picture is the language's own: a change of it draws the name again", '(S.en() ? "en" : "ar")' in fn(main, "private Drawable games("))
 check("R-1079 (the owner: «the games' characters are good inside the games, but never outside»): the tile and the control centre's block have our joystick, near white behind it on the tile, its stick the word's first letter or beside the word",
@@ -60,7 +60,7 @@ check("hidden, it comes back from «المخفية» as an app does", "hiddenFou
       and 'GamesTile.is(pkg)) return S.t("الألعاب")' in fn(main, "private String appLabel("))
 menu = fn(main, "private void showAppMenuNow(")
 check("its menu has what a tile has (move, hide, the star), never an app's details, store, uninstall, icon or lock", all(x in menu for x in
-      ("app = !games && !source;", "if (app) o.lock", "if (app) o.info", "!app ? null : AppStore.storeIntent", "app && AppStore.canUninstall", "if (!kids && app) o.icon = ")) and "if (s.info != null) icons.addView(info, ip);" in src("AppOptions.java"))
+      ("app = !games && !source;", "if (app) o.lock", "if (app) o.info", "!app ? null : AppStore.storeIntent", "app && AppStore.canUninstall", "if (!kids && app) o.icon = ")) and "if (s.info != null) small.add(new MenuBox.Line(R.drawable.ic_info, INFO, s.info));" in src("AppOptions.java"))
 check("R-1074: the last tile taken out of the row by the star or hidden: the focus is asked of a row that may be empty", menu.count("saveDock(dock, GamesTile.beside(dock, i));") == 2 and "dock.get(" not in menu)
 check("R-1075: the row that shows is filled only as far as the person made it, on the home (every look) and in every other reader", "GamesTile.floor(have, java.util.Arrays.asList(wanted), Dock.gamesPlaced(this), MIN_DOCK)" in show
       and "GamesTile.floor(row, saved(c), placed, MIN)" in fn(dock, "static List<String> shown("))

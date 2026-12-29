@@ -43,6 +43,7 @@ final class Pill extends LinearLayout {
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
         setFocusable(true);
+        if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);   // R-1562: Android's own faint square stays out from behind the round lit button; the fill is the focus
         bg.setCornerRadius(dp(6));   // a rounded square of 60 px at 1080p, no longer a circle; the bar behind the row is PillBar's; 4.4 a labelled one too is a square-cornered word, not a capsule
         setBackground(bg);
 
@@ -87,6 +88,10 @@ final class Pill extends LinearLayout {
     @Override protected void onFocusChanged(boolean gained, int direction, Rect previouslyFocusedRect) {
         super.onFocusChanged(gained, direction, previouslyFocusedRect);
         paint();
+        out(gained && !lit);
+    }
+
+    private void out(boolean gained) {
         if (anim != null) anim.cancel();
         float to = gained ? 1f : 0f;
         anim = ValueAnimator.ofFloat(open, to);
@@ -95,6 +100,15 @@ final class Pill extends LinearLayout {
         anim.addUpdateListener(a -> { open = (float) a.getAnimatedValue(); apply(); });
         anim.start();
     }
+
+    /** R-1562: a box that came from this button is open over the home: the button alone is the lit one, with no name beside it, whatever has the home's own focus */
+    void lit(boolean on) {
+        if (lit == on) return;
+        lit = on;
+        paint();
+        if (on) { if (anim != null) anim.cancel(); open = 0f; apply(); } else out(hasFocus());
+    }
+    private boolean lit;
 
     /**
      * The look of the home now (design/43): at rest nothing of its own (the bar behind the row, PillBar, is the panel), focused the look's solid focus fill
@@ -109,9 +123,10 @@ final class Pill extends LinearLayout {
     private GlassStyle.Look look = GlassStyle.DARK;
 
     private void paint() {
-        boolean f = hasFocus();
+        boolean f = hasFocus() || lit;
         GlassStyle.Look l = look;
         block(bg, l, f, density);
+        bg.setCornerRadius(dp(lit ? HEIGHT / 2f : 6));   // alone and lit it is as round as its glass
         name.setTextColor(f ? l.onFocus : l.text);
         glyph.setTint(f ? l.onFocus : accent ? l.accent : l.text);
     }

@@ -1,0 +1,50 @@
+package sa.urtv.home;
+import org.junit.*; import org.junit.runner.RunWith; import org.robolectric.*; import org.robolectric.annotation.*; import android.app.Activity; import android.content.*; import android.graphics.*; import android.view.*; import android.widget.*; import java.util.concurrent.TimeUnit;
+/** R-1510 with the remote's own keys on Android's own GridView (Robolectric): tests/all_apps_hold_test.py compiles and runs it */
+@RunWith(RobolectricTestRunner.class) @Config(sdk = 34, qualifiers = "ar-rSA-w960dp-h540dp-land-xhdpi") @GraphicsMode(GraphicsMode.Mode.NATIVE) @LooperMode(LooperMode.Mode.PAUSED)
+public class AllAppsHoldRun {
+  static void say(String k, Object v) { System.out.println("\nSAY\t" + k + "\t" + v); }
+  static void tick(int ms) { for (int i = 0; i < ms; i += 20) { try { Thread.sleep(2); } catch (InterruptedException e) { } org.robolectric.shadows.ShadowLooper.idleMainLooper(20, TimeUnit.MILLISECONDS); } }
+  static Object get(Object o, String f) { try { java.lang.reflect.Field x = o.getClass().getDeclaredField(f); x.setAccessible(true); return x.get(o); } catch (ReflectiveOperationException e) { return null; } }
+  static void set(Object o, String f, Object v) throws Exception { java.lang.reflect.Field x = o.getClass().getDeclaredField(f); x.setAccessible(true); x.set(o, v); }
+  static PopupWindow box(AllAppsActivity w) { PopupWindow p = (PopupWindow) get(w, "options"); return p != null && p.isShowing() ? p : null; }
+  /** as the system does: to the window in front, and an arrow nobody took moves the focus (ViewRootImpl) */
+  static void key(AllAppsActivity w, int action, int code, int repeat, long down) { KeyEvent e = new KeyEvent(down, android.os.SystemClock.uptimeMillis(), action, code, repeat); PopupWindow p = box(w); if (p != null) { View r = p.getContentView().getRootView(); if (!r.dispatchKeyEvent(e) && action == 0 && code == KeyEvent.KEYCODE_DPAD_DOWN) { View n = r.findFocus().focusSearch(View.FOCUS_DOWN); if (n != null) n.requestFocus(); } } else if (!w.isFinishing()) w.dispatchKeyEvent(e); }
+  static void press(AllAppsActivity w, int code) { long t = android.os.SystemClock.uptimeMillis(); key(w, 0, code, 0, t); tick(40); key(w, 1, code, 0, t); tick(100); }
+  static void hold(AllAppsActivity w, int code) { long t = android.os.SystemClock.uptimeMillis(); key(w, 0, code, 0, t); for (int i = 1; i < 25; i++) { tick(60); key(w, 0, code, i, t); } key(w, 1, code, 0, t); tick(200); }
+  static AllAppsActivity open(org.robolectric.android.controller.ActivityController<AllAppsActivity> k) { AllAppsActivity w = k.setup().get(); k.windowFocusChanged(true); lay(w); for (int i = 0; i < 60 && ((GridView) get(w, "grid")).getCount() == 0; i++) tick(100); lay(w); tick(200); return w; }
+  static void lay(Activity a) { View v = a.getWindow().getDecorView(); v.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY)); v.layout(0, 0, 1920, 1080); }
+  /** the menu is on the screen from edge to edge, and not over its app */
+  static boolean whole(AllAppsActivity w) { PopupWindow p = box(w); if (p == null) return false; View r = p.getContentView().getRootView(), c = ((GridView) get(w, "grid")).getSelectedView(); int[] a = new int[2], b = new int[2]; r.getLocationOnScreen(a); c.getLocationOnScreen(b); Rect m = new Rect(a[0], a[1], a[0] + p.getWidth(), a[1] + p.getHeight()); return new Rect(0, 0, 1920, 1080).contains(m) && !Rect.intersects(m, new Rect(b[0], b[1], b[0] + c.getWidth(), b[1] + c.getHeight())); }
+  static String picked(AllAppsActivity w) { Intent i = Shadows.shadowOf(w).getResultIntent(); return i == null ? "nothing" : i.getStringExtra(AllAppsActivity.PKG); }
+
+  @Test public void run() throws Exception {
+    java.lang.reflect.Method tm = org.robolectric.shadows.ShadowWindowManagerGlobal.class.getDeclaredMethod("setInTouchMode", boolean.class); tm.setAccessible(true); tm.invoke(null, false);
+    Context c = RuntimeEnvironment.getApplication(); org.robolectric.shadows.ShadowPackageManager pm = Shadows.shadowOf(c.getPackageManager());
+    for (int i = 0; i < 20; i++) { ComponentName n = new ComponentName("tv.example.app" + i, "tv.example.app" + i + ".Main"); android.content.pm.ActivityInfo ai = pm.addActivityIfNotPresent(n); ai.nonLocalizedLabel = String.format("App %02d", i); ai.icon = 0x7e010000 + i; pm.addDrawableResolution(n.getPackageName(), ai.icon, new android.graphics.drawable.ColorDrawable(Color.BLUE)); pm.addOrUpdateActivity(ai);
+      IntentFilter f = new IntentFilter(Intent.ACTION_MAIN); f.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER); f.addCategory(Intent.CATEGORY_LAUNCHER); pm.addIntentFilterForActivity(n, f); }
+    c.getSharedPreferences("MainActivity", 0).edit().putString("dock", "tv.example.app0,tv.example.app1,tv.example.app2,tv.example.app3,tv.example.app4,tv.example.app5").commit();
+    org.robolectric.android.controller.ActivityController<MainActivity> hk = Robolectric.buildActivity(MainActivity.class).setup(); hk.windowFocusChanged(true); MainActivity home = hk.get(); tick(1500); hk.pause();
+
+    AllAppsActivity w = open(Robolectric.buildActivity(AllAppsActivity.class)); GridView g = (GridView) get(w, "grid");
+    press(w, KeyEvent.KEYCODE_DPAD_LEFT); press(w, KeyEvent.KEYCODE_DPAD_LEFT); int at = g.getSelectedItemPosition(); String pkg = ((AllAppsActivity.Item) g.getItemAtPosition(at)).pkg;
+    say("stands", g.hasFocus() + " " + at);
+    hold(w, KeyEvent.KEYCODE_DPAD_CENTER);
+    say("whole", whole(w)); say("held", (box(w) != null) + " " + w.isFinishing() + " " + picked(w));
+    press(w, KeyEvent.KEYCODE_BACK);
+    say("back", (box(w) == null) + " " + w.isFinishing() + " " + (g.getSelectedItemPosition() == at) + " " + g.hasFocus());
+    press(w, KeyEvent.KEYCODE_MENU);
+    say("menu", (box(w) != null) + " " + w.isFinishing());
+    press(w, KeyEvent.KEYCODE_BACK);
+    if (!w.isFinishing()) { press(w, KeyEvent.KEYCODE_DPAD_CENTER); }
+    say("short", w.isFinishing() + " " + pkg.equals(picked(w)));
+
+    AllAppsActivity w2 = open(Robolectric.buildActivity(AllAppsActivity.class)); GridView g2 = (GridView) get(w2, "grid"); press(w2, KeyEvent.KEYCODE_DPAD_DOWN);   // an app that is no favourite
+    String second = ((AllAppsActivity.Item) g2.getItemAtPosition(g2.getSelectedItemPosition())).pkg; hold(w2, KeyEvent.KEYCODE_DPAD_CENTER); say("whole2", whole(w2));
+    if (box(w2) != null) { press(w2, KeyEvent.KEYCODE_DPAD_DOWN); press(w2, KeyEvent.KEYCODE_DPAD_CENTER); }   // the second line: «أخفِ»
+    boolean before = c.getSharedPreferences("MainActivity", 0).getString("hidden", "").contains(second);
+    home.onActivityResult(MainActivity.REQ_ALL_APPS, 0, null); hk.resume(); tick(300);
+    say("chosen", w2.isFinishing() + " " + picked(w2) + " " + before + " " + c.getSharedPreferences("MainActivity", 0).getString("hidden", "").contains(second));
+    say("end", "1");
+  }
+}

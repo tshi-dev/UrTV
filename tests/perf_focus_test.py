@@ -27,7 +27,7 @@ focus = tile[tile.index("if (stage() != null && inDock) {"):].split("return; }")
 check("R-781: in the looks with their own stage no words go to the name above the tray (it is not seen there)", "couchFocus(v, has)" in focus and "title" not in focus, focus)
 place = main[main.index("    private void placeZoomName(View f) {"):].split("\n    }\n")[0]
 check("R-781: the name under «كنبة»'s tray has one box for every name; its words are set only when they are others, and it is measured only where it has no box",
-      "private boolean nameBox()" in main and "if (p.width == w && p.height == high) return fixed;" in main and "if (said != null && !said.contentEquals(zoomName.getText())) zoomName.setText(said);" in place
+      "private boolean nameBox()" in main and "if (p.width == w && p.height == high && nameOver() == zoomName.getBackground() instanceof NameBubble) return fixed;" in main and "if (said != null && !said.contentEquals(zoomName.getText())) zoomName.setText(said);" in place
       and "if (!fixed) zoomName.measure(" in place and place.count("zoomName.setText(") == 1)
 if not shutil.which("javac"):
     print("SKIP the count: no javac here"); sys.exit(1 if failed else 0)

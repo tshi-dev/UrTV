@@ -77,7 +77,8 @@ check("R-1515 a clear gap of 12 dp between the two panels as they are drawn, in 
       and re.search(r"if \(m == null\) \{ lp\.resolveLayoutDirection\(Dir\.layout\(\)\); m = new int\[\] \{lp\.getMarginStart\(\)", bar) is not None and body(bar, "private void shape(View v) {").count("lp.resolveLayoutDirection(Dir.layout());") == 3)
 check("R-1515 its width: what is free up to the words at the row's other end, less every button of the OPEN row (one size, focused or not); the words of the look now, asked again as they grow",
       "Math.max(Math.round(dp * Pill.HEIGHT), v.getMeasuredWidth())" in room and "NowCardRule.most(" in room and "NOW_CLEAR * dp" in room and "nowRoom(w);" in bar and "right.clearOf(left);" in main
-      and "pillBar.clearOf(want ? couch.hello : wantTv ? tv.pill : clockBlock);" in main and "addOnLayoutChangeListener(wordsMoved)" in bar)
+      and "pillBar.clearOf(middle ? couch.date : want ? couch.hello : wantTv ? tv.pill : clockBlock);" in main
+      and "pillBar.over(middle ? couch.hello : null);" in main and "words != null && words == date" in room and "far / 2f - CouchPlan.px(side, screenH)" in room and "this.over.setAlpha(date.getAlpha());" in bar and "addOnLayoutChangeListener(wordsMoved)" in bar)
 corner = body(bar, "private void corner() {")
 check("R-1515 «كنبة»: a wide time reaches under the bubble too: the row goes up for it with the row shut as well, keeps under the adhan's strip (tests/couch_plan_test.py), and the date gives way where the bubble reaches it",
       "out = nowShown() ? 1f : open" in corner and "if (digits != null && out > 0f)" in corner and "CouchPlan.row(size, up, strip * s, top, beside)" in corner and "(open > 0f || nowShown())" in body(bar, "void digits(int[] box) {")

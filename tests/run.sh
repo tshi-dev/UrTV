@@ -375,6 +375,7 @@ python3 tests/tile_art_test.py   # 4.4 beta 2 (the owner's test of 525): an app'
 python3 tests/couch_faces_test.py   # 4.4 beta 4: couch-tv's app faces for «أيقونات» (one table, MIT notice, the marks listed)
 python3 tests/couch_plan_test.py   # 4.4 «كنبة»: where everything stands (one to three cards, 5 to 14 apps, nothing cut or overlapping, 1080 and 720)
 python3 tests/couch_rows_test.py   # 4.4 «كنبة»: the rows ▼ brings are whole with their title and the app's name (R-776), the clock leaves for them, one pair of edges (R-777)
+python3 tests/one_look_test.py   # R-1560 to R-1562: «رَحب», one look with its choices: nobody's screen changes by itself, «tvOS» moves once, each choice is one setting
 python3 tests/cards_place_test.py   # 4.4 «ترتيب الشاشة»: a row, one big card, a column or none; clear of the clock and the tray, the row as it was
 python3 tests/cards_pick_test.py   # 4.4 «بطاقاتك»: a place and its card by picture, a card moved on the home by hand
 python3 tests/countdown_page_test.py   # 4.4 «العدّ التنازلي» set on the TV: the next time a day comes, how it is said, one checked write
@@ -393,6 +394,7 @@ python3 tests/adhan_options_test.py
 python3 tests/fav_edit_test.py
 python3 tests/apps_edit_test.py
 python3 tests/app_actions_test.py
+python3 tests/all_apps_hold_test.py   # R-1510: OK held on an app in «كل التطبيقات» is its menu (the real keys with URTV_ROBO)
 python3 tests/menu_dots_test.py
 python3 tests/remote_keys_test.py
 python3 tests/key_apps_test.py

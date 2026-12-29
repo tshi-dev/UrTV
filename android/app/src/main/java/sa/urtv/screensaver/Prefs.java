@@ -190,11 +190,29 @@ final class Prefs {
         if (lost || sp.getAll().size() <= 1 || SettingsCopy.pending(c)) SettingsCopy.restoreSoon(c, sp.getAll().keySet(), lost);   // 4.4: a fresh install, or a settings file the TV lost (F137: its city was gone, the kept one is there), takes back the home's copy of the settings, once, on a thread
         if (!lost) CityKeep.followSoon(c, sp);   // R-1029: a city chosen before 4.4 is kept too
         if (!sp.contains("tournaments")) sp.edit().putBoolean("tournaments", sp.getAll().isEmpty()).apply();   // 4.3.1 «البطولات الكبرى»: on for a new install (nothing saved yet), off for one that already had settings
+        oneLook();
         GlassStyle.setTweaks(tweaks());
         if (ZoneFix.logger == null) ZoneFix.logger = line -> android.util.Log.i("UrTVZone", line);
         if (NetLog.logger == null) NetLog.logger = new NetLogcat();   // G3: one line per 10 minutes of requests (tag UrTVNet)
         if (CitiesMore.opener == null) { final Context app = c.getApplicationContext() != null ? c.getApplicationContext() : c; CitiesMore.opener = () -> app.getAssets().open(CitiesMore.FILE); }   // 4.3.3: read only on a search
         ZoneFix.report(pageZone());   // issue #55: the page's last word on the city's zone, after a restart too
+    }
+
+    /** R-1561: a TV a beta put on the look «tvOS» (or a backup of such a TV) is moved once to the one look, with what it had (OneLook); any other TV: nothing is written */
+    private void oneLook() {
+        String prev = sp.getString("lookPrev", null);
+        if (!OneLook.OLD.equals(sp.getString("homeLayout", "")) && !OneLook.OLD.equals(sp.getString("preset", "")) && !sp.contains(MINE + OneLook.OLD) && (prev == null || !prev.contains("=" + OneLook.OLD))) return;
+        synchronized (LOOK_LOCK) {
+            java.util.Map<String, String> v = new java.util.HashMap<>();
+            for (String k : new String[] {"homeLayout", "preset", "presetApplied", "presetBefore", "cardsPlace"}) if (sp.contains(k)) v.put(k, sp.getString(k, ""));
+            SharedPreferences.Editor e = sp.edit().remove(MINE + OneLook.OLD);
+            boolean on = OneLook.OLD.equals(v.get("preset"));
+            if (sp.contains(MINE + OneLook.OLD) && (on || !sp.contains(MINE + OneLook.KEY))) e.putString(MINE + OneLook.KEY, sp.getString(MINE + OneLook.OLD, ""));   // what they changed on it goes with it
+            if (OneLook.move(v, "homeLayout", "preset") && OneLook.KEY.equals(v.get("preset"))) e.putBoolean("couchOn", true).remove("couchBefore");
+            for (java.util.Map.Entry<String, String> x : v.entrySet()) e.putString(x.getKey(), x.getValue());
+            if (prev != null) e.putString("lookPrev", OneLook.moveBefore(prev));
+            e.apply();
+        }
     }
 
     /** R-305: every write still queued by apply() forced to the disk now (an empty commit writes the whole file when it is behind the memory, and
@@ -686,7 +704,72 @@ final class Prefs {
     static final String[] CARDS_PLACES = {"row", "one", "side", "none"};
     static final String[] CARDS_PLACE_NAMES = {"صف بطاقات", "بطاقة كبيرة", "بطاقات على الجنب", "بدون بطاقات"};
     String cardsPlace() { String v = sp.getString("cardsPlace", CARDS_PLACES[0]); return java.util.Arrays.asList(CARDS_PLACES).contains(v) ? v : CARDS_PLACES[0]; }
-    void setCardsPlace(String v) { if (java.util.Arrays.asList(CARDS_PLACES).contains(v)) sp.edit().putString("cardsPlace", v).apply(); }
+    /** hidden here is hidden in «شكل الشاشة» and the other way round: one setting, and the place they come back to is kept beside it */
+    void setCardsPlace(String v) {
+        if (!java.util.Arrays.asList(CARDS_PLACES).contains(v)) return;
+        SharedPreferences.Editor e = sp.edit().putString("cardsPlace", v);
+        if (!"none".equals(v)) e.remove(OneLook.LINE).remove(OneLook.WERE); else { if (!"none".equals(cardsPlace())) e.putString(OneLook.WERE, cardsPlace()); e.putString(OneLook.LINE, "on"); }
+        e.apply();
+    }
+
+    // ---- R-1561 the choices of the one look (OneLook): each is stored once and shown in two places, the control centre's «شكل الشاشة» and the settings
+    /** what a row's choice is now; the bar "" is as it always was (wide with two cards or more, else as wide as its apps), its glass "" is the look's own */
+    String room(String row) {
+        switch (row) {
+            case "cards": return "none".equals(cardsPlace()) || homePanels().isEmpty() ? "hidden" : "shown";
+            case "clock": return "natural".equals(sp.getString(OneLook.CLOCK, "")) ? "natural" : "tall";
+            case "bar": { String v = sp.getString(OneLook.BAR, ""); return OneLook.may(row, v) ? v : ""; }
+            case "glass": return sp.contains(OneLook.GLASS) ? cardGlass() : "";
+            case "icons": return "wide".equals(sp.getString(OneLook.ICONS, "")) ? "wide" : "square";
+        }
+        return "";
+    }
+    /** ...as it is seen: a bar nobody chose is what the look makes of it now */
+    String roomSeen(String row) {
+        String v = room(row);
+        return v.isEmpty() && "bar".equals(row) ? "shown".equals(room("cards")) && homePanels().size() > 1 ? "wide" : "fit" : v;
+    }
+    /** the row's value in words */
+    String roomSaid(String row) {
+        String v = roomSeen(row);
+        int i = OneLook.number(row), k = java.util.Arrays.asList(OneLook.VALUES[i]).indexOf(v);
+        return k < 0 ? OneLook.GLASS_NONE : OneLook.SAID[i][k];
+    }
+    /** the hidden cards where they were */
+    private void cardsBack() { String were = sp.getString(OneLook.WERE, CARDS_PLACES[0]); setCardsPlace("none".equals(were) ? CARDS_PLACES[0] : were); }
+    /** one row chosen (or OneLook.RESET: all of them as the look comes); the look before is kept, as for any part of a look */
+    void setRoom(String row, String v) {
+        if (!OneLook.may(row, v)) return;
+        if ("glass".equals(row)) { setCardGlass(v); return; }   // the one setting of all the cards' glass («زجاج البطاقات»): the bar wears it with them
+        synchronized (LOOK_LOCK) {
+            rememberLook();
+            boolean back = OneLook.RESET.equals(row);
+            SharedPreferences.Editor e = sp.edit();
+            if (back) e.remove(OneLook.CLOCK).remove(OneLook.BAR).remove(OneLook.ICONS).remove(OneLook.GLASS);
+            else if (!"cards".equals(row)) e.putString("clock".equals(row) ? OneLook.CLOCK : "bar".equals(row) ? OneLook.BAR : OneLook.ICONS, v);
+            e.apply();
+            if ("hidden".equals(v)) setCardsPlace("none");
+            else if (back || "shown".equals(v)) {
+                if ("none".equals(cardsPlace())) cardsBack();
+                if (homePanels().isEmpty()) {   // none to show: the ones a design hid, else the look's own three
+                    List<String> hid = hiddenCards();
+                    sp.edit().remove("homePanelHidden").apply();
+                    setHomePanels(hid.isEmpty() ? parseHomePanels(COUCH_CARDS) : hid);
+                }
+            }
+        }
+        lookChanged();
+    }
+    /** the look's choices for the home, one line (ConfigProvider «room»; a home that does not know it draws the look as it always was): only what is not as it always was */
+    String roomLine() {
+        StringBuilder b = new StringBuilder();
+        if (sp.contains(OneLook.LINE) && "none".equals(cardsPlace())) b.append("line=1;");
+        if ("natural".equals(room("clock"))) b.append("clock=natural;");
+        if (!room("bar").isEmpty()) b.append("bar=").append(room("bar")).append(';');
+        if ("wide".equals(room("icons"))) b.append("icons=wide;");
+        if (sp.contains(OneLook.GLASS)) b.append("glass=1;");
+        return b.toString();
+    }
     static String cardsPlaceLabel(String v) { return CARDS_PLACE_NAMES[Math.max(0, java.util.Arrays.asList(CARDS_PLACES).indexOf(v))]; }
 
     String sideCards() { String v = sp.getString("sideCards", SIDE_CARDS_DEFAULT); return java.util.Arrays.asList(SIDE_CARDS).contains(v) ? v : "off"; }
@@ -721,10 +804,10 @@ final class Prefs {
     String cardGlass() { String v = sp.getString("cardGlass", ""); return GlassStyle.cardGlass(v) < 0 ? "" : v; }
     /** {@code v} "" for each look's own again */
     void setCardGlass(String v) {
-        if (!v.isEmpty() && GlassStyle.cardGlass(v) < 0 || v.equals(cardGlass())) return;
+        if (!v.isEmpty() && GlassStyle.cardGlass(v) < 0 || v.equals(cardGlass()) && v.isEmpty() != sp.contains(OneLook.GLASS)) return;
         synchronized (LOOK_LOCK) {
             rememberLook();
-            if (v.isEmpty()) sp.edit().remove("cardGlass").apply(); else sp.edit().putString("cardGlass", v).apply();
+            if (v.isEmpty()) sp.edit().remove("cardGlass").remove(OneLook.GLASS).apply(); else sp.edit().putString("cardGlass", v).putString(OneLook.GLASS, "on").apply();   // R-1561: chosen from now on, «رَحب»'s bar wears it too; a TV that chose it before keeps its bar
             GlassStyle.setTweaks(tweaks());
         }
         lookChanged();
@@ -1683,10 +1766,8 @@ final class Prefs {
      * or the scenes) and «الساعة» (plain, or glass behind the photo's scenery). The presets «شكل تلفزيونك» (the default) and «شكل كنبة» set the three.
      * A layout «scenes» kept by a test build of 4.3.3 reads as our layout with the scenes and the glass clock.
      */
-    static final String[] HOME_LAYOUTS = {"classic", "couch", "football", "tvos"};
-    static final String[] HOME_LAYOUT_NAMES = {"تلفزيونك", "كنبة", "كرة القدم", "tvOS"};
-    /** 4.4 beta 2: «tvOS» is a layout of the full look «tvOS» only (the owner: no half look): «التخطيط» offers it only while it is the layout */
-    static final String TVOS_LAYOUT = "tvos";
+    static final String[] HOME_LAYOUTS = {"classic", "couch", "football"};
+    static final String[] HOME_LAYOUT_NAMES = {"تلفزيونك", OneLook.NAME, "كرة القدم"};
     static final String[] HOME_BGS = {"photos", "scenes"};
     static final String[] HOME_BG_NAMES = {"صوري وحزم الصور", "الآفاق"};
     static final String[] HOME_CLOCKS = {"plain", "glass"};
@@ -1720,12 +1801,13 @@ final class Prefs {
     static String glassSizeLabel(String v) { return DigitsText.convert(v, false) + "٪"; }
     static String glassRowsLabel(String v) { int i = java.util.Arrays.asList(GLASS_ROWS).indexOf(v); return GLASS_ROWS_NAMES[Math.max(0, i)]; }
     /** the presets: name, layout, background, clock, the apps' focus */
-    static final String[][] LOOKS = {{"urtv", "شكل تلفزيونك", "classic", "photos", "plain", "frame"}, {"couch", "شكل كنبة", "couch", "scenes", "glass", "icons"}};
+    static final String[][] LOOKS = {{"urtv", "شكل تلفزيونك", "classic", "photos", "plain", "frame"}, {"couch", OneLook.NAME, "couch", "scenes", "glass", "icons"}};
     /** the apps' value of a preset as stored: the same, or Couch's before «أيقونات» ("zoom": a TV set to Couch then is still on Couch) */
     private static boolean presetApps(String want, String have) { return want.equals(have) || ("icons".equals(want) && "zoom".equals(have)); }
     private boolean oldScenes() { return "scenes".equals(sp.getString("homeLayout", "")); }
     String homeLayout() { String v = sp.getString("homeLayout", HOME_LAYOUTS[0]); return java.util.Arrays.asList(HOME_LAYOUTS).contains(v) ? v : HOME_LAYOUTS[0]; }
     void setHomeLayout(String v) {
+        v = OneLook.now(v);   // a backup or a look kept from a beta
         if (!java.util.Arrays.asList(HOME_LAYOUTS).contains(v)) return;
         boolean was = oldScenes();
         if (was) sp.edit().putString("homeBg", homeBg()).putString("homeClock", homeClock()).apply();   // the old value's scenes and clock kept as their own choices
@@ -1733,8 +1815,8 @@ final class Prefs {
         fitHomeCards();
     }
     static String homeLayoutLabel(String v) { int i = java.util.Arrays.asList(HOME_LAYOUTS).indexOf(v); return HOME_LAYOUT_NAMES[Math.max(0, i)]; }
-    /** the look the home's cards are decided for (CardFit.LOOKS): «tvOS» with the full tvOS look, else the home's layout */
-    String cardLook() { return homeLayout(); }   // 4.4 beta 2: the layout carries «tvOS» (set by the full look «tvOS»)
+    /** the look the home's cards are decided for (CardFit.LOOKS): the home's layout */
+    String cardLook() { return homeLayout(); }
     String homeBg() { String v = sp.getString("homeBg", oldScenes() ? "scenes" : "photos"); return java.util.Arrays.asList(HOME_BGS).contains(v) ? v : "photos"; }
     void setHomeBg(String v) { if (java.util.Arrays.asList(HOME_BGS).contains(v)) sp.edit().putString("homeBg", v).apply(); }
     static String homeBgLabel(String v) { int i = java.util.Arrays.asList(HOME_BGS).indexOf(v); return HOME_BG_NAMES[Math.max(0, i)]; }
@@ -1770,7 +1852,7 @@ final class Prefs {
      *  «كنبة» (couch-tv's side list and compact rows), or «tvOS» (the 4.3.2 screen's logic in the tvOS manner, TvosStyle; approved and built for beta 2).
      *  Every place of the hub is in the side list (tests/settings_one_form_test.py lists each with its new place). */
     static final String[] SETTINGS_STYLES = {"buttons", "couch", "tvos"};
-    static final String[] SETTINGS_STYLE_NAMES = {"أزرار", "كنبة", "tvOS"};
+    static final String[] SETTINGS_STYLE_NAMES = {"أزرار", OneLook.NAME, "قائمة وصورة"};
     /** the style; read the first time after the update as the screen the TV shows now («كنبة» with the look «كنبة», else «أزرار»): no surprise switch */
     /**
      * 4.4 beta 4 (the findability review, §3): a TV set up from now on could open the settings in the side list («كنبة»), the tree's natural form. It is
@@ -1805,13 +1887,12 @@ final class Prefs {
     static final boolean PRESETS_REPLACE_COUCH = true;    // «أشكال جاهزة» replaces the «شكل كنبة» switch («كنبة» is the Couch look)
     static final boolean CLEAN_HIDES_BUTTONS = true;      // «صورة وساعة» hides the home's round buttons (they stay in the control centre and the menu key)
     /** the ready looks in the order of their page (LooksPage), with their names (the owner, 26 Dec 2026). The keys are what is stored; nothing keeps a look by its place */
-    static final String[] PRESETS = {"tv", "couch", "tvos", "sport", "family", "calm", "clean"};
-    static final String[] PRESET_NAMES = {"تلفزيونك", "كنبة", "tvOS", "الملعب", "إسلامي", "ليل هادئ", "صورة وساعة"};
+    static final String[] PRESETS = {"tv", OneLook.KEY, "sport", "family", "calm", "clean"};
+    static final String[] PRESET_NAMES = {"تلفزيونك", OneLook.NAME, "الملعب", "إسلامي", "ليل هادئ", "صورة وساعة"};
     /** what the look looks like, true of its picture (assets/presets/KEY.jpg); two short lines at most */
     static final String[] PRESET_ABOUT = {
         "شكلك المعتاد: ساعتك وبطاقاتك والتطبيقات تحت",
         "ساعة كبيرة ورا الجبل، وثلاث بطاقات فوق التطبيقات",
-        "بطاقة وحدة كبيرة تتبدل، وتطبيقات عريضة",
         "مباراة فريقك كبيرة في الوسط، والمباشر والترتيب جنبها",
         "كل الصلوات والجاية منوّرة، وآية اليوم وختمة البيت",
         "شاشة معتّمة والصلاة الجاية بس، للسهر والنوم",
@@ -1826,7 +1907,6 @@ final class Prefs {
     static final String[][] PRESET_VALUES = {
         {"classic", "photos", "plain", "tiles", null, null, null, null, null, null, null, null},
         {"couch", "scenes", "glass", "icons", null, null, null, "dark", null, "none", null, null},
-        {"tvos", "photos", "plain", "glass", null, null, null, null, null, null, null, null},
         {"football", null, "plain", null, "livenow,nextmatches,minitable", null, null, "dark", null, "matchday", null, null},
         {"classic", null, "glass", null, ISLAM_CARDS, null, null, null, null, "prayers", null, null},
         {"classic", null, "plain", null, "nextprayer", "false", null, "dark", "true", "none", "large", "40"},
@@ -1935,7 +2015,7 @@ final class Prefs {
      * saver.sh still sets one. key, name, its line, the look, then field=value pairs.
      */
     static final String[][] COMBOS = {
-        {"couch-prayers", "كنبة + الصلوات", "كنبة، وأوقات الصلوات كلها مكان البطاقات", "couch", "cards=prayerrow"},
+        {"couch-prayers", "رَحب + الصلوات", "رَحب، وأوقات الصلوات كلها مكان البطاقات", "couch", "cards=prayerrow"},
         {"clean-icons", "صورة وساعة + أيقونات", "صورتك والساعة بس، والتطبيقات أيقونات", "clean", "apps=icons"},
         {"sport-night", "الملعب + ليل هادئ", "الملعب، وصورته معتّمة لليل", "sport", "nightDim=true", "wallDim=40"},
         {"tv-glass", "تلفزيونك + الساعة الزجاجية", "شكلك المعتاد، والساعة زجاجية فوق صورتك", "tv", "clock=glass"}};
@@ -1955,6 +2035,7 @@ final class Prefs {
             int eq = c[k].indexOf('=');
             String f = c[k].substring(0, eq), v = c[k].substring(eq + 1);
             if (!"wallDim".equals(f) || Integer.parseInt(v) > wallDim()) setPresetField(f, v);   // R-1083: their darker photo stays
+            if ("cards".equals(f) && OneLook.KEY.equals(c[3]) && sp.contains(OneLook.LINE)) cardsBack();   // R-1561: a mix that is its cards shows them
         }
         sp.edit().putString("preset", c[3]).putString("presetCombo", key).putString("presetApplied", presetNow()).apply();
     }
@@ -1980,6 +2061,7 @@ final class Prefs {
      * in «homePanelHidden» for «رجّع بطاقاتك»; the look is then as chosen (not «مخصّص»), and «شكلك المعتاد» puts the person's own cards back.
      */
     void setPreset(String key, boolean noCards) {
+        if (OneLook.OLD.equals(key)) { synchronized (LOOK_LOCK) { setPreset(OneLook.KEY, false); setCardsPlace("none"); for (String[] m : OneLook.MOVED) sp.edit().putString(m[0], m[1]).apply(); } return; }   // asked for by its old key (a phone's old page, optimize/saver.sh)
         if (combo(key) != null) { setCombo(key); return; }   // saver.sh preset takes a mix's key too
         if (!java.util.Arrays.asList(PRESETS).contains(key)) return;
         synchronized (LOOK_LOCK) {
@@ -2089,12 +2171,11 @@ final class Prefs {
             sp.edit().putString("settingsStyle", full).apply();
         }
     }
-    /** the looks that are a whole design, with the settings screen of that design: «كنبة» and «tvOS» (4.4 beta 2, approved and built) */
+    /** the looks that are a whole design, with the settings screen of that design */
     static final java.util.Map<String, String> FULL_DESIGN_STYLE = fullDesign();
     private static java.util.Map<String, String> fullDesign() {
         java.util.Map<String, String> m = new java.util.HashMap<>();
         m.put("couch", "couch");
-        m.put("tvos", "tvos");
         return java.util.Collections.unmodifiableMap(m);
     }
     /** the rows changed since the look was chosen (their Arabic names), none while it is as chosen */
@@ -2138,7 +2219,7 @@ final class Prefs {
     /** the home's own action: the saved look changed, read it now (not at the next minute); sent only to sa.urtv.home, under LOOK_PERMISSION */
     static final String LOOK_CHANGED = "sa.urtv.home.LOOK_CHANGED";
     static final String LOOK_PERMISSION = "sa.urtv.home.LOOK";
-    private static final String[] PREV_KEYS = {"preset", "presetCombo", "presetBefore", "presetApplied", "cardGlass"};
+    private static final String[] PREV_KEYS = {"preset", "presetCombo", "presetBefore", "presetApplied", "cardGlass", "cardsPlace", OneLook.LINE, OneLook.WERE, OneLook.CLOCK, OneLook.BAR, OneLook.ICONS, OneLook.GLASS};
 
     /** the look as it is now, whole: its fields and which look and mix it was (a line each; the stored strings with their new lines escaped) */
     private String lookWhole() {
@@ -2174,7 +2255,10 @@ final class Prefs {
         sp.edit().putString("lookPrev", lookWhole()).putLong("lookPrevAt", System.currentTimeMillis()).apply();
     }
     /** there is a look before this one, and it is not this one */
-    boolean hasPreviousLook() { String v = sp.getString("lookPrev", null); return v != null && !v.equals(lookWhole()); }
+    boolean hasPreviousLook() {
+        String v = sp.getString("lookPrev", null);
+        return v != null && !new java.util.HashSet<>(java.util.Arrays.asList(lookWhole().split("\n"))).containsAll(java.util.Arrays.asList(v.split("\n")));   // one an older version kept says fewer things
+    }
     /** its name for the row: the look's or the mix's, «مخصّص» when it was changed after */
     String previousLookName() {
         String v = sp.getString("lookPrev", "");
@@ -2270,7 +2354,7 @@ final class Prefs {
     /** the switch's line: off, on as the preset, or on with a row changed since («مخصّص») */
     String couchLabel() {
         if (!couchOn()) return "متوقف";
-        return "couch".equals(look3()) ? "مفعّل (التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، التطبيقات أيقونات؛ إيقافه يرجّع اختياراتك)"
+        return "couch".equals(look3()) ? "مفعّل (التخطيط رَحب، الخلفية الآفاق، الساعة زجاجية، التطبيقات أيقونات؛ إيقافه يرجّع اختياراتك)"
             : "مفعّل (مخصّص: غيّرت صفًا من الأربعة؛ إيقافه يرجّع اختياراتك قبل التشغيل)";
     }
     static String look3Label(String key) {
@@ -2320,7 +2404,7 @@ final class Prefs {
      *  and «tvOS», off in our first look, where ▼ goes to «كمّل المشاهدة» and the apps as in 4.3 (R-933). The home knows the same default
      *  (ConfigSnapshot.rowsOn), so the fragment speaks only of another choice */
     boolean homeRows() { return sp.getBoolean("homeRows", rowsByLook(homeLayout())); }
-    static boolean rowsByLook(String layout) { return "couch".equals(layout) || TVOS_LAYOUT.equals(layout); }
+    static boolean rowsByLook(String layout) { return "couch".equals(layout); }
     String rowsPart() { return homeRows() == rowsByLook(homeLayout()) ? "" : homeRows() ? "&rows=1" : "&rows=0"; }
     void setHomeRows(boolean v) { sp.edit().putBoolean("homeRows", v).apply(); }
     void setUpdateBell(boolean v) { sp.edit().putBoolean("updateBell", v).apply(); }

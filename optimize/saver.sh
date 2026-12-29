@@ -24,7 +24,7 @@
 #   optimize/saver.sh watchnext off                home screen: «كمّل المشاهدة» under the favourites: on (default) or off. It shows once the home app may
 #                                                  read the TV's Watch Next list (the owner allows it once from the settings row)
 #   optimize/saver.sh homerows on                  home screen: «صفوف تحت المفضلة», the apps by kind (video, sports, kids…) that ▼ past the favourites
-#                                                  shows: on or off; until chosen, on in «كنبة» and «tvOS», off in the first look. Built only when ▼ is pressed there; ▲ goes back to the favourites
+#                                                  shows: on or off; until chosen, on in «رَحب», off in the first look. Built only when ▼ is pressed there; ▲ goes back to the favourites
 #   optimize/saver.sh updatebell off               home screen: the «جرس التحديثات» bell: on (default) or off. It shows only while the Play Store has app updates waiting;
 #                                                  off removes only the bell
 #   optimize/saver.sh pillshidden markets,matches   home screen: hide quick buttons at the top (markets, matches, center, phone, inputs; a comma list), or none (default)
@@ -53,8 +53,8 @@
 #   optimize/saver.sh homemine only                home screen: «صوري» with ours (mix), only them (only), none (off), or as the screensaver's (same, the default)
 #   optimize/saver.sh appearance auto              home screen: «المظهر ← الإضاءة», dark (default: the soft dark), light, or auto (light from sunrise until Maghrib in the city)
 #   optimize/saver.sh look navy                    all our screens: «المظهر ← الشكل», glass (default), graphite, navy, clean, or sand
-#   optimize/saver.sh preset family               4.4 «المظهر ← أشكال جاهزة»: tv (تلفزيونك: the person's own values back, the default), couch (كنبة),
-#                                                 tvos, sport (الملعب), family (الصلوات), calm (ليل هادئ) or clean (صورة وساعة); show says "preset: family" or
+#   optimize/saver.sh preset family               4.4 «المظهر ← أشكال جاهزة»: tv (تلفزيونك: the person's own values back, the default), couch (رَحب),
+#                                                 sport (الملعب), family (الصلوات), calm (ليل هادئ) or clean (صورة وساعة); show says "preset: family" or
 #                                                 "family (custom)" once a row was changed after. The city, the adhan, the teams and the locks are never touched.
 #                                                 The four mixes too: couch-prayers, clean-icons, sport-night, tv-glass (a look and a row or two)
 #   optimize/saver.sh couch on                    4.4 the same as "preset couch" (on) or "preset tv" (off)
@@ -126,13 +126,15 @@
 #   optimize/saver.sh simple prayer none|line|card [center|below|opposite]    «الصلاة القادمة»: nothing, one line, or today's five in one strip and where it is
 #   optimize/saver.sh simple ticks wifi,greeting,settings|none     4.3's three ticks («أشياء ثانية»): the Wi-Fi mark, the greeting, the settings button
 #   optimize/saver.sh simple look new|own          «الشكل»: the big clock, or the person's own look without its buttons and cards (4.3's «UrTV النظيف»)
-#   optimize/saver.sh start full                   4.4 «ابدأ بـ»: how the TV starts: clean or simple (= simple on), full (كامل), couch (كنبة), prayer (مصلّي), sport (رياضة),
+#   optimize/saver.sh start full                   4.4 «ابدأ بـ»: how the TV starts: clean or simple (= simple on), full (كامل), couch (رَحب), prayer (مصلّي), sport (رياضة),
 #                                                 kids (للصغار: then dock.sh pin set), or same (خلّه مثل ما هو: nothing changes, the welcome is
 #                                                 not shown). A look and the parts; the city, the teams, the locks and each part's own settings are kept
 #   optimize/saver.sh part matches off            4.4 «أجزاء UrTV»: a part off disappears from the home, the screensaver, the settings and their search; on
 #                                                 brings it back as it was. prayer off silences the adhan too; saver off gives the TV its own screensaver
-#   optimize/saver.sh cards-place one              «ترتيب الشاشة»: «كنبة»'s cards in a row (row, the default), one big card (one), at the side (side) or not there (none); another look turns to «كنبة»
-#   optimize/saver.sh sidecards a                  «كنبة»'s small cards on the left: off, a (prayer, weather) or b (and the next match, the default)
+#   optimize/saver.sh cards-place one              «ترتيب الشاشة»: «رَحب»'s cards in a row (row, the default), one big card (one), at the side (side) or not there (none); another look turns to «رَحب»
+#   optimize/saver.sh room cards hidden            «شكل الشاشة», the choices of «رَحب»: cards shown|hidden, clock tall|natural, bar wide|fit, glass dark|clear|liquid (the cards' glass too),
+#                                                 icons wide|square; room reset («رجّع الأصل») puts them all back; another look turns to «رَحب»
+#   optimize/saver.sh sidecards a                  «رَحب»'s small cards on the left: off, a (prayer, weather) or b (and the next match, the default)
 #   optimize/saver.sh design clean                 the screensaver's design: info (default, as it always was) clean big frame dayline
 #   optimize/saver.sh bar prayers                  a centred bar: none (default) prayers slot (the left slot's item) weather
 #   optimize/saver.sh barat clock                  where the bar goes: bottom (default) clock (under the clock)
@@ -144,7 +146,7 @@
 #   optimize/saver.sh lite on                      «الوضع الخفيف»: auto (default: on by itself on a weak TV: little memory or 2 cores) | on | off: fewer animations, slower refresh, smaller photos, no blur
 #   optimize/saver.sh ramtier low|mid|normal|auto   a test switch: the memory tier the screensaver uses (auto = the TV's real one); counts from the next start of the app
 #   optimize/saver.sh clock24 on                   every time of day as 24-hour (١٩:٣٠) instead of 12-hour (٧:٣٠ م): on | off (default off)
-#   optimize/saver.sh clockface hands              «شكل الساعة»: a dial with hands on the screensaver and in «كنبة» (hands), or the digits (digits, the default)
+#   optimize/saver.sh clockface hands              «شكل الساعة»: a dial with hands on the screensaver and in «رَحب» (hands), or the digits (digits, the default)
 #   optimize/saver.sh seconds on                   the seconds on the screensaver's clock, small beside the minutes: on | off (default off)
 #   optimize/saver.sh backexit hold                «الخروج من تلفزيونك», where the TV keeps its own home: press (default: one Back leaves ours), hold (a long Back) or three (three Backs)
 #   optimize/saver.sh lang en                      «اللغة»: ar (default) | en: the screensaver page and its settings in English, left to right
@@ -345,7 +347,7 @@ case "${1:-}" in
   appearance) set1 appearance "${2:?usage: optimize/saver.sh appearance dark|light|auto}" ;;
   look) set1 look "${2:?usage: optimize/saver.sh look glass|graphite|navy|clean|sand}" ;;
   homelayout) set1 homelayout "${2:?usage: optimize/saver.sh homelayout classic|couch|football}" ;;
-  preset)     set1 preset "${2:?usage: optimize/saver.sh preset tv|couch|tvos|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass}" ;;
+  preset)     set1 preset "${2:?usage: optimize/saver.sh preset tv|couch|clean|family|sport|calm|couch-prayers|clean-icons|sport-night|tv-glass}" ;;
   couch)      set1 couch "${2:?usage: optimize/saver.sh couch on|off}" ;;
   lookback)   set1 lookback restore ;;
   lookpanel)  set1 lookpanel open ;;
@@ -432,6 +434,10 @@ case "${1:-}" in
   cardsize)set1 cardsize "${2:?usage: optimize/saver.sh cardsize s|m|l}" ;;
   cardcorner)set1 cardcorner "${2:?usage: optimize/saver.sh cardcorner style|sharp|soft|round}" ;;
   cards-place) set1 cards_place "${2:?usage: optimize/saver.sh cards-place row|one|side|none}" ;;
+  room)     case "${2:-} ${3:-}" in
+              "cards shown"|"cards hidden"|"clock tall"|"clock natural"|"bar wide"|"bar fit"|"glass dark"|"glass clear"|"glass liquid"|"icons wide"|"icons square") set1 "room_$2" "$3" ;;
+              "reset ") set1 room_reset on ;;
+              *) echo "usage: optimize/saver.sh room cards shown|hidden, clock tall|natural, bar wide|fit, glass dark|clear|liquid, icons wide|square, or reset"; exit 1 ;; esac ;;
   sidecards)set1 sidecards "${2:?usage: optimize/saver.sh sidecards off|a|b}" ;;
   start)    case "${2:-}" in
               clean|simple) [ $# -eq 2 ] || { echo "usage: optimize/saver.sh start clean|full|couch|prayer|sport|kids|simple|same"; exit 1; }

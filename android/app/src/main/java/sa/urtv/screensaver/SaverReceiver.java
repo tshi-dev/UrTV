@@ -50,7 +50,7 @@ import java.util.Locale;
  * matchestoday = the «المباريات» card shows only today's games, in the city's day (on), or the week's as always (off, the default).
  * pagesdark = the home's markets and matches pages in the dark look (on, the default) or in the home's look (off).
  * watchnext = «كمّل المشاهدة» under the home screen's favourites (on, the default, or off); it needs the home app's TV listings permission.
- * homerows = 4.4 «صفوف تحت المفضلة»: ▼ past the favourites shows rows of the apps by kind (on or off; until chosen: on in «كنبة» and «tvOS», off in our first look).
+ * homerows = 4.4 «صفوف تحت المفضلة»: ▼ past the favourites shows rows of the apps by kind (on or off; until chosen: on in «رَحب», off in our first look).
  * updatebell = the «جرس التحديثات» on the home screen (on, the default, or off: only the bell goes; it shows only while the Play Store has updates waiting).
  * greetingname = a name after the home's greeting («صباح الخير، علاء»), at most 30 letters on one line, or off (the default: the greeting alone).
  * greeting = the greeting and the weather line above the home screen's clock (on, the default, or off: the plain good-morning).
@@ -154,6 +154,13 @@ public class SaverReceiver extends BroadcastReceiver {
     }
 
     /** The one place a setting is checked and saved: the ADB receiver and the launcher's phone control (ConfigProvider.call) both come here. */
+    /** R-1561: the look's five choices as the home has them, "cards=shown clock=tall..." */
+    private static String roomShow(Prefs p) {
+        StringBuilder b = new StringBuilder();
+        for (String r : OneLook.ROWS) b.append(b.length() == 0 ? "" : " ").append(r).append('=').append(p.roomSeen(r).isEmpty() ? "look" : p.roomSeen(r));
+        return b.toString();
+    }
+
     static String set(Context c, Prefs p, Intent i) {
         // check everything first, then save: a typo never leaves half the settings changed
         String[] city = null;
@@ -429,8 +436,7 @@ public class SaverReceiver extends BroadcastReceiver {
         String glassSize = i.getStringExtra("glasssize"), glassRows = i.getStringExtra("glassrows");
         if (glassSize != null && !Arrays.asList(Prefs.GLASS_SIZES).contains(glassSize)) return "error: glasssize is 50 to 150 in steps of 10";
         if (glassRows != null && !Arrays.asList(Prefs.GLASS_ROWS).contains(glassRows)) return "error: glassrows is 1, 2 or 3";
-        if (Prefs.TVOS_LAYOUT.equals(homeLayout)) return "error: tvos comes with the full look: optimize/saver.sh preset tvos";   // 4.4 beta 2: no half look
-        if (homeLayout != null && !Arrays.asList(Prefs.HOME_LAYOUTS).contains(homeLayout))
+        if (homeLayout != null && !Arrays.asList(Prefs.HOME_LAYOUTS).contains(OneLook.now(homeLayout)))
             return "error: homelayout is one of " + Prefs.join(Arrays.asList(Prefs.HOME_LAYOUTS), " ");
         String scenePacks = i.getStringExtra("scenepacks");   // 4.3.3 «حزم الآفاق»: saudi, couch, or both (comma between)
         if (scenePacks != null && !scenePacks.matches("(saudi|couch)(,(saudi|couch))?"))
@@ -475,6 +481,10 @@ public class SaverReceiver extends BroadcastReceiver {
         String cardSize = i.getStringExtra("cardsize"), cardCorner = i.getStringExtra("cardcorner");
         if (cardSize != null && !java.util.Arrays.asList(Prefs.CARD_SIZES).contains(cardSize)) return "error: cardsize is one of s, m, l";
         if (cardCorner != null && !java.util.Arrays.asList(Prefs.CARD_CORNERS).contains(cardCorner)) return "error: cardcorner is one of style, sharp, soft, round";
+        java.util.Map<String, String> room = new java.util.LinkedHashMap<>();   // R-1561 «شكل الشاشة»: the rows of the one look
+        for (String k : new String[] {"cards", "clock", "bar", "glass", "icons", OneLook.RESET}) if (i.getStringExtra("room_" + k) != null) room.put(k, i.getStringExtra("room_" + k));
+        for (java.util.Map.Entry<String, String> r : room.entrySet()) if (!OneLook.may(r.getKey(), r.getValue()))
+            return "error: room_" + r.getKey() + " is one of " + Prefs.join(java.util.Arrays.asList(OneLook.VALUES[OneLook.number(r.getKey())]), " ");
         String cardsPlace = i.getStringExtra("cards_place");
         if (cardsPlace != null && !java.util.Arrays.asList(Prefs.CARDS_PLACES).contains(cardsPlace)) return "error: cards_place is one of " + Prefs.join(java.util.Arrays.asList(Prefs.CARDS_PLACES), " ");
         String sideCards = i.getStringExtra("sidecards");
@@ -694,8 +704,9 @@ public class SaverReceiver extends BroadcastReceiver {
         if (formStyle != null) p.setFormStyle(formStyle);
         if (cardSize != null) p.setCardSize(cardSize);
         if (cardCorner != null) p.setCardCorner(cardCorner);
+        if ((cardsPlace != null || !room.isEmpty()) && !"couch".equals(p.homeLayout())) p.setPreset("couch");   // they are «رَحب»'s: the page says so before one is chosen
+        for (java.util.Map.Entry<String, String> r : room.entrySet()) p.setRoom(r.getKey(), r.getValue());
         if (cardsPlace != null) {
-            if (!"couch".equals(p.homeLayout())) p.setPreset("couch");   // the four are «كنبة»'s: the page says so before one is chosen
             p.setCardsPlace(cardsPlace);
         }
         if (sideCards != null) p.setSideCards(sideCards);
@@ -901,7 +912,7 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\nnational: " + p.national()
             + "\ncardstyle: " + p.cardStyle() + "\nformstyle: " + p.formStyle()
             + "\ncardstyle: " + p.cardStyle()
-            + "\ncardsize: " + p.cardSize() + "\ncardcorner: " + p.cardCorner() + "\ncards_place: " + p.cardsPlace() + "\nsidecards: " + p.sideCards() + "\nparts off: " + (p.partsOff().isEmpty() ? "none" : p.partsOff()) + "\nstart: " + (p.startSeen() ? (p.start().isEmpty() ? "same" : p.start()) : "not asked yet")
+            + "\ncardsize: " + p.cardSize() + "\ncardcorner: " + p.cardCorner() + "\ncards_place: " + p.cardsPlace() + "\nroom: " + roomShow(p) + "\nsidecards: " + p.sideCards() + "\nparts off: " + (p.partsOff().isEmpty() ? "none" : p.partsOff()) + "\nstart: " + (p.startSeen() ? (p.start().isEmpty() ? "same" : p.start()) : "not asked yet")
             + "\ndesign: " + p.design() + "\nbar: " + p.bar() + "\nbarat: " + p.barAt() + "\nwx: " + p.wxAt()
             + "\nmarkets: " + (p.marketsOn() ? "" : "off ") + Prefs.join(p.markets(), ",") + "\nclocksize: " + p.clockSize() + "\nclockface: " + p.clockFace() + "\nmkstyle: " + p.mkStyle()
             + "\nstocks: " + Prefs.join(p.stocks(), ",") + "\nstkchg: " + p.stkChg() + "\nstocks_page: " + p.stocksPage()

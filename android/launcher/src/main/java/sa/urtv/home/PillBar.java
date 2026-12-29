@@ -81,6 +81,14 @@ final class PillBar extends LinearLayout {
 
     private final OnLayoutChangeListener wordsMoved = (v, l, t, r, b, ol, ot, or, ob) -> { if (r - l != or - ol && nowShown()) post(this::requestLayout); };
 
+    private View over;   // the greeting over the date, both in the middle («رَحب» with the usual clock): it goes and comes with the date
+    void over(View v) {
+        if (over == v) return;
+        if (over != null) over.setAlpha(1f);
+        over = v;
+        aside();
+    }
+
     /** how wide the bubble may be: the row's whole way to those words, less every button of the open row, so it is one size with the row open or shut, focused or not */
     private void nowRoom(int spec) {
         if (!nowShown()) return;
@@ -98,7 +106,13 @@ final class PillBar extends LinearLayout {
             row += Math.max(Math.round(dp * Pill.HEIGHT), v.getMeasuredWidth()) + Math.round(dp * Pill.GAP);
         }
         LayoutParams p = (LayoutParams) now.getLayoutParams();
-        now.most(NowCardRule.most(whole - far - (far > 0 ? NOW_CLEAR * dp : 0), k, row + p.getMarginStart() + p.getMarginEnd()));
+        int most = NowCardRule.most(whole - far - (far > 0 ? NOW_CLEAR * dp : 0), k, row + p.getMarginStart() + p.getMarginEnd());
+        if (couch != null && words != null && words == date) {   // R-1673: the words are in the middle: beside the one button of the shut row the bubble ends before them
+            if (over != null && over.getVisibility() == VISIBLE) far = Math.max(far, Math.max(over.getMeasuredWidth(), over.getWidth()));
+            float half = getResources().getDisplayMetrics().widthPixels / 2f - Math.abs(words.getTranslationX()) - far / 2f - CouchPlan.px(side, screenH) - NOW_CLEAR * dp;
+            most = Math.min(most, NowCardRule.most(half, k, Math.round(dp * Pill.HEIGHT) + Math.round(dp * Pill.GAP) + p.getMarginStart() + p.getMarginEnd()));
+        }
+        now.most(most);
         now.forceLayout();
     }
 
@@ -174,7 +188,7 @@ final class PillBar extends LinearLayout {
         float s = 1080f / screenH, k = scale(), out = nowShown() ? 1f : open, beside = 0f, top = 0f;   // the «يُتلى الآن» bubble reaches as far as an open row
         int air = air();   // the end button's own margin: the button itself stands on the edge
         if (digits != null && out > 0f) {   // a wide time reaches under the open row: the row goes up as it opens, ROW_AIR over the digits
-            float w = (getWidth() - air) * k, l = rtl ? CouchPlan.px(CouchPlan.SIDE, screenH) : getResources().getDisplayMetrics().widthPixels - CouchPlan.px(CouchPlan.SIDE, screenH) - w;
+            float w = (getWidth() - air) * k, l = rtl ? CouchPlan.px(side, screenH) : getResources().getDisplayMetrics().widthPixels - CouchPlan.px(side, screenH) - w;
             beside = (Math.min(l + w, digits[2]) - Math.max(l, digits[0])) * s;
             if (nowShown() && beside > 0f) beside = Math.max(60f, beside);   // the bubble stays there: the whole way at once
             top = digits[1] * s;
@@ -218,13 +232,16 @@ final class PillBar extends LinearLayout {
         int[] me = new int[2], it = new int[2];
         getLocationInWindow(me);
         date.getLocationInWindow(it);
-        boolean over = me[0] < it[0] + date.getWidth() && it[0] < me[0] + getWidth() * getScaleX();
+        int wide = date.getWidth();
+        if (this.over != null && this.over.getVisibility() == VISIBLE && this.over.getWidth() > wide) { this.over.getLocationInWindow(it); wide = this.over.getWidth(); }
+        boolean over = me[0] < it[0] + wide && it[0] < me[0] + getWidth() * getScaleX();
         float away = open;
         if (over && nowShown()) {   // the bubble reaches it with the row shut too
-            float in = Dir.rtl() ? me[0] + getWidth() * getScaleX() - it[0] : it[0] + date.getWidth() - me[0];
+            float in = Dir.rtl() ? me[0] + getWidth() * getScaleX() - it[0] : it[0] + wide - me[0];
             away = Math.max(open, Math.min(1f, in / (NOW_GAP * dp)));
         }
         date.setAlpha(over ? 1f - away : 1f);
+        if (this.over != null) this.over.setAlpha(date.getAlpha());
     }
 
     /** one of the buttons that stay when the row is closed */
