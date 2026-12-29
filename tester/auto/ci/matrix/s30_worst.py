@@ -181,12 +181,14 @@ def plug():
         time.sleep(15)
         saver("--es accent gold")
         time.sleep(rest)
-        was = float((out("cat /proc/uptime").split() or ["0"])[0] or 0)
+        go_home()   # nothing left in front by the random keys
+        was = out("cat /proc/sys/kernel/random/boot_id").strip()
         rooted("echo 1 > /proc/sys/kernel/sysrq; echo b > /proc/sysrq-trigger", 8)
         if wait_boot() is None:
             result("30 the plug pulled", "SKIP", "the emulator did not come back")
             return
-        if float((out("cat /proc/uptime").split() or ["0"])[0] or 0) > was:
+        now = out("cat /proc/sys/kernel/random/boot_id").strip()   # a new number with every start of the machine
+        if not was or not now or now == was:
             result("30 the plug pulled", "SKIP", "this machine did not let us")
             return
         out("logcat -G 8M")

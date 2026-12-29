@@ -191,6 +191,11 @@ def run():
         if "RescueActivity" in front():   # nine quick restarts in a row: the home asks first, as it should, and nobody else sets the alarm while it asks. A person presses its first button
             key("DPAD_CENTER")
             time.sleep(8)
+        for _ in range(4):   # «وش الجديد» may stand over the home after an update: a person leaves it with Back, and only the home sets the alarm
+            if front().startswith(f"{HOME}/.MainActivity"):
+                break
+            key("BACK")
+            time.sleep(4)
         say("in front: " + front())
         WANT["method"] = 1
         saver("--es prayermethod auto --es asr standard")

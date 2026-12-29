@@ -4,8 +4,8 @@ import time
 from html import unescape
 from tvlib import *
 
-T = tuple(words(w) for w in ("مركز التحكم", "الإعدادات", "الشكل"))
-SECTIONS = ("صوري والخلفيات", "شاشة التوقف", "التطبيقات والأزرار", "المباريات والأسواق", "العائلة والجوال", "اللغة والموقع")
+T = tuple(words(w) for w in ("مركز التحكم", "الإعدادات", "شاشتك", "الشكل"))   # 4.4: «الشكل» is a room of «شاشتك»
+SECTIONS = ("شاشتك", "الصلاة والأذان", "التطبيقات والأزرار", "المباريات والأسواق", "العائلة والجوال", "اللغة والموقع")
 
 
 def click(nodes, *words):
@@ -38,11 +38,11 @@ def run():
         time.sleep(6)
         shot(f"6-after-{step}")
     before = saver_get()
-    hit = click(dump("6-look"), words("التخطيط"))
+    hit = click(dump("6-look"), words("مباريات"), words("كنبة"))   # a ready look: its picture, then (when it asks) its button
     time.sleep(4)
     n = dump("6-layouts")
     shot("6-layouts")
-    hit2 = click(n, words("كنبة"), words("مباريات"))
+    hit2 = "" if saver_get() != before else click(n, words("اختره"), words("طبّقه"), words("مباريات"), words("كنبة"))
     time.sleep(6)
     shot("6-look-changed")
     dump("6-look-changed")

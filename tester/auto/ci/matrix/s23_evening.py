@@ -466,7 +466,8 @@ def setup_page():
     pick(one)
     c = nodes("23-setup-one-again")
     shot("23-setup-one-again")
-    place = lambda ns: {says(n): n["box"] for n in ns if says(n) and sum(says(m) == says(n) for m in ns) == 1}
+    low = screen()[1] * .89   # the line of the remote's keys at the bottom says what OK does where the focus is («اختيار», «متابعة»), so its words are of other lengths
+    place = lambda ns: {says(n): n["box"] for n in ns if says(n) and n["box"][1] < low and sum(says(m) == says(n) for m in ns) == 1}
     pa, pb, pc = place(a), place(b), place(c)
     moved = [f"«{k}» from {pa[k]} to {pb[k]}" for k in pa if k in pb and any(abs(x - y) > 2 for x, y in zip(pa[k], pb[k]))]
     back = [k for k in pa if pc.get(k) != pa[k]]
@@ -754,6 +755,9 @@ def looks_page():
                         return ns
                     break
                 press("DOWN" if n else "UP")
+            else:
+                shot("23-looks-not-found")   # 14 rows and not it: what stood there instead
+                nodes("23-looks-not-found")
         except Blind as e:
             dark = e
     if dark:
