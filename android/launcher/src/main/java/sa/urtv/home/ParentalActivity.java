@@ -274,7 +274,7 @@ public class ParentalActivity extends Activity {
         r.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
         for (View c : cells) {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(146), -2);
-            p.setMarginStart(dp(8));
+            if (c != cells[0]) p.setMarginStart(dp(8));   // R-1522: the first stands on the edge of the card and the buttons over it
             c.setMinimumHeight(dp(40));   // taller when large letters need two lines
             r.addView(c, p);
         }
