@@ -1191,7 +1191,6 @@
 ساعة كبيرة ورا الجبل، وثلاث بطاقات فوق التطبيقات	A large clock behind the mountain, three cards above the apps
 بطاقة وحدة كبيرة تتبدل، وتطبيقات عريضة	One large card that changes, and wide apps
 مباراة فريقك كبيرة في الوسط، والمباشر والترتيب جنبها	Your team’s match large in the middle, live scores and the table beside it
-أوقات الصلوات كلها قدامك، والجاية منوّرة	All the prayer times in front of you, the next one lit
 شاشة معتّمة والصلاة الجاية بس، للسهر والنوم	A dim screen with only the next prayer, for late nights and sleep
 صورتك والساعة والتطبيقات بس، بدون أي بطاقة	Only your photo, the clock and the apps, no cards
 كنبة + الصلوات	Couch + prayers
@@ -2820,3 +2819,38 @@ tvOS	tvOS
 البيت الثاني	The other home
 %s فاز	%s won
 %s الأسرع	%s was fastest
+إسلامي	Islamic
+كل الصلوات والجاية منوّرة، وآية اليوم وختمة البيت	Every prayer with the next one lit, the day's ayah and the home khatma
+شكلك الحين	Your look now
+شكلك السابق	Your last look
+اللي قبله	The one before
+شكل أقدم	An older look
+هذا شكل شاشتك الحين	This is your screen now
+اختر غيره من القائمة	Pick another from the list
+اضغط اختيار ويرجع مثل ما كان	Press OK and it comes back as it was
+وشكلك الحين ينحفظ مكانه	And your look now is kept in its place
+قبل شوي	Just now
+قبل ساعة	An hour ago
+قبل ساعتين	2 hours ago
+قبل %s ساعات	%s hours ago
+قبل %s ساعة	%s hours ago
+أمس	Yesterday
+اليوم	Today
+قبل أسبوع	A week ago
+من زمان	Long ago
+يوم الأحد	Sunday
+يوم الاثنين	Monday
+يوم الثلاثاء	Tuesday
+يوم الأربعاء	Wednesday
+يوم الخميس	Thursday
+يوم الجمعة	Friday
+يوم السبت	Saturday
+المسلسلات	Shows
+الصلاة الجاية	Next prayer
+المباشر	Live now
+الأذكار	Adhkar
+المنتخب	National team
+الكأس	The cup
+الحكمة	Wisdom
+الحديث	The hadith
+آية اليوم	Verse of the day

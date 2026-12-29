@@ -1170,6 +1170,7 @@ final class Prefs {
             + (fbHideDone() ? "&fbhide=1" : "") + (kickoff() ? "" : "&ko=0") + (kickoffGoal() ? "&kogoal=1" : "") + (kickoffEnd() ? "&koend=1" : "") + (dateNum() ? "&datenum=1" : "") + (searchPill() ? "&searchpill=1" : "")   // the football home without the games that ended
             + "&cardstyle=" + cardStyle() + "&ng=1"   // R-1111: the cards' ground without green (the page of the network serves 4.3 too, which does not say it)
             + "&formstyle=" + formStyle()   // review F151: ALWAYS sent (the letters are the default, but an older screensaver app that omitted «dots» as its default must not make a newer page read the letters: a page with no value reads «dots»)
+            + ("family".equals(preset()) ? "&islam=1" : "")
             + ("m".equals(cardStep()) ? "" : "&csize=" + cardStep()) + ("style".equals(cardCorner()) ? "" : "&ccorner=" + cardCorner())
             + ("off".equals(sideCards()) ? "" : "&sidecards=" + sideCards())
             + (tasksPill() && partOff(Parts.TASKS) ? "&taskspill=0" : "")   // the tasks part off hides the button too
@@ -1767,16 +1768,18 @@ final class Prefs {
     static final boolean CLEAN_HIDES_BUTTONS = true;      // «صورة وساعة» hides the home's round buttons (they stay in the control centre and the menu key)
     /** the ready looks in the order of their page (LooksPage), with their names (the owner, 26 Dec 2026). The keys are what is stored; nothing keeps a look by its place */
     static final String[] PRESETS = {"tv", "couch", "tvos", "sport", "family", "calm", "clean"};
-    static final String[] PRESET_NAMES = {"تلفزيونك", "كنبة", "tvOS", "الملعب", "الصلوات", "ليل هادئ", "صورة وساعة"};
+    static final String[] PRESET_NAMES = {"تلفزيونك", "كنبة", "tvOS", "الملعب", "إسلامي", "ليل هادئ", "صورة وساعة"};
     /** what the look looks like, true of its picture (assets/presets/KEY.jpg); two short lines at most */
     static final String[] PRESET_ABOUT = {
         "شكلك المعتاد: ساعتك وبطاقاتك والتطبيقات تحت",
         "ساعة كبيرة ورا الجبل، وثلاث بطاقات فوق التطبيقات",
         "بطاقة وحدة كبيرة تتبدل، وتطبيقات عريضة",
         "مباراة فريقك كبيرة في الوسط، والمباشر والترتيب جنبها",
-        "أوقات الصلوات كلها قدامك، والجاية منوّرة",
+        "كل الصلوات والجاية منوّرة، وآية اليوم وختمة البيت",
         "شاشة معتّمة والصلاة الجاية بس، للسهر والنوم",
         "صورتك والساعة والتطبيقات بس، بدون أي بطاقة"};
+    /** «إسلامي» (key "family", «الصلوات» until 29 Dec 2026): the day's prayers in one wide band, the ayah and the khatma under it (the page's #islam=1) */
+    static final String ISLAM_CARDS = "prayerrow,verse,khatma";
     /** what a look sets, in this order; its Arabic names for the «مخصّص» line */
     static final String[] PRESET_FIELDS = {"layout", "bg", "clock", "apps", "cards", "greeting", "buttons", "appearance", "nightDim", "saverPanel", "clockSize", "wallDim"};
     static final String[] PRESET_FIELD_NAMES = {"التخطيط", "الخلفية", "الساعة", "شكل التطبيقات", "البطاقات", "التحية والطقس", "الأزرار", "الإضاءة", "تعتيم الليل",
@@ -1787,7 +1790,7 @@ final class Prefs {
         {"couch", "scenes", "glass", "icons", null, null, null, "dark", null, "none", null, null},
         {"tvos", "photos", "plain", "glass", null, null, null, null, null, null, null, null},
         {"football", null, "plain", null, "livenow,nextmatches,minitable", null, null, "dark", null, "matchday", null, null},
-        {"classic", null, "glass", null, "prayerrow", null, null, null, null, "prayers", null, null},
+        {"classic", null, "glass", null, ISLAM_CARDS, null, null, null, null, "prayers", null, null},
         {"classic", null, "plain", null, "nextprayer", "false", null, "dark", "true", "none", "large", "40"},
         {"classic", null, "glass", null, "none", "false", CLEAN_HIDES_BUTTONS ? "hidden" : null, null, null, "none", null, null}};
     /** «صورة وساعة» (the owner): the sources, the tasks, the recitation, the markets, the games, the phone and the search hidden; the control centre (the way
@@ -1877,7 +1880,7 @@ final class Prefs {
             sp.edit().putString("presetBefore", b.append(f).append('=').append(presetField(f)).toString()).apply();
         }
     }
-    private String presetNow() {
+    String presetNow() {
         StringBuilder b = new StringBuilder();
         for (String f : PRESET_FIELDS) b.append(b.length() == 0 ? "" : "\n").append(f).append('=').append(presetField(f));
         return b.toString();
@@ -1930,6 +1933,8 @@ final class Prefs {
         String v = sp.getString("preset", "tv");
         return java.util.Arrays.asList(PRESETS).contains(v) ? v : "tv";
     }
+    /** the settings as they are stored (LookKeep) */
+    SharedPreferences store() { return sp; }
     void setPreset(String key) { setPreset(key, false); }
     /**
      * 4.4 beta 2 (the owner, docs/mockups/full-look 06): a full-design look with the cards fitted into it (noCards false: each card that does not
@@ -1961,7 +1966,7 @@ final class Prefs {
      * R-774: a look is left: what the person changed on it is kept beside it, and comes back when it is chosen again (putMine); a change they took back is not
      * kept. The very look that is on chosen again ({@code next}): the look as it comes, as before. «شكلك المعتاد» keeps its own (presetBefore).
      */
-    private void keepMine(String next) {
+    void keepMine(String next) {
         String at = lookKey(), full = FULL_DESIGN_STYLE.get(preset());
         if ("tv".equals(at)) return;
         keepTheirs();
@@ -1974,7 +1979,9 @@ final class Prefs {
     }
     /** OK on a look: the one that is on keeps all the person changed, and gets its own layout back when that was changed (R-774) */
     void chooseLook(String key, boolean noCards) {
-        if (noCards || !key.equals(lookKey())) { setPreset(key, noCards); return; }
+        // «إسلامي» was «الصلوات» with the prayers alone until 29 Dec 2026: on a TV that has it so, untouched, nothing grows by itself; OK on it does
+        boolean older = "family".equals(key) && "prayerrow".equals(homePanel()) && sp.getString("presetApplied", "").contains("cards=prayerrow\n");
+        if (noCards || older || !key.equals(lookKey())) { setPreset(key, noCards); return; }
         for (String line : sp.getString("presetApplied", "").split("\n")) if (line.startsWith("layout=") && changedFields().contains("layout")) { setLookPart("layout", line.substring(7)); return; }
     }
     /** the cards the person had on that look, which come back with it; null: none kept, or it is the look that is on */

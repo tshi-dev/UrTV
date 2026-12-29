@@ -1433,6 +1433,14 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost.row .mid .week.s3{grid-column:span 3!important}
   html.frost.widget:not(.row):not(.side) .mid{padding:0!important;gap:var(--gapu)!important;align-items:start!important}
   html.frost.widget:not(.row):not(.side) .mid .week.w3{grid-column:auto!important}
+  /* the look «إسلامي» (#islam=1): the day's prayers one wide band, the ayah and the khatma side by side under it, of one height */
+  html.frost.widget.isl:not(.row):not(.side) .mid{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important}
+  html.isl .mid .week.w1{grid-column:1/-1}
+  html.isl .mid .week,html.isl .mid .week ul{display:flex;flex-direction:column}html.isl .mid .week ul{flex:1;justify-content:center}
+  html.frost.widget.isl .week.w1 li.prow .pc b,html.frost.widget.isl .week.w1 li.prow .pc i{font-size:calc(32*var(--u))!important}
+  html.isl .week li.khn{display:none!important}
+  html.isl[dir=ltr] .week li.src{direction:ltr!important;text-align:left!important}
+  html.frost.widget.isl .week li.quote.quran{font-size:max(calc(22*var(--u)),calc(38*var(--u)*var(--z,1)))!important}
   /* the football home's widgets (#fb): their words scale with the room (--k) but never under 22 px at 1080p (LAYOUT.md §3; the prayer list read at 16) */
   html.frost #fb .fpl{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto);column-gap:calc(var(--u)*12);row-gap:calc(var(--u)*6)!important}   /* six prayers at 22 px in two columns of three: all of them, never the last cut off (round 7) */
   html.frost #fb .fpl li{font-size:calc(var(--u)*22)!important;height:auto!important;min-height:calc(var(--u)*34);padding-inline:calc(var(--u)*10)!important;gap:calc(var(--u)*8)!important}
@@ -1773,6 +1781,7 @@ if (FROST) {
 // 4.4 «كنبة» (#couch=1, LAYOUT.md §10): the words of the cards on the launcher's own glass, in its ink (#hink=, #hsub=)
 // 4.4 «tvOS» (#hero=1, LAYOUT.md §11): the same way, but one card at a time and large, on the photo itself (heroForm); the launcher says whose turn it is (heroTurn)
 const HERO = CONFIG.widget && _Q.get('hero') === '1';
+const ISLAM = CONFIG.widget && _Q.get('islam') === '1';   // the look «إسلامي»: its card is the ayah of the day, not a hadith every other day (the screensaver keeps the person's own kind)
 const COUCH = HERO || CONFIG.widget && _Q.get('couch') === '1' && _Q.get('row') === '1';
 if(COUCH){
   const u = parseFloat(_Q.get('u')), r = document.documentElement, ok = v => /^rgba\(\d{1,3},\d{1,3},\d{1,3},(0|1|0?\.\d{1,3})\)$/.test(v || '');
@@ -4320,6 +4329,7 @@ function buildCards(){
   });
   mid.classList.add('n' + CARDS.length);
   if(CARDS.length === 3) CARDS[2].el.classList.add('w3');
+  if(ISLAM && FROST && CONFIG.cards.join() === 'prayerrow,verse,khatma' && !_Q.get('row') && !_Q.get('side')){ document.documentElement.classList.add('isl'); CARDS[0].el.classList.add('w1'); }
   // 4.4 beta 2: each slot's CardFit decision as the screensaver gives it (#fit=, never a table of our own): two cards wide, or a row of four
   const FIT = (_Q.get('fit') || '').split(',');
   CARDS.forEach(c => { if(FIT[c.i] === 'wide') c.el.classList.add('fwide'); if(FIT[c.i] === 'row4') c.el.classList.add('frow4'); });
@@ -4561,7 +4571,7 @@ function drawCard(card, animate, keepSize){
     card.page = 0; card.skip = 0; card.maxLen = 0; ul.__h = null;
     if(was === 'adhkar'){ clearTimeout(card.ad.t); card.ad.t = 0; card.ad.mode = ''; }
   }
-  if(!keepSize){ card.z = 1; card.cap = 0; card.maxLen = 0; card.zi = 0; card.ri = 0; card.el.style.removeProperty('--z'); }
+  if(!keepSize){ card.z = 1; card.cap = 0; card.maxLen = oneLine() && P === 'verse' ? ONE_LINE : 0; card.zi = 0; card.ri = 0; card.el.style.removeProperty('--z'); }
   if(P === 'shows'){
     // TVmaze's data is CC BY-SA 4.0, credited on the card: tiny, at the end of the header's line (the rule of «مصادر البيانات»)
     const by = '<span class="srcl">TVmaze</span>';
@@ -4592,7 +4602,7 @@ function drawCard(card, animate, keepSize){
   else if(P === 'fasting'){ const q = fastCard(); paintHd(hd, q.l); rows = [tdRow(q.k, q.v, q.r)].concat(q.x.map(x => tdRow(x.k, x.v))); }
   else if(P === 'tasks') rows = CONFIG.tasks.map(t => `<li class="task"><span>${esc(t)}</span></li>`);
   // 4.4 (a user report): «حديث اليوم» as its own card, so a verse and a hadith can show together; with it beside, «آية…» keeps to the verse
-  else if(P === 'verse' || P === 'hadith'){ const q = quoteOfDay(card, P === 'hadith' ? 'hadith' : CONFIG.cards.includes('hadith') ? 'verse' : CONFIG.verseKind); paintHd(hd, q.title); rows = q.rows; }
+  else if(P === 'verse' || P === 'hadith'){ const q = quoteOfDay(card, P === 'hadith' ? 'hadith' : CONFIG.cards.includes('hadith') || ISLAM && CONFIG.verseKind !== 'hadith' ? 'verse' : CONFIG.verseKind); paintHd(hd, q.title); rows = q.rows; }
   else if(P === 'wisdom'){ const q = wisdomOfDay(); paintHd(hd, q.title); rows = q.rows; }
   else if(P === 'adhkar'){ const q = adhkarCard(card); paintHd(hd, q.title, q.hd); rows = q.rows; }
   else if(P === 'stocks'){ const q = stocksCard(); paintHd(hd, '', q.hd); rows = q.rows; }
@@ -4641,7 +4651,11 @@ function drawCard(card, animate, keepSize){
     // per page (a list, card.ri), then picks a shorter text
     // changed. A quote comes down to .82 before a shorter text
 const Z_STEPS = [1, .94, .88, .82, .76, .7, .64];
+// «إسلامي»: its ayah stands on one line in its one size, so the two cards under the prayers keep their height every day; one that needs a second line gives its place to a shorter one
+const oneLine = () => document.documentElement.classList.contains('isl'), ONE_LINE = 56;
+const twoLines = card => { const q = oneLine() && card.eff === 'verse' && card.el.querySelector('li.quote'); return !!q && q.clientHeight > 1.6 * parseFloat(getComputedStyle(q).lineHeight); };
 function cardCut(card){   // a name or a cell wider than its place: it would end in «…» or run into the next
+  if(twoLines(card)) return true;
   for(const e of card.el.querySelectorAll('li, li *, .hd > span')){
     if(e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1) return true;
     // the screensaver's pair is measured to the fraction of a pixel
@@ -4661,6 +4675,7 @@ function aboveFloor(c){
   return true;
 }
 function shrinkCard(c, tooWide){   // false when there is no step left
+  if(oneLine() && c.eff === 'verse') return twoLines(c) && shrinkByContent(c);
   if(!CONFIG.widget){   // the pair: a smaller size only while it stays above the floor; else the other ways
     const zi = c.zi;
     if(c.zi < Z_STEPS.length - 1){
@@ -5700,6 +5715,10 @@ function pickShort(list, at, len, card){
   card = card || {};
   card.len = len(list[at % list.length]);
   if(!card.maxLen) return list[at % list.length];
+  if(oneLine()){   // the day's place among the ayat that are short enough: going on to the next one, a single short ayah stood there for a week and more
+    const few = list.filter(x => len(x) <= card.maxLen);
+    if(few.length){ const x = few[at % few.length]; card.len = len(x); return x; }
+  }
   let best = list[at % list.length];
   for(let k = 0; k < list.length; k++){
     const x = list[(at + k) % list.length];

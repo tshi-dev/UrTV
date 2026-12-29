@@ -409,12 +409,14 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onStop() {
         if (previewOff != null) previewOff.run();
+        LookKeep.closed(this);
         super.onStop();
     }
 
     @Override
     protected void onStart() {
         super.onStart();
+        LookKeep.opened(this);
         if (previewOn != null) previewOn.run();
     }
 
@@ -1416,13 +1418,13 @@ public class SettingsActivity extends Activity {
      */
     /** «أشكال جاهزة»: the page of the seven looks (LooksPage, over the whole screen); OK on one sets it, Back changes nothing */
     private void pickPreset() {
-        LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook);
+        LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, this::backLook);
     }
 
     /** the same page with the focus on one look */
     private void pickPreset(String at) {
         if (isFinishing()) return;
-        android.app.Dialog page = LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, at);
+        android.app.Dialog page = LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, this::backLook, at);
         if (page != null) page.setOnCancelListener(d -> finish());   // opened from the page of what is new: one Back is that page again, not the settings under this one (R-1208)
     }
 
@@ -1431,6 +1433,14 @@ public class SettingsActivity extends Activity {
         String pick = prefs.pickKey(key);
         if (pick.equals(key) && Prefs.fullDesign(key) && !prefs.homePanels().isEmpty()) askCards(key);
         else applyPreset(pick);
+    }
+
+    /** OK on an earlier look (LookKeep): it comes back as it was, the one of now takes its place in the list; the same way here as a ready look, so whatever keeps the settings closed keeps this closed too */
+    private void backLook(String was) {
+        String style = prefs.settingsStyle();
+        LookKeep.back(prefs, was, System.currentTimeMillis());
+        simpleNote();
+        afterLook(style);
     }
 
     /** the parts «تخصيص» gathers, each the label of its own row (its action is that row's), and the look's field it is (null: none) */

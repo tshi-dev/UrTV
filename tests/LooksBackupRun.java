@@ -13,6 +13,8 @@ public final class LooksBackupRun {
     if (!r.ok() || older && file.matches("(?s).*(presetBefore|presetApplied|presetMine_).*")) throw new IllegalStateException(r.error + " " + file);
     return BackupRule.toCopy(BackupRule.toWrite(BackupRule.changes(here, r), BackupRule.SAVER));
   }
+  /** a value of the screensaver's settings that a file carries */
+  public static boolean takes(String key, Object v) { return BackupRule.typeOf(BackupRule.SAVER, key) == 's' && BackupRule.safe('s', v); }
   /** the confirm screen's lines for the same */
   public static String lines(String then, String now) {
     Map<String, Map<String, ?>> from = new LinkedHashMap<>(), here = new LinkedHashMap<>();
