@@ -8,6 +8,17 @@ from s26_new import own
 SEEN = {"n": 0}
 
 
+def rooted(cmd, timeout=60):
+    """as the machine's own user: adb itself, else su; said when neither may"""
+    if out("id -u").strip() != "0":
+        adb("root")
+        time.sleep(3)
+        adb("wait-for-device")
+    if out("id -u").strip() == "0":
+        return out(cmd, timeout)
+    return out(f"su 0 sh -c '{cmd}'", timeout)
+
+
 def crashes():
     """how our apps ended since the last look, from the TV's own crash log"""
     t = out("logcat -d -v brief -b crash,main AndroidRuntime:E '*:S'", 60)
@@ -86,19 +97,19 @@ def under_it():
     out("wm size reset; wm density reset")
     time.sleep(8)
     for z in ("America/New_York", "Asia/Tokyo", "Asia/Riyadh"):
-        out(f"su 0 setprop persist.sys.timezone {z}; su 0 am broadcast -a android.intent.action.TIMEZONE_CHANGED --es time-zone {z}; cmd alarm set-timezone {z}")
+        rooted(f"setprop persist.sys.timezone {z}; am broadcast -a android.intent.action.TIMEZONE_CHANGED --es time-zone {z}; cmd alarm set-timezone {z}")
         stands(f"zone {z}", cold=False, wait=8, keys=4)
 
 
 def nights():
-    out("su 0 setprop persist.sys.timezone Asia/Riyadh; cmd alarm set-timezone Asia/Riyadh")
+    rooted("setprop persist.sys.timezone Asia/Riyadh; cmd alarm set-timezone Asia/Riyadh")
     adb("root")
     time.sleep(3)
     adb("wait-for-device")
     out("settings put global auto_time 0")
     real = int(time.time())
     for name, at, wait in (("into 1 Jan 2027", "123123592026.35", 50), ("Ramadan 2027 before sunset", "020817102027.00", 12), ("Eid 2027 morning", "031008002027.00", 12), ("29 Feb 2028", "022912002028.00", 12), ("into 1 Jan 2028", "123123592027.35", 50)):
-        out(f"am force-stop {HOME}; su 0 date {at}")
+        rooted(f"am force-stop {HOME}; date {at}")
         if out("date +%Y").strip() not in (at[8:12], str(int(at[8:12]) + 1)):
             result(f"30 {name}", "SKIP", "the clock could not be set")
             continue
@@ -108,7 +119,7 @@ def nights():
         s = shot("30-saver-" + name.replace(" ", "-"))
         told(f"{name}: the screensaver", [f"{s[0]:.0%} black" if blank(s) else ""], front())
         key("BACK")
-    out(f"su 0 date @{real + 600}; settings put global auto_time 1")
+    rooted(f"date @{real + 600}; settings put global auto_time 1")
 
 
 def files():
@@ -125,11 +136,11 @@ def files():
     # a full disk: nothing of ours may be lost when a write fails
     saver("--es accent teal")
     free = re.findall(r"\s(\d+)\s+\d+%", out("df -k /data"))
-    out(f"su 0 fallocate -l {int(free[0]) * 1024 - 200000 if free else 0} /data/local/tmp/full || dd if=/dev/zero of=/data/local/tmp/full bs=1048576; dd if=/dev/zero of=/data/local/tmp/full2 bs=4096", 300)
+    rooted(f"fallocate -l {int(free[0]) * 1024 - 200000 if free else 0} /data/local/tmp/full || dd if=/dev/zero of=/data/local/tmp/full bs=1048576; dd if=/dev/zero of=/data/local/tmp/full2 bs=4096", 300)
     left = out("df -k /data | tail -1").split()
     a = saver("--es accent gold")
     ok = stands("the disk is full", wait=16, say_more=f"left {left[3] if len(left) > 3 else '?'} kB; {a[:60]}")
-    out("rm -f /data/local/tmp/full /data/local/tmp/full2; su 0 rm -f /data/local/tmp/full /data/local/tmp/full2")
+    rooted("rm -f /data/local/tmp/full /data/local/tmp/full2")
     out(f"am force-stop {SAVER}; am force-stop {HOME}")
     g = saver_get()
     told("after the full disk: the settings are there", ["" if RIYADH in g or "Riyadh" in g else "the city is gone", "" if re.search(r"accent\S*[:=]\s*(gold|teal)", g) else "the colour is neither"], "city and colour kept")
@@ -139,16 +150,16 @@ def files():
 def outside():
     saver("--es preset couch")
     stands("the couch, before its page dies", keys=0)
-    o = out("su 0 sh -c 'for p in $(ps -A | grep -iE \"sandboxed_process|webview_service\" | tr -s \" \" | cut -d\" \" -f2); do kill -9 $p; echo killed $p; done'")
+    o = rooted('for p in $(ps -A | grep -iE "sandboxed_process|webview_service" | tr -s " " | cut -d" " -f2); do kill -9 $p; echo killed $p; done')
     stands("the page's own process killed", cold=False, wait=20, say_more=o[:80])
     ips = ("185.199.108.133", "185.199.109.133", "185.199.110.133", "185.199.111.133")
-    r = "".join(out(f"su 0 iptables -I OUTPUT -d {i} -j REJECT") for i in ips)
+    r = "".join(rooted(f"iptables -I OUTPUT -d {i} -j REJECT") for i in ips)
     o = out(f"am force-stop {HOME}; am force-stop {SAVER}; for p in {HOME} {SAVER}; do run-as $p sh -c 'find files cache -name \"*.json\" -delete; touch files/mark'; done")
     stands("GitHub's data shut, nothing kept", wait=60, say_more=r[:60])
     n = {p: out(f"run-as {p} sh -c 'find files cache -newer files/mark -type f | head -40'") for p in (HOME, SAVER)}
     result("30 GitHub shut: what came from our own copy", "INFO", str(n)[:900])
     for i in ips:
-        out(f"su 0 iptables -D OUTPUT -d {i} -j REJECT")
+        rooted(f"iptables -D OUTPUT -d {i} -j REJECT")
     for name, act in (("settings", "SettingsActivity"), ("screensaver", "MainActivity")):
         own(f"am start -W -n {SAVER}/.{act}")
         time.sleep(6)
@@ -170,9 +181,13 @@ def plug():
         time.sleep(15)
         saver("--es accent gold")
         time.sleep(rest)
-        sh("su 0 sh -c 'echo 1 > /proc/sys/kernel/sysrq; echo b > /proc/sysrq-trigger'", 8)
+        was = float((out("cat /proc/uptime").split() or ["0"])[0] or 0)
+        rooted("echo 1 > /proc/sys/kernel/sysrq; echo b > /proc/sysrq-trigger", 8)
         if wait_boot() is None:
             result("30 the plug pulled", "SKIP", "the emulator did not come back")
+            return
+        if float((out("cat /proc/uptime").split() or ["0"])[0] or 0) > was:
+            result("30 the plug pulled", "SKIP", "this machine did not let us")
             return
         out("logcat -G 8M")
         SEEN["n"] = 0
