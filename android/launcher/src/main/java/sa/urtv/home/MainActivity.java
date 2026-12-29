@@ -1540,7 +1540,7 @@ public class MainActivity extends Activity {
             @Override public boolean page() { return overHome() != OverHome.HOME; }
             @Override public boolean busy() {
                 return !appsShown || lastCfg == null || page() || iftar != null && iftar.due() || !hasWindowFocus() || edit != null || appsEdit != null || lookPreview != null || snapOverlay != null
-                        || reminder != null && reminder.showing() || KickoffOverlay.showing();
+                        || reminder != null && reminder.showing() || KickoffOverlay.showing() || takbeer != null && takbeer.up();
             }
             @Override public boolean prayer() { return AdhanBar.prayer(MainActivity.this, lastCfg); }
             @Override public int place() { return root.indexOfChild(adhanBar); }
@@ -4360,7 +4360,7 @@ public class MainActivity extends Activity {
     // R-1440: our home was the TV's home and is not now, or its step was cut half way (HomeLost): said once per loss, one button
     private boolean nudgeIsLost, lostLooks, lostLooked, lostWorks, lostChose;
     private int lost;
-    private long lostShownAt;
+    private final HomeNudgeRule.Read lostRead = new HomeNudgeRule.Read();
 
     private void checkLost() {
         if (!resumed || lostLooks) return;
@@ -4380,9 +4380,12 @@ public class MainActivity extends Activity {
 
     /** on its bar long enough to be read, and left without an answer: said */
     private void lostLeft() {
-        if (lost != 0 && lostShownAt != 0 && !lostChose && !lostWorks && SystemClock.elapsedRealtime() - lostShownAt >= 4000) lostSaid(false);
-        lostShownAt = 0;
+        boolean read = lostRead.end(SystemClock.elapsedRealtime()) >= 4000;
+        if (read && lost != 0 && !lostChose && !lostWorks) lostSaid(false);
     }
+
+    /** R-1591: only the time it is on the screen counts: not under a scroll, not while a page is over the home */
+    private void lostSeen() { lostRead.look(nudgeIsLost && nudge.getVisibility() == View.VISIBLE, SystemClock.elapsedRealtime()); }
 
     private void lostSaid(boolean no) { lost = 0; sa.urtv.home.setup.SetupHook.lostTold(this, no); }
 
@@ -4824,6 +4827,7 @@ public class MainActivity extends Activity {
         int want = nudgeBelow(y) ? View.INVISIBLE : View.VISIBLE;
         if (nudge.getVisibility() == want) return;
         nudge.setVisibility(want);
+        lostSeen();
         java.util.Arrays.fill(nudgeBeside, -1);   // R-971 back on the screen it is placed again, whatever moved while it was away
         wireNudge();   // hidden: the top row's UP leads nowhere; back: to the strip
     }
@@ -4839,6 +4843,7 @@ public class MainActivity extends Activity {
     /** as the home comes to the front: show or hide the bar; {@code takeFocus} puts the focus on it the first time it appears (after the home has laid out and put its own focus), so OK is all it takes */
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
+        lostRead.look(false, SystemClock.elapsedRealtime());
         if (overHome() != OverHome.HOME) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // 4.5: a full page is over the home: said when it has gone
         if (cleanShown || guests != null) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «الوضع البسيط»: no notices; «وضع الضيوف»: they are for the owner, and are said when the guests have left
         if (edit != null) { nudge.setVisibility(View.GONE); return; }   // the favourites are being arranged
@@ -4858,7 +4863,6 @@ public class MainActivity extends Activity {
         nudgeIsRemote = (remoteAsk || cutWords) && !remoteKeyed;   // 4.4 (R-594): a mouse, and no key ever: the same bar and place, its own words and page
         askStock |= nudgeIsRemote;
         nudgeIsLost = lost != 0 && !askStock && !kids && !quiet && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHold.on();   // R-1440: before everything but a home that does not open
-        if (nudgeIsLost && lostShownAt == 0) lostShownAt = upMs;
         askStock |= nudgeIsLost;   // the same place in the order
         UpdateNotice.Card card = kids || quiet || askStock ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
         card = finishCard(card, kids || quiet || askStock, nowMs);
@@ -4929,6 +4933,7 @@ public class MainActivity extends Activity {
             nudgeLater.setTextColor(GlassPaint.focusColors(l.text, l.onFocus));
         }
         nudge.setVisibility(!show ? View.GONE : nudgeBelow(scroll == null ? 0 : scroll.getScrollY()) ? View.INVISIBLE : View.VISIBLE);
+        lostSeen();
         if (couch != null) { couch.row(); wireFocus(); }
         else if (upPill() == nudgeCard || upPill() == pillRow) wireFocus();   // R-1246: no button on the top row: the cards' and the apps' ▲ is the message, or nothing again
         else wireNudge();
@@ -7414,7 +7419,7 @@ public class MainActivity extends Activity {
         final boolean up = takbeer != null && takbeer.up();
         int top = overHome();
         boolean may = resumed && top != OverHome.IFTAR && top != OverHome.MOON && !NowPlaying.adhanLive() && !reminder.showing() && !KickoffOverlay.showing()
-                && (up || eid.still() && hasWindowFocus() && edit == null && appsEdit == null && lookPreview == null && snapOverlay == null && !sa.urtv.home.setup.SetupHook.setupRunning());
+                && (up || (start == null || !start.box()) && eid.still() && hasWindowFocus() && edit == null && appsEdit == null && lookPreview == null && snapOverlay == null && !sa.urtv.home.setup.SetupHook.setupRunning());
         String due = null;
         if (may) try { due = Takbeer.due(this, cfg); } catch (RuntimeException ignored) { }
         String words = due == null ? "" : Takbeer.text(this, clockReads, () -> handler.post(() -> { if (lastCfg != null && !isDestroyed()) showTakbeer(lastCfg); }));

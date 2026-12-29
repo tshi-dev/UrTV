@@ -34,6 +34,7 @@ jsafety() {   # armed | unavailable: whether a safety switch could be kept runni
 # switch stays armed. The limit is real time for everything: connecting, the commands, their retries (tv.py ends itself at URTV_UNTIL); a caller that set one shares it.
 # R-1499: PKG ends and Android starts it again without end (a third process, or none again, nobody pressing anything): Home goes to the rescue app's own screen (turned on first where it is not)
 # and PKG is ended, as the app does (RescueHome.hold). It stays on. The safety switch of this home switch goes off then: it would open PKG again. No rescue app, or another trouble: nothing
+# 3: Home is with the rescue and the safety switch was told to stop; 0: anything else
 jhold() {
   local pkg=$1 nonce=$2 homes="cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME" on="" i
   # R-1578: two processes are a suspicion only (Android may end a home that works once): then it is looked at as long again, and a third, or none again («-»), is the loop
@@ -57,6 +58,7 @@ jhold() {
   "$PY" -I optimize/tv.py "cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN" 2> /dev/null | grep -F "sa.urtv.rescue/" > /dev/null || return 0
   [ -z "$nonce" ] || "$PY" -I optimize/tv.py "touch $TV_TMP/home_ok.$nonce" > /dev/null || return 0
   echo "!! $pkg crashes at its start and Android started it again without end. It was stopped, and the rescue app's own screen is the TV's home for now."
+  [ -z "$nonce" ] || return 3
 }
 
 jback() {
@@ -80,8 +82,10 @@ jback() {
     was=""; n=$((n + 1))
     "$PY" -I optimize/tv.py "input keyevent KEYCODE_HOME" > /dev/null || return 1
   done
-  jhold "$pkg" "$nonce"
-  echo "!! The TV answers, but $pkg is not its home on the screen: nothing is written as restored, and a safety switch that is armed on the TV stays so."
+  jheld=0
+  jhold "$pkg" "$nonce" || jheld=$?
+  if [ "$jheld" = 3 ]; then echo "!! Nothing is written as restored. The safety switch of the last home switch was told to stop: it would open $pkg again."
+  else echo "!! The TV answers, but $pkg is not its home on the screen: nothing is written as restored, and a safety switch that is armed on the TV stays so."; fi
   return 16
 }
 

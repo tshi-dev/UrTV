@@ -204,11 +204,12 @@ public class RescueActivity extends Activity {
                     loops = ends(adb, p.home);
                 }
             }
+            boolean net = opened || p.home.isEmpty() || net(adb, image);
             StringBuilder said = new StringBuilder(opened ? "تم.\n" : "");
             int back = 0;
             for (String e : p.enabled) if (after == null || !after.contains(e)) back++;
             said.append(p.enabled.isEmpty() ? "ما كان شيء من تطبيقات التلفزيون موقوفاً.\n" : "شغّلنا " + back + " من " + p.enabled.size() + " تطبيقاً كان موقوفاً.\n");
-            said.append(p.home.isEmpty() ? "ما عرفنا الشاشة الأصلية: اختر الشاشة الرئيسية من إعدادات التلفزيون ← التطبيقات.\n" : opened ? "زر الرئيسية يفتح الشاشة الأصلية الآن.\n" : RescuePlan.NOT_SEEN + "\n");
+            said.append(p.home.isEmpty() ? "ما عرفنا الشاشة الأصلية: اختر الشاشة الرئيسية من إعدادات التلفزيون ← التطبيقات.\n" : opened ? "زر الرئيسية يفتح الشاشة الأصلية الآن.\n" : RescuePlan.notSeen(net) + "\n");
             if (p.a11yChanged) said.append("أطفأنا إضافات تلفزيونك.\n");
             if (RescuePlan.keepsOurSaver(lastLine(adb.run("settings get secure screensaver_components").output))) said.append(RescuePlan.SAVER_KEPT).append('\n');   // 4.4 (R-471): kept, said
             if (opened) {   // 4.4 (R7): the stock home has Home again, and was seen on the screen: the fallback home steps aside (two homes would ask the person which one)
@@ -230,6 +231,15 @@ public class RescueActivity extends Activity {
             if (adb != null) adb.close();
             working = false;
         }
+    }
+
+    /** R-1582: this app's own screen answers Home; it is turned on here where nothing of the TV's own does, and read back */
+    private boolean net(AdbClient adb, Set<String> image) throws IOException {
+        String homes = adb.run(RescueHome.HOMES).output;
+        if (RescueHome.armed(homes)) return true;
+        if (RescueHome.stockHomeOn(RescueHome.packages(RescuePlan.own(homes, image)))) return false;
+        RescueHomeReceiver.set(this, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED);
+        return RescueHome.armed(adb.run(RescueHome.HOMES).output);
     }
 
     /** what our setup turned off, asked of the home (our key only); null when the home is gone or did not answer */

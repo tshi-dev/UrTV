@@ -120,15 +120,14 @@ final class HomeSwitch {
     boolean back(Seen s, String stock, String holder, boolean helpers) throws IOException {
         stockShut = false;
         try (java.io.Closeable l = store.lock("home", LOCK_MS)) {
-            if (l == null || !move(s, stock, holder, helpers)) return false;
+            if (l == null || !move(s, stock, holder, helpers)) return false; seenNow();
             if (String.valueOf(store.get(GIVING)).startsWith("1")) {
                 e.sleep(LANDS_MS);
                 boolean late = !settled(String.valueOf(store.get(GIVING)), store.clock());   // asked BEFORE Home is read back: one that ends after this is not covered by that look
-                if (!move(s, stock, holder, helpers)) return false;
+                if (!move(s, stock, holder, helpers)) return false; seenNow();
                 if (late) return false;   // a command over the add-on was cut and may still land. The stock home is back, the mark, the debt and its alarm stay until it no longer can
                 store.put(GIVING, "");
             }
-            seenNow();
             e.restored();
             return true;
         }
@@ -170,11 +169,15 @@ final class HomeSwitch {
         if (off.contains(back) || !pkg(h).equals(back) && !e.opens(back, stock) && !(e.returned(back) && e.opens(back, stock))) {   // R-1444: removed for the user: brought back, then looked for again
             stockShut = true; return false; }
         String[] cmds = {"cmd role add-role-holder --user 0 android.app.role.HOME " + back, back.equals(stockPkg) ? "cmd package set-home-activity --user 0 " + SetupEngine.q(stock) : null};
+        String was = unseen(store);
+        store.put(UNSEEN, back + "\n");   // R-1579: written before the first command: a power cut after it leaves a home that nobody has seen stand
+        boolean sent = false;
         for (String c : cmds) {
             if (c == null) continue;
             Now n = now(s, back);
-            if (n != Now.AS_SEEN) return n == Now.THEIRS && aside(pkg(e.resolveHome()), stockPkg);
+            if (n != Now.AS_SEEN) { unmark(sent, back, was); return n == Now.THEIRS && aside(pkg(e.resolveHome()), stockPkg); }
             e.run(c);
+            sent = true;
         }
         if (stockPkg.equals(SetupEngine.LAUNCHERX)) e.run("cmd notification allow_listener " + SetupEngine.NOTIFICATION_LISTENER);
         for (int i = 0; ; i++) {
@@ -191,11 +194,17 @@ final class HomeSwitch {
             // R-1471: the TV does not say what is in front: Home stays with it, and nothing brings ours back, but it is not confirmed: the later tries look again
             if (i == 3) {
                 if (f == Front.LOOPS || has && ends(back)) return loops(s, back);   // R-1499: it may be missed on the screen each time and still be started again without end
-                if (has) store.put(UNSEEN, back + "\n");
+                if (has) store.put(UNSEEN, back + "\n"); else unmark(true, back, was);
                 if (has && f == Front.UNSAID) e.unwanted();
                 return false;
             }
         }
+    }
+
+    /** R-1579: {@code back} did not get Home: the mark says again what it said before. It has it, or the TV does not say: the mark stays */
+    private void unmark(boolean sent, String back, String was) throws IOException {
+        String h = pkg(e.resolveHome());
+        if (!sent || !h.isEmpty() && !h.equals(back)) store.put(UNSEEN, was.isEmpty() ? "" : was + "\n");
     }
 
     /** 4.4 (R7), R-1384, R-1461: a home that is not ours holds Home, was seen in front and stayed there: only now the rescue's own screen is not needed */

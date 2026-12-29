@@ -198,9 +198,10 @@ public final class UpdateRun {
         check("no network: «ما فيه اتصال بالإنترنت»", "ما فيه اتصال بالإنترنت".equals(UpdateText.OFFLINE), "");
         check("available: «فيه تحديث جديد»", "فيه تحديث جديد".equals(UpdateText.available()), "");
         check("R-947: a newer version is never called by this one's name (version.txt has only the build)", UpdateText.found(null, UpdateText.ARABIC).equals("فيه تحديث جديد")
-            && UpdateText.foundWhy(null, UpdateText.ARABIC).equals("فيه نسخة أحدث من اللي عندك"), UpdateText.foundWhy(null, UpdateText.ARABIC));
+            && UpdateText.foundWhy(null, false, UpdateText.ARABIC).equals("فيه نسخة أحدث من اللي عندك"), UpdateText.foundWhy(null, false, UpdateText.ARABIC));
         check("R-947: the home is current and another of our apps is not: it is named, and nobody is told that a new version is out", UpdateText.found(UpdateOrder.name(UpdateOrder.RESCUE), UpdateText.ARABIC).equals("باقي ما تحدّث: تطبيق الإنقاذ")
-            && UpdateText.foundWhy("x", UpdateText.ARABIC).startsWith("تلفزيونك على آخر نسخة"), UpdateText.found(UpdateOrder.name(UpdateOrder.RESCUE), UpdateText.ARABIC));
+            && UpdateText.foundWhy("x", false, UpdateText.ARABIC).startsWith("تلفزيونك على آخر نسخة")
+            && UpdateText.foundWhy("x", true, UpdateText.ARABIC).equals(UpdateText.OFFERED) && UpdateText.reason("mixed", "", UpdateText.ARABIC).equals(UpdateText.DOWNLOAD) && UpdateText.hint("mixed", UpdateText.ARABIC).equals(UpdateText.TRY_LATER), UpdateText.found(UpdateOrder.name(UpdateOrder.RESCUE), UpdateText.ARABIC));
         check("done: «تم التحديث ✓ 3.N»", "تم التحديث ✓ 3.52".equals(bare(UpdateText.done("3.52"))), "");
         check("not completed: «ما تم التحديث», and the step", "ما تم التحديث".equals(UpdateText.NOT_DONE) && UpdateText.failedStep(UpdateOrder.label(UpdateOrder.LAUNCHER)).contains("الواجهة")
             && !UpdateOrder.label(UpdateOrder.SAVER).equals(UpdateOrder.label(UpdateOrder.LAUNCHER)), "");

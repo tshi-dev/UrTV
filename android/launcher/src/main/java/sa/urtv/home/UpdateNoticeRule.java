@@ -86,7 +86,7 @@ final class UpdateNoticeRule {
     /** our apps differ and the kept answer of the release is older than the newest of them: it says nothing about them, so it is asked again now */
     static boolean mustRead(long home, long saver, long extras, long rescue, int newest) {
         long high = Math.max(Math.max(home, saver), Math.max(extras, rescue));
-        boolean differ = saver > 0 && saver != home || extras > 0 && extras < high || rescue > 0 && rescue < high;
+        boolean differ = home < high || saver > 0 && saver != home || extras > 0 && extras < high || rescue > 0 && rescue < high;
         return home > 0 && differ && newest < high;
     }
 

@@ -54,7 +54,8 @@ public final class UpdateText {
     /** R-947: version.txt has only the build, so the new version's name is not known before it is here: it is never called by this one's name («4.4 is
      *  installed, 4.4 is available»). apps: what is behind when the home itself is not (UpdateOrder.name), null when the home is. */
     public static String found(String apps, Say say) { return apps == null ? say.t(AVAILABLE) : say.t(BEHIND, apps); }
-    public static String foundWhy(String apps, Say say) { return say.t(apps == null ? OFFERED : BEHIND_WHY); }
+    /** home: the home itself is among them (R-1589), so this TV is not on the newest version */
+    public static String foundWhy(String apps, boolean home, Say say) { return say.t(apps == null || home ? OFFERED : BEHIND_WHY); }
 
     /** R-1551: «١ من ٢: شاشة التوقف»: which app is next and how many there are, before Android asks about it (at, of: the digits as the person reads them) */
     public static String stepOf(String at, String of, String app, Say say) { return say.t(STEP_OF, isolate(at), isolate(of), app); }
@@ -70,6 +71,7 @@ public final class UpdateText {
         if (why == null) return null;
         switch (why) {
             case "download": return file == null || file.isEmpty() ? say.t(DOWNLOAD) : say.t(DOWNLOAD_FILE, file);
+            case "mixed": return say.t(DOWNLOAD);   // the release is only half there
             case "network": return say.t(NETWORK);
             case "space": case "storage": return say.t(STORAGE);
             case "other_key": case "unsigned": return say.t(SIGNATURE);
@@ -96,7 +98,7 @@ public final class UpdateText {
         if (why == null) return null;
         switch (why) {
             case "network": return say.t(TRY_NET);
-            case "download": return say.t(TRY_LATER);
+            case "download": case "mixed": return say.t(TRY_LATER);
             case "space": case "storage": return say.t(TRY_ROOM);
             case "unreadable": case "exception": case "nothing": case "record": return say.t(TRY_PLUG);
             default: return null;

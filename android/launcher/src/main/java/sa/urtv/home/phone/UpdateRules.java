@@ -91,6 +91,20 @@ public final class UpdateRules {
     /** 4.3.4: a beta build waits for the TV's question («نسخة تجريبية»): download only once «حمّل» was answered for this very build */
     public static boolean betaAsks(boolean fromBeta, int newest, int agreed) { return fromBeta && newest != agreed; }
 
+    /** R-1588: the build the home speaks of on the beta channel: {@code kept} (the newer one, as last read), or the official one ({@code official}, 0: not read) once that beta got a «لاحقاً» */
+    public static int kept(int kept, int official, int declined) { return kept > official && kept <= declined ? official : kept; }
+
+    /** R-1587: the answer is for the session that is open now ({@code open}, -1: none), by our own number in it and by Android's where it says one */
+    public static boolean sameSession(int open, int ours, int said) { return open >= 0 && ours == open && (said < 0 || said == open); }
+
+    /**
+     * R-1586: {@code why}: verify()'s word. A file older than the build of version.txt is a release that is only half there (it is being uploaded): "mixed", whether it is newer than the
+     * installed one or not. A file that is higher than version.txt is fine.
+     */
+    public static String ofRelease(String why, long archiveCode, long releaseBuild) {
+        return (why == null || why.equals("not_newer")) && archiveCode < releaseBuild ? "mixed" : why;
+    }
+
     public static int buildOf(String versionText) {
         if (versionText == null) return -1;
         String t = versionText.trim();

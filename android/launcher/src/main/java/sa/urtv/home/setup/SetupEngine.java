@@ -1545,21 +1545,24 @@ final class SetupEngine {
         boolean net = RescueHome.armed(answers), held = SELF.equals(roleNow());   // R-1528: how it was
         List<String> listed = ledgerNames(store.get("disabled-by-us.txt"));
         sh.run(RescueHome.ARM);
-        if (!RescueHome.armed(text(RescueHome.HOMES))) { sh.run(RescueHome.DISARM); return failed(RescueHome.NOT_ARMED); }
+        if (!RescueHome.armed(text(RescueHome.HOMES))) { if (!net) sh.run(RescueHome.DISARM); return failed(RescueHome.NOT_ARMED); }   // R-1580: on before this step: it stays
         boolean stockWasOn = o.packages.contains(stockPkg);   // the offer lists it only when it was on: what this step turns off is in the ledger, whoever runs the command
         if (stockWasOn) remember(ledgerNames(store.get("disabled-by-us.txt")), java.util.Collections.singletonList(stockPkg));   // written BEFORE any command
         Result h = home();
         if (watchFor != null) h = keyStays(held);
-        if (h.status == Status.FAILED) return nothingOff(h, stockPkg, listed, net);
+        String mark = store.get(FACTORY);
+        if (h.status == Status.FAILED) return nothingOff(h, stockPkg, listed, net, mark);
         Set<String> off = packages("pm list packages -d");
-        if (off != null && !off.contains(stockPkg)) {
+        if (off == null) return failed("لم يقل التلفزيون أي التطبيقات عنده وأيها موقوف أصلاً، فما أوقفنا شيئاً (ما نقدر نرجعها بدقة). جرّب مرة ثانية.");   // R-1580: no answer is not a yes. The list and the rescue's screen stay
+        // R-1580: before the stock home goes: the list step takes minutes, and a power cut there left no «رجّع واجهة المصنع» and no count of failed starts (review F2: also when that step failed)
+        store.put(FACTORY, "on " + stamp + "\n");
+        if (!off.contains(stockPkg)) {
             String holds = resolveHome();
             if (holds.startsWith(SELF + "/")) homes.stockOff(seen(holds), stockPkg);   // never while the TV has no other home in front
             off = packages("pm list packages -d");
-            if (off == null || !off.contains(stockPkg)) return nothingOff(failed("ما قبل التلفزيون إيقاف الشاشة الأصلية. ما تغيّر شيء مهم؛ زر رجّع واجهة المصنع يرجّع كل ما أوقفناه."), stockPkg, listed, net);
+            if (off == null || !off.contains(stockPkg)) return nothingOff(failed("ما قبل التلفزيون إيقاف الشاشة الأصلية. ما تغيّر شيء مهم؛ زر رجّع واجهة المصنع يرجّع كل ما أوقفناه."), stockPkg, listed, net, mark);
         }
         Result d = debloat();
-        store.put(FACTORY, "on " + stamp + "\n");   // the stock home is off now: «رجّع واجهة المصنع» is offered even when the list step failed (review F2)
         if (d.status == Status.FAILED) return d;
         return done("عطّلنا واجهة المصنع (تعطيل لا حذف). زر رجّع واجهة المصنع يرجّعها بضغطة وحدة.");
     }
@@ -1578,8 +1581,8 @@ final class SetupEngine {
 
     static final String KEY_STAYS = "زر الرئيسية ما زال يفتح الشاشة الأصلية، فما عطّلناها.", ADDON_FIRST = "شغّل إضافات تلفزيونك من إعداد تلفزيوني أول، وبعدها ارجع هنا.";
 
-    /** R-1528: the factory step ends and the TV's own home was never turned off: its name leaves our list, and the rescue's screen goes where this step turned it on and nothing needs it */
-    private Result nothingOff(Result said, String stockPkg, List<String> listed, boolean net) throws IOException {
+    /** R-1528: the factory step ends and the TV's own home was never turned off: its name leaves our list, the step's mark ({@code mark}: before it) goes back, and the rescue's screen goes where this step turned it on and nothing needs it */
+    private Result nothingOff(Result said, String stockPkg, List<String> listed, boolean net, String mark) throws IOException {
         Set<String> off = packages("pm list packages -d");
         if (off == null || off.contains(stockPkg)) return said;   // it is off, or the TV does not say: all of it stays
         if (!listed.contains(stockPkg)) {
@@ -1587,6 +1590,7 @@ final class SetupEngine {
             for (String p : ledgerNames(store.get("disabled-by-us.txt"))) if (!p.equals(stockPkg)) b.append(p).append('\n');
             store.put("disabled-by-us.txt", b.toString());
         }
+        store.put(FACTORY, mark == null ? "" : mark);
         if (!net) homes.unarm();
         return said;
     }

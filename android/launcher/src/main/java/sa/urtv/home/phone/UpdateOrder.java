@@ -36,6 +36,9 @@ public final class UpdateOrder {
         return older.size() < installed.size() ? older : new ArrayList<>();
     }
 
+    /** R-1586: one of our apps has exactly this build (not one that is newer) */
+    public static boolean has(Map<String, Long> installed, long build) { return installed.containsValue(build); }
+
     /** 4.3.9: our apps are not all of one build (an update stopped in the middle): the update screen says so */
     public static boolean buildsDiffer(String base, long home, long saver, long rescue, long extras) {
         return home >= 0 && ((saver >= 0 && saver != home) || (eligible(base, RESCUE, rescue) && rescue != home) || (eligible(base, EXTRAS, extras) && extras != home));

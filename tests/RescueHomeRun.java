@@ -49,7 +49,7 @@ public final class RescueHomeRun {
         SetupEngine.Result r6b = e6.migrateStockNoJournal();
         System.out.println("R6 " + (r6 == null ? "null" : r6.status) + " stockOn=" + !t6.off.contains(STOCK) + " role=" + t6.roleHolder + " mark=" + String.valueOf(m6.get(StockMigration.MARK)).startsWith("done") + " again=" + (r6b == null));
         migrations();
-        olderRescue(); notAside(); refusedAgain(); loops(); byName(); stepEnds();
+        olderRescue(); notAside(); refusedAgain(); loops(); byName(); stepEnds(); cutOff();
         // R7: a stock home already answers Home: nothing is done, the mark says none
         SetupEngineRun.FakeTv t7 = SetupEngineRun.tv(); SetupEngineRun.Mem m7 = new SetupEngineRun.Mem();
         SetupEngine.Result r7 = SetupEngineRun.engine(t7, m7, new SetupEngineRun.Dead(), new ArrayList<>()).migrateStockNoJournal();
@@ -177,6 +177,51 @@ public final class RescueHomeRun {
         }
     }
 
+    /** the TV or the adb goes away right after the first command {@code dies} names */
+    private static final class CutTv extends SetupEngineRun.FakeTv {
+        String dies = "?";
+        @Override public AdbClient.Result run(String command) throws RuntimeException { AdbClient.Result r = super.run(command); if (command.startsWith(dies) && !(dies.startsWith("pm disable-user") && command.contains(STOCK))) throw new IllegalStateException("cut"); return r; }
+    }
+    private static CutTv cutTv() { CutTv t = new CutTv(); t.installed.addAll(SetupEngineRun.factoryTv().installed); t.off.addAll(SetupEngineRun.factoryTv().off); return t; }
+
+    /** R-1579 to R-1582: a power cut between a command and its look back, and a TV that does not answer in the middle of the factory step */
+    private static void cutOff() throws Exception {
+        String stock = STOCK + "/.home.HomeActivity";
+        CutTv t = cutTv(); t.roleHolder = "sa.urtv.home"; t.dies = "cmd role add-role-holder";
+        SetupEngineRun.Mem m = new SetupEngineRun.Mem(HomeTrust.State.FAILED); m.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).with("owed", 1).text());
+        String cut = "";
+        try { new HomeSwitch(SetupEngineRun.engine(t, m, new SetupEngineRun.Dead(), new ArrayList<>()), m).back(new HomeSwitch.Seen(m.trust(), "sa.urtv.home/.MainActivity"), stock, "", false); } catch (IllegalStateException e) { cut = "cut"; }
+        String paid = pays(m, t), mark = String.valueOf(m.get("home-unseen.txt")).trim();
+        t.dies = "?";
+        boolean later = new HomeSwitch(SetupEngineRun.engine(t, m, new SetupEngineRun.Dead(), new ArrayList<>()), m).back(new HomeSwitch.Seen(m.trust(), ""), stock, "", false);
+        System.out.println("P-home " + cut + " home=" + t.roleHolder.equals(STOCK) + " paid=" + paid + " mark=" + mark.equals(STOCK) + " | later=" + later + " mark=" + String.valueOf(m.get("home-unseen.txt")).trim() + " paid=" + pays(m, t));
+        // the TV does not take it: ours still holds Home, and no mark is left
+        SetupEngineRun.FakeTv n = SetupEngineRun.factoryTv(); n.roleHolder = "sa.urtv.home"; n.roleStays = true; SetupEngineRun.Mem nm = new SetupEngineRun.Mem();
+        boolean took = new HomeSwitch(SetupEngineRun.engine(n, nm, new SetupEngineRun.Dead(), new ArrayList<>()), nm).back(new HomeSwitch.Seen(nm.trust(), "sa.urtv.home/.MainActivity"), stock, "", false);
+        System.out.println("P-refused " + took + " mark=" + String.valueOf(nm.get("home-unseen.txt")).replace("null", "").trim());
+        // the factory step: cut in the list step, which takes minutes
+        CutTv f = cutTv(); f.dies = "pm disable-user"; SetupEngineRun.Mem fm = SetupEngineRun.factoryMem(); SetupEngine fe = SetupEngineRun.engine(f, fm, new SetupEngineRun.Dead(), new ArrayList<>());
+        cut = "";
+        try { fe.factoryOff(); } catch (IllegalStateException e) { cut = "cut"; }
+        System.out.println("P-factory " + cut + " stockOff=" + f.off.contains(STOCK) + " isOff=" + fe.factoryIsOff());
+        // the rescue's screen was on before, and the TV does not list its homes after we asked for it
+        for (boolean before : new boolean[] {true, false}) {
+            SetupEngineRun.FakeTv h = new SetupEngineRun.FakeTv() { @Override public AdbClient.Result run(String c) { if (c.equals(RescueHome.ARM)) { AdbClient.Result r = super.run(c); homesSilent = true; return r; } return super.run(c); } };
+            h.installed.addAll(SetupEngineRun.factoryTv().installed); h.rescueArmed = before;
+            SetupEngine.Result r = SetupEngineRun.engine(h, SetupEngineRun.factoryMem(), new SetupEngineRun.Dead(), new ArrayList<>()).factoryOff();
+            System.out.println("P-net-" + before + " " + r.status + " armed=" + h.rescueArmed + " disables=" + h.count("pm disable-user"));
+        }
+        // the list of what is off loses its end right after the switch: not a yes
+        final SetupEngineRun.Mem qm = SetupEngineRun.factoryMem(); final int[] lost = {0};
+        SetupEngineRun.FakeTv q = new SetupEngineRun.FakeTv() { @Override public AdbClient.Result run(String c) {
+            AdbClient.Result r = super.run(c);
+            return c.startsWith("pm list packages -d") && String.valueOf(qm.get("home-switch.json")).contains("\"done\"") && lost[0]++ == 0 ? new AdbClient.Result("", 0) : r; } };
+        q.installed.addAll(SetupEngineRun.factoryTv().installed); q.off.addAll(SetupEngineRun.factoryTv().off);
+        SetupEngine qe = SetupEngineRun.engine(q, qm, new SetupEngineRun.Dead(), new ArrayList<>());
+        SetupEngine.Result r = qe.factoryOff();
+        System.out.println("P-silent " + r.status + " lost=" + (lost[0] > 0) + " disables=" + q.count("pm disable-user") + " isOff=" + qe.factoryIsOff() + " listed=" + SetupEngine.ledgerNames(qm.get("disabled-by-us.txt")).contains(STOCK) + " armed=" + q.rescueArmed);
+    }
+
     private static boolean asked;
     /** R-1487: the TV's own home stands and the rescue's screen is not off (or the TV does not say): not done, still owed, and a later try presses nothing and ends it once it is off */
     private static void notAside() throws Exception {
@@ -203,7 +248,7 @@ public final class RescueHomeRun {
             c.installed.addAll(SetupEngineRun.factoryTv().installed); c.installed.add("com.other.home"); c.roleHolder = "sa.urtv.home"; c.rescueArmed = true; c.rescueStays = i == 0; asked = false;
             SetupEngineRun.Mem cm = new SetupEngineRun.Mem();
             boolean done = new HomeSwitch(SetupEngineRun.engine(c, cm, new SetupEngineRun.Dead(), new ArrayList<>()), cm).back(new HomeSwitch.Seen(cm.trust(), "sa.urtv.home/.MainActivity"), STOCK + "/.home.HomeActivity", "com.other.home", false);
-            System.out.println("A-theirs" + i + " " + done + " asked=" + asked + " home=" + c.roleHolder.equals(STOCK) + " armed=" + c.rescueArmed + " mark=" + String.valueOf(cm.get("home-unseen.txt")).trim().equals(STOCK));
+            System.out.println("A-theirs" + i + " " + done + " asked=" + asked + " home=" + c.roleHolder.equals(STOCK) + " armed=" + c.rescueArmed + " mark=" + String.valueOf(cm.get("home-unseen.txt")).trim().equals(STOCK) + (String.valueOf(cm.get("home-unseen.txt")).contains("com.other.home") ? " WRONG" : ""));
         }
         // no rescue app and a TV that does not list its homes: nothing to put aside, so the give-back is done
         SetupEngineRun.FakeTv n = SetupEngineRun.factoryTv(); n.installed.remove(RescueHome.PKG); n.roleHolder = STOCK;

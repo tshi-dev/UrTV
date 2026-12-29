@@ -42,6 +42,7 @@ final class UpdateNotice {
     private static int newest(Context c) {
         android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         int n = sp.getInt("newest_" + channel(c), 0);
+        if (n != 0 && "beta".equals(channel(c))) return UpdateRules.kept(n, sp.getInt("official_beta", 0), PhoneUpdater.betaDeclined(c));   // R-1588
         if (n != 0 || sp.contains("newest_" + channel(c))) return n;
         // R-411: 4.3 kept one read as "newest" + "channel"; after the update that read counts, on its own channel only, until 4.4's first read (up to 12 h later)
         return channel(c).equals(sp.getString("channel", "")) ? sp.getInt("newest", 0) : 0;
@@ -118,8 +119,8 @@ final class UpdateNotice {
     static void checkIfDue(final Context app, final Runnable done) {
         final SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         final String ch = channel(app);
+        if (sa.urtv.home.tilawah.MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive()) return;   // never during playback or the adhan: the next start asks. Before readNow(), which answers yes only once (R-1588)
         if (!UpdateNoticeRule.due(sp.getLong("at_" + ch, 0), System.currentTimeMillis()) && !UpdateFinish.readNow(app)) return;   // per channel: switching to the beta asks at once, not in 6 hours
-        if (sa.urtv.home.tilawah.MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive()) return;   // never during playback or the adhan: the next start asks
         sp.edit().putLong("at_" + ch, System.currentTimeMillis()).apply();   // asked: the next try is in 6 hours, a failure included
         new Thread(new Runnable() {
             @Override public void run() {
@@ -127,7 +128,10 @@ final class UpdateNotice {
                     int build = newestAt(UpdateRules.baseFor(ch));
                     String base = UpdateRules.baseFor(ch);
                     // 4.3.4: on «النسخ التجريبية» the newer of apk-beta and apk-latest (a beta user is never left behind an official release)
-                    if ("beta".equals(ch)) { int latest = newestAt(UpdateRules.BASE); if (!UpdateRules.betaWins(build, latest)) { build = latest; base = UpdateRules.BASE; } }
+                    if ("beta".equals(ch)) { int latest = newestAt(UpdateRules.BASE);
+                        if (latest > 0) sp.edit().putInt("official_beta", latest).apply();
+                        if (!UpdateRules.betaOffered(build, latest, PhoneUpdater.betaDeclined(app))) { build = latest; base = UpdateRules.BASE; }
+                    }
                     if (build > 0) {
                         Boolean absent = PhoneUpdater.installedCode(app, ExtrasWords.PACKAGE) >= 0 ? absentAt(base, "urtv-extras.apk") : Boolean.FALSE;   // R-288: only where the add-on is installed
                         Boolean noRescue = UpdateFinish.hasRescue(app) ? absentAt(base, "urtv-rescue.apk") : Boolean.FALSE;   // R-1554: the same for the rescue
