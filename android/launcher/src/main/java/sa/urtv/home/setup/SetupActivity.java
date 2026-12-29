@@ -821,6 +821,8 @@ public class SetupActivity extends Activity {
         S.n("اضغط زر الرئيسية في الريموت للتأكد."),
         S.n("انتظر 5 دقائق ثم اضغط زر الرئيسية في الريموت."),
         S.n("إذا انقطع الواي فاي اتصل به من إعدادات التلفزيون ← الشبكة."),
+        S.n("زر الرئيسية ما زال يفتح الشاشة الأصلية، فما عطّلناها."),   // R-1528: the factory step
+        S.n("شغّل إضافات تلفزيونك من إعداد تلفزيوني أول، وبعدها ارجع هنا."),
     };
 
     /** Why it stopped before any change (SetupEngine.precheck, SetupPrep.backup), shown on that page (R-703). */

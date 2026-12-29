@@ -273,7 +273,8 @@ public class SafeActivity extends Activity {
             @Override public void run() {
                 if (done || mine != asks || isFinishing() || isDestroyed()) return;
                 done = true;
-                try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+                // R-1498: without the HOME category (HomeDoor.intent)
+                try { startActivity(new Intent(Intent.ACTION_MAIN).setComponent(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
                 catch (RuntimeException e) { missed(); return; }
                 came(mine, 2);
             }

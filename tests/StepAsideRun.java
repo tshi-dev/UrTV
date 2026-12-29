@@ -46,6 +46,27 @@ public final class StepAsideRun {
         StepAside o = new StepAside("7 2 0 0 0 5", 7, 10);
         o.opened(true); o.other(); o.covered(true, 100);
         ok("the person opened an app or the settings from here: what covers us is not the TV's home", o.front(true, 9_000_000) == STAY);
+        // R-1500: Android 8 kept two of our screens (one opened as the home, one by name). Each reads what is kept when it is made, and writes when it goes; the older one goes last
+        String[] kept = {""}; long u = 1000; int opened = 0;
+        StepAside home = StepAside.of(kept[0], 9, u);
+        for (int i = 0; i < 16; i++, u += 3000) {
+            StepAside named = StepAside.of(kept[0], 9, u);
+            if (named.front(true, u) == OPEN) { opened++; named.opened(false); kept[0] = named.text(u); }
+            home.covered(true, u + 200); kept[0] = home.text(u + 200);
+        }
+        ok("R-1500: two of our screens at once: the home that crashes at once is still opened twice, never more", opened == StepAside.TRIES);
+        StepAside.of(kept[0], 9, u).front(false, u); u += 100;
+        ok("... and one that was turned off and on again is tried anew from the other screen", StepAside.of(kept[0], 9, u).front(true, u) == OPEN);
+        // R-1529: a person presses Home again before a home that works stood fifteen seconds: Android opens our screen, for ours is still the TV's home by name, and it goes on to that home
+        StepAside q = new StepAside("", 12, 0); long v = 1000; int through = 0;
+        for (int i = 0; i < 6; i++, v += 2300) if (q.front(true, v, i > 0) == OPEN) { through++; q.opened(false); q.covered(true, v + 300); }
+        ok("R-1529: quick presses of Home do not make a home that works one that does not stay: each of six goes on to it", through == 6 && !q.shut(true));
+        int left = 0; q = new StepAside("", 13, 0); v = 1000;
+        for (int i = 0; i < 60; i++, v += 900) if (q.front(true, v, i > 0) == OPEN) { left++; q.opened(false); q.covered(true, v + 300); }
+        ok("... and pressed on and on over one that throws our screen back each time: a few more times, then our screen stays", left > StepAside.TRIES && left <= StepAside.TRIES + StepAside.SHORT + 1 && q.shut(true));
+        q = new StepAside("", 14, 0); v = 1000; left = 0;
+        for (int i = 0; i < 5; i++, v += 900) if (q.front(true, v, true) == OPEN) { left++; q.opened(false); }
+        ok("... a press that comes while nothing covered our screen says nothing about that home", left == StepAside.TRIES);
         boolean whole = true;
         for (String k : new String[] {"", "x", "7 9", "7 a 1 0 5 6", "7 1 1 5", "7 2 0 0 5", "7 1 0 1 5 99999999999999999999", null}) whole &= new StepAside(k, 7, 1000).front(true, 1000) == OPEN;
         ok("a broken record, or one of an older build, is the beginning", whole);
