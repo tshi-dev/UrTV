@@ -367,6 +367,7 @@ public class TvCleanActivity extends MiniPage {
             setSingleLine(true);
             setGravity(Gravity.CENTER);
             setFocusable(true);
+            setDefaultFocusHighlightEnabled(false);   // Android's own faint square stays out of ours (R-1683)
             setClickable(true);
             setId(View.generateViewId());
             dress(false);
@@ -497,6 +498,7 @@ public class TvCleanActivity extends MiniPage {
             setGravity(Gravity.CENTER_VERTICAL);
             setPadding(px(36), 0, px(36), 0);
             setFocusable(true);
+            setDefaultFocusHighlightEnabled(false);   // Android's own faint square stays out of ours (R-1683)
             setClickable(true);
             setId(View.generateViewId());
             mark = new ImageView(TvCleanActivity.this);
