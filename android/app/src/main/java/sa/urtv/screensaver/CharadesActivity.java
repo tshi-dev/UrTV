@@ -207,12 +207,16 @@ public class CharadesActivity extends GameActivity {
 
     private long showNow, showFrom; private CharadesGame show; private boolean byPhones() { return showing() || onPhones(); }
     private CharadesWords.Word showWord(String ar) { String t = S.tv(ar); return new CharadesWords.Word("show", t, t, "", 1, true, 3); }
-    @Override protected int[][] howtoRemote() { return new int[][] {{2700, 900}, {2200, 700, 2100}, {2300, 2600}}; }
+    /** «على جبيني» with one remote is played here but it is that game: its lines, its rules, its screens; and «وصّف» is not «بدون كلام» (R-1609) */
+    @Override protected String howtoKey() { return behind ? "forehead" : described() ? HowToScript.DESCRIBE : id(); }
+    @Override protected GameHowTo.Content howtoContent() { return behind ? GameHowTo.of(GameRegistry.howto("forehead")) : super.howtoContent(); }
+    private boolean described() { return behind || chips != null && chips.picked("mode") == 1; }
+    @Override protected int[][] howtoRemote() { return behind ? new int[][] {{3600}, {2200, 700, 2100}, {2300, 2600}} : new int[][] {{2700, 900}, {2200, 700, 2100}, {2300, 2600}}; }
     @Override protected void howtoPose(HowToScript s, HowToScene v) {
         CharadesGame g = game; Screen on = screen; String m = more; int k = sel; GameScore sc = score; String[] n = names; int[][] w = who; boolean ph = s.way.equals(HowToScript.PHONES); int b = s.beat;
         try {
             more = null; sel = 0; names = teamNames(2); who = cast(2, false); score = new GameScore(2); showNow = 0; List<CharadesWords.Word> two = new ArrayList<>(); two.add(showWord("سمكة")); two.add(showWord("أسد"));
-            game = show = new CharadesGame(new CharadesWords.Deck(two, false, false, new ArrayList<String>(), rnd), false, 2, 60, 2, false, () -> showNow); game.score[1] = 2; game.ready(); game.word = two.get(0); boolean next = s.step == 1 && b == 2;
+            game = show = new CharadesGame(new CharadesWords.Deck(two, described(), false, new ArrayList<String>(), rnd), described(), 2, 60, 2, false, () -> showNow); game.score[1] = 2; if (behind) { behind(s, v); return; } game.ready(); game.word = two.get(0); boolean next = s.step == 1 && b == 2;
             if (s.step > 0) { game.hide(); showNow = showFrom = 9000 + s.before(false); if (next) { game.correct(); game.hide(); if (ph) game.word = two.get(1); } }
             if (s.step == 0 && !ph && b == 1) game.hide();
             if (s.step == 2) { game.score[0] = game.got = 3; showNow = 90_000; game.tick(); game.word = null; }
@@ -220,6 +224,12 @@ public class CharadesActivity extends GameActivity {
             if (next && game.covered()) { game.uncover(); game.hide(); }
             if (!ph) v.remote(s.step == 0 && b == 1 || s.step == 1 && b == 1 ? HowToScene.OK : HowToScene.NONE); draw();
         } finally { game = g; screen = on; more = m; sel = k; score = sc; names = n; who = w; }
+    }
+    /** the guesser's back is to the TV, the word is for the others */
+    private void behind(HowToScript s, HowToScene v) {
+        game.behind = true; if (s.step > 0) { game.ready(); showNow = showFrom = 9000 + s.before(false); if (s.step == 1 && s.beat == 2) game.correct(); }
+        if (s.step == 2) { game.score[0] = game.got = 3; showNow = 90_000; game.tick(); game.word = null; }
+        screen = s.step == 0 ? Screen.BACK : s.step == 1 ? Screen.PLAY : s.beat == 0 ? Screen.TURN_END : Screen.END; v.remote(s.step == 1 && s.beat == 1 ? HowToScene.OK : HowToScene.NONE); draw();
     }
     @Override protected void howtoTick(HowToScript s, long ms) { if (s.step != 1 || show == null || bar == null) return; CharadesGame g = game; game = show; showNow = showFrom + ms; try { setTime(); } finally { game = g; } }
 

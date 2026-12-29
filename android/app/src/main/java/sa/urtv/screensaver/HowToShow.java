@@ -116,7 +116,7 @@ final class HowToShow {
 
     /** the games that have it (the engine's games: `engine`) */
     static final String[] IDS = {"quiz", "letter-hive", "emoji", "logic", "maths", "closest", "quran-verse", "who-said", "reciter", "author", "draw", "forehead", "charades", "liar", "night", "missing-word", "khanat", "word5", "odd-one", "domino", "link"};
-    static boolean has(String id) { return id.startsWith(HowToScript.ENGINE) || Arrays.asList(IDS).contains(id); }
+    static boolean has(String id) { return id.startsWith(HowToScript.ENGINE) || id.equals(HowToScript.DESCRIBE) || Arrays.asList(IDS).contains(id); }
 
     /** three steps of beats, or null for a game that has none */
     static Beat[][] of(String id, boolean en, Words w) {
@@ -128,7 +128,8 @@ final class HowToShow {
             case "author": return author(w);
             case "draw": return draw(en, w);
             case "forehead": return forehead(w);
-            case "charades": return charades(w);
+            case "charades": return charades(w, "مثّلها بدون كلام");
+            case HowToScript.DESCRIBE: return charades(w, HowToScript.DESCRIBED);
             case "liar": return liar(w);
             case "night": return night(w);
             case "missing-word": return missing(w);
@@ -212,8 +213,9 @@ final class HowToShow {
             {b(1300, none, new Pic(BLUE).r(14, 60, 284, 432, 36, CARD).w(24, 60, 264, 420, 96, WORD, coffee)), b(1500, one, says(GREEN, w.in("صح"), coffee)), b(1500, one, new Pic(BLUE).r(14, 60, 284, 432, 36, CARD).w(24, 60, 264, 420, 96, WORD, camel))},
             {b(2400, tell(w.in("خلص الوقت"), got.replace("%s", "3")), says(NIGHT, "3", w.in("خلص الوقت"))), b(2500, rank(team, "3", w.in("النجوم"), "2"), says(NIGHT, w.in("فزتوا!"), null))}};
     }
-    private static Beat[][] charades(Words w) {
-        String mine = w.in("الكلمة لك وحدك"), mime = w.in("مثّلها بدون كلام"), got = w.in("جبتوا %s"), fish = w.in("سمكة"), lion = w.in("أسد"), seen = w.in("شفتها"), right = w.in("صح"), skip = w.in("تخطّي"), team = w.in("الصقور"); Pic cover = tell(w.in("الممثل يشوف الكلمة في جواله"), w.in("سارة")), none = tell(mime, got.replace("%s", "0")), one = tell(mime, got.replace("%s", "1"));
+    /** `todo`: what the actor does, by the way that is chosen */
+    private static Beat[][] charades(Words w, String todo) {
+        String mine = w.in("الكلمة لك وحدك"), mime = w.in(todo), got = w.in("جبتوا %s"), fish = w.in("سمكة"), lion = w.in("أسد"), seen = w.in("شفتها"), right = w.in("صح"), skip = w.in("تخطّي"), team = w.in("الصقور"); Pic cover = tell(w.in("الممثل يشوف الكلمة في جواله"), w.in("سارة")), none = tell(mime, got.replace("%s", "0")), one = tell(mime, got.replace("%s", "1"));
         return new Beat[][] {{b(2600, cover, act(BLUE, mine, fish, seen, null, false)), b(700, cover, act(BLUE, mine, fish, seen, null, true))},
             {b(2300, none, act(BLUE, mime, fish, right, skip, false)), b(700, none, act(BLUE, mime, fish, right, skip, true)), b(1900, one, act(BLUE, mime, lion, right, skip, false))},
             {b(2400, tell(w.in("خلص الوقت"), got.replace("%s", "3")), says(NIGHT, "3", w.in("خلص الوقت"))), b(2500, rank(team, "3", w.in("النجوم"), "2"), says(NIGHT, w.in("فزتوا!"), null))}};

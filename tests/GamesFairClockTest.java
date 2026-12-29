@@ -7,7 +7,7 @@ import sa.urtv.screensaver.games.hive.HiveBank;
 import sa.urtv.screensaver.games.hive.HiveBoard;
 import sa.urtv.screensaver.games.hive.HiveGame;
 
-/** The same reviews, what needed a rule of its own (R-1602 to R-1606): run by tests/games_fair_test.py. */
+/** The same reviews, what needed a rule of its own (R-1602 to R-1609): run by tests/games_fair_test.py. */
 public class GamesFairClockTest {
     static int failed;
     static void check(String what, boolean ok) { System.out.println((ok ? "PASS " : "FAIL ") + what); if (!ok) failed++; }
@@ -33,6 +33,10 @@ public class GamesFairClockTest {
         k.write(); k.stopWith(1); boolean kept = k.phase == KhanatEngine.Phase.REVEAL && k.finisher == 1; for (int b = 0; b < 2; b++) { k.set(0, KhanatEngine.VALID); k.set(1, KhanatEngine.VALID); k.nextBox(); }
         check("R-1606: the first one's five points stay when the clock ends the writing", kept && k.bonusGiven && k.score.points[1] == 25 && k.score.points[0] == 20);
         k.next(); k.write(); k.stopWith(-1); check("R-1606: nobody sent: no finisher", k.phase == KhanatEngine.Phase.REVEAL && k.finisher == -1);
+        // R-1609: «وصّف» is explained as it is played
+        String[] d = HowToScript.lines(HowToScript.DESCRIBE, HowToScript.PHONES), r = HowToScript.lines(HowToScript.DESCRIBE, HowToScript.REMOTE), m = HowToScript.lines("charades", HowToScript.PHONES);
+        String shown = HowToShow.json(HowToShow.of(HowToScript.DESCRIBE, false, x -> x)), mimed = HowToShow.json(HowToShow.of("charades", false, x -> x));
+        check("R-1609: its line and the phone's small pictures say describe, never «بدون كلام»; the miming way stays as it was", d[1].equals("وصّفها بدون ما تقولها") && r[1].equals(d[1]) && d[0].equals(m[0]) && d[1].length() <= 42 && shown.contains(d[1]) && !shown.contains("بدون كلام") && mimed.contains("مثّلها بدون كلام") && HowToShow.has(HowToScript.DESCRIBE));
         System.exit(failed == 0 ? 0 : 1);
     }
 }

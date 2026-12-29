@@ -70,4 +70,9 @@ check("R-1607: every game reads the phones once more before it shows an answer o
 link = S["Link"]
 check("R-1608: «الكلمة المخفية»: going on from the end of a turn never sends the captain's card again, so a clue that is being written stays; only a new captain gets one",
       "if (onPhones() && !captains() && captains[game.turn - 1] >= 0) go(Screen.PLAY); else turn();" in link and "case TURN: if (back) openPause(); else if (ok) onward(); return;" in link and "age() >= TURN_MS) onward();" in link)
+# R-1609
+cha, game = S["Charades"], S["Game"]
+check("R-1609: «على جبيني» with one remote explains itself, not «بدون كلام», and «وصّف» says to describe: the lines, the rules and the screens",
+      'return behind ? "forehead" : described() ? HowToScript.DESCRIBE : id();' in cha and 'behind ? GameHowTo.of(GameRegistry.howto("forehead"))' in cha and "described(), 2, 60, 2" in cha and "s.step == 0 ? Screen.BACK" in cha
+      and "new HowToScript(howtoKey(), HowToScript.REMOTE" in game and "mark(" in src("PhonePlay.java") and src("PhonePlay.java").count("ctx.howtoKey()") == 2)
 sys.exit(1 if failed else 0)

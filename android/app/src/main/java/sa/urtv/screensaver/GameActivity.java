@@ -231,7 +231,7 @@ public abstract class GameActivity extends Activity {
     /** the beats for the way of playing that is chosen now; null: this game has words only */
     protected HowToScript howtoScript() {
         HowToShow.Beat[][] show = withPhones() ? HowToShow.of(howtoKey(), en, S::tv) : null; if (show != null) return HowToScript.phones(howtoKey(), show, scene.moves && scene.on());
-        int[][] beats = withPhones() ? null : howtoRemote(); return beats == null ? null : new HowToScript(id(), HowToScript.REMOTE, beats, scene.moves && scene.on());
+        int[][] beats = withPhones() ? null : howtoRemote(); return beats == null ? null : new HowToScript(howtoKey(), HowToScript.REMOTE, beats, scene.moves && scene.on());
     }
     /** the beats with one remote, in milliseconds; null: this game has none */
     protected int[][] howtoRemote() { return null; }
