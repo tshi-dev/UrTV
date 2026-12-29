@@ -34,7 +34,7 @@ public class WhoSaidActivity extends ChoiceActivity {
     private Screen screen = Screen.SETUP;
     private List<WhoSaidGame.Item> bank; private GameChips chips; private final Random rnd = new Random();
     private WhoSaidGame.Deal deal; private WhoSaidGame.Question q;
-    private boolean chosen; private long askMs, askedAt, pausedAt;
+    private boolean chosen; private long askMs, askedAt, pausedAt; private final AnswerClock times = new AnswerClock();
     private TimeBar bar; private String sent = ""; private int answers = -1;
 
     @Override protected String id() { return "who-said"; }
@@ -135,7 +135,7 @@ public class WhoSaidActivity extends ChoiceActivity {
             WhoSaidGame.Question n = deal.next(); if (n == null) { toEnd(); return; }
             q = n; GamePrefs.remember(this, id(), Collections.singletonList(q.item.id), bank.size());
         } else q = again;
-        screen = Screen.ASK; sel = 0; answers = -1; askedAt = System.currentTimeMillis();
+        screen = Screen.ASK; sel = 0; answers = -1; askedAt = System.currentTimeMillis(); times.start(askedAt);
         if (turns != null) { turns.ask(q.options.size(), q.right, false); view.sel = 0; } else { game.ask(q.options.size(), q.right, false); cards(); }
         effect(GameSounds.FLIP, .5f, 0); redraw();
     }
@@ -201,7 +201,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         }
         if (onPhones()) fromPhones();
     }
-    @Override protected void onPauseChanged(boolean paused, long now) { if (paused) pausedAt = now; else if (pausedAt > 0) { askedAt += now - pausedAt; pausedAt = 0; } }
+    @Override protected void onPauseChanged(boolean paused, long now) { if (paused) times.pause(now); else times.resume(now); if (paused) pausedAt = now; else if (pausedAt > 0) { askedAt += now - pausedAt; pausedAt = 0; } }
     @Override protected void onEndRound() { if (score != null && inPlay()) toEnd(); }
 
     // ---------------------------------------------------------------- drawing
@@ -272,7 +272,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.GOLD, 44)); TextView v = centered(who(), fitLine(who(), 120, 1500), GameLook.WORD, true); v.setSingleLine(true); v.setPadding(0, 0, 0, px(8)); f.addView(v, new FrameLayout.LayoutParams(-1, -1)); root.addView(f, scene.box(1620, 210, 150, 232));
         line(ar(q.item.about), 54, GameLook.LAMP, false, 1620, 84, 150, 456); int one = alone() ? -1 : game.fastest(); if (one >= 0 && game.gained[game.team[one]] == 0) one = -1;
         if (one >= 0 && showing()) fastest(names[one], 2400, men[one][0], playerColour(one), 590, 545, 1180, 126);
-        else if (one >= 0) fastest(phones.room.name(one), game.when(one) - askedAt, phones.room.look(one), phoneColour(one), 590, 545, 1180, 126);
+        else if (one >= 0) fastest(phones.room.name(one), times.elapsed(game.when(one)), phones.room.look(one), phoneColour(one), 590, 545, 1180, 126);
         root.addView(pill(S.t("كمّل"), 46, true, true), scene.box(380, 104, one < 0 ? 770 : 150, 556));
         everyone(680, true);
         hints(S.t("اختيار"), S.t("كمّل"), S.t("رجوع"), S.t("إيقاف مؤقت"));

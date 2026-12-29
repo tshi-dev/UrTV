@@ -186,7 +186,7 @@ final class GameEngine {
     private void scoreByTime() {
         List<Integer> r = new ArrayList<>();
         for (int p = 0; p < players; p++) if (right[p]) r.add(p);
-        Collections.sort(r, (x, y) -> at[x] != at[y] ? Long.compare(at[x], at[y]) : Integer.compare(x, y));
+        Collections.sort(r, (x, y) -> at[x] != at[y] ? Long.compare(at[x], at[y]) : Integer.compare(Math.floorMod(x - index, players), Math.floorMod(y - index, players)));   // the same millisecond: the first place moves on with every question (FirstPress)
         long limit = def.seconds * 1000L;
         for (int i = 0; i < r.size(); i++) {
             int p = r.get(i); place[p] = i + 1;

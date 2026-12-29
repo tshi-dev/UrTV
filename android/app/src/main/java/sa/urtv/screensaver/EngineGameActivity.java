@@ -136,7 +136,7 @@ public class EngineGameActivity extends PartyActivity {
                         case "closest": { t = phones.room.typed(p); if (t != null) { double v = GameEngine.parseNumber(t[0]); if (!Double.isNaN(v)) a = v; } break; }
                         default: { t = phones.room.typed(p); if (t != null) try { a = ints(t[0]); } catch (RuntimeException e) { a = null; } }   // order and pairs
                     }
-                    if (a != null && eng.answer(p, a, age)) { came(); changed = true; }
+                    if (a != null && eng.answer(p, a, tookOf(p))) { came(); changed = true; }
                     else if (t != null) phones.room.again(p, it.t.equals("closest") ? S.p("اكتب رقم فقط") : "");   // not an answer: the phone writes again
                 }
                 if (it.t.equals("draw")) {

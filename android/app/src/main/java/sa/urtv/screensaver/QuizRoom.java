@@ -250,7 +250,8 @@ final class QuizRoom implements PhoneRoom {
     /** the points of a round that began on the remote: 3, 2 and 1 for the first right ones, one for each right team (what most of it chose, then what was chosen first), one for everybody in a draw */
     private void smallPoints(int correct) {
         List<Player> ok = new ArrayList<>(); for (Player p : players) if (Boolean.TRUE.equals(p.lastOk)) ok.add(p);
-        Collections.sort(ok, (a, b) -> Long.compare(a.answerMs, b.answerMs));
+        final int n0 = players.size(), at0 = Math.max(0, index);
+        Collections.sort(ok, (a, b) -> a.answerMs != b.answerMs ? Long.compare(a.answerMs, b.answerMs) : Math.floorMod(players.indexOf(a) - at0, n0) - Math.floorMod(players.indexOf(b) - at0, n0));   // the same one as fastest() names
         if (teams == 0) { for (int i = 0; i < ok.size(); i++) { Player p = ok.get(i); p.lastPoints = drawn != null || players.size() == 1 ? 1 : i == 0 ? 3 : i == 1 ? 2 : 1; p.score += p.lastPoints; } return; }
         for (int t = 0; t < teams; t++) {
             int best = -1, most = 0; long first = 0;

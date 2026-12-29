@@ -22,6 +22,21 @@ public class GamesFairTest {
         check("R-1601: a card for words drops them as before", "15".equals(typed("1.5", -1)) && "كلمة".equals(typed("كلمة!", -1)));
         check("R-1601: from the phone to the game: 1.5 is 1.5, 1,000 is a thousand, 12,500.5, 2,5 and 0,125 are what they say", GameEngine.parseNumber(typed("1.5", 1)) == 1.5 && GameEngine.parseNumber(typed("1,000", 1)) == 1000 && GameEngine.parseNumber(typed("١٢،٥٠٠", 1)) == 12500 && GameEngine.parseNumber("12,500.5") == 12500.5 && GameEngine.parseNumber(typed("2,5", 1)) == 2.5 && GameEngine.parseNumber("0,125") == .125 && GameEngine.parseNumber(typed("−4", 1)) == -4);
         check("R-1601: «الأقرب», «أسرع حساب» and «خمّن كم» take whole numbers: 1.5 and 2,5 are asked again, never read as 15 or 25; 86,400 stays", ClosestGame.number(typed("1.5", 1)) == null && ClosestGame.number(typed("2,5", 1)) == null && ClosestGame.number(typed("-5", 1)) == null && ClosestGame.number(typed("86,400", 1)) == 86400 && ClosestGame.number(typed("1,234,567", 1)) == 1234567 && ClosestGame.number(typed("٨٦٬٤٠٠", 1)) == 86400);
+        // R-1603: the same millisecond is not always the same chair's
+        StringBuilder who = new StringBuilder(); boolean same = true;
+        for (int q = 0; q < 3; q++) {
+            QuizRoom r = new QuizRoom("1234", () -> now, new Random(5)); for (int i = 0; i < 3; i++) { now += 4000; r.join("1234", "p" + i, i, null); }
+            List<QuizRoom.Q> qs = new ArrayList<>(); for (int i = 0; i < 4; i++) qs.add(new QuizRoom.Q("q" + i, new String[] {"a", "b", "c", "d"}, i % 4));
+            r.goOn(qs, q, new String[] {"p0", "p1", "p2"}, new int[3], 0, true, null, 0); now += 2000; for (QuizRoom.Player p : r.players()) r.answer(p.token, r.index, r.current().correct);
+            int first = -1; for (int i = 0; i < 3; i++) if (r.players().get(i).lastPoints == 3) first = i; who.append(first); same &= r.fastest() == r.players().get(first);
+        }
+        check("R-1603: «الأسرع» after a switch: three right answers in one millisecond: the three points move on with every question, and go to the one the screen names (" + who + ")", who.toString().equals("012") && same);
+        GameDef.Def d = new GameDef.Def(); d.id = "x"; d.name = d.line = new GameDef.Text("x", "x"); d.minPlayers = 2; d.maxPlayers = 10; d.rounds = 3; d.seconds = 20; d.points = 3; d.score = "first"; d.items = new ArrayList<>();
+        for (int i = 0; i < 3; i++) { GameDef.Item it = new GameDef.Item(); it.t = "tf"; it.tf = true; it.q = new GameDef.Text("q", "q"); d.items.add(it); }
+        GameEngine g = new GameEngine(d, d.items, 3, 0, new Random(1), null); who.setLength(0);
+        for (int q = 0; q < 3; q++) { for (int p = 0; p < 3; p++) g.answer(p, true, 700); g.reveal(); for (int p = 0; p < 3; p++) if (g.placeOf(p) == 1) who.append(p); g.next(); }
+        check("R-1603: the same in a game made of blocks (" + who + ")", who.toString().equals("012"));
+        g = new GameEngine(d, d.items, 3, 0, new Random(1), null); g.answer(0, true, 900); g.answer(2, true, 400); g.reveal(); check("R-1603: and who pressed earlier is first, whatever the seat", g.placeOf(2) == 1 && g.placeOf(0) == 2);
         System.exit(failed == 0 ? 0 : 1);
     }
 }
