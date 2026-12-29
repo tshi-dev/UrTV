@@ -64,9 +64,9 @@
  },
  "haya": {
   "m": "n",
-  "s": "#DB9E73",
+  "s": "#E3AC86",
   "from": {
-   "n": "964a46b148f5"
+   "n": "009a456bc67c"
   }
  },
  "sultan": {
@@ -156,10 +156,9 @@
  },
  "chefa": {
   "m": "n",
-  "s": "#E4AD83",
-  "standin": 1,
+  "s": "#EBAC82",
   "from": {
-   "n": "97726fe806a1"
+   "n": "ec1c0e71acc3"
   }
  },
  "doctor": {
@@ -171,10 +170,9 @@
  },
  "doctora": {
   "m": "n",
-  "s": "#EBBA93",
-  "standin": 1,
+  "s": "#EBAC83",
   "from": {
-   "n": "a85a0eb6eaea"
+   "n": "e5672e25d59a"
   }
  },
  "captain": {
