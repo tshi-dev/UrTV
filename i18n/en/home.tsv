@@ -1200,8 +1200,11 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 مكان فاضي	Empty place
 مثال	example
 المكان %s	Place %s
-فوق وتحت يحرّكها، واختيار يبدّلها بغيرها	Up and down move it, OK changes it for another
-يمين ويسار يحرّكها، واختيار يبدّلها بغيرها	Left and right move it, OK changes it for another
+فوق وتحت يحرّكها، واختيار يثبّتها	Up and down move it, OK puts it down
+يمين ويسار يحرّكها، واختيار يثبّتها	Left and right move it, OK puts it down
+غيّر البطاقة	Change the card
+انقل البطاقة	Move the card
+اضغط اختيار مطوّلًا وتغيّر البطاقة	Hold OK to change the card
 اختيار يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وبدّلها	OK goes to the cards. On your screen, hold OK on a card to change it
 الملعب له بطاقاته هو، وترجع إذا اخترت أي بطاقة هنا	The football look has its own cards. They come back once you choose any card here
 الملعب له بطاقاته هو، واللي تختاره هنا ما يظهر عليه	The football look has its own cards. What you choose here does not show on it

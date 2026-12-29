@@ -1907,7 +1907,7 @@ public class SettingsActivity extends Activity {
 
     /** 4.4 «كنبة» draws its clock, tray and cards one way (docs/design/LAYOUT.md §10): these rows keep the person's choice for the other looks and say so */
     String couchFixed() { return "couch".equals(prefs.homeLayout()) ? "، ثابت في شكل كنبة" : tvosFixed(); }
-    private String tvosFixed() { return Prefs.TVOS_LAYOUT.equals(prefs.homeLayout()) ? "، ثابت في شكل tvOS" : ""; }   // the same in «tvOS» (§11): its clock, its one large card and its wide tiles
+    private String tvosFixed() { return Prefs.TVOS_LAYOUT.equals(prefs.homeLayout()) ? "، ثابت في شكل tvOS" : ""; }   // the same in «tvOS» (§11): its clock, its one large card and its square apps
 
     /** «كنبة»: the veil over the home's scene, blurred, under the settings (0: another style); one flat colour on a weak TV («الوضع الخفيف») */
     private int couchVeil() {

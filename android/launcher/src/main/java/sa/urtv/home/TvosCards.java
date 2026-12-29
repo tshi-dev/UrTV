@@ -23,14 +23,14 @@ import java.util.List;
  * 4.4 «tvOS» (docs/design/LAYOUT.md §11): whose turn it is among the home's cards. The page has them all and shows one (#hero=1, heroTurn); this asks it for the next
  * one every TvosPlan.TURN_MS while nobody presses a key, the card has no focus, the home is in front and Android's animations are on, and for the one before or
  * after when the person presses the arrows on it. Every answer says where the card's words are: the shade behind them (TvosHome) and the one focus target over
- * them follow. A single card with nothing to open takes no focus. Lives as long as the page does (HomeCard).
+ * them follow. Lives as long as the page does (HomeCard).
  */
 final class TvosCards {
     /** what is round the card: its words (px of 1920 x 1080), the dots, the glass under it while it has the focus (px of the screen; null: none) */
     interface Around { void words(List<TvosPlan.Line> lines); void dots(int n, int at); void held(RectF box); }
 
-    /** what the home does: the focus, OK on a card that opens something, the target came or went, the target goes while it has the focus */
-    interface Home { void focus(View target, boolean has); void open(String kind); void changed(); void lost(); void hold(String card); }
+    /** what the home does: the focus, OK on the card, OK held on it ({@code card}: the person's card that shows), the target came or went, the target goes while it has the focus */
+    interface Home { void focus(View target, boolean has); void open(String kind); void changed(); void lost(); void hold(View target, String card); }
 
     private final Activity a;
     private final ViewGroup parent;
@@ -61,13 +61,10 @@ final class TvosCards {
         target.setFocusable(true);
         target.setVisibility(View.GONE);
         target.setOnFocusChangeListener((v, has) -> { around.held(has ? box : null); home.focus(v, has); later(); });
-        target.setOnClickListener(v -> { if (opens(kind)) home.open(kind); else ask(1); });   // a card that opens nothing: OK is the next one
-        target.setOnLongClickListener(v -> { home.hold(card); return true; });   // 4.4 «بطاقاتك»: this card's place
+        target.setOnClickListener(v -> home.open(kind));   // R-1493: its page; with none one short word, and the card stays (the arrows turn them)
+        target.setOnLongClickListener(v -> { home.hold(target, card); return true; });   // its menu
         parent.addView(target, place);
     }
-
-    /** the kinds with a page of their own behind OK, as in the other looks */
-    static boolean opens(String kind) { return "tasks".equals(kind) || "stocks".equals(kind) || "khatma".equals(kind); }
 
     int now() { return at; }
 
@@ -141,7 +138,7 @@ final class TvosCards {
         place.width = Math.max(1, Math.round(box.width()));
         place.height = Math.max(1, Math.round(box.height()));
         target.setLayoutParams(place);
-        int want = n > 1 || opens(kind) ? View.VISIBLE : View.GONE;
+        int want = n > 0 ? View.VISIBLE : View.GONE;   // R-1493: a lone card too, its menu is behind a held OK
         if (target.getVisibility() == want) return;
         if (want == View.GONE) hide(); else { target.setVisibility(View.VISIBLE); home.changed(); }
     }

@@ -75,8 +75,9 @@ check("the bar: DockGrid draws GlassBar round the icons only and lays them out i
 # ---- R1: off the main thread
 loadapps = main[main.index("private List<App> loadApps("):main.index("/** One app's name, art and colour")]
 check("R1: each icon's squircle is made only from loadApps (the loader's thread; appOf also runs on the main thread for one app), cached by package and the person's icon",
-      "if (FavBar.GLASS.equals(appsLook)) glassIcon(app, ri, pm);" in loadapps and "GlassArt.appIcon(ri.loadIcon(pm), size)" in loadapps
-      and '"g:" + a.pkg + ":" + IconStore.stamp(this, a.pkg)' in loadapps and main.count("glassIcon(") == 2)
+      "if (FavBar.GLASS.equals(appsLook) || FavBar.SQUARES.equals(appsLook)) glassIcon(app, ri, pm);" in loadapps and "GlassArt.appIcon(ri.loadIcon(pm), size)" in loadapps
+      and 'a.pkg + ":" + IconStore.stamp(this, a.pkg)' in loadapps and main.count("glassIcon(") == 3
+      and main.index("loader.execute(() -> {", main.index("private void squareLate(")) < main.index("glassIcon(made, ri, getPackageManager())"))   # R-1494: and for one app brought back in «tvOS», on the same thread
 check("R1: the two glass screens take the look from the home (no read of the screensaver's settings) and read the backdrop on their worker",
       all("getIntent().getStringExtra(LOOK)" in f and "Bitmap photo = GlassSource.backdrop(this);" in f and "GlassSource.light(" not in f for f in (allapps, editor)))
 check("R1: the bar's picture is read on the loader (GlassSource's backdrop, blurred once when the photo changed), and again with a new photo",

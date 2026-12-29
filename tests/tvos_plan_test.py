@@ -26,7 +26,8 @@ rows = [l.split("\t") for l in out.splitlines()]
 get = lambda k: [r[1:] for r in rows if r[0] == k]
 
 side, tw, th, gap, tiles, tx, top, high, foot, row2, card, cardh, dots, turn, focused = map(int, get("numbers")[0])
-check("the tray: six tiles of 240 x 144 from edge to edge (122 at each side), 200 high, its foot 128 over the screen's", (side, tw, th, gap, tiles, top, high, foot) == (122, 240, 144, 36, 6, 752, 200, 128)
+# R-1494, the owner on 29 Dec 2026: square, not rectangular (until then: six tiles of 240 x 144)
+check("the tray: nine squares of 148 from edge to edge (122 at each side), 200 high, its foot 128 over the screen's", (side, tw, th, gap, tiles, top, high, foot) == (122, 148, 148, 36, 9, 752, 200, 128)
       and 2 * side + 2 * tx + tiles * tw + (tiles - 1) * gap == 1920)
 check("a tile in focus (1.14) stays inside the tray and does not touch the next one", focused <= tw + gap and (focused - tw) / 2 <= tx, focused)
 check("the card ends before the dots, the dots before the tray; the other apps begin a step under it", card + cardh <= dots and dots + 9 < top and row2 == 988 > top + high)

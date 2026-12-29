@@ -76,7 +76,7 @@ public final class TvosPlanRun {
         }
         for (int n = 0; n <= 12; n++) { StringBuilder b = new StringBuilder("few\t" + n); for (int at = 0; at < Math.max(1, n); at++) { int[] f = TvosPlan.few(n, at); b.append('\t').append(f[0]).append(',').append(f[1]); } System.out.println(b); }
         for (int m = 0; m < 32; m++) System.out.println("turns\t" + m + "\t" + TvosPlan.turns((m & 1) != 0 ? 3 : 1, (m & 2) != 0, (m & 4) != 0, (m & 8) != 0, (m & 16) != 0 ? TvosPlan.TURN_MS : TvosPlan.TURN_MS - 1));
-        System.out.println("numbers\t" + TvosPlan.SIDE + "\t" + TvosPlan.TILE_W + "\t" + TvosPlan.TILE_H + "\t" + TvosPlan.TILE_GAP + "\t" + TvosPlan.TILES + "\t" + TvosPlan.TRAY_X + "\t" + TvosPlan.TRAY_TOP + "\t" + TvosPlan.TRAY_H + "\t" + TvosPlan.TRAY_BOTTOM
-                + "\t" + TvosPlan.ROW2_TOP + "\t" + TvosPlan.CARD_TOP + "\t" + TvosPlan.CARD_H + "\t" + TvosPlan.DOTS_TOP + "\t" + TvosPlan.TURN_MS + "\t" + Math.round(TvosPlan.TILE_W * TvosPlan.FOCUS));
+        System.out.println("numbers\t" + TvosPlan.SIDE + "\t" + TvosPlan.TILE + "\t" + TvosPlan.TILE + "\t" + TvosPlan.TILE_GAP + "\t" + TvosPlan.TILES + "\t" + TvosPlan.TRAY_X + "\t" + TvosPlan.TRAY_TOP + "\t" + TvosPlan.TRAY_H + "\t" + TvosPlan.TRAY_BOTTOM
+                + "\t" + TvosPlan.ROW2_TOP + "\t" + TvosPlan.CARD_TOP + "\t" + TvosPlan.CARD_H + "\t" + TvosPlan.DOTS_TOP + "\t" + TvosPlan.TURN_MS + "\t" + Math.round(TvosPlan.TILE * TvosPlan.FOCUS));
     }
 }

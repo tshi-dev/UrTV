@@ -54,8 +54,8 @@ if shutil.which("javac"):
     bad = [c for c in couch if c[1] <= 12 and not (c[3] >= 0 and c[3] + c[4] <= 1920 and c[5] >= 20 and c[8] >= 0 and c[6] * 1.16 / 2 + c[8] + 4 <= 78)]
     check("«كنبة»: at every place the icons stand in the same tray with a gap, and the focused one with its ring stays inside it", not bad, bad[:3])
     tv = {r[0]: num(r[1:]) for r in get("tvos")}
-    check("«tvOS»: whole tiles from edge to edge at every place, the focused one inside its tray and off the next", tv["usual"][:4] == [6, 240, 36, 28] and
-          all(abs(2 * t[5] + 2 * t[4] + t[0] * t[1] + (t[0] - 1) * t[2] - 1920) <= 5 and t[1] * .6 * t[7] <= t[6] and t[1] * t[7] <= t[1] + t[2] and abs(2 * t[3] + t[1] * .6 - t[6]) < 1.1 for t in tv.values()), tv)
+    check("«tvOS»: whole tiles from edge to edge at every place, the focused one inside its tray and off the next", tv["usual"][:4] == [9, 148, 36, 26] and
+          all(abs(2 * t[5] + 2 * t[4] + t[0] * t[1] + (t[0] - 1) * t[2] - 1920) <= 5 and t[1] * t[7] <= t[6] and t[1] * t[7] <= t[1] + t[2] and abs(2 * t[3] + t[1] - t[6]) < 1.1 for t in tv.values()), tv)
 
 prefs, s = read(A / "Prefs.java"), {k: read(p / "S.java") for k, p in (("app", A), ("home", H))}
 check("R-1250: nothing is sent, and no context is made, at «المعتاد»", '(SitSize.USUAL.equals(sit()) ? "" : "&sit=" + sit())' in prefs and "if (f == now.fontScale) return c;" in read(H / "SitSize.java"))

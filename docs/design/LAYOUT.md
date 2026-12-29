@@ -208,6 +208,9 @@ scene's dark (0.50, 0.46, 0.42) and a fine line. A weak TV (`Ram.low`): a flat t
 `#couch=1`, `couchForm`). Never chosen a card: the next prayer, the team's match, the weather. The home's question (the city, an update) is the row's last card
 while it is there. One card alone is one of the three, in the middle, and the tray then hugs its icons.
 
+**OK on a card.** OK opens its page, where it has one. OK held opens a small menu above the card: change it («بطاقاتك» at its place), or move it. In the hand the
+arrows move it; OK or Back puts it down (`CardsPlan.page`, `MainActivity.cardMenu`).
+
 **Light.** The same picture with light cards and dark words on them. Never a white wash over the photo.
 
 **A large font** makes the words at the top and the names 1.15 times as large at most; the clock and the boxes stay.
@@ -224,25 +227,27 @@ in **one file with no Android in it**, `TvosPlan` (the home), and in `TvosHub` (
 | **The top** | 54 down, 76 high: a glass pill with the temperature, one word and the city at the start side; the clock (32) and the one button at the end side | `TvosHome`, `PillBar.at` |
 | **The card** | one at a time, words only, on the photo: a label (28), one strong line (84), one line (30), and up to five small columns; 316 from the top | `src/template.html` `#hero=1`, `HomeCard` |
 | **The dots** | 716: 9 wide, 26 for the card that shows, 12 between | `TvosPlan.dots` |
-| **The tray** | six tiles of 240 x 144 (radius 20), 36 between, 28 inside, 200 high at 752, radius 36 | `TvosPlan.TILE_W`, `TRAY_TOP` |
-| **The rest of the apps** | the same six columns, from 988; the page scrolls; under the rows by kind the list has its own title, like theirs | `MainActivity` |
-| **The focus** | a tile 1.14; the card gets the glass under its words; 240 ms | `TvosPlan.FOCUS`, `TvosHome.Plate` |
+| **The tray** | nine square icons of 148 (radius 0.24 of the side, the icon bar's), 36 between, 28 inside, 200 high at 752, radius 36; near: ten of 126, far: eight of 164; with fewer the tray hugs them in the middle | `TvosPlan.tile`, `tiles`, `TRAY_TOP` |
+| **The rest of the apps** | the same squares in the same columns, from 988, the focused one's name under it; the page scrolls; under the rows by kind the list has its own title, like theirs | `MainActivity` |
+| **The focus** | an icon 1.14, its name under the tray; the card gets the glass under its words; 240 ms | `TvosPlan.FOCUS`, `TvosHome.Plate` |
 | **The settings** | a list of 860 and a preview of 760; rows of 74 in groups; the focus a white row, 1.035 | `TvosHub` |
 
 **Whose turn.** The order: a match on now, a prayer within 60 minutes, then the person's own cards in their order. Only cards the person chose; three at most, as
 in every look. Never chosen a card: the next prayer, the team's match, the weather. The card changes every 12 seconds by itself, only while no key was pressed for
 a whole turn, the card has no focus, the home is in front and Android's animations are on (`TvosPlan.turns`). With the focus on it, right and left change it by
-hand; OK opens the cards that have a page (tasks, stocks), else it shows the next one. The home asks and the page answers (`heroTurn`): there is no timer in the page.
+hand; OK opens the page of what the card is about (matches, stocks, tasks, khatma); a card without one stays, and one short word says that OK held changes it. OK held opens
+its small menu («غيّر البطاقة»), over the card (under it in the classic look). The home asks and the page answers (`heroTurn`): there is no timer in the page.
 
 **Words on any photo.** The approved pictures' two gradients are always there. The photo is measured once at 240 x 135 off the UI thread, and where a line of words
 has less than 4.5 to 1 (the dots 3 to 1) more of the same dark comes, as dark as it takes: one wide even fade from the start side for the card, one from the top
 for the clock, one from the foot for the dots, never a spot behind a word (`TvosPlan.patches`). It changes with the
 card and the scene. The temperature's glass gets its dark the same way (`TvosPlan.under`). `tests/tvos_plan_test.py` measures all 16 scenes and even greys up to white.
 
-**Focus.** The card is one target over its words. With one card and nothing to open, or no card, it is not there at all: hidden, its arrows point nowhere, and the
+**Focus.** The card is one target over its words. A lone card is a target too, for its menu. With no card it is not there at all: hidden, its arrows point nowhere, and the
 focus goes to the tray first (`TvosCards.hide`; Android 8.0 follows a hidden view's arrows for ever).
 
-**An app without a banner** is a plain tile with its icon; its name stands under the tray while it has the focus.
+**The icons** are the same pictures as the small icon bar's (`glassIcon`): an app that has only a wide banner gets its square from there. The films of «كمّل المشاهدة»
+keep their wide pictures (`TvosPlan.wides`).
 
 **The settings' preview** is the last picture the home took of itself (`HomeSnapshot`, through the launcher's provider, read only), and only when it is newer than
 the last change of look; else the ready look's own picture. OK on «الشكل» shows the ready looks, each with its picture before it is chosen.

@@ -2,7 +2,7 @@ package sa.urtv.home;
 
 /**
  * 4.4 the look «tvOS», whole (the owner's «yes» on three pictures, 22 Dec 2026; docs/design/LAYOUT.md §11): the photo or the scene, one card at a time and large,
- * wide tiles in one glass tray and the rest of the apps a step down. The numbers are px of the 1920 x 1080 screen (CouchPlan.px scales them by its height) and are
+ * square icons in one glass tray and the rest of the apps a step down (R-1494: they were wide tiles). The numbers are px of the 1920 x 1080 screen (CouchPlan.px scales them by its height) and are
  * the approved pictures' own; the shade behind the words is measured on the photo. No Android in here: tests/TvosPlanRun.java checks it. The other looks use none of it.
  */
 final class TvosPlan {
@@ -15,14 +15,25 @@ final class TvosPlan {
     // ---- the card's place (the page's #hero=1 draws its words in it) and the dots under it
     static final int CARD_TOP = 316, CARD_W = 1000, CARD_H = 388, CARDS = 3;
     static final int DOTS_TOP = 716, DOT = 9, DOT_ON = 26, DOT_GAP = 12, DOT_REST = 0x6BFFFFFF;
-    // ---- the tray: six whole tiles from edge to edge (6 x 240 + 5 x 36 + 2 x 28 = 1676); the other apps' first row begins at ROW2_TOP, in the same cells
-    static final int TILE_W = 240, TILE_H = 144, TILE_GAP = 36, TILE_RADIUS = 20, TILES = 6;
-    static final int TRAY_TOP = 752, TRAY_H = 200, TRAY_X = 28, TRAY_Y = 28, TRAY_RADIUS = 36, TRAY_BOTTOM = 1080 - TRAY_TOP - TRAY_H, ROW2_TOP = 988;
-    /** «مكان جلوسك»: as many whole tiles in the same tray, seven smaller or five larger; the tray, the card and the row under it stay where they are */
-    static int tiles() { return CouchPlan.sit < 1f ? 7 : CouchPlan.sit > 1f ? 5 : TILES; }
-    static int tileW() { return CouchPlan.sit < 1f ? 205 : CouchPlan.sit > 1f ? 276 : TILE_W; }
-    static int tileGap() { return CouchPlan.sit < 1f ? 30 : CouchPlan.sit > 1f ? 60 : TILE_GAP; }
-    static float trayY() { return CouchPlan.sit == 1f ? TRAY_Y : (TRAY_H - tileW() * (float) TILE_H / TILE_W) / 2f; }
+    // ---- the tray (R-1494, the owner on his TV: square, not rectangular): nine whole icons from edge to edge (9 x 148 + 8 x 36 + 2 x 28 = 1676), each the glass bar's own smooth square;
+    // fewer favourites: the tray is as wide as they are, in the middle. The other apps' first row begins at ROW2_TOP, in the same cells
+    static final int TILE = 148, TILE_GAP = 36, TILES = 9;
+    static final int TRAY_TOP = 752, TRAY_H = 200, TRAY_X = 28, TRAY_RADIUS = 36, TRAY_BOTTOM = 1080 - TRAY_TOP - TRAY_H, ROW2_TOP = 988;
+    /** «مكان جلوسك»: as many whole icons in the same tray, ten smaller (every favourite there can be) or eight larger; the tray, the card and the row under it stay where they are */
+    static int tiles() { return CouchPlan.sit < 1f ? 10 : CouchPlan.sit > 1f ? 8 : TILES; }
+    static int tile() { return CouchPlan.sit < 1f ? 126 : CouchPlan.sit > 1f ? 164 : TILE; }
+    static int tileGap() { return CouchPlan.sit < 1f ? 40 : CouchPlan.sit > 1f ? 44 : TILE_GAP; }
+    static float trayY() { return (TRAY_H - tile()) / 2f; }
+    /** the smooth square's corner, as the glass bar's (FavBar.GLASS_CORNER); its picture is made once, as large as it is ever drawn */
+    static float tileRadius() { return tile() * CORNER; }
+    static final float CORNER = 0.24f;
+    static final int ART = 188;
+    /** «كمّل المشاهدة»: a film's picture is wide, so its cards are, from the same edge to the same edge */
+    static int wides() { return CouchPlan.sit < 1f ? 7 : CouchPlan.sit > 1f ? 5 : 6; }
+    static int wideW() { return CouchPlan.sit < 1f ? 205 : CouchPlan.sit > 1f ? 276 : 240; }
+    static int wideGap() { return CouchPlan.sit < 1f ? 30 : CouchPlan.sit > 1f ? 60 : 36; }
+    /** the focused app's name under its icon in the rows below: how far it may stand out on each side */
+    static final int NAME_OUT = 90;
     static final float FOCUS = 1.14f;
     static final long FOCUS_MS = 240, TURN_MS = 12_000, FADE_MS = 350;
     static final int NAME_GAP = 3, NAME_BACK = 0x7308080E, ROW_GAP = 18;
