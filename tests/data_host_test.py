@@ -56,10 +56,10 @@ check("the old addresses are kept (old data branches are the fallback)", "tshi-d
 # 4.4 the last door is hours old: it never replaces something newer
 market, contents = read(HOME / "MarketFile.java"), [read(d / "ContentFile.java") for d in (APP, HOME)]
 check("R-1402 the markets' three files: a copy from the door older than the one kept is not taken",
-      "DataHost.fromDoor(r) && DataHost.older(text, file(c, name)) ? null : text" in market
+      "DataHost.stale(r, new File(c.getFilesDir(), name)) ? null : r.text()" in market
       and all(f"download(c, MarketData.{u}, {n});" in market for u, n in (("URL", "NAME"), ("DAILY_URL", "DAILY"), ("FX_URL", "FX"))) and market.count("download(c, ") == 3)
-check("R-1402 the hand-edited files: from the door only when the kept one is a day old, checked before it is written",
-      all("DataHost.fromDoor(r) && f.isFile() && System.currentTimeMillis() - f.lastModified() < DOOR_AFTER_MS) return;" in t and t.index("DOOR_AFTER_MS) return;") < t.index("new FileOutputStream(tmp)") for t in contents))
+check("R-1402 the hand-edited files: DataHost's rule, asked before the file is written",
+      all("if (DataHost.stale(r, f)) return;" in t and t.index("DataHost.stale(r, f)") < t.index("new FileOutputStream(tmp)") for t in contents))
 check("R-1400 every hand-edited file has the door too: no reader of urtv-data asks GitHub past DataHost, but the pictures (they have a second company)",
       all(t.count("DataHost.get(DataHost.NEW + path, 15000, 20000, MAX_BYTES)") == 2 and "Net.get(" not in t for t in contents)
       and not [p.name for d in (APP, HOME) for p in d.rglob("*.java") if re.search(r"Net\.(get|cached)\([^;]*DataHost\.", read(p)) and p.name != "DataHost.java"])
@@ -110,11 +110,10 @@ const go = async (u, n, o, d, ms = B) => {
     got = json.loads(r.stdout or "{}")
     want = {"200_200_200": "n 200n 0", "404_200_200": "no 200o 0", "404_404_200": "no 404 0", "503_404_200": "no 404 0", "404_503_200": "no 503 0", "503_503_200": "nod 200d! 0",
             "403_403_200": "nod 200d! 0", "429_429_200": "nod 200d! 0", "cut_cut_200": "nod 200d! 0", "html_html_200": "nod 200d! 0", "html_200_200": "no 200o 0", "400_400_200": "no 400 0",
-            "503_503_404": "nod 503 0", "503_503_html": "nod 503 0", "cut_cut_cut": "nod error 0", "slow_slow_200": "nod 200d! 24000", "slow_slow_slow": "nod error 28000", "late_late_200": "nod 200d! 24000",
+            "503_503_404": "nod 503 0", "503_503_html": "nod 503 0", "cut_cut_cut": "nod error 0", "slow_slow_200": "nod 200d! 20000", "slow_slow_slow": "nod error 24000", "late_late_200": "nod 200d! 20000",
             "S_200_200": "n 200n 0", "S_404_200": "n 404 0", "S_503_200": "nd 200d! 0", "S_cut_200": "nd 200d! 0", "S_slow_slow": "nd error 20000", "other": "o 503 0"}
     check("R-1400 R-1401 page: each door in its turn; a 404 never goes to the last one; a page instead of JSON is a failure", all(got.get(k) == v for k, v in want.items()),
           {k: (got.get(k), v) for k, v in want.items() if got.get(k) != v} or r.stderr[-600:])
-    check("page: with every host silent the wait stays under one and a half times what it was (24 s, 15 s)", 28000 < 1.5 * 24000 and 20000 < 1.5 * 15000)
     check("R-1402 page: olderCopy is true only for an older answer of the last door", got.get("older") == "true false false false false false", got.get("older"))
 else:
     print("SKIP the page's run: no node")
@@ -154,7 +153,8 @@ else:
             check("nobody listens at GitHub's address: the last door", "DEAD [1]" in out, out)
             check("the last door's addresses: urtv-data's folders, also for a file named at the old branch; none for the app's own photos; a file of urtv-data has one address at GitHub",
                   "REAL https://data.urtv.tv/games/quiz/quiz.json https://data.urtv.tv/calendar/sa-school.json null 1" in out, out)
-            check("R-1402 older: only when both say when they were made and the new one is older", "OLDER true false false false false" in out, out)
+            check("R-1402 stale: only the door's, older by its own date; with none, or the same bare day, while the kept one is under a day old; never without a kept one",
+                  "STALE older true, newer false, same false, github false, nothing kept false, undated new true, undated old false, day new true, day old false, day newer false" in out, out)
 
 print(f"\n{len(fails)} failed" if fails else "\nall passed")
 sys.exit(1 if fails else 0)

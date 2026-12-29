@@ -3175,6 +3175,7 @@ public class SettingsActivity extends Activity {
         try {
             Net.Reply r = DataHost.cached(new java.io.File(cache.getParentFile(), "net"), CatalogueLeagues.URL, 15000, 12000, Bounded.JSON_MAX, 0, false);   // urtv-data, then the old branch (DataHost); IPv4 first, 4 s per address, 12 s in all (Net); G3: with the copy's ETag
             if (r.status != 200) throw new java.io.IOException("status " + r.status);
+            if (DataHost.stale(r, cache)) throw new java.io.IOException("older than the copy");
             body = r.text();
             new JSONObject(body).getJSONArray("leagues");   // a whole answer before it replaces the copy
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(cache)) { out.write(body.getBytes("UTF-8")); }

@@ -77,7 +77,21 @@ public class DataHostRun {
                 + DataHost.door(DataHost.OLD, DataHost.NEW, DataHost.DOOR, DataHost.NEW + "calendar/sa-school.json") + " "
                 + DataHost.door(DataHost.OLD, DataHost.NEW, DataHost.DOOR, DataHost.OLD + "master/photos/x.jpg") + " " + DataHost.urls(DataHost.NEW + "notices/a.json").length);
         String a = "{\"updated\":\"2026-12-29T09:00:00+00:00\"}", b = "{\"v\":1, \"updated\": \"2026-12-29T11:55:00+00:00\"}";
-        System.out.println("OLDER " + DataHost.older(a, b) + " " + DataHost.older(b, a) + " " + DataHost.older(a, a) + " " + DataHost.older(a, null) + " " + DataHost.older("{}", b));
+        String day = "{\"updated\":\"2026-12-20\"}", next = "{\"updated\":\"2026-12-21\"}";
+        System.out.println("STALE older " + stale(true, a, b, 100) + ", newer " + stale(true, b, a, 0) + ", same " + stale(true, a, a, 0) + ", github " + stale(false, a, b, 0) + ", nothing kept " + stale(true, a, null, 0)
+                + ", undated new " + stale(true, "{}", b, 2) + ", undated old " + stale(true, "{}", b, 30) + ", day new " + stale(true, day, day, 2) + ", day old " + stale(true, day, day, 30) + ", day newer " + stale(true, next, day, 2));
+    }
+
+    /** DataHost.stale for an answer against a file kept for so many hours (null: no file) */
+    private static boolean stale(boolean door, String got, String kept, int hours) throws Exception {
+        java.io.File f = java.io.File.createTempFile("kept", ".json");
+        try {
+            if (kept == null) f.delete();
+            else { java.nio.file.Files.write(f.toPath(), kept.getBytes("UTF-8")); f.setLastModified(System.currentTimeMillis() - hours * 3600_000L); }
+            java.util.Map<String, String> h = new java.util.HashMap<>();
+            if (door) h.put(DataHost.FROM_DOOR, "1");
+            return DataHost.stale(new Net.Reply(200, got.getBytes("UTF-8"), h), f);
+        } finally { f.delete(); }
     }
 
     private static void door(String base, StringBuffer asked, String path, int deadline) {

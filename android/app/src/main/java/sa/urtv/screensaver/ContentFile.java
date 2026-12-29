@@ -19,7 +19,6 @@ final class ContentFile {
     private ContentFile() { }
 
     static final int MAX_BYTES = 64 * 1024;
-    private static final long DOOR_AFTER_MS = 24 * 3600_000L;
     private static final Set<String> fetching = Collections.synchronizedSet(new HashSet<String>());
 
     static File kept(Context c, String name) { return new File(new File(c.getFilesDir(), "content"), name); }
@@ -92,7 +91,7 @@ final class ContentFile {
             try {
                 Net.Reply r = how.get();
                 if (r.status != 200 || valid(MiniJson.parse(r.text())) == null) return;
-                if (DataHost.fromDoor(r) && f.isFile() && System.currentTimeMillis() - f.lastModified() < DOOR_AFTER_MS) return;   // the copy at data.urtv.tv may be older than the one kept
+                if (DataHost.stale(r, f)) return;   // the copy at data.urtv.tv may be older than the one kept
                 File dir = f.getParentFile();
                 if (!dir.isDirectory() && !dir.mkdirs()) return;
                 File tmp = new File(dir, name + ".tmp");

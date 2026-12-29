@@ -196,10 +196,9 @@ final class MarketFile {
     private static String download(Context c, String url, String name) {
         try {
             // urtv-data, then the old branch (DataHost); IPv4 first, 4 s per address, a deadline; G3: with the copy's ETag (an unchanged file is a 304), the markets page and the card asking at once make one request
-            Net.Reply r = DataHost.cached(new File(c.getCacheDir(), "net"), url, TIMEOUT_MS, 2 * TIMEOUT_MS, 4 << 20, 0, true);
+            Net.Reply r = DataHost.cached(new File(c.getCacheDir(), "net"), url, TIMEOUT_MS, 19_000, 4 << 20, 0, true);   // 19 s: with the last door on top no longer than the 25 s it was
             if (r.status != 200) return null;
-            String text = r.text();
-            return DataHost.fromDoor(r) && DataHost.older(text, file(c, name)) ? null : text;
+            return DataHost.stale(r, new File(c.getFilesDir(), name)) ? null : r.text();
         } catch (Exception e) {
             return null;
         }

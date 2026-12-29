@@ -3837,11 +3837,13 @@ function schoolNext(){
 }
 async function loadSchool(){
   if(!CONFIG.cdSchool && !CONFIG.cdMore.school) return;
-  try{ const c = JSON.parse(localStorage.getItem('school') || 'null'); if(c && c.at > Date.now() - DAY_MS && c.j){ SCHOOL = c.j; schoolNext(); renderSlot(); renderPanel(false, 'countdown'); return; } }catch(e){}
+  let had;
+  try{ const c = JSON.parse(localStorage.getItem('school') || 'null'); had = c && c.j; if(c && c.at > Date.now() - DAY_MS && c.j){ SCHOOL = c.j; schoolNext(); renderSlot(); renderPanel(false, 'countdown'); return; } }catch(e){}
   try{
     const r = await fetchData(SCHOOL_URL, 15000);
     if(!r.ok) return;
-    SCHOOL = await r.json();
+    const j = await r.json();
+    SCHOOL = olderCopy(r, j, had) ? had : j;
     try{ localStorage.setItem('school', JSON.stringify({at: Date.now(), j: SCHOOL})); }catch(e){}
     schoolNext();
     renderSlot();
@@ -4044,12 +4046,12 @@ function dataUrls(u){
 // failed at every address (no answer, 403, 429, 5xx, no JSON), never after a 404. `door` on the answer: olderCopy() before it is taken
 const DATA_DOOR = 'https://data.urtv.tv/';
 async function fetchData(url, ms){
-  const v = dataUrls(url), end = Date.now() + v.length * ms;
+  const v = dataUrls(url), end = Date.now() + v.length * ms, share = Math.max(2000, ms / 3);   // share: the last door's, out of the time two addresses had
   let r, e, down = true;
   const ask = async (u, t) => { const x = await fetchT(u, t); if(!x.ok || !/\.json$/.test(u)) return x; const j = await x.json(); return {ok: true, status: x.status, json: async () => j}; };
-  for(const u of v){ try{ r = await ask(u, ms); if(r.ok) return r; if(r.status !== 403 && r.status !== 429 && r.status < 500) down = false; }catch(x){ e = x; } }
+  for(const u of v){ try{ r = await ask(u, u === v[0] ? ms : Math.max(share, Math.min(ms, end - Date.now() - share))); if(r.ok) return r; if(r.status !== 403 && r.status !== 429 && r.status < 500) down = false; }catch(x){ e = x; } }
   if(down && v[0].startsWith(DATA_NEW)) try{
-    const x = await ask(DATA_DOOR + v[0].slice(DATA_NEW.length), Math.max(2000, ms / 3, Math.min(ms, end - Date.now())));
+    const x = await ask(DATA_DOOR + v[0].slice(DATA_NEW.length), Math.max(share, Math.min(ms, end - Date.now())));
     if(x.ok){ x.door = true; return x; }
   }catch(x){}
   if(r) return r;
@@ -4158,8 +4160,7 @@ const loadMarkets = keepAsking(async function(){
   if(USES('stocks')) CARD_STOCKS.forEach(k => { if(!isGold(k)) job(isSA(k) ? k + '.SR' : k, null, true).sk.push(k); });
   if(USES('stocks') && CONFIG.gold) job(GOLD_SYM, null, true).sk.push(GOLD_SYM);
   if(!jobs.size) return;
-  await loadMarketFile();
-  if(USES('stocks')) await loadFx();
+  await Promise.all([loadMarketFile(), USES('stocks') && loadFx()]);
   let asked = 0, got = 0;
   for(const j of jobs.values()){
     let q = fileQuote(j.key);
@@ -5521,7 +5522,7 @@ async function loadFx(){   // only for a currency with no fixed rate, twice a da
   if(!CONFIG.gold || PEGS[CC_CUR[CONFIG.goldCc] || 'USD'] || Date.now() - FX.at < 12 * 3600000) return;
   try{
     const r = await fetchData(MARKET_URL.replace('markets.json', 'fx.json'), 12000), j = r.ok ? await r.json() : null;
-    if(j && j.rates && Date.parse(j.updated)){ FX = {at: Date.parse(j.updated), rates: j.rates}; localStorage.setItem('goldfx', JSON.stringify(FX)); }
+    if(j && j.rates && Date.parse(j.updated) && !(r.door && Date.parse(j.updated) < FX.at)){ FX = {at: Date.parse(j.updated), rates: j.rates}; localStorage.setItem('goldfx', JSON.stringify(FX)); }
   }catch(e){}
 }
 // what a row of the card shows: a stock's own numbers, or a carat of the gold's

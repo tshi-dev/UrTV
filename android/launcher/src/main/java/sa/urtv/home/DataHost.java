@@ -48,10 +48,21 @@ final class DataHost {
 
     static boolean fromDoor(Net.Reply r) { return r.headers.containsKey(FROM_DOOR); }
 
-    /** a body from DOOR that says it was made before the one held: the held one stays (both say "updated" in the same form, as every file of one writer does) */
-    static boolean older(String got, String held) {
-        String a = updated(got), b = updated(held);
-        return a != null && b != null && a.compareTo(b) < 0;
+    /**
+     * The one rule for a caller that saves: true when `r` came from DOOR and must not go over `kept` (no file: false). By the "updated" of both; when that cannot
+     * tell (one has none, or the same day without an hour, as in the files edited by hand) the kept one stays while it is under a day old.
+     */
+    static boolean stale(Net.Reply r, java.io.File kept) {
+        if (!fromDoor(r) || !kept.isFile()) return false;
+        String held = null;
+        try (java.io.RandomAccessFile in = new java.io.RandomAccessFile(kept, "r")) {
+            byte[] b = new byte[(int) Math.min(in.length(), 4 << 20)];
+            in.readFully(b);
+            held = new String(b, "UTF-8");
+        } catch (IOException ignored) { }   // cannot be read: only its age counts
+        String a = updated(r.text()), b = updated(held);
+        if (a != null && b != null && (!a.equals(b) || a.indexOf('T') > 0)) return a.compareTo(b) < 0;
+        return System.currentTimeMillis() - kept.lastModified() < 24 * 3600_000L;
     }
 
     private static final java.util.regex.Pattern UPDATED = java.util.regex.Pattern.compile("\"updated\"\\s*:\\s*\"([0-9T:+.Z-]{10,40})\"");
