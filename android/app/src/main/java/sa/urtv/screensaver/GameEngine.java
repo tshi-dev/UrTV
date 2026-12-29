@@ -68,17 +68,17 @@ final class GameEngine {
 
     // ---------------------------------------------------------------- answers
 
-    /** how a typed number reads: Arabic-Indic and Persian digits, «٫» or «,» as the point, a leading minus; NaN when it is not a number */
+    /** how a typed number reads: Arabic-Indic and Persian digits, «٫» or «,» as the point (before every three digits a comma only parts the thousands: «1,000»), a leading minus; NaN when it is not a number */
     static double parseNumber(String s) {
         if (s == null) return Double.NaN;
         StringBuilder b = new StringBuilder();
         for (char c : s.trim().toCharArray()) {
             if (c > 127 && Character.digit(c, 10) >= 0) c = Character.forDigit(Character.digit(c, 10), 10);
-            else if (c == '٫' || c == ',') c = '.'; else if (c == '٬' || c == ' ' || c == '‏') continue; else if (c == '−') c = '-';
-            if (!((c >= '0' && c <= '9') || c == '.' || c == '-')) return Double.NaN;
+            else if (c == '٫') c = '.'; else if (c == '،') c = ','; else if (c == '٬' || c == ' ' || c == '‏') continue; else if (c == '−') c = '-';
+            if (!((c >= '0' && c <= '9') || c == '.' || c == ',' || c == '-')) return Double.NaN;
             b.append(c);
         }
-        String t = b.toString();
+        String t = b.toString(); t = t.matches("-?[1-9]\\d{0,2}(,\\d{3})+(\\.\\d+)?") ? t.replace(",", "") : t.replace(',', '.');
         if (t.isEmpty() || t.length() > 16 || !t.matches("-?\\d+(\\.\\d+)?")) return Double.NaN;
         return Double.parseDouble(t);
     }

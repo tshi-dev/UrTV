@@ -207,11 +207,10 @@ final class GameArt {
         Bitmap b = person(GamePeople.index((String) f[0]), ((String) f[4]).charAt(0), Math.round(w * k)); if (b != null) c.drawBitmap(b, null, new RectF(x, y, x + BOX_W * s, y + BOX_H * s), pens.get());
     }
 
-    /** leaving the screen: everything goes (the screen has already taken its views away) */
+    /** leaving the screen: everything goes. Let go, not recycled: the painter may still have a picture in its hand (a view that is drawn once more, a cell that is being woven), and a recycled one ends the app there */
     synchronized void close() {
         closed = true;
-        for (Bitmap b : kept.values()) b.recycle();
-        kept.clear(); weaves.clear(); bytes = 0; data = null; places = null;   // a woven cell may be in the painter's hand now: let go, not recycled
+        kept.clear(); weaves.clear(); bytes = 0; data = null; places = null;
     }
     synchronized long bytesKept() { return bytes; }
 

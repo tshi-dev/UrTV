@@ -139,7 +139,7 @@ final class GamePhoneRoom implements PhoneRoom {
                 break;
             }
             case TEXT: {   // the answers, one line per field, each cleaned; one post per card
-                String f = form(x, s.opts.length);
+                String f = form(x, s.opts.length, s.self == 1);   // self 1: a card for a number
                 ok = a == 0 && f != null && s.posted.isEmpty();
                 if (ok) { s.posted.addLast(f); first(s, now); s.inbox.addLast(0); version++; return null; }
                 break;
@@ -337,22 +337,25 @@ final class GamePhoneRoom implements PhoneRoom {
     // ---------------------------------------------------------------- inside
 
     /** the fields of a post: `n` lines (a missing one is empty), each letters, digits and single spaces up to 30 characters; null when every one is empty or the post is too long */
-    static String form(String x, int n) {
+    static String form(String x, int n) { return form(x, n, false); }
+    /** `number`: the point, the comma and the minus stay too, or «1.5» would be read as 15 */
+    static String form(String x, int n, boolean number) {
         if (x == null || x.length() > 600 || n < 1) return null;
         String[] v = x.split("\n", -1);
         StringBuilder b = new StringBuilder(); boolean any = false;
         for (int i = 0; i < n; i++) {
-            String f = i < v.length ? field(v[i]) : "";
+            String f = i < v.length ? field(v[i], number) : "";
             if (!f.isEmpty()) any = true;
             b.append(i > 0 ? "\n" : "").append(f);
         }
         return any ? b.toString() : null;
     }
-    private static String field(String raw) {
+    private static final String IN_NUMBER = ".,\u066B\u066C\u060C-\u2212";   // . , ٫ ٬ ، - −
+    private static String field(String raw, boolean number) {
         StringBuilder b = new StringBuilder(); int n = 0;
         for (int i = 0; i < raw.length() && n < 30; ) {
             int cp = raw.codePointAt(i); i += Character.charCount(cp);
-            if (Character.isLetterOrDigit(cp)) { b.appendCodePoint(cp); n++; }
+            if (Character.isLetterOrDigit(cp) || number && IN_NUMBER.indexOf(cp) >= 0) { b.appendCodePoint(cp); n++; }
             else if (cp == ' ' && b.length() > 0 && b.charAt(b.length() - 1) != ' ') { b.append(' '); n++; }
         }
         return b.toString().trim();

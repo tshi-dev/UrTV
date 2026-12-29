@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""The faults three reviews found in the games before beta 3 (R-1600 to R-1612): the rules on a plain JVM (GamesFairTest.java, GamesFairClockTest.java), and what each
+screen does with them by its source (there is no emulator here)."""
+import re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+APP = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
+failed = 0
+def check(what, ok, extra=""):
+    global failed
+    print(("PASS " if ok else "FAIL ") + what + ("" if ok else "  -> " + str(extra)))
+    if not ok: failed += 1
+def src(n): return re.sub(r"/\*.*?\*/|//[^\n]*", "", (APP / n).read_text(encoding="utf-8"), flags=re.S)
+def part(s, start, end="\n    }\n"): return s.split(start, 1)[1].split(end, 1)[0] if start in s else ""
+
+if not shutil.which("javac"):
+    print("SKIP games fair: no javac"); sys.exit(1)
+for main in ("GamesFairTest",):
+    with tempfile.TemporaryDirectory() as tmp:
+        c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-sourcepath", str(ROOT / "android/app/src/main/java"), "-d", tmp, str(ROOT / f"tests/{main}.java")], capture_output=True, text=True)
+        check(f"{main} compiles on a plain JVM", c.returncode == 0, c.stderr[-900:])
+        if c.returncode: continue
+        r = subprocess.run(["java", "-cp", tmp, f"sa.urtv.screensaver.{main}"], capture_output=True, text=True, timeout=120)
+        for line in r.stdout.splitlines():
+            if line.startswith(("PASS", "FAIL")): print(line); failed += line.startswith("FAIL")
+        check(f"{main} ran to its end", r.returncode == 0 or "FAIL" in r.stdout, r.stderr[-600:])
+
+# R-1600
+art, numbers = src("GameArt.java"), src("NumbersActivity.java")
+check("R-1600: leaving a game never recycles a picture that may still be drawn: they are let go; «أرقام البيت» lets its own go too",
+      "recycle()" not in part(art, "synchronized void close() {") and "kept.clear();" in part(art, "synchronized void close() {") and "art.close();" in part(numbers, "protected void onDestroy() {", "\n"))
+
+sys.exit(1 if failed else 0)
