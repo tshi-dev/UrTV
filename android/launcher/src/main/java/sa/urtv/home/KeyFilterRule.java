@@ -53,9 +53,10 @@ final class KeyFilterRule {
 
     /**
      * An input device that counts as a mouse or a gamepad. {@code points}: Android names it a mouse, a touchpad, a gamepad or a joystick. A virtual one (the phone's remote) and a
-     * remote that also points (it has the OK key) do not count, but on the strict TVs only the virtual ones are left out.
+     * remote that also points (it has the OK key) do not count, nor does one built into the TV ({@code builtIn}, R-1491: TCL's boards always name a "gIrTouch_Mouse" that nobody
+     * connected, and the filter never came on there); on the strict TVs only the virtual ones are left out.
      */
-    static boolean pointer(boolean points, boolean virtual, boolean okKey, boolean strict) { return points && !virtual && (strict || !okKey); }
+    static boolean pointer(boolean points, boolean virtual, boolean okKey, boolean builtIn, boolean strict) { return points && !virtual && (strict || !okKey && !builtIn); }
 
     /** made by Xiaomi, whatever the model (RemoteButtons.xiaomi knows only the ones whose remote was read) */
     static boolean xiaomi(int tv, String manufacturer, String brand) {
