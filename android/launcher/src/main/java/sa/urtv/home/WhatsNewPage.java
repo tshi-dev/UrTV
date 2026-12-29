@@ -79,7 +79,7 @@ final class WhatsNewPage {
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         top.addView(hint, new LinearLayout.LayoutParams(-2, -2));
-        put(root, top, 1920 - 2 * SIDE, TOP - 54, SIDE, 40);
+        put(root, top, 1920 - 2 * SIDE, TOP - 54 + 28, SIDE, 40 - 14);   // R-1527: 14 more above and under it: with very large letters the row was lower than its words, and «في» lost its dots
 
         big = text("", 70, display, look.text);
         about = text("", 36, regular, look.sub);

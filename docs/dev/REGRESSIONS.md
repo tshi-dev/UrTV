@@ -1370,3 +1370,4 @@ Not regressions (they never worked); listed so a release review knows them. A fi
 | R-1524 | Two tiles side by side were of different heights when one had a longer text (suggested apps, photo packs) | Each tile was as high as its own words | 4.4 | `tests/suggested_apps_test.py` | launcher | N |
 | R-1525 | Photo packs: the name of a pack that is not chosen stood 40 px inside the words under it | The hidden mark kept its place | 4.4 | `tests/photo_packs_test.py` | saver-app | N |
 | R-1526 | «الدوريات» in English: the built-in leagues had Arabic names | The name was shown without the dictionary | 4.4 | `tests/league_groups_test.py` | saver-app | N |
+| R-1527 | «الجديد في ٤.٤» lost its dots with very large letters | The title's row was lower than its words | 4.4 | `tests/whatsnew_test.py` | launcher | N |
