@@ -2,6 +2,7 @@
 // two games' phone pages (assets/quiz/play.html, game.html), the home's phone pages and the two small pages of QuizServer must have ONE colour there, and the page's own first and last row of
 // pixels must be it. The full and the simple look, a light and a dark phone, 320x568, 390x844, 430x932 and 844x390, the safe areas of an iPhone, and a browser without CSS variables.
 //   node tests/phone_bars.test.mjs            SHOTS=<folder> writes the pictures and bars.json (what each page tells the browser), SIZE=390x701 one other size, PAGE_LANG=en the page in English; PAGES=<another checkout> looks at its pages (no safe areas, nothing fails: the pictures from before)
+import { person } from './people_files.mjs';
 import { chromium, webkit } from 'playwright';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -67,6 +68,7 @@ async function phone(file, w, h, { theme = 'dark', simple = false, old = false }
       if (old) b = b.replace(/var\(--/g, 'nothing(--').replace(/env\(/g, 'nothing(').replace(/:[^;{}]*\b\d+dvh/g, ':nothing').replace(/overscroll-behavior/g, 'x-none').replace(/clamp\(/g, 'nothing(');   // a phone that knows none of the new words
       return r.fulfill({ contentType: 'text/html; charset=utf-8', body: b });
     }
+    const man = person(u.pathname); if (man) return r.fulfill({ contentType: 'image/webp', body: man });
     const f = /^\/f\/([\w-]+\.woff2)$/.exec(u.pathname), at = f && [path.join(HERE, 'assets/fonts', f[1]), path.join(HERE, '../urtv-fonts/web', f[1])].find(existsSync);
     return at ? r.fulfill({ contentType: 'font/woff2', body: readFileSync(at) }) : r.fulfill({ status: 404, body: '' });
   });

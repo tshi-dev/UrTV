@@ -90,14 +90,15 @@ gates = {
 }
 check("every path that takes or keeps Home asks the state", all(gates.values()), [k for k, v in gates.items() if not v])
 # who holds Home changes in one place. The other two names: PairCommandShapes is the list the paired route is checked against, and RescuePlan is «إنقاذ تلفزيونك», another app on another
-# key, where the person pressed the button; it gives Home to the TV's own home only
+# key, where the person pressed the button; it gives Home to the TV's own home, and to its own screen only where that one ends without end (R-1495)
+# (4 since R-1495: Home to the rescue's screen, off a home that crashes without end; behind the same check)
 MOVES = re.compile(r"(?:add|remove)-role-holder|clear-role-holders|set-home-activity|disable-user --user 0 \" \+ (?:stock|LAUNCHERX|TVLAUNCHER)")
 movers = sorted({p.name for d in ("launcher", "extras", "app", "rescue") for p in (ROOT / f"android/{d}/src/main").rglob("*.java") if MOVES.search(code(read(p)))})
 check("a command that changes who holds Home is written in one place of the app (HomeSwitch)", movers == ["HomeSwitch.java", "PairCommandShapes.java", "RescuePlan.java"], movers)
 sw = code(read(SETUP / "HomeSwitch.java"))
 check("... and its words are used nowhere else", [p.name for p in HOME.rglob("*.java") if re.search(r"\bUS_(?:ROLE|HOME)\b", code(read(p)))] == ["HomeSwitch.java"])
 runs = [m.start() for m in re.finditer(r"e\.run\((?:c\)|\"pm disable-user)", sw)]
-check("... each one behind the check inside the lock: who holds Home, then the state and the person's choice, with nothing between it and the command", len(runs) == 3 and all(("now(s, " in sw[r - 260:r] or "!clear(s)" in sw[r - 260:r]) and "sleep" not in sw[r - 200:r] for r in runs)
+check("... each one behind the check inside the lock: who holds Home, then the state and the person's choice, with nothing between it and the command", len(runs) == 4 and all(("now(s, " in sw[r - 260:r] or "!clear(s)" in sw[r - 260:r]) and "sleep" not in sw[r - 200:r] for r in runs)
       and body(sw, "private Now now(").index("e.resolveHome()") < body(sw, "private Now now(").index("s.trust.same(store.trust())") < body(sw, "private Now now(").index("s.still.getAsBoolean()"))
 clear = re.sub(r"\s+", " ", body(sw, "private boolean clear("))
 check("... clear() is that check: the mark, the look, and after the look only the clock is read (a look that took too long is done again)",

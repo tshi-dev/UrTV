@@ -54,13 +54,16 @@ public class SetupEngineRun {
         int wizardNets = 1, otherNets = 0;   // 4.3 A3: how many saved networks the wizard owns (when wizardOwnsWifi), and others'
         boolean rescueArmed, rescueRefuses, rescueOld, rescueStays, homesSilent;  // 4.4 (R7): the rescue app's fallback home (RescueHome), turned on by the rescue itself when adb asks (R-1477); a TV may refuse it. Old: an app from before the receiver; stays: the broadcast to turn it off is not delivered; silent: the TV does not list its homes
         String otherHomes = "";              // 4.3 A3: more lines of query-activities (another maker's home, a FallbackHome)
-        /** R-1461: the TV's own home is named by Android and does not work: "crashes" (never seen), "flashes" (seen for a moment after each press), "unsaid" (the TV says nothing about its screen); "" it works */
+        /** R-1461: the TV's own home is named by Android and does not work: "crashes" (never seen), "flashes" (seen for a moment after each press), "unsaid" (the TV says nothing about its screen), "loops" (in front at every look, and another process each time: R-1495); "" it works */
         String stockHow = "";
         boolean flashed;
+        int pids;
         String top;                 // what `am start` put in front (null: what Home shows)
         long dfTotal = 16777216, dfAvail = 12582912;
         final Set<String> stuck = new LinkedHashSet<>();   // a package the TV will not turn on again (factory_test)
         final List<String> log = new ArrayList<>();
+        int slowBind, bindReads;    // R-1497: Android binds the add-on only so many looks after it was turned on
+        boolean holdsHome; int homeReads = 9;   // R-1497: Android 11 and older hold ours back 5 s after Home: the first look after the key still sees the TV's own home
 
         boolean extrasBound() {
             String list = settings.getOrDefault("secure/enabled_accessibility_services", "");
@@ -168,7 +171,7 @@ public class SetupEngineRun {
             if (c.equals("cat /proc/sys/kernel/random/boot_id")) return bootId + "\n";
             if (c.equals("reboot")) { reboots++; return ""; }
             if (c.equals("sync")) return "";
-            if (c.startsWith("input keyevent")) { top = null; flashed = false; return ""; }
+            if (c.startsWith("input keyevent")) { top = null; flashed = false; homeReads = 0; return ""; }
             if (c.startsWith("grep -E 'MemTotal")) return "MemTotal:        2048000 kB\nMemAvailable:     " + memAvailKb + " kB\nSwapTotal:        512000 kB\nSwapFree:         500000 kB\n";
             if (c.startsWith("dumpsys meminfo")) return "Total RAM: 2,048,000K\nFree RAM: 900,000K\n";
             if (c.startsWith("ps -A")) return "312\n";
@@ -228,7 +231,8 @@ public class SetupEngineRun {
             if (muteSettings && c.startsWith("settings get ")) return "\n";
             if (c.equals("settings get secure enabled_accessibility_services") && emptyLists > 0) { emptyLists--; return "\n"; }
             if (c.startsWith("settings get ")) { String[] w = c.split(" "); return settings.getOrDefault(w[2] + "/" + w[3], "null") + "\n"; }
-            if (c.startsWith("settings put ")) { String[] w = c.split(" "); settings.put(w[2] + "/" + w[3], w[4].replace("'", "")); if (c.contains("ExtrasA11yService")) extrasListPuts++; return ""; }
+            if (c.startsWith("settings put ")) { String[] w = c.split(" "); settings.put(w[2] + "/" + w[3], w[4].replace("'", "")); if (c.contains("ExtrasA11yService")) { extrasListPuts++; bindReads = 0; } return ""; }
+            if (c.startsWith("dumpsys accessibility") && bindReads++ < slowBind) return "     Bound services:{}\n";
             if (c.startsWith("dumpsys accessibility")) return extrasBound() ? (makerNamesService ? "  Bound services:{Service[label=x, component=ComponentInfo{sa.urtv.extras/sa.urtv.home.ExtrasA11yService}]}\n" : "     Bound services:{Service[label=إضافات تلفزيونك, feedbackType[FEEDBACK_GENERIC], capabilities=1, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=0, requestA11yBtn=false]}\n") : "  Bound services:{}\n";
             if (c.startsWith("am start -a android.settings.SETTINGS")) { top = "com.android.tv.settings/.MainSettings"; return ""; }
             if (c.startsWith("settings delete ")) { String[] w = c.split(" "); settings.remove(w[2] + "/" + w[3]); return ""; }
@@ -283,12 +287,14 @@ public class SetupEngineRun {
                 for (int i = 0; i < otherNets; i++) w.append("  cname=android.uid.system\n");
                 return w.toString();
             }
-            if (c.startsWith("dumpsys activity") && !stockHow.isEmpty() && (top != null ? top : home()).startsWith(stockPkg + "/")) {
+            if (c.startsWith("pidof ")) return stockHow.equals("loops") && c.endsWith(" " + stockPkg) ? ++pids + "\n" : "812\n";
+            if (c.startsWith("dumpsys activity") && !stockHow.isEmpty() && !stockHow.equals("loops") && (top != null ? top : home()).startsWith(stockPkg + "/")) {
                 if (stockHow.equals("unsaid")) return "";
                 boolean seen = stockHow.equals("flashes") && !flashed;
                 flashed = true;
                 if (!seen) return "  mResumedActivity: ActivityRecord{abc u0 " + RescueHome.ALIAS + " t6}\n";
             }
+            if (holdsHome && top == null && c.startsWith("dumpsys activity activities") && homeReads++ == 0) return "  mResumedActivity: ActivityRecord{abc u0 " + stockPkg + "/.home.HomeActivity t5}\n";
             if (c.startsWith("dumpsys activity")) return "  mResumedActivity: ActivityRecord{abc u0 " + (top != null ? top : home()) + " t5}\n";
             if (c.startsWith("input keyevent") || c.startsWith("am force-stop") || c.startsWith("cmd notification")) return "";
             return "unknown command: " + c + "\n";
@@ -768,6 +774,13 @@ public class SetupEngineRun {
         FakeTv k8 = tv(); k8.installed.add("sa.urtv.extras"); k8.settings.put(A11Y, "com.example.keys/.Svc:com.other.reader/com.other.reader.Talk"); k8.settings.put("secure/accessibility_enabled", "1");   // R-1021: a key mapper and a reader are on
         SetupEngine.Result keys8 = engine(k8, new Mem(), new Dead(), new ArrayList<>()).enableWatch();
         line("E8k " + keys8.status + " " + k8.settings.get(A11Y).equals("com.example.keys/.Svc:com.other.reader/com.other.reader.Talk:" + OURS));
+        // R-1497: a loaded TV binds the add-on after more than 2.5 s; and Android 11 holds ours back for 5 s after the Home key: looked at again before the next press
+        FakeTv b11 = tv(); b11.installed.add("sa.urtv.extras"); b11.slowBind = 6;
+        line("B11 " + engine(b11, new Mem(), new Dead(), new ArrayList<>()).enableWatch().status);
+        FakeTv h11 = tv(); h11.sdk = "30"; h11.holdsHome = true; h11.roleHolder = "sa.urtv.home";
+        boolean opens11 = engine(h11, new Mem(), new Dead(), new ArrayList<>()).homeKeyOpensOurs();
+        FakeTv h14 = tv(); h14.holdsHome = true; h14.roleHolder = "sa.urtv.home";
+        line("H11 " + opens11 + " presses=" + h11.count("input keyevent") + " newer=" + engine(h14, new Mem(), new Dead(), new ArrayList<>()).homeKeyOpensOurs() + " presses=" + h14.count("input keyevent"));
         FakeTv m8 = tv(); m8.installed.add("sa.urtv.extras"); m8.settings.put(A11Y, "com.example.keys/.Svc"); m8.muteSettings = true;
         SetupEngine.Result mute8 = engine(m8, new Mem(), new Dead(), new ArrayList<>()).enableWatch();
         line("E8m " + mute8.status + " " + m8.settings.get(A11Y) + " puts=" + (m8.count("settings put") + m8.count("settings delete")));

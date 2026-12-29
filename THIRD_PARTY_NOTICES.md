@@ -12,6 +12,10 @@ launcher's origin in `android/launcher/LICENSE-tv-home`.
 with its name above it; QuranEnc.com publishes the same tafsir on these terms (re-publication allowed with no modification, addition or
 deletion, the publisher and source named).
 
+## The characters of the games
+
+The pictures in `assets/art/people` were made for UrTV with an AI picture tool. They show no real person.
+
 ## TVmaze
 
 «جديد المسلسلات» (the series card, and the settings' series search) reads the TVmaze API (api.tvmaze.com), whose data is licensed under

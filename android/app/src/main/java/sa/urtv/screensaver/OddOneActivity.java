@@ -375,7 +375,7 @@ public class OddOneActivity extends GameActivity {
                 break;
             default: {
                 int[] best = score.ranked(); ground();
-                scores(S.t("خلصت اللعبة"), score.nobody() ? S.t("ما فاز أحد هالمرة") : score.tie() ? S.t("تعادل في المركز الأول") : S.t("الفوز لـ %s", names[best[0]]), score, names, who, false, sel);
+                scores(S.t("خلصت اللعبة"), score.nobody() ? S.t("ما فاز أحد هالمرة") : score.tie() ? S.t("تعادل في المركز الأول") : S.t("الفوز من نصيب %s", names[best[0]]), score, names, who, false, sel);
                 hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
             }
         }

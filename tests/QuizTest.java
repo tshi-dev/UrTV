@@ -329,10 +329,11 @@ public final class QuizTest {
     }
 
     static void server() throws Exception {
-        QuizRoom r = new QuizRoom("4321", System::currentTimeMillis, new Random(5));
+        QuizRoom r = new QuizRoom("4321", System::currentTimeMillis, new Random(5)); final List<String> asked = Collections.synchronizedList(new ArrayList<>());
         QuizServer srv = new QuizServer(r, new QuizServer.Assets() {
             public byte[] page() { return "<html>PAGE</html>".getBytes(); }
             public byte[] font(String n) { return n.equals("Thmanyah-Regular") ? new byte[]{1, 2, 3} : null; }
+            public byte[] picture(String n) { asked.add(n); return n.equals("saad.webp") || n.equals("small/saad.m.webp") ? new byte[]{4, 5} : null; }
         }, true);
         int port = srv.start(InetAddress.getLoopbackAddress());
         try {
@@ -341,6 +342,12 @@ public final class QuizTest {
                 http(port, "GET", "/4321", null).contains("PAGE") && oldCode.contains("404") && oldCode.contains("Wrong code") && !oldCode.contains("PAGE"));
             check("server: fonts only by a plain name that exists; nothing else is served (no file paths, no other routes)",
                 http(port, "GET", "/f/Thmanyah-Regular.woff2", null).contains("200") && http(port, "GET", "/f/..%2Fx.woff2", null).contains("404") && http(port, "GET", "/etc/passwd", null).contains("404") && http(port, "GET", "/remote", null).contains("404"));
+            String man = http(port, "GET", "/p/saad.webp?v=1", null);
+            check("server: a character's picture by its plain name, also the small one and its skin's mask, kept by the phone; one that is not there is 404",
+                man.contains("200") && man.contains("image/webp") && man.contains("max-age=604800") && http(port, "GET", "/p/small/saad.m.webp", null).contains("200") && http(port, "GET", "/p/nobody.webp", null).contains("404"));
+            int known = asked.size(); boolean none = true;
+            for (String bad : new String[] {"/p/../quiz/game.html", "/p/..%2Fpeople.json", "/p/small/../saad.webp", "/p/SAAD.webp", "/p/saad.png", "/p/", "/p/saad-hh.webp", "/p/x/saad.webp"}) none &= http(port, "GET", bad, null).contains("404");
+            check("server: any other name never reaches the app's files", none && known == 3 && asked.size() == known);
             String j = http(port, "POST", "/api/join", "c=4321&n=%D8%B3%D8%A7%D8%B1%D8%A9&k=3&t=");
             String tok = j.replaceAll("(?s).*\"t\":\"([a-z0-9]+)\".*", "$1");
             check("server: join returns a token, the final name and the colour", j.contains("\"ok\":true") && tok.length() == 16 && j.contains("\"k\":3") && j.contains("سارة"));

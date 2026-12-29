@@ -46,6 +46,9 @@ final class RescuePlan {
         return first;
     }
 
+    /** R-1495: the TV's own home ends and Android starts it again without end, so no other screen comes up: Home goes to this app's own screen (turned on before). The Home key: Android asks anew */
+    static final String[] HOLD = {"cmd role add-role-holder --user 0 android.app.role.HOME " + RescueHome.PKG, "cmd package set-home-activity --user 0 '" + RescueHome.ALIAS + "'", "input keyevent KEYCODE_HOME"};
+
     /** R-1384: who holds Home and what is on the screen, read after the plan was sent */
     static final String LOOK = "cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN; echo ON_SCREEN; "
         + "dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'; echo END_OF_LOOK";

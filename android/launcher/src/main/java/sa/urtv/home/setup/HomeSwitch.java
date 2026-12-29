@@ -159,9 +159,13 @@ final class HomeSwitch {
                 if (!off.contains(back)) e.run("cmd role add-role-holder --user 0 android.app.role.HOME " + back);
                 if (SetupEngine.SELF.equals(e.roleNow())) return false;   // read back: with the role still ours the next start may open ours again
             }
-            if (pkg(h).equals(unseen(store)) && !stood(pkg(h))) return false;   // R-1471
+            Front at = stands(pkg(h));
+            if (at == Front.LOOPS) return loops(s, pkg(h));
+            if (pkg(h).equals(unseen(store)) && !(at == Front.THERE && aside())) return false;   // R-1471
             return !off.contains(stockPkg);
         }
+        // R-1495: the rescue holds Home because the TV's own one ended without end: a try of our own does not open that again over whatever the person is watching; a person's press does
+        if (s.home.isEmpty() && pkg(h).equals(RescueHome.PKG) && back.equals(unseen(store))) return false;
         // before Home is moved the TV's own home must be on and seen in front; else ours stays where it is (never a TV with no home that works)
         if (off.contains(back) || !pkg(h).equals(back) && !e.opens(back, stock) && !(e.returned(back) && e.opens(back, stock))) {   // R-1444: removed for the user: brought back, then looked for again
             stockShut = true; return false; }
@@ -186,6 +190,7 @@ final class HomeSwitch {
             // R-1461: Home names it and something else is on the screen each time: it does not open (or ends at once). Not a home that works: nothing that keeps this TV safe goes
             // R-1471: the TV does not say what is in front: Home stays with it, and nothing brings ours back, but it is not confirmed: the later tries look again
             if (i == 3) {
+                if (f == Front.LOOPS) return loops(s, back);
                 if (has) store.put(UNSEEN, back + "\n");
                 if (has && f == Front.UNSAID) e.unwanted();
                 return false;
@@ -220,18 +225,31 @@ final class HomeSwitch {
         return false;
     }
 
-    private boolean stood(String pkg) throws IOException { return stands(pkg) == Front.THERE && aside(); }
+    /** R-1495: this home ends and Android starts it again without end (it does that with the home that holds Home), and no other screen comes up. Written down, and Home goes to the rescue's screen where that is on: the one screen that then comes up. Never done */
+    private boolean loops(Seen s, String theirs) throws IOException {
+        pending(theirs);
+        if (RescueHome.armed(e.run(RescueHome.HOMES).output)) {
+            for (String c : new String[] {"cmd role add-role-holder --user 0 android.app.role.HOME " + RescueHome.PKG, "cmd package set-home-activity --user 0 " + SetupEngine.q(RescueHome.ALIAS)}) {
+                if (now(s, theirs) != Now.AS_SEEN) return false;
+                e.run(c);
+            }
+            e.run("input keyevent KEYCODE_HOME");   // Android asks anew who the home is
+        }
+        return false;
+    }
 
-    /** what is on the screen: THERE, and still there a moment later; OTHER; UNSAID: the TV did not say (nothing in front, or a TV whose window cannot be read) */
-    enum Front { THERE, OTHER, UNSAID }
+    /** what is on the screen: THERE, and still there a moment later, in the same process; LOOPS: there at both looks, and it ended in between; OTHER; UNSAID: the TV did not say (nothing in front, or a TV whose window cannot be read) */
+    enum Front { THERE, LOOPS, OTHER, UNSAID }
     static final int STAYS_MS = 4000;
 
     /** R-1461: a home that crashes shows itself for a moment, or not at all, though Android names it */
     private Front stands(String pkg) throws IOException {
         Front f = front(pkg);
         if (f != Front.THERE) return f;
+        String pid = e.run(RescueHome.pid(pkg)).output.trim();
         e.sleep(STAYS_MS);
-        return front(pkg);
+        f = front(pkg);
+        return f == Front.THERE && !pid.equals(e.run(RescueHome.pid(pkg)).output.trim()) ? Front.LOOPS : f;   // (a TV that names no process says the same nothing twice)
     }
 
     private Front front(String pkg) throws IOException {

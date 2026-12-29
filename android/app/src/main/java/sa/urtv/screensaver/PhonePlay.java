@@ -30,6 +30,7 @@ final class PhonePlay {
             @Override public byte[] page() { return PhoneHowTo.mark(GamePeople.page(asset(ctx, "quiz/game.html"), asset(ctx, "art/people.json"), HomeStore.json(ctx), GamePrefs.simple(ctx), game), id); }
             @Override public byte[] howto() { return PhonePlay.howto(ctx, id, words); }
             @Override public byte[] font(String n) { return asset(ctx, "fonts/" + n + ".woff2"); }
+            @Override public byte[] picture(String n) { return asset(ctx, "art/people/" + n); }
         }, true);
         try {
             int port = server.start(lan);

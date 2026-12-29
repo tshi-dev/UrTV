@@ -49,7 +49,7 @@ public final class RescueHomeRun {
         SetupEngine.Result r6b = e6.migrateStockNoJournal();
         System.out.println("R6 " + (r6 == null ? "null" : r6.status) + " stockOn=" + !t6.off.contains(STOCK) + " role=" + t6.roleHolder + " mark=" + String.valueOf(m6.get(StockMigration.MARK)).startsWith("done") + " again=" + (r6b == null));
         migrations();
-        olderRescue(); notAside(); refusedAgain();
+        olderRescue(); notAside(); refusedAgain(); loops(); byName();
         // R7: a stock home already answers Home: nothing is done, the mark says none
         SetupEngineRun.FakeTv t7 = SetupEngineRun.tv(); SetupEngineRun.Mem m7 = new SetupEngineRun.Mem();
         SetupEngine.Result r7 = SetupEngineRun.engine(t7, m7, new SetupEngineRun.Dead(), new ArrayList<>()).migrateStockNoJournal();
@@ -97,6 +97,32 @@ public final class RescueHomeRun {
     }
     private static String open(SetupEngineRun.Mem m, SetupEngineRun.Dead d, SetupEngineRun.FakeTv t) {
         return "deadline=" + !m.get("home-deadline.txt").trim().isEmpty() + " switching=" + m.get("home-switch.json").contains("\"switching\"") + " alarm=" + (d.disarmed == 0) + " armed=" + t.rescueArmed;
+    }
+
+    /** R-1495: the TV's own home ends and is started again without end, in front at every look: never done, Home goes to the rescue's screen where that is on; tries of our own leave it, a press asks again */
+    private static void loops() throws Exception {
+        String on = "{\n  \"state\": \"switching\",\n  \"stock\": \"" + STOCK + "/.home.HomeActivity\",\n  \"role_holder_before\": \"\",\n  \"wizard_before\": \"\",\n  \"step\": \"armed\"\n}\n";
+        for (String who : new String[] {"press", "itself", "unarmed"}) {
+            SetupEngineRun.FakeTv t = SetupEngineRun.factoryTv(); t.roleHolder = STOCK; t.stockHow = "loops"; t.rescueArmed = !who.equals("unarmed");
+            SetupEngineRun.Mem m = new SetupEngineRun.Mem(); SetupEngineRun.Dead d = new SetupEngineRun.Dead(); m.put("home-switch.json", on); m.put("home-deadline.txt", "99\n");
+            SetupEngine e = SetupEngineRun.engine(t, m, d, new ArrayList<>());
+            SetupEngine.Result r = who.equals("itself") ? e.recoverIfCutOff() : e.restoreFactory();
+            String one = r.status + " " + open(m, d, t) + " home=" + t.roleHolder;
+            int did = t.count("am start") + t.count("input keyevent");
+            SetupEngine.Result again = e.recoverIfCutOff();
+            String two = again.status + " did=" + (t.count("am start") + t.count("input keyevent") - did);
+            t.stockHow = "";
+            System.out.println("L-" + who + " " + one + " | " + two + " | " + e.restoreFactory().status + " " + open(m, d, t) + " home=" + t.roleHolder);
+        }
+    }
+
+    /** R-1489: a home known by its package alone is opened by its component, where the TV names it */
+    private static void byName() throws Exception {
+        for (String other : new String[] {"    com.other.home/.Main\n", ""}) {
+            SetupEngineRun.FakeTv t = SetupEngineRun.factoryTv(); t.installed.add("com.other.home"); t.otherHomes = other;
+            boolean opened = SetupEngineRun.engine(t, new SetupEngineRun.Mem(), new SetupEngineRun.Dead(), new ArrayList<>()).opens("com.other.home", STOCK + "/.home.HomeActivity");
+            System.out.println("N" + (other.isEmpty() ? "-unnamed " : "-named ") + opened + " name=" + t.count("am start -a android.intent.action.MAIN -c android.intent.category.HOME -n 'com.other.home/.Main'") + " package=" + t.count("am start -a android.intent.action.MAIN -c android.intent.category.HOME -p "));
+        }
     }
 
     /** R-1486: a rescue app from before the receiver hears nothing: said at the offer, with the way out, and nothing is touched; a TV that does not answer that question is asked the old way */

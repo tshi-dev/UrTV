@@ -129,8 +129,12 @@ public class FallbackHomeActivity extends Activity {
         aside.opened(person);
         keep();
         try {
-            startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            return true;
+            // R-1489: by its component. By its package alone Android takes it for the home, and one that crashes is started again without end instead of this screen
+            for (ResolveInfo r : homes()) if (r.activityInfo != null && pkg.equals(r.activityInfo.packageName)) {
+                startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setClassName(pkg, r.activityInfo.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return true;
+            }
+            aside.other(); keep(); return false;
         } catch (RuntimeException e) { aside.other(); keep(); return false; }
     }
 
@@ -142,9 +146,11 @@ public class FallbackHomeActivity extends Activity {
         try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException ignored) { }
     }
 
+    private List<ResolveInfo> homes() { return getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0); }
+
     private List<String> homePackages() {
         List<String> out = new ArrayList<>();
-        for (ResolveInfo r : getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0))
+        for (ResolveInfo r : homes())
             if (r.activityInfo != null) out.add(r.activityInfo.packageName);
         return out;
     }

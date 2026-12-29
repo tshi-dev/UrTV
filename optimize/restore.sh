@@ -110,8 +110,12 @@ if [ "$stands" = yes ]; then
   jback "${STOCK_LAUNCHER%%/*}" || back=$?   # «restored» only when it was read back: on, holds Home, on the screen. (It stops the safety switch of the last home switch itself)
   # only now the nets go: an old safety switch, and the rescue's own screen (4.4 R7, RescueHome.DISARM)
   if [ "$back" = 0 ]; then
-    printf '%s\n' "touch /data/local/tmp/home_ok" "am broadcast --user 0 --include-stopped-packages -n sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver -a sa.urtv.rescue.HOME_OFF 2> /dev/null" | "$PY" -I optimize/tv.py --batch \
-      || echo "Note: the TV's own home is back; the rescue's own screen could not be put aside now. It steps aside by itself the next time it opens."
+    printf '%s\n' "touch /data/local/tmp/home_ok" "am broadcast -n sa.urtv.rescue/sa.urtv.home.setup.RescueHomeReceiver --user 0 --include-stopped-packages -a sa.urtv.rescue.HOME_OFF 2> /dev/null" | "$PY" -I optimize/tv.py --batch || true
+    # R-1496: read back. The rescue's screen still answers Home, or the TV did not list its homes: said, never taken for done
+    homes=$("$PY" -I optimize/tv.py "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME" 2> /dev/null | tr -d '\r') || homes=""
+    if grep -qxF "package:sa.urtv.rescue" <<< "$have" && { ! grep -qF "${STOCK_LAUNCHER%%/*}/" <<< "$homes" || grep -qF "sa.urtv.rescue/" <<< "$homes"; }; then
+      echo "Note: the TV's own home is back, but it was not confirmed that the rescue app's own screen is off. If the TV asks which home to open, choose its own. Run optimize/restore.sh again."
+    fi
   fi
 fi
 optimize/settle.sh mark 2> /dev/null || true

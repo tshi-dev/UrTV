@@ -726,7 +726,7 @@
 ما فاز أحد هالمرة	Nobody won this time
 تعادل في المركز الأول	A tie for first place
 خلصت اللعبة	Game over
-الفوز لـ %s	Winner: %s
+الفوز من نصيب %s	Winner: %s
 العب من جديد	Play again
 تغيير الإعدادات	Change the settings
 خروج	Leave
@@ -1297,7 +1297,7 @@
 تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة	A one-word clue links your team’s words on the board
 باقي %s	%s left
 دور %s: الكابتن يعطي التلميح	%s to play: the captain gives the clue
-الفوز لـ %s: الكلمة الأخيرة وقعت على الثاني	%s won: the other team touched the ending word
+الفوز من نصيب %s: الكلمة الأخيرة وقعت على الثاني	%s won: the other team touched the ending word
 دور %s: باقي %s	%s to play: %s left
 أنهِ الدور	End the turn
 أنت الحارس	You are the guard

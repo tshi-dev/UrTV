@@ -961,10 +961,21 @@ final class SetupEngine {
             String front = lastLine(text("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -n 1"));
             homeKeyFront = front;   // R-409: what Home opened, for wizardHoldsHome
             ok = ours(front);
+            if (!ok && sdk() > 0 && sdk() <= 30) {   // R-1497: up to Android 11 every start by another app waits 5 s after the Home key, the add-on's too, and each new press began the wait again
+                sleeper.sleep(HOME_HELD_MS);
+                front = lastLine(onScreen());
+                homeKeyFront = front;
+                ok = ours(front);
+            }
         }
         backToSetup();
         return ok;
     }
+
+    /** with the 3 s before it: past Android's 5 s and the add-on's look at 6 s */
+    private static final int HOME_HELD_MS = 5_000;
+    /** R-1497: how long Android has to bind the add-on, asked once a second, before it is turned off and on again (2.5 s was too short on a loaded TV, and the turning off began it anew) */
+    private static final int BIND_MS = 10_000;
 
     /** R-409: the resumed line the last Home of homeKeyOpensOurs left (null before a check) */
     private String homeKeyFront;
@@ -1132,9 +1143,7 @@ final class SetupEngine {
         // then written to disk at once: AppOps flushes only about 30 minutes later, so a restart before that lost them (3 of 3 boots with this)
         sh.run(EXTRAS_APPOPS);
         for (int i = 0; i < 3; i++) {
-            sleeper.sleep(2500);
-            String bound = text("dumpsys accessibility | grep -m1 'Bound services:'");
-            if (watchRuns(bound)) return done("إضافات تلفزيونك شغّالة.");
+            if (boundWithin(BIND_MS)) return done("إضافات تلفزيونك شغّالة.");
             if (i == 2) break;
             String rest = WatchList.without(now, svc);
             if (rest.isEmpty()) sh.run("settings delete secure enabled_accessibility_services");
@@ -1288,6 +1297,8 @@ final class SetupEngine {
     /** a home that is on is opened (by its component when that is known) and seen in front; opened again when a page of ours is there instead (R-1033), never while it is only slow to start */
     boolean opens(String pkg, String component) throws IOException {
         boolean start = true;
+        // R-1489: by its component wherever the TV names it. Opened by its package alone, Android takes it for the home, and one that ends is started again without end
+        if (!component.startsWith(pkg + "/")) component = RescueHome.component(text(RescueHome.HOMES), pkg);
         for (int i = 0; i < 4; i++) {
             if (start) sh.run("am start -a android.intent.action.MAIN -c android.intent.category.HOME " + (component.startsWith(pkg + "/") ? "-n " + q(component) : "-p " + pkg));
             sleeper.sleep(2500);
