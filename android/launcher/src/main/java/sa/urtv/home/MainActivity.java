@@ -705,6 +705,7 @@ public class MainActivity extends Activity {
         if (watchUp()) return false;   // nor on the children's moon
         if (Asleep.on(this)) return false;   // 4.4 «البيت نايم»: nor on a darker one
         if (takbeer != null && takbeer.up()) return false;
+        if (scrollGliding || scroll != null && scroll.getScrollY() > 0) return false;   // R-1492: nor on the list of all apps (the look page shows this picture as the person's own look)
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
         return WallFirstFrame.snapshotSettled(homeLook != null && homeLook.busy() || snapGoing != null && snapGoing.getParent() != null, back, homeCard.settled(), sideCards == null || sideCards.settled(),
                 appsSettled() && simpleDrawn == simpleAsked && prayerDrawn == prayerAsked, ownSettings().equals(drawnWith));
