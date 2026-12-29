@@ -1532,7 +1532,7 @@ const u=archUrl(path),c=ARCH_C[u]||(ARCH_C[u]={at:0});
 if(c.p)return c.p;
 if(Date.now()- c.at<15*60000)return Promise.resolve(c.j);
 let lost=false;
-return c.p=fetchData(u,12000).then(r=>r.ok?r.json():r.status===404?null:(lost=true,c.j)).catch(()=>(lost=true,c.j)).then(j=>{
+return c.p=fetchData(u,12000).then(r=>r.ok?r.json().then(j=>olderCopy(r,j,c.j)?c.j:j):r.status===404?null:(lost=true,c.j)).catch(()=>(lost=true,c.j)).then(j=>{
 c.j=j&&typeof j==='object'&&(j.v===1||!u.startsWith(ARCH_BASE))?j:null;
 c.at=Date.now()-(lost?14*60000:0);c.p=null;c.lost=lost;
 if(c.j&&c.j.table&&/\/sports\/(4387|4391)[./]/.test(u))c.j.table=[];
@@ -1671,12 +1671,12 @@ try{
 const r=await fetchData(LEAGUE_BASE + leagueSlug(name)+'.json',12000);
 if(!r.ok)return;
 const j=await r.json();
-if(j&&Array.isArray(j.events)){LEAGUE_DATA[name]={updated:j.updated,events:j.events};got++;}
+if(j&&Array.isArray(j.events)&&!olderCopy(r,j,LEAGUE_DATA[name])){LEAGUE_DATA[name]={updated:j.updated,events:j.events};got++;}
 }catch(e){}
 })]);
 if(CONFIG.tour)try{
 const r=await fetchData(LEAGUE_BASE +'tournaments.json',12000),j=r.ok&&await r.json();
-if(j&&Array.isArray(j.events)){LEAGUE_DATA.tournaments={updated:j.updated,events:j.events,names:j.names||{}};got++;}
+if(j&&Array.isArray(j.events)&&!olderCopy(r,j,LEAGUE_DATA.tournaments)){LEAGUE_DATA.tournaments={updated:j.updated,events:j.events,names:j.names||{}};got++;}
 }catch(e){}
 try{localStorage.setItem('leagueData',JSON.stringify(LEAGUE_DATA));}catch(e){}
 return got;
@@ -2193,11 +2193,13 @@ CONFIG.cdName=b?b.name:'';
 }
 async function loadSchool(){
 if(!CONFIG.cdSchool&&!CONFIG.cdMore.school)return;
-try{const c=JSON.parse(localStorage.getItem('school')||'null');if(c&&c.at>Date.now()- DAY_MS&&c.j){SCHOOL=c.j;schoolNext();renderSlot();renderPanel(false,'countdown');return;}}catch(e){}
+let had;
+try{const c=JSON.parse(localStorage.getItem('school')||'null');had=c&&c.j;if(c&&c.at>Date.now()- DAY_MS&&c.j){SCHOOL=c.j;schoolNext();renderSlot();renderPanel(false,'countdown');return;}}catch(e){}
 try{
-const r=await fetchT(SCHOOL_URL,15000);
+const r=await fetchData(SCHOOL_URL,15000);
 if(!r.ok)return;
-SCHOOL=await r.json();
+const j=await r.json();
+SCHOOL=olderCopy(r,j,had)?had:j;
 try{localStorage.setItem('school',JSON.stringify({at:Date.now(),j:SCHOOL}));}catch(e){}
 schoolNext();
 renderSlot();
@@ -2367,19 +2369,27 @@ function dataUrls(u){
 const r=u.slice(DATA_OLD.length),m=u.startsWith(DATA_OLD)&&DATA_MAP.find(m=>r.startsWith(m[0]));
 return m?[DATA_NEW + m[1]+ r.slice(m[0].length),u]:[u];
 }
+const DATA_DOOR='https://data.urtv.tv/';
 async function fetchData(url,ms){
-let r,e;
-for(const u of dataUrls(url)){try{r=await fetchT(u,ms);if(r.ok)return r;}catch(x){e=x;}}
+const v=dataUrls(url),end=Date.now()+ v.length*ms,share=Math.max(2000,ms / 3);
+let r,e,down=true;
+const ask=async(u,t)=>{const x=await fetchT(u,t);if(!x.ok||!/\.json$/.test(u))return x;const j=await x.json();return{ok:true,status:x.status,json:async()=>j};};
+for(const u of v){try{r=await ask(u,u===v[0]?ms:Math.max(share,Math.min(ms,end - Date.now()- share)));if(r.ok)return r;if(r.status!==403&&r.status!==429&&r.status<500)down=false;}catch(x){e=x;}}
+if(down&&v[0].startsWith(DATA_NEW))try{
+const x=await ask(DATA_DOOR + v[0].slice(DATA_NEW.length),Math.max(share,Math.min(ms,end - Date.now())));
+if(x.ok){x.door=true;return x;}
+}catch(x){}
 if(r)return r;
 throw e;
 }
+const olderCopy=(r,j,had)=>!!(r.door&&j&&had&&Date.parse(j.updated)<Date.parse(had.updated));
 const MARKET_URL='https://raw.githubusercontent.com/tshi-dev/UrTV/data-markets/markets/markets.json';
 const MARKET_TRUST_MS=3*3600000;
 let MARKET_FILE=null;
 async function loadMarketFile(){
 try{
 const r=await fetchData(MARKET_URL,12000);
-if(r.ok){const j=await r.json();if(j&&j.quotes&&Date.parse(j.updated))MARKET_FILE=j;}
+if(r.ok){const j=await r.json();if(j&&j.quotes&&Date.parse(j.updated)&&!olderCopy(r,j,MARKET_FILE))MARKET_FILE=j;}
 }catch(e){}
 }
 const LATE_MS=20*60000,sesOpen=sym=>/\.SR$/.test(sym)?marketOpen(true):/^(\^[A-Z]+|[A-Z]{1,5}(\.[A-Z])?)$/.test(sym)&&marketOpen(false);
@@ -2457,8 +2467,7 @@ if(WITH_LINE)TICKERS.forEach(t=>job(t.fk,t.cg,false).tk.push(t));
 if(USES('stocks'))CARD_STOCKS.forEach(k=>{if(!isGold(k))job(isSA(k)?k +'.SR':k,null,true).sk.push(k);});
 if(USES('stocks')&&CONFIG.gold)job(GOLD_SYM,null,true).sk.push(GOLD_SYM);
 if(!jobs.size)return;
-await loadMarketFile();
-if(USES('stocks'))await loadFx();
+await Promise.all([loadMarketFile(),USES('stocks')&&loadFx()]);
 let asked=0,got=0;
 for(const j of jobs.values()){
 let q=fileQuote(j.key);
@@ -3677,7 +3686,7 @@ async function loadFx(){
 if(!CONFIG.gold||PEGS[CC_CUR[CONFIG.goldCc]||'USD']||Date.now()- FX.at<12*3600000)return;
 try{
 const r=await fetchData(MARKET_URL.replace('markets.json','fx.json'),12000),j=r.ok?await r.json():null;
-if(j&&j.rates&&Date.parse(j.updated)){FX={at:Date.parse(j.updated),rates:j.rates};localStorage.setItem('goldfx',JSON.stringify(FX));}
+if(j&&j.rates&&Date.parse(j.updated)&&!(r.door&&Date.parse(j.updated)<FX.at)){FX={at:Date.parse(j.updated),rates:j.rates};localStorage.setItem('goldfx',JSON.stringify(FX));}
 }catch(e){}
 }
 function stockQuote(k){

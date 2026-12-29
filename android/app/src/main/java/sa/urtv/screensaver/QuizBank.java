@@ -152,7 +152,7 @@ final class QuizBank {
     private static byte[] fetch(String url) {
         try {
             Net.Reply r = DataHost.get(url, 15000, 20000, QuizBankCheck.BYTES_MAX);   // urtv-data, then the old branch (DataHost); no redirect, a size cap, IPv4 first (Net)
-            if (r.status != 200) return null;
+            if (r.status != 200 || DataHost.fromDoor(r)) return null;   // a bank does not say its revision: the copy at data.urtv.tv may be an older one than rev.txt says
             List<QuizPick.Item> v = QuizBankCheck.parse(r.body);
             return v == null || v.size() < QuizPick.MIN_ITEMS ? null : r.body;
         } catch (Exception e) { return null; }
