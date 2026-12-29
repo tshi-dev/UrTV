@@ -2,7 +2,6 @@ package sa.urtv.screensaver;
 
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -381,9 +380,9 @@ public class LinkActivity extends PartyActivity {
     private View mark(int kind) { return new View(this) { @Override protected void onDraw(Canvas c) { LinkTable.mark(c, kind, getWidth() / 2f, getHeight() / 2f, getWidth(), new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)); } }; }
     /** the card laid over an opened word, with the word at its foot (null: none) */
     private FrameLayout opened(int kind, int person, String s, float w, float h, float strip) {
-        FrameLayout f = new FrameLayout(this); int[] k = LinkTable.ink(kind); if (s != null) f.setContentDescription(s); Bitmap b = table.card(kind, person, w - 8, h - 10, s == null ? 0 : strip); FrameLayout.LayoutParams p;
+        FrameLayout f = new FrameLayout(this); int[] k = LinkTable.ink(kind); if (s != null) f.setContentDescription(s); FrameLayout.LayoutParams p;
         f.setBackground(table.paper(k[0], k[1], false));
-        if (b != null) { ImageView v = new ImageView(this); v.setImageBitmap(b); v.setScaleType(ImageView.ScaleType.FIT_XY); p = new FrameLayout.LayoutParams(px(w - 8), px(h - 10), Gravity.TOP | Gravity.CENTER_HORIZONTAL); p.topMargin = px(4); f.addView(v, p); }
+        { ImageView v = new ImageView(this); table.card(v, kind, person, w - 8, h - 10, s == null ? 0 : strip); v.setScaleType(ImageView.ScaleType.FIT_XY); p = new FrameLayout.LayoutParams(px(w - 8), px(h - 10), Gravity.TOP | Gravity.CENTER_HORIZONTAL); p.topMargin = px(4); f.addView(v, p); }
         if (s != null) { float z = strip * (strip > 60 ? .66f : .76f); TextView v = centered(s, fitLine(s, z, w - 40), k[3], true); v.setSingleLine(true); p = new FrameLayout.LayoutParams(-1, px(strip + 24), Gravity.BOTTOM); p.bottomMargin = px(strip * .06f - 6); f.addView(v, p); }
         return f;
     }

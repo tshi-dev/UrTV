@@ -85,7 +85,7 @@ final class GameFaces {
     }
     /** `turn`: the large picture's number, an older one is not shown any more; -1 for a box */
     private void paint(ImageView into, int who, float w, int turn) {
-        try { painter.execute(() -> { if (turn >= 0 && turn != wanted) return; Bitmap b = a.scene.art().person(who, GamePeople.CALM, a.px(w)); a.runOnUiThread(() -> { if (open && b != null && !b.isRecycled() && (turn < 0 || turn == wanted)) into.setImageBitmap(b); }); }); }
+        try { painter.execute(() -> { if (turn >= 0 && turn != wanted) return; Bitmap b = a.scene.art().person(who, GamePeople.CALM, a.px(w)); a.runOnUiThread(() -> { if (open && (turn < 0 || turn == wanted)) into.setImageBitmap(b != null && !b.isRecycled() ? b : null); }); }); }
         catch (RejectedExecutionException closed) { /* the page is gone */ }
     }
 

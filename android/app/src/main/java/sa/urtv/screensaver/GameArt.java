@@ -58,14 +58,15 @@ final class GameArt {
 
     // ---------------------------------------------------------------- the bitmaps
 
-    /** the character `who` (GamePeople.look: with its skin tone) with a face, `w` pixels for 200 units of its box; a face with no picture is the calm one; null when it cannot be read */
+    /** the character `who` (GamePeople.look: with its skin tone) with a face, `w` pixels for 200 units of its box; a face with no picture is the calm one, a picture that cannot be read a plain figure (R-1385); null only when the screen is closed or there is no memory at all */
     Bitmap person(int who, char look, int w) { return person(who, look, w, true); }
     /** the same when it is there already, else null: nothing is read or drawn, so the screen's own thread may ask */
     Bitmap personKept(int who, char look, int w) { return person(who, look, w, false); }
     private Bitmap person(int who, char look, int w, boolean make) {
         if (closed || w < 8) return null;
         Data d = make ? data() : data != null ? data : inHand(oldData); int tone = GamePeople.tone(who); who = GamePeople.who(who);
-        if (d == null || who < 0 || who >= d.people.size()) return null;
+        if (d == null || who >= d.people.size()) return make && who >= 0 ? nobody(who, w) : null;
+        if (who < 0) return null;
         Person p = d.people.get(who); char mood = p.moods.indexOf(look) >= 0 ? look : GamePeople.CALM;
         if (tone > d.tones.length || !p.base.containsKey(mood)) tone = 0;
         String key = "p" + who + mood + tone + "." + w; Bitmap b = kept(key);
@@ -73,10 +74,17 @@ final class GameArt {
         char cut = w < SMALL * unit ? p.wide.indexOf(mood) >= 0 ? 'b' : 's' : w < LARGE * unit ? 'b' : 'h'; float[] part = d.cuts.get(cut);
         int bw = Math.round(BOX_W * w / 200), bh = Math.round(BOX_H * w / 200); String file = p.id + (mood == GamePeople.CALM ? "" : "-" + mood);
         if (cut == 's' && mood == GamePeople.CALM) { file = "small/" + file; part = WHOLE; }
-        b = cutOut(file + ".webp", part, bw, bh); if (b == null) return null;
+        b = cutOut(file + ".webp", part, bw, bh); if (b == null) return closed ? null : mood == GamePeople.CALM ? nobody(who, w) : person(GamePeople.look(who, tone), GamePeople.CALM, w, true);   // not kept: the next drawing tries the picture again
         if (tone > 0) { Bitmap skin = cutOut(file + ".m.webp", part, bw, bh); if (skin != null) { toned(b, skin, p.base.get(mood), d.tones[tone - 1]); skin.recycle(); } }
         if (cut == 'h') fade(b);
         return keep(key, b);
+    }
+    /** head and shoulders in one soft colour, for a character whose picture cannot be read: the seat is never empty, and the character's own box and name still say who it is */
+    private Bitmap nobody(int who, int w) {
+        Bitmap b = blank(Math.round(BOX_W * w / 200), Math.round(BOX_H * w / 200), true); if (b == null) return null;
+        Canvas c = new Canvas(b); c.scale(w / 200f, w / 200f); Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFFB9AF9C); c.drawRoundRect(new RectF(28, 150, 192, 330), 70, 70, p); c.drawRect(92, 120, 128, 165, p);
+        p.setColor(0xFFD8CFBD); c.drawOval(new RectF(66, 34, 154, 142), p); return b;
     }
     /** a half figure stands free on the page: its lower end goes out softly, never in a cut line */
     private static void fade(Bitmap b) {

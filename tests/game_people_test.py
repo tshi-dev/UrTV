@@ -63,6 +63,10 @@ check("the skin tones: six for the TV and the phone, every person has the colour
 pics = json.loads((ROOT / "games/art/people_pics.json").read_text(encoding="utf-8")); stand = [i for i in ids if pics.get(i, {}).get("standin")]
 if "--ready" in sys.argv: check("ready to go out: no stand-in among the pictures", not stand, " ".join(stand))
 elif stand: print(f"NOTE {len(stand)} of 52 are stand-ins, not to go out (python3 tests/game_people_test.py --ready): " + " ".join(stand))
+twice = {}
+for i in ids:   # a stand-in is a copy on purpose and has its own line above
+    if i not in stand: twice.setdefault((FACES / f"{i}.webp").read_bytes(), []).append(i); twice.setdefault((FACES / f"small/{i}.webp").read_bytes(), []).append(i)
+check("no two characters have the same picture, large or small", all(len(v) == 1 for v in twice.values()) and len(twice) == 2 * (len(ids) - len(stand)), [v for v in twice.values() if len(v) > 1])
 check("the TV draws the tone a phone chose everywhere it draws that player (look, not person)", all("phones.room.person(" not in src(f + ".java") for f in ("GameActivity", "DominoActivity", "OddOneActivity")))
 raw = (ROOT / "assets/art/people.json").read_text(encoding="utf-8")
 check(f"the list can stand inside the phone page and is light ({len(raw) // 1024} KB): no «<» in it, no address, nothing outside the names, colours and patterns", "<" not in raw and "http" not in raw and "url(" not in raw and len(raw) < 12_000)
@@ -81,12 +85,17 @@ for (const p of d.people) if (p.s) for (const t of d.tones) { const a = toneTabl
 console.log(n, far.toFixed(2));"""], cwd=ROOT, capture_output=True, text=True)
 check("a tone gives the same colour on the TV, on both phone pages and on the sheets we look at (within one step of 255), and the skin's own colour becomes the tone", rule.returncode == 0 and rule.stdout and float(rule.stdout.split()[1]) <= 1.01, rule.stdout + rule.stderr)
 check("a face without a picture is the calm one, an unknown character is nobody's crash: on the TV and on the phones (a quiet shape until the picture is there)",
-      "p.moods.indexOf(look) >= 0 ? look : GamePeople.CALM" in art and "p.m.indexOf(face) < 0 ? 'n' : face" in gamepage and "g.fill(); if (!p) return c;" in gamepage and "who >= d.people.size()) return null;" in art)
+      "p.moods.indexOf(look) >= 0 ? look : GamePeople.CALM" in art and "p.m.indexOf(face) < 0 ? 'n' : face" in gamepage and "g.fill(); if (!p) return c;" in gamepage and "who >= d.people.size()) return make && who >= 0 ? nobody(who, w) : null;" in art)
 serve = src("QuizServer.java")
 check("the phones get a picture by its plain name only, from the pictures' own folder, and keep it a week", 'n.matches("(small/)?[a-z]{1,20}(-[a-z])?(\\\\.m)?\\\\.webp") ? assets.picture(n) : null' in serve and "max-age=604800" in serve
       and all('"art/people/" + ' in src(f + ".java") for f in ("PhonePlay", "QuizActivity")))
 check("no picture is read or coloured on the screen's own thread: the screen asks only for the finished one, the rest is the pictures' own thread, which ends with the screen (the numbers' page has its own painter)",
       "painter.execute(() -> { if (mine != drawn) return; art.read(); Bitmap b = art.person(" in src("NumbersActivity.java") and "art.personKept(" in scene and '"game-people"' in scene and not re.search(r"\.person\(", "".join(code(src(f + ".java")) for f in ("GameActivity", "DominoActivity", "OddOneActivity", "AskActivity", "PartyActivity", "QuizActivity"))))
+faces_java, table_java, link_java = src("GameFaces.java"), src("LinkTable.java"), src("LinkActivity.java")
+check("R-1385: a picture that cannot be read is a plain figure (a broken face is the calm one), and the large picture beside the list never stays another character's",
+      "mood == GamePeople.CALM ? nobody(who, w) : person(GamePeople.look(who, tone), GamePeople.CALM, w, true);" in art and "into.setImageBitmap(b != null && !b.isRecycled() ? b : null);" in faces_java and "v.setImageBitmap(made != null && !made.isRecycled() ? made : null);" in scene)
+check("R-1386: the hidden words' cards read a person's picture on the painter, never while the keys wait; a card that was drawn is there at once",
+      "else scene.later(v, () -> card(kind, who, key, w, h, strip));" in table_java and "private Bitmap card(" in table_java and "ConcurrentHashMap" in table_java and "table.card(v, kind, person," in link_java and "new HashMap" not in table_java)
 play_page = play; page = (ROOT / "assets/quiz/game.html").read_text(encoding="utf-8")
 check("the phone page takes the drawings from the TV (one place, once) and gives every pattern and gradient an id of its own", page.count('"@people@"') == 1 and page.count('"@room@"') == 1 and "uid++" in page.replace("++uid", "uid++") and "typeof CAST === 'string'" in page)
 
