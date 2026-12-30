@@ -75,7 +75,8 @@ WORDS = {5: "خمسة", 6: "ستة", 7: "سبعة", 8: "ثمانية", 9: "تس�
 check("R-1147: as many ready looks as the settings have (Prefs.PRESETS), and «الملعب» is one of them", f'"{WORDS[len(looks)]} أشكال جاهزة"' in tiles and "sport" in looks, looks)
 IN_43 = {"quiz", "khanat", "missing-word", "odd-one", "charades", "letter-hive", "word5", "domino"}   # GameRegistry of 4.3.737; «packs» is a page, not a game
 games = [g for g, ready in re.findall(r'new Game\("([\w-]+)".*?, (true|false)\),', read(APP / "GameRegistry.java")) if ready == "true" and g != "packs"]
-new = len(set(games) - IN_43)
+held = set(re.findall(r'"([\w-]+)"', re.search(r"String\[\] HELD = \{([^}]*)\}", read(APP / "GameRegistry.java")).group(1)))   # hidden from everybody until the release file opens them: not news yet
+new = len(set(games) - IN_43 - held)
 check("R-1147: as many new games as the games list has beside 4.3's, on the page and in the list of changes", IN_43 <= set(games) and f'"{str(new).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))} لعبة جديدة للعائلة"' in tiles
       and f"{new} new family games" in read(ASSETS / "4.4.json") and f"\t{new} new games for the family\n" in read(ROOT / "i18n/en/home.tsv"), (new, games))
 
