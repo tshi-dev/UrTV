@@ -1,5 +1,6 @@
 """30 what may go wrong (the owner, 29 Dec 2026: «anticipate at least 20 issues, then try whether each happens»): every ready look and glass, every section of the settings walked, thousands of keys at random,
 languages, letters, screens and zones changed under the home, the nights of the new year, Ramadan and the Eid, broken files of ours, a full disk, GitHub shut, the page's own process killed, the plug pulled"""
+import os
 import re
 import time
 from tvlib import *
@@ -68,8 +69,8 @@ def sections():
         told(f"settings {sec}, walked to its end", ["" if "SettingsActivity" in a else f"{a} came", "" if front().startswith(SAVER) else f"{front()} is in front after 25 keys", f"{s[0]:.0%} black" if blank(s) else ""], "25 rows down, still there")
 
 
-def monkeys():
-    for seed in (7, 77, 777):
+def monkeys(seeds=(7, 77, 777)):
+    for seed in seeds:
         stands(f"before the keys of {seed}", keys=0)
         t, o = sh(f"monkey -p {HOME} -p {SAVER} -s {seed} --throttle 50 --pct-touch 0 --pct-motion 0 --pct-trackball 0 --pct-syskeys 0 --pct-nav 50 --pct-majornav 42 --pct-appswitch 8 --pct-anyevent 0 2500", 420)
         n = re.search(r"Events injected: (\d+)", o)
@@ -207,6 +208,10 @@ def run():
     saver(f"--es city '{RIYADH}' --es home_panel stocks,verse --es accent teal --es lang {LANG} --es start same")
     make_default()
     crashes()
+    keys = {"keys-a": (777, 777, 1, 2, 3, 4), "keys-b": (777, 5, 6, 7, 8, 9)}.get(os.environ.get("CELL_FACTORY", ""))
+    if keys:   # the random keys alone, longer: what holds the main thread is in the log (UrTVSlow, slow_watch.py)
+        monkeys(keys)
+        return
     for f in (looks, sections, under_it, monkeys, outside, files, nights, plug):
         try:
             f()
