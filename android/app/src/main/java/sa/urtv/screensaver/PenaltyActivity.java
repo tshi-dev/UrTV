@@ -278,7 +278,7 @@ public class PenaltyActivity extends PartyActivity {
             f.addView(centered(num(game.score(s)), big, GameLook.WHITE, true), from(w, big * 1.3f, 0, first ? 84 : 72)); f.addView(still(.5f, PenaltyArt.marks(game.marks(s), rtl)), from(290, 52, (w - 286) / 2, high - foot - 50));
             f.setContentDescription(names[s] + ". " + num(game.score(s))); root.addView(f, scene.box(w, high, x, y));
         }
-        String t = win < 0 ? S.t("تعادل") : TeamTurnView.to(S.n("الفوز من نصيب %s"), names[win]); if (line) { TextView v = centered(t, fitLine(t, 110, 760), GameLook.WHITE, true); v.setSingleLine(true); root.addView(v, scene.box(780, 190, 600, 54)); } else word(t, 120, 84, 900);
+        String t = win < 0 ? S.t("تعادل") : TeamTurnView.to(S.n("الفوز من نصيب %s"), names[win]); if (line) { TextView v = centered(t, fitLine(t, 110, 760), GameLook.WHITE, true); v.setSingleLine(true); root.addView(v, scene.box(780, 190, 600, 54)); } else word(t, 120, 84, 800);
         String[] b = {S.t("مرة ثانية"), S.t("الألعاب")}; for (int i = 0; i < 2; i++) { TextView v = centered(b[i], fitLine(b[i], 50, 400), i == sel ? GameLook.WORD : GameLook.WHITE, true); v.setSingleLine(true); v.setBackground(round(i == sel ? GameLook.CARD : GameLook.KICK_GLASS, 36)); root.addView(v, scene.box(460, 112, i == 0 ? 980 : 480, 936)); }
     }
 
