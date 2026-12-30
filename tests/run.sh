@@ -149,6 +149,7 @@ python3 tests/home_packs_test.py   # photo packs on the home, shuffled
 python3 tests/update_notice_test.py   # the home offers the update screen when the screensaver is older or a newer build is out
 python3 tests/apk_fetch_test.py   # R-1670, R-1671: the update over a weak line: it goes on from where it stopped, and ten slow minutes are not «stuck»
 python3 tests/update_half_test.py   # R-1550..R-1555: one update for all of UrTV: Android asked not to ask, which app is next, a lost question, «كمّل» on the home
+python3 tests/update_source_test.py   # R-1800..R-1807: the home by the beta's link: which release brings the rest, how often it is asked, when «كمّل» counts as seen (the real classes over a pretend TV)
 python3 tests/update_optional_test.py   # 4.4 R-288: an optional package whose file is absent at the release (the add-on on apk-beta) is skipped, never counted as behind and never a failed download
 python3 tests/shuffle_test.py   # the photo rotation is shuffled across «صورنا» and the packs
 python3 tests/reboot_test.py
@@ -312,6 +313,8 @@ python3 tests/station_status_test.py    # 4.4 radio: a station dead three checks
 python3 tests/radio_week_test.py        # 4.4 radio: the stations' troubles of the last 7 days, kept and reported
 python3 tests/surah_recover_test.py      # 4.4: a surah through ExoPlayer (file buffer, Range resume), on from its place, no loop of prepares
 python3 tests/surah_buffer_test.py   # 4.4 beta 4: a surah's buffer (two hours over a weak link) and its MP3 decoder
+python3 tests/adhan_hand_test.py   # R-1776: an adhan the person turned down or muted goes on so after a cut; the next one is always heard at its level
+python3 tests/adhan_over_test.py   # R-1782: an adhan, an iqama or a dua that takes the place of a sound the person had muted is heard, at its own or the TV's level
 python3 tests/adhan_level_test.py        # 4.4 «مستوى صوت الأذان»: 0-100 or like the TV, per prayer; «كل الصلوات بصوت عدا الفجر»
 python3 tests/iqama_test.py             # 4.4 «الإقامة»: a sound and a notice at the iqama (off by default; never in kids mode over other apps)
 python3 tests/audio_upload_test.py      # 4.4 «صوتياتي»: one upload at a time, no lock held over a copy, the iqama on delete, the page's words
@@ -347,6 +350,9 @@ python3 tests/sound_rule_test.py   # #81: a quick return from the TV's sound scr
 python3 tests/control_center_token_test.py   # 4.4 beta 3, GitHub #67: «مركز التحكم» opens only over a live window (one retry once attached; never BadTokenException)
 python3 tests/back_twice_test.py   # 4.4 beta 3: «رجوع مرتين يفتح شاشة التوقف» (on by default, never a single Back, never in kids mode); the cards keep their last frame on the way back
 python3 tests/frozen_screen_test.py   # 4.4 beta 3: every cover over the home ends by a deadline; the key watchdog «frozen-screen recovered»
+python3 tests/calm_window_test.py   # R-1770: a window made new behind the picture that stands on the TV, the old way when it is not proven; the judge of the films of scenario 37
+python3 tests/calm_row_test.py   # R-1781: the apps row stands where it stood when it is built again after the calm cure
+python3 tests/tv770_small_test.py   # R-1772 to R-1775: the settings' search, the line under «من القارئ», the names on the control centre's second page
 python3 tests/config_change_test.py   # 4.4 beta 4: a change of the screen's size or density makes the home again; a focus move is a frame
 python3 tests/tv_round3_test.py   # R-1044, 1046, 1047: what the round on the owner's TV found in build 741
 python3 tests/market_room_test.py   # R-1100 to R-1106: the stocks page as one room: its rules on a JVM, and the remote walked over every button of the wallet and the currencies

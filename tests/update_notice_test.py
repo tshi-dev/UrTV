@@ -40,7 +40,7 @@ check("4.4: all three apps are compared (the home, the screensaver app, «إضا
       "UpdateNoticeRule.behind(code(c, c.getPackageName()), code(c, SAVER), code(c, ExtrasWords.PACKAGE), newest(c), extrasAbsent(c))" in un and "k < 0 ? 0 : k" in un)
 check("4.4: the one-time card «فيه تحديث لـ …» on the home's bar: OK opens «تحديث تلفزيوني» behind its lock, never in kids mode or over playback or the adhan, marked shown as it appears, «لاحقاً» hides it",
       'S.t("فيه تحديث لـ %s", names(b))' in un and "UpdateNotice.card(this, updateCardOnScreen, nowMs)" in main and "kids || quiet || askStock || KickoffOverlay.showing() || sa.urtv.home.setup.SetupHold.on() ? null :" in main
-      and "UpdateNotice.shown(this, card.target, nowMs)" in main and "if (nudgeIsUpdate) { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(this, UpdateActivity.class)" in main
+      and "UpdateNotice.shown(this, updateCardDue, System.currentTimeMillis())" in main and "if (nudgeIsUpdate) { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(this, UpdateActivity.class)" in main
       and "if (nudgeIsUpdate) { updateCardOnScreen = -1; updateHomeNudge(false); return; }" in main)
 check("4.4: a good read of the release updates the pill and the card at once", "if (resumed) updateHomeNudge(false);" in main)
 sys.exit(1 if failed else 0)

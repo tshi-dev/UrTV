@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""R-1776: an adhan the person turned down, up or muted, and that was then cut for a moment (a pause, another app's sound, an error), went on at its own level again. The service's own methods run
+over a pretend TV (tests/AdhanHandRun.txt). First of all: no adhan is missed for it, the next one is always heard at its level.   python3 tests/adhan_hand_test.py"""
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+T = ROOT / "android/launcher/src/main/java/sa/urtv/home/tilawah"
+failed = 0
+
+
+def check(name, ok, detail=""):
+    global failed
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok else "  -> " + str(detail)[:600]))
+    failed += not ok
+
+
+src = (T / "MusicService.java").read_text(encoding="utf-8")
+
+
+def method(name):
+    m = re.search(r"\n    private void " + name + r"\([^)]*\) \{", src)
+    end = src.index("\n", m.start() + 1)
+    return src[m.start():end] if src[m.end():end].rstrip().endswith("}") else src[m.start():src.index("\n    }\n", m.start()) + 6]
+
+
+play = src.split("    private void playAdhan(int wanted")[1].split("\n    }\n")[0]
+check("every new adhan, and a preview at another level, forgets the hand before its volume is set", play.count("forgetHand();") == 2 == play.count("adhanVolumeUp();")
+      and all("forgetHand();" in part[-160:] for part in play.split("adhanVolumeUp();")[:2]))
+if not shutil.which("javac"):
+    print("SKIP the run: no javac")
+    sys.exit(1 if failed else 0)
+fields = "\n".join(re.findall(r"\n(    private (?:int handLevel|boolean handMuted)[^\n]*)", src))
+cut = fields + "".join(method(n) for n in ("levelFirst", "forgetHand", "adhanVolumeUp", "adhanVolumeBack") if "void " + n + "(" in src)
+with tempfile.TemporaryDirectory() as tmp:
+    run = Path(tmp, "AdhanHandRun.java")
+    run.write_text((ROOT / "tests/AdhanHandRun.txt").read_text(encoding="utf-8").replace("    // CUT\n", cut + "\n").replace("NEW;", "forgetHand();" if "void forgetHand(" in src else ""), encoding="utf-8")
+    keep, asleep = Path(tmp, "MuteKeep.java"), Path(tmp, "AsleepNow.java")
+    keep.write_text("package sa.urtv.home;\npublic final class MuteKeep { public static void ours(Object c, String why) { } public static void ourMute() { } }\n")
+    asleep.write_text("package sa.urtv.home;\npublic final class AsleepNow { public static int softStep(int want, int saved, int max) { return want; } }\n")
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(run), str(keep), str(asleep), str(T / "AdhanVolume.java"), str(T / "AdhanLevel.java")], capture_output=True, text=True)
+    check("the service's methods compile on their own", r.returncode == 0, r.stderr[-1500:])
+    if r.returncode == 0:
+        p = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.tilawah.AdhanHandRun"], capture_output=True, encoding="utf-8", timeout=60)
+        rows = [x.split("\t") for x in p.stdout.splitlines()]
+        for name, res, seen in rows:
+            check(name, res == "ok", seen)
+        check("every case ran", len(rows) == 35, (len(rows), p.stderr[-800:]))
+print("FAILED" if failed else "all passed")
+sys.exit(1 if failed else 0)

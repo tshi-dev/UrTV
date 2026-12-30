@@ -291,7 +291,7 @@ public class MainActivity extends Activity {
             return;
         }
         CrashLoopStore.opened(this);   // 4.3.5: the screen must draw its first frame within 20 s, or the next start counts a hang (CrashLoop)
-        getWindow().getDecorView().getViewTreeObserver().addOnDrawListener(firstDraw);
+        onTree(() -> getWindow().getDecorView().getViewTreeObserver().addOnDrawListener(firstDraw));
         if (DebugFlags.on(this, "keytrace")) KeyTrace.install();
         dbgFocus = DebugFlags.focusMask(this);   // a tester's switches for the tile's focus animation (dock.sh debug plainfocus ...)
         if (Ram.low(this)) dbgFocus |= DebugFlags.LIFT | DebugFlags.SHINE;   // A14 «الوضع الخفيف»: the focused tile without its elevation shadow and its shine (the scale and the highlight stay)
@@ -313,13 +313,13 @@ public class MainActivity extends Activity {
         if (!LightStart.on() && guests == null) showSnapshot();   // a cold start: the home's last picture when there is a good one, at once; it fades out when the live views have painted. Never a skeleton, never black blocks
         resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // the small copy of the last photo in the first frame
-        getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> { KeyTrace.focusChanged(); placeName(); });   // FavBar: the name only in the bar
-        getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> {   // design/43: the top row opens while the focus is in it, and closes after
+        onTree(() -> getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> { KeyTrace.focusChanged(); placeName(); }));   // FavBar: the name only in the bar
+        onTree(() -> getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> {   // design/43: the top row opens while the focus is in it, and closes after
             if (pillBar == null || barHeld) return;
             View v = now;
             while (v != null && v != pillBar && v.getParent() instanceof View) v = (View) v.getParent();
             pillBar.focusInside(v == pillBar);
-        });
+        }));
         // started by the screensaver's «الأذان» row; not again after a restore (the system hands back the same intent)
         if (b == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
             openRequested(getIntent());
@@ -639,7 +639,7 @@ public class MainActivity extends Activity {
         if (sceneHome != null) sceneHome.stop();   // no timer and no fade while another screen is in front
         if (sceneHome != null) sceneHome.keepForSettings();   // R-1127
         updateCardOnScreen = -1;   // 4.4: the same for the card «فيه تحديث لـ …»
-        UpdateFinish.left();
+        UpdateFinish.left(SystemClock.elapsedRealtime());
         UpdateCarry.homeShown = false;   // a slow photo check that answers now must not start the 10-minute rotation again
         sa.urtv.home.tilawah.AdhanFront.home(false);
         remoteKeys.reset();   // a shortcut key opened an app: its release went there, not here
@@ -651,6 +651,8 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(stuckLook);
         handler.removeCallbacks(snapTick);
         handler.removeCallbacks(blindLook); handler.removeCallbacks(blindSure); blindLooks = false;
+        if (calmWindow.left()) blindAt = 0;   // R-1770: cut off in the middle: the next visit looks at once
+        calmWindow.close();
         if (guests == null && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), lookId(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
         unregisterReceiver(tick);
         if (inputsPopup != null) inputsPopup.dismiss();
@@ -794,7 +796,7 @@ public class MainActivity extends Activity {
         redrawHome();
         handler.postDelayed(frozenSure, FROZEN_ASK_MS);
     };
-    // R-1725: a window that believes in a dark screen while the TV is on draws nothing, whatever is asked of it (ScreenTold). Two looks, then a new window and the home built again in it (ScreenTold.anew)
+    // R-1725: a window that believes in a dark screen while the TV is on draws nothing, whatever is asked of it (ScreenTold). Two looks, then a new window: the calm way (CalmWindow), or the home built again in it (ScreenTold.anew)
     private ScreenTold screenTold;
     private static long blindAt;
     private boolean blindFirst, blindLooks;   // blindLooks: a look is running, the next key does not put it off
@@ -803,13 +805,40 @@ public class MainActivity extends Activity {
         if (!BlindRule.anew(blindFirst, screenTold != null && screenTold.blind(), this.resumed && !isFinishing() && !isDestroyed(), SystemClock.elapsedRealtime(), blindAt)) return;
         blindAt = SystemClock.elapsedRealtime();
         android.util.Log.w("UrTVHome", "frozen-screen recovered (Android held this window's screen for off: made new)");
-        ScreenTold.anew(this);
+        if (!this.calmWindow.begin()) ScreenTold.anew(this);
     };
     private final Runnable blindLook = () -> {
         blindFirst = screenTold != null && screenTold.blind();
         if (blindFirst) handler.postDelayed(blindSure, BlindRule.SURE_MS); else blindLooks = false;
     };
+    // R-1770: whatever listens to the window itself loses it when the window is made new: said through here, it is said again to the new one
+    private final java.util.List<Runnable> treeEars = new java.util.ArrayList<>();
+    private void onTree(Runnable listen) { treeEars.add(listen); listen.run(); }
+    private final CalmWindow calmWindow = new CalmWindow(this, handler, new CalmWindow.Home() {
+        @Override public View root() { return homeRoot; }
+        @Override public ScreenTold told() { return screenTold; }
+        @Override public void out() {   // of onPause: what a press or a page holds on to the window
+            remoteKeys.reset();
+            upFrom = null; upHeld = false; handler.removeCallbacks(upLate);
+            // R-1787: one that opened in this very moment (its window has no focus yet) goes as it does when the home is left: Android would take it with the window, and its button would believe in it
+            if (inputsPopup != null) inputsPopup.dismiss();
+            if (control != null) control.dismiss();   // its speed test stops with it
+            if (roomBox != null) roomBox.dismiss();
+            if (appOptions != null) { appOptions.dismiss(); appOptions = null; }
+            if (cardPopup != null) { cardPopup.dismiss(); cardPopup = null; }
+            homeCard.pause();
+            if (sideCards != null) sideCards.pause();
+            if (homeRoot != null) homeRoot.dispatchWindowFocusChanged(false);   // a tile held down lets go
+        }
+        @Override public void in() {
+            for (Runnable listen : treeEars) listen.run();
+            drawWatch = false;   // the next key listens again
+            if (sideCards != null) sideCards.anew();
+            cardsNow();
+        }
+    });
     private void lookBlind() {
+        if (calmWindow.steps.on()) return;
         blindLooks = true;
         handler.removeCallbacks(blindLook);
         handler.removeCallbacks(blindSure);
@@ -1324,12 +1353,12 @@ public class MainActivity extends Activity {
         hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> homeCard.fit());
         if (BuildConfig.DEBUG) LayoutProbe.reset();
         if (BuildConfig.DEBUG) {   // docs/design/LAYOUT.md's check on the emulator (LayoutProbe, .github/layout/measure.py): where the blocks are, where the focus is drawn
-            hero.getViewTreeObserver().addOnGlobalLayoutListener(this::probeLayout);
-            hero.getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> {
+            onTree(() -> hero.getViewTreeObserver().addOnGlobalLayoutListener(this::probeLayout));
+            onTree(() -> hero.getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> {
                 if (now == null) return;
                 boolean tile = dockCards.contains(now) || now == settingsCard || now == allAppsCard;
                 LayoutProbe.focus(tile ? "dock-tile" : now.getClass().getSimpleName(), now, tile ? tray : (View) now.getParent());
-            });
+            }));
         }
 
         LinearLayout bottom = new LinearLayout(this);
@@ -1393,7 +1422,7 @@ public class MainActivity extends Activity {
         dockRow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (!trayFitQueued) { trayFitQueued = true; handler.post(this::fitTray); } });   // the bar follows its tiles
         tray.setOnScrollChangeListener((v, x, y, ox, oy) -> placeName());
         tray.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (l != ol || r != or) placeName(); });   // R-1708: apps came or went
-        tray.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> tray.wholeOnly());   // the focused tile is the one that may stand partly out
+        onTree(() -> tray.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> tray.wholeOnly()));   // the focused tile is the one that may stand partly out
         bottom.addView(tray, new LinearLayout.LayoutParams(-1, bar(FavBar.TRAY_H)));
 
         // «كمّل المشاهدة»: its own row below the first screen (the owner: the tray never moves for it), ▼ from the tray scrolls the home up
@@ -4323,7 +4352,7 @@ public class MainActivity extends Activity {
         nudge.setVisibility(View.GONE);
         root.addView(nudge, lp(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, dp(30), 0, 0));
         nudge.addOnLayoutChangeListener((nv, n1, n2, n3, n4, n5, n6, n7, n8) -> keepNudgeClear());   // and the weather line's own (where it is made)
-        nudge.getViewTreeObserver().addOnPreDrawListener(() -> { nudgeFollows(); return true; });
+        onTree(() -> { nudge.getViewTreeObserver().addOnPreDrawListener(() -> { nudgeFollows(); return true; }); });
     }
 
     /** 4.4 the sweep: px at 1080p between the nudge strip and what stands beside it (the top row of buttons, the weather line under «صباح الخير») */
@@ -4467,6 +4496,15 @@ public class MainActivity extends Activity {
 
     /** R-1591: only the time it is on the screen counts: not under a scroll, not while a page is over the home */
     private void lostSeen() { lostRead.look(nudgeIsLost && nudge.getVisibility() == View.VISIBLE, SystemClock.elapsedRealtime()); }
+
+    /** R-1807: the card «فيه تحديث لـ …» and «كمّل» count as seen only while the strip is really there: down in the rows it is not, and it used up its three days all the same */
+    private void updateSeen() {
+        boolean on = resumed && nudgeIsUpdate && nudge.getVisibility() == View.VISIBLE && (scroll == null || scroll.getScrollY() <= dp(60));
+        UpdateFinish.onScreen(this, on && nudgeIsFinish, SystemClock.elapsedRealtime());
+        if (!on || nudgeIsFinish || updateCardOnScreen == updateCardDue) return;
+        updateCardOnScreen = updateCardDue;
+        UpdateNotice.shown(this, updateCardDue, System.currentTimeMillis());
+    }
 
     private void lostSaid(boolean no) { lost = 0; sa.urtv.home.setup.SetupHook.lostTold(this, no); }
 
@@ -4797,6 +4835,7 @@ public class MainActivity extends Activity {
         return says;
     }
     private boolean nudgeIsExtras;    // 4.4: the bar says «إضافات تلفزيونك» is on but not running (A11yHeal.stuck), OK fixes it
+    private long updateCardDue = -1;        // R-1807: the build of the card the strip holds now, on the screen or not
     private long updateCardOnScreen = -1;   // 4.4: the build the card asks for while this visit shows it (-1: none); it stays up for the visit, then it was seen
     private boolean nudgeIsNotice, noticeFixed;   // 4.3.3: the bar shows a published notice (NoticeRule); fixed: one that is not dismissible (no button)
     private String noticeOnScreen;   // the notice's id while this visit shows it; null once the home goes behind (it was seen) or «تم»
@@ -4941,13 +4980,15 @@ public class MainActivity extends Activity {
     private boolean nudgeBelow(int y) { return couch == null && y > dp(60); }   // until then it goes up with the top row (nudgeFollows)
 
     private void nudgeAway(int y) {
-        if (nudge == null || couch != null || nudge.getVisibility() == View.GONE) return;   // «كنبة»: a card of its row
+        if (couch != null && nudge != null) updateSeen();   // its card
+        if (nudge == null || couch != null || nudge.getVisibility() == View.GONE) return;
         int want = nudgeBelow(y) ? View.INVISIBLE : View.VISIBLE;
         if (nudge.getVisibility() == want) return;
         nudge.setVisibility(want);
         lostSeen();
         java.util.Arrays.fill(nudgeBeside, -1);   // R-971 back on the screen it is placed again, whatever moved while it was away
         wireNudge();   // hidden: the top row's UP leads nowhere; back: to the strip
+        updateSeen();
     }
 
     /** R-1552: half an update, not a new release: the bar offers to finish it («كمّل», UpdateFinish) in the card's place; {@code no}: kids mode, our recitation, the adhan, or something is wrong with the home */
@@ -4962,6 +5003,7 @@ public class MainActivity extends Activity {
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
         lostRead.look(false, SystemClock.elapsedRealtime());
+        UpdateFinish.onScreen(this, false, SystemClock.elapsedRealtime());
         if (overHome() != OverHome.HOME) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // 4.5: a full page is over the home: said when it has gone
         if (cleanShown || guests != null) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «الوضع البسيط»: no notices; «وضع الضيوف»: they are for the owner, and are said when the guests have left
         if (edit != null) { nudge.setVisibility(View.GONE); return; }   // the favourites are being arranged
@@ -4985,7 +5027,7 @@ public class MainActivity extends Activity {
         UpdateNotice.Card card = kids || quiet || askStock || KickoffOverlay.showing() || sa.urtv.home.setup.SetupHold.on() ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
         card = finishCard(card, kids || quiet || askStock, nowMs);
         boolean askUpdate = card != null;
-        if (card != null && updateCardOnScreen != card.target) { updateCardOnScreen = card.target; UpdateNotice.shown(this, card.target, nowMs); }
+        updateCardDue = card == null ? -1 : card.target;   // R-1807: it counts as shown when the strip is on the screen (updateSeen)
         // 4.4: «إضافات تلفزيونك» turned on but Android does not run it (a TCL refused the bind; a force-stop): the one-line fix, once the TV has been up a while
         boolean askExtras = stuckStill(kids, upMs) && !askStock && !askUpdate && HomeNudgeRule.show(false, false, np.getLong("extras_later_until", 0), nowMs);
         // 4.4: «فوق تطبيق آخر» moved to the add-on: offered once to whoever used it (checkOverlayOffer), after the problems above, before the city
@@ -5056,6 +5098,7 @@ public class MainActivity extends Activity {
         }
         nudge.setVisibility(!show ? View.GONE : nudgeBelow(scroll == null ? 0 : scroll.getScrollY()) ? View.INVISIBLE : View.VISIBLE);
         lostSeen();
+        updateSeen();
         if (couch != null) { couch.row(); wireFocus(); }
         else if (upPill() == nudgeCard || upPill() == pillRow) wireFocus();   // R-1246: no button on the top row: the cards' and the apps' ▲ is the message, or nothing again
         else wireNudge();
@@ -9122,9 +9165,13 @@ public class MainActivity extends Activity {
             }
         }
         @Override protected void onScrollChanged(int l, int t, int ol, int ot) { super.onScrollChanged(l, t, ol, ot); wholeOnly(); }
+        private boolean stood;   // it had its first place once
         @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
             boolean first = !isLaidOut();
+            int at0 = getScrollX();
             super.onLayout(changed, l, t, r, b);
+            if (first && stood && Dir.rtl()) scrollTo(at0, 0);   // R-1781: our window went out and in (CalmWindow): Android takes the next layout for the first one and turns the place round in Arabic. The row stays where it stood
+            stood = true;
             // R-1071: Android turns the first place round in Arabic even after it went to the focused tile (HorizontalScrollView.onLayout): with more tiles than
             // the tray shows, a home whose apps came before its first layout opened at the row's end, its first app out of view under the focus
             View f = first && Dir.rtl() ? findFocus() : null;

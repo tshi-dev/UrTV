@@ -14,7 +14,7 @@ def check(name, ok, detail=""):
 
 text = lambda n: (H / f"{n}.java").read_text(encoding="utf-8")
 un, gs, main = text("UpdateNotice"), text("GlobalSearch"), text("MainActivity")
-check("the notice's versions go through it (the check's own look at the add-on stays a fresh one)", un.count("PhoneUpdater.installedCode(") == 2 and "AskOnce.PACKAGES.get(pkg," in un and "PhoneUpdater.installedCode(app, ExtrasWords.PACKAGE)" in un)
+check("the notice's versions go through it (the check's own look at the add-on stays a fresh one)", un.count("PhoneUpdater.installedCode(") == 2 and "AskOnce.PACKAGES.get(pkg," in un and "if (PhoneUpdater.installedCode(app, pkg) < 0) return Boolean.FALSE;" in un and 'absent(release, ExtrasWords.PACKAGE, "urtv-extras.apk")' in un)
 check("the TV's search is resolved through it, and only while the button is wanted", "AskOnce.PACKAGES.get(\"search\"," in gs and gs.count("resolveActivity(") == 1
       and "GlobalSearch.wanted(cfg.fragment, Parental.state(this).kids, cleanShown) && GlobalSearch.intent(" in main)
 rec = main[main.index("private final BroadcastReceiver packages"):][:260]

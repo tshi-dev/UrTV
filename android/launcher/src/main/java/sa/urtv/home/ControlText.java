@@ -125,6 +125,13 @@ final class ControlText {
     /** R-1707: «١١:٥٦ ص» as «١١:٥٦»: two times in one small line, the last letter fell to a line of its own */
     static String bareTime(String t) { return t.replaceAll("[\\s\\u00a0\\u202f]+\\D+$", ""); }
 
+    /** R-1779: the two times of that line: both bare, unless one is before noon and the other after it («١١:٥٦ ص، الإقامة ١٢:١٦ م»): then both keep their letter, held to its time so it never falls to a line of its own */
+    static String[] twoTimes(String a, String b) {
+        String x = bareTime(a), y = bareTime(b);
+        if (a.substring(x.length()).trim().equals(b.substring(y.length()).trim())) return new String[] {x, y};
+        return new String[] {x + "\u00a0" + a.substring(x.length()).trim(), y + "\u00a0" + b.substring(y.length()).trim()};
+    }
+
     /** The action the tile opens: the first of BLUETOOTH_ACTIONS this TV can open, or null (then there is no tile). */
     static String bluetoothAction(Opens tv) {
         for (String a : BLUETOOTH_ACTIONS) if (tv.opens(a)) return a;

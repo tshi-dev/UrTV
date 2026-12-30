@@ -63,7 +63,7 @@ SRC = {
     "android/content/Context.java": """package android.content; public class Context { public ContentResolver getContentResolver() { return new ContentResolver(); }
   public android.content.pm.PackageManager getPackageManager() { return new android.content.pm.PackageManager(); } public String getPackageName() { return "sa.urtv.home"; } }""",
     "sa/urtv/home/PhoneApps.java": "package sa.urtv.home; import android.content.Context; public class PhoneApps {\n    " + body + "    public static boolean saverIsOurs(Context c) { return providerIsOurs(c); }\n}",
-    "sa/urtv/home/phone/PhoneUpdater.java": "package sa.urtv.home.phone; public class PhoneUpdater { public static long installedCode(android.content.Context c, String p) { return 5; } }",   # all of one build (R-1734)
+    "sa/urtv/home/phone/PhoneUpdater.java": "package sa.urtv.home.phone; public class PhoneUpdater { public static long installedCode(android.content.Context c, String p) { return 5; } static int betaDeclined(android.content.Context c) { return -1; } static void declineOver(android.content.Context c) { } }",   # all of one build (R-1734)
     "ProviderOursRun.java": """import android.content.ContentResolver; import android.content.Context; import android.content.pm.PackageManager; import sa.urtv.home.phone.UpdateChannel;
 public class ProviderOursRun {
   static void say(String owner, boolean key) { PackageManager.owner = owner; PackageManager.sameKey = key; ContentResolver.asked = 0;
@@ -79,7 +79,7 @@ else:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(s, encoding="utf-8")
         shutil.copy(HOME / "phone/UpdateChannel.java", tmp)
-        for n in ("UpdateRules.java", "UpdateOrder.java"):   # the channel's rules (R-1734)
+        for n in ("UpdateRules.java", "UpdateOrder.java", "UpdateSource.java"):   # the channel's rules (R-1734)
             shutil.copy(HOME / "phone" / n, Path(tmp) / "sa/urtv/home/phone" / n)
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, "-sourcepath", tmp, f"{tmp}/ProviderOursRun.java", f"{tmp}/UpdateChannel.java"], check=True)
         out = subprocess.run(["java", "-cp", tmp, "ProviderOursRun"], capture_output=True, text=True).stdout.split("\n")

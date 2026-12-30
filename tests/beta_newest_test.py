@@ -21,12 +21,13 @@ un = (HOME / "UpdateNotice.java").read_text(encoding="utf-8")
 up = (APP / "Updater.java").read_text(encoding="utf-8")
 prep = pu.split("private static void prepare(Context c, boolean download) throws Exception {")[1].split("\n    }\n")[0]
 check("the update screen on beta reads apk-latest too and keeps the newer (the release it downloads from follows)",
-      'Version latest = readVersion(UpdateRules.BASE + "version.txt");' in prep
-      and "if (!UpdateRules.betaOffered(builtOf(ver), builtOf(latest), betaDeclined(c))) { ver = latest; base = UpdateRules.BASE; }" in prep
-      and prep.index("betaOffered") < prep.index("releaseBase = base;"))
+      'Version v = readVersion(UpdateRules.baseFor(release) + "version.txt");' in prep and "UpdateChannel.look(c, UpdateChannel.wordNow(c), new UpdateSource.Read() {" in prep
+      and "String base = UpdateRules.baseFor(source.from);" in prep and "Version ver = read.get(source.from);" in prep
+      and prep.index("UpdateRules.baseFor(source.from)") < prep.index("releaseBase = base;"))   # the choice itself: UpdateSource, run in tests/update_source_test.py
 check("…a 404 is «nothing newer» only when the chosen release is the beta one", "UpdateRules.BETA_BASE.equals(base))" in prep)
-check("the home's pill on beta: the newer of both", 'if ("beta".equals(ch)) {' in un and "int latest = newestAt(UpdateRules.BASE);" in un
-      and "if (!UpdateRules.betaOffered(build, latest, PhoneUpdater.betaDeclined(app))) { build = latest; base = UpdateRules.BASE; }" in un)   # R-1588: and never one that got a «لاحقاً»
+choice = (HOME / "phone/UpdateSource.java").read_text(encoding="utf-8")
+check("the home's pill on beta: the newer of both", "UpdateSource s = UpdateChannel.look(app, look);" in un and "int build = s.build;" in un and 'int latest = read.build("latest");' in choice and 'int beta = read.build("beta");' in choice
+      and "boolean won = UpdateRules.betaOffered(beta, known, declined);" in choice and "int build = won ? beta : latest;" in choice)   # R-1588: and never one that got a «لاحقاً»
 check("the screensaver's version line on beta: the newer of both", "v = Versions.newerOf(v, l);" in up and "String l = latestFromAsset(VERSION_URL);" in up)
 check("fromBeta() says the found update is the beta release (for the TV's question before it downloads)",
       "public static boolean fromBeta() { return UpdateRules.BETA_BASE.equals(releaseBase); }" in pu)

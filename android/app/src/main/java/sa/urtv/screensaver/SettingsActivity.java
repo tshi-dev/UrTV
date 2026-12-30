@@ -1310,7 +1310,8 @@ public class SettingsActivity extends Activity {
         box.addView(in);
         final android.widget.ListView found = new android.widget.ListView(this);
         found.setDividerHeight(0);
-        found.setSelector(GlassPaint.focused(this, look, 12));
+        found.setSelector(listBlock());   // R-1772: the light block only while the list has the focus; while the words are typed its first row is a row like the others
+        found.setOnFocusChangeListener((v, has) -> v.requestLayout());   // and the row that had it takes its quiet colour again
         final List<String[]> rows = new ArrayList<>();
         final android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, new ArrayList<>()) {
             @Override public View getView(int i, View old, android.view.ViewGroup parent) {
@@ -1334,6 +1335,7 @@ public class SettingsActivity extends Activity {
             @Override public void onTextChanged(CharSequence c, int a, int b, int d) { }
             @Override public void afterTextChanged(android.text.Editable e) { h.removeCallbacks(look_); h.postDelayed(look_, SEARCH_MS); }
         });
+        tick(in, () -> { h.removeCallbacks(look_); look_.run(); found.requestFocus(); });
         final AlertDialog dialog = new Dlg(this).setTitle("بحث في الإعدادات").setView(box)
             .setPositiveButton("بحث", (d, w) -> showFound(in.getText().toString().trim()))
             .setNegativeButton("إلغاء", null).create();
@@ -1350,6 +1352,21 @@ public class SettingsActivity extends Activity {
         in.requestFocus();
     }
     static final long SEARCH_MS = 120;
+
+    /**
+     * R-1773: the keyboard's tick in the search. Left to Android it means «the next place» (the last button, «إلغاء») with the keyboard still up. Here it
+     * looks at once and the keyboard goes; {@code then} takes the focus to the first found row, and with nothing found it stays in the field.
+     */
+    private void tick(final EditText in, final Runnable then) {
+        in.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        in.setOnEditorActionListener((v, action, e) -> {
+            if (e != null && e.getAction() != android.view.KeyEvent.ACTION_DOWN) return true;
+            android.view.inputmethod.InputMethodManager m = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (m != null) m.hideSoftInputFromWindow(in.getWindowToken(), 0);
+            then.run();
+            return true;
+        });
+    }
 
     /** 4.4 «مصادر البيانات»: each source and what it gives; OK on one says its terms, and «الإعداد» lands on the row of what it gives */
     private void showSources() {
@@ -2338,6 +2355,7 @@ public class SettingsActivity extends Activity {
                 @Override public void onTextChanged(CharSequence c, int a, int b, int e) { }
                 @Override public void afterTextChanged(android.text.Editable e) { searchH.removeCallbacks(searchNow); searchH.postDelayed(searchNow, SEARCH_MS); }
             });
+            tick(searchIn, () -> { searchH.removeCallbacks(searchNow); searchNow.run(); if (searchFound != null) searchFound.requestFocus(); });
         }
         if (searchIn.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) searchIn.getParent()).removeView(searchIn);
         LinearLayout box = new LinearLayout(this);   // couch-tv's typing box; R-1480: the focus is a whole light block with dark words, as on every row, no white edge
@@ -4904,16 +4922,21 @@ public class SettingsActivity extends Activity {
         });
     }
 
+    /** the light block behind a list's row: only while the list has the focus (or a finger is on it), else nothing */
+    private android.graphics.drawable.Drawable listBlock() {
+        android.graphics.drawable.StateListDrawable sel = new android.graphics.drawable.StateListDrawable();
+        sel.addState(new int[] {android.R.attr.state_focused}, GlassPaint.focused(this, look, 12));
+        sel.addState(new int[] {android.R.attr.state_pressed}, GlassPaint.focused(this, look, 12));
+        sel.addState(new int[] {}, new android.graphics.drawable.ColorDrawable(0));
+        return sel;
+    }
+
     void dress(AlertDialog d, boolean raw) {
         if (d.getWindow() == null) return;
         // the look of now on top of the dark or light theme: its dialog glass laid over its solid colour (opaque), its words, its focus
         d.getWindow().setBackgroundDrawable(GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line));
         if (d.getListView() != null) {
-            android.graphics.drawable.StateListDrawable sel = new android.graphics.drawable.StateListDrawable();
-            sel.addState(new int[] {android.R.attr.state_focused}, GlassPaint.focused(this, look, 12));
-            sel.addState(new int[] {android.R.attr.state_pressed}, GlassPaint.focused(this, look, 12));
-            sel.addState(new int[] {}, new android.graphics.drawable.ColorDrawable(0));
-            d.getListView().setSelector(sel);
+            d.getListView().setSelector(listBlock());
         }
         for (int which : WideBox.BUTTONS) WideBox.button(d.getButton(which), look);   // a window laid out by hand: the same buttons as every box, not Android's own (capitals on Android 11 and older)
         dressView(d.getWindow().getDecorView(), raw);

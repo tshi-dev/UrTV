@@ -1,0 +1,119 @@
+package sa.urtv.home.tilawah;
+
+/**
+ * For tests/adhan_over_test.py, R-1782: the methods of MusicService that move the TV's volume and mute for our sounds, cut out of the real file (the CUT line), over a pretend TV. A story is a word
+ * a step, in the order things happen. Every case is a line «name TAB ok|bad TAB what was seen».
+ */
+@SuppressWarnings("unused")
+public class AdhanOverRun {
+    static class AudioManager {
+        static final int STREAM_MUSIC = 3, ADJUST_MUTE = -100, ADJUST_UNMUTE = 100;
+        int level = 10, loudest; boolean muted, setUnmutes; Player player;
+        boolean isStreamMute(int s) { return muted; }
+        int getStreamVolume(int s) { return muted ? 0 : level; }
+        int getStreamMaxVolume(int s) { return 100; }
+        void setStreamVolume(int s, int v, int f) { level = v; if (setUnmutes) muted = v == 0; heard(); }
+        void adjustStreamVolume(int s, int d, int f) { muted = d == ADJUST_MUTE; heard(); }
+        /** what a person hears of us: a player that sounds, at the TV's level */
+        void heard() { if (!muted && player != null && player.on && player.at > 0) loudest = Math.max(loudest, level); }
+    }
+    static class Log { static void i(String a, String b) { } }
+    static class Prefs { static final int SOURCE_ADHAN = 3; int vol = -1, lvl = -1; boolean m; void setSavedTvMuted(boolean b) { m = b; } boolean savedTvMuted() { return m; }
+        void setSavedTvVolume(int v) { vol = v; } int savedTvVolume() { return vol; } void setAdhanLevel(int v) { lvl = v; } int adhanLevel() { return lvl; } }
+    static class Player { float at = 1; boolean on = true; void setVolume(float l, float r) { at = l; } }
+    AudioManager audio = new AudioManager();
+    Prefs prefs = new Prefs();
+    Player player;
+    int source, savedVolume = -1, adhanLevel = -1, volumePercent = 30;
+    boolean soft, oldSpoke;
+    // CUT
+
+    /** a sound of ours begins, as playAdhan does it: over the one before (it did not end), or over nothing. -1: as the TV */
+    void begins(int percent) {
+        boolean wasAdhan = source == Prefs.SOURCE_ADHAN;
+        volumePercent = percent;
+        Player old = player;
+        audio.loudest = 0;   // from the first moment of the change on: what is heard of either sound
+        OVER;
+        forgetHand();
+        adhanVolumeUp();
+        if (old != null && wasAdhan && old.at > 0) oldSpoke = true;   // still in the air as the TV is unmuted
+        source = Prefs.SOURCE_ADHAN;
+        audio.player = player = new Player();
+        audio.heard();
+    }
+    /** the service was ended by Android and starts again: only what is on the disk is known */
+    AdhanOverRun again() { AdhanOverRun m = new AdhanOverRun(); m.audio = audio; m.prefs = prefs; m.savedVolume = prefs.savedTvVolume(); m.adhanVolumeBack(); return m; }
+
+    static AdhanOverRun story(int tv, boolean muted, boolean setUnmutes, String steps) {
+        AdhanOverRun m = new AdhanOverRun();
+        m.audio.level = tv; m.audio.muted = muted; m.audio.setUnmutes = setUnmutes;
+        for (String s : steps.split(" ")) {
+            if (s.startsWith("sound")) m.begins(Integer.parseInt(s.substring(5)));
+            else if (s.equals("tv")) m.begins(-1);
+            else if (s.equals("ends")) { m.adhanVolumeBack(); m.source = 0; m.audio.player = m.player = null; }
+            else if (s.equals("paused")) { if (m.player != null) m.player.on = false; m.adhanVolumeBack(); }
+            else if (s.equals("goes")) { m.levelFirst(); if (m.player != null) m.player.on = true; m.audio.heard(); }
+            else if (s.equals("mute")) m.audio.muted = true;
+            else if (s.equals("unmute")) m.audio.muted = false;
+            else if (s.startsWith("hand")) { m.audio.level = Integer.parseInt(s.substring(4)); m.audio.loudest = 0; m.audio.heard(); }   // from their hand on
+            else if (s.equals("died")) m = m.again();
+            else throw new IllegalArgumentException(s);
+        }
+        return m;
+    }
+    /** what is heard after the steps: the TV's level, or «muted»; and no instant louder than the sound's own, nor a word of the sound before */
+    static void is(String name, String want, int tv, boolean muted, String steps) {
+        for (boolean way : new boolean[] {false, true}) {   // on some TVs a volume set ends the mute by itself
+            AdhanOverRun m = story(tv, muted, way, steps);
+            String got = m.audio.muted ? "muted" + m.audio.level : "" + m.audio.level;
+            boolean loud = !m.audio.muted && !steps.endsWith("ends") && m.audio.loudest > m.audio.level;
+            System.out.println(name + (way ? " (a TV whose volume ends the mute, and 0 is one: Android's own)" : "") + "\t" + (got.equals(want) && !loud && !m.oldSpoke ? "ok" : "bad") + "\t" + got + ", not " + want + (loud ? "; for a moment " + m.audio.loudest : "") + (m.oldSpoke ? "; the sound before was still heard" : ""));
+        }
+    }
+
+    public static void main(String[] a) {
+        // the adhan as the TV's sound, over a dua (60) or a preview (30) of ours
+        is("the dua muted, the adhan as the TV: heard, at the TV's own level", "10", 10, false, "sound60 mute tv");
+        is("... and after it the TV is as they left it: muted, its own level under it", "muted10", 10, false, "sound60 mute tv ends");
+        is("a preview muted, the adhan as the TV", "10", 10, false, "sound30 mute tv");
+        is("a preview as the TV, muted, the adhan as the TV", "10", 10, false, "tv mute tv");
+        is("the dua not touched: the adhan as the TV is at the TV's level, not the dua's", "10", 10, false, "sound60 tv");
+        is("... and nothing is muted after it", "10", 10, false, "sound60 tv ends");
+        is("the dua turned to 15: that is the TV's level now, the adhan as the TV has it", "15", 10, false, "sound60 hand15 tv");
+        is("the dua muted while it was paused, and the adhan comes", "10", 10, false, "sound60 paused mute tv");
+        is("the dua muted, then paused, then the adhan", "10", 10, false, "sound60 mute paused tv");
+        is("the dua muted and unmuted by them: 10, and not muted after it", "10", 10, false, "sound60 mute unmute tv ends");
+        // the adhan with a level of its own
+        is("the dua muted, an adhan of 30", "30", 10, false, "sound60 mute sound30");
+        is("... and after it muted, as they left it", "muted10", 10, false, "sound60 mute sound30 ends");
+        // the TV muted before, nothing of ours playing: the rule as it was
+        is("a TV muted before, nothing of ours: the adhan as the TV is heard", "10", 10, true, "tv");
+        is("... and muted again after it", "muted10", 10, true, "tv ends");
+        is("a TV muted before, a dua, the adhan over it: heard", "10", 10, true, "sound60 tv");
+        is("... and muted again after both", "muted10", 10, true, "sound60 tv ends");
+        is("a TV muted before, the dua muted too, the adhan: heard", "10", 10, true, "sound60 mute tv");
+        is("... and muted after it", "muted10", 10, true, "sound60 mute tv ends");
+        is("a TV muted before, the person turned the dua to 15: they chose to hear, nothing is muted after the adhan", "15", 10, true, "sound60 hand15 tv ends");
+        // the person's hand on THIS adhan still counts (R-1776)
+        is("the adhan itself muted, cut and going on: muted", "muted10", 10, false, "sound60 mute tv mute paused goes");
+        is("the adhan itself turned to 6, cut and going on: 6", "6", 10, false, "sound60 mute tv hand6 paused goes");
+        // the iqama, and the dua after the adhan: each a sound of its own
+        is("the iqama over a muted preview or dua: heard at its own 40", "40", 10, false, "sound60 mute sound40");
+        is("the adhan muted by them and over, then its dua: that mute was the adhan's, the dua is heard at its own", "25", 10, false, "tv mute ends sound25");
+        is("... and after it muted, as they left it", "muted10", 10, false, "tv mute ends sound25 ends");
+        is("the adhan muted by them, then its dua, then the iqama: heard", "40", 10, false, "tv mute ends sound25 ends sound40");
+        is("dua, adhan, its dua, iqama, nothing touched: the TV's 10 after them all", "10", 10, false, "sound60 tv ends sound25 ends sound40 ends");
+        is("muted at the first dua only: the adhan, its dua and the iqama are heard", "40", 10, false, "sound60 mute tv ends sound25 ends sound40");
+        // R-1785: 0% is a mute on Android, and it is ours
+        is("a preview at 0%, the adhan as the TV over it: heard", "10", 10, false, "sound0 tv");
+        is("... and the TV is not muted after it", "10", 10, false, "sound0 tv ends");
+        is("a preview at 0% alone: the TV sounds after it", "10", 10, false, "sound0 ends");
+        is("a preview at 0%, an adhan of 30, both over", "10", 10, false, "sound0 sound30 ends");
+        is("a TV muted before, a preview at 0%, the adhan: muted again after both", "muted10", 10, true, "sound0 tv ends");
+        is("the service gone in the middle of a preview at 0%: the TV sounds", "10", 10, false, "sound0 died");
+        // Android ends the service in the middle
+        is("the service gone in the middle of that adhan: muted, the TV's level, as they left it", "muted10", 10, false, "sound60 mute tv died");
+        is("... and the next adhan is heard", "10", 10, false, "sound60 mute tv died tv");
+    }
+}

@@ -58,6 +58,14 @@ public final class NetTest {
 
         s = serve("404", (out, rq) -> write(out, "HTTP/1.1 404 Not Found\r\nContent-Length: 2\r\n\r\nno"));
         Net.Reply nf = Net.get(url(s), null, 3000, 5000, 1000);
+        s.close();
+        s = serve("404 long", (out, rq) -> { write(out, "HTTP/1.1 404 Not Found\r\nContent-Length: 400000\r\n\r\n" + "x".repeat(20000)); Thread.sleep(1500); });
+        long from = System.nanoTime();
+        int only = Net.status(url(s), Collections.singletonMap("Range", "bytes=0-0"), 3000, 5000);
+        check("R-1805: the status alone: a 404 with a long page, at once, with nothing of the page waited for", only == 404 && System.nanoTime() - from < 1_000_000_000L);
+        s.close();
+        s = serve("206", (out, rq) -> write(out, "HTTP/1.1 " + (rq.contains("Range: bytes=0-0") ? "206 Partial Content" : "200 OK") + "\r\nTransfer-Encoding: chunked\r\n\r\nnot a chunk"));
+        check("R-1805: the request's own headers are sent with it", Net.status(url(s), Collections.singletonMap("Range", "bytes=0-0"), 3000, 5000) == 206);
         check("a 404 comes back as its status (the caller decides)", nf.status == 404 && nf.text().equals("no"));
         s.close();
 

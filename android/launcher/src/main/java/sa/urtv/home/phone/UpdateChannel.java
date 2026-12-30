@@ -27,21 +27,41 @@ public final class UpdateChannel {
     }
 
     private static volatile String known;
-    private static volatile boolean linked;   // R-1734, byLink()
+    private static volatile boolean linked;   // R-1734: UpdateSource.linked of the last look
+    private static volatile int official;     // the official release's build as last read (0: not yet)
+    private static volatile java.util.Set<String> out = java.util.Collections.emptySet();   // UpdateSource.out
 
     /**
-     * R-1734: the home came alone by the beta's own link (urtv.tv/apkbeta): it is newer than the official release, and an app of ours beside it is still behind. The rest
-     * comes from the beta then, whatever the switch says; all of one build: the person's word again. official: the build of apk-latest, just read (0 or less: not known).
+     * R-1734, R-1800: one look at the releases: the switch as it stands ({@code word}), or the beta's release while the home came alone by its link (urtv.tv/apkbeta) and the rest is
+     * still behind. The look before this one decides nothing: once the official release has them, or all are of one build, the person's word counts at once. Off the UI thread.
      */
-    public static boolean byLink(Context c, int official) { return linked = UpdateChannel.official(official) > 0 && UpdateRules.byLink(code(c, UpdateOrder.LAUNCHER), code(c, UpdateOrder.SAVER), code(c, UpdateOrder.EXTRAS), code(c, UpdateOrder.RESCUE), official); }
+    public static UpdateSource look(Context c, String word, UpdateSource.Read read) {
+        settle(c);
+        UpdateSource s = UpdateSource.choose(word, code(c, UpdateOrder.LAUNCHER), code(c, UpdateOrder.SAVER), code(c, UpdateOrder.EXTRAS), code(c, UpdateOrder.RESCUE), official, out, PhoneUpdater.betaDeclined(c), read);
+        official = s.official;
+        out = s.out;
+        linked = s.linked;
+        return s;
+    }
 
-    /** the official release's build as just read (0 or less: no answer, the last one stays); gives the known one */
-    public static int official(int build) { return build > 0 ? official = build : official; }
+    /** ConfigSnapshot's background read, and before each look: the apps may be of one build by now; and a «لاحقاً» is over once its build is on the TV (R-1801) */
+    public static void settle(Context c) {
+        PhoneUpdater.declineOver(c);
+        if (linked) linked = UpdateSource.alive(code(c, UpdateOrder.LAUNCHER), code(c, UpdateOrder.SAVER), code(c, UpdateOrder.EXTRAS), code(c, UpdateOrder.RESCUE), official, out);
+    }
 
-    private static volatile int official;
+    /** the switch's own word as last read, whatever the link says */
+    static String word() { return known == null ? "latest" : known; }
 
-    /** ConfigSnapshot's background read: the apps may be of one build by now, or the official release may have reached them */
-    public static void settle(Context c) { if (linked) byLink(c, official); }
+    /** the same, asked now */
+    static String wordNow(Context c) {
+        String v = ask(c);
+        remember(v);
+        return word();
+    }
+
+    /** one look for the home's notice: the word as last read */
+    public static UpdateSource look(Context c, UpdateSource.Read read) { return look(c, word(), read); }
 
     private static long code(Context c, String pkg) { return PhoneUpdater.installedCode(c, pkg); }
 
@@ -49,8 +69,7 @@ public final class UpdateChannel {
     public static void remember(String v) { known = "next".equals(v) || "beta".equals(v) ? v : "latest"; }
 
     public static String read(Context c) {
-        String v = ask(c);
-        remember(v);
+        wordNow(c);
         settle(c);
         return cached();
     }

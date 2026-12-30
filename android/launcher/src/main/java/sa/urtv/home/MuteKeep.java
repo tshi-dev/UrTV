@@ -22,7 +22,10 @@ public final class MuteKeep {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static boolean registered;
     private static volatile int wake;   // the number of this wake: a check of an older wake does nothing
-    /** a check and a «remember» one after the other, never at once: the TV going to sleep in the middle of a check must not remember the mute the check is about to put back */
+    /**
+     * a check and a «remember» one after the other, never at once: the TV going to sleep in the middle of a check must not remember the mute the check is about to put back.
+     * R-1780: only the mute-keep thread takes it. A word of Android's takes its number and its time on the main thread and leaves the rest to that thread, in the order the words came.
+     */
     private static final Object STATE = new Object();
 
     /** From Application.onCreate: the screen and shutdown broadcasts (they cannot be declared in the manifest), and the boot's own wake. */
@@ -38,7 +41,11 @@ public final class MuteKeep {
                     String a = i.getAction();
                     if (Intent.ACTION_SCREEN_ON.equals(a)) StartApp.on(app); else StartApp.off(app);   // 4.4 «يفتح على طول» hears the same sleep and wake
                     if (Intent.ACTION_SCREEN_ON.equals(a)) woke(app, "screen_on");
-                    else remember(app, Intent.ACTION_SHUTDOWN.equals(a) ? "shutdown" : "screen_off");
+                    else {
+                        PendingResult word = goAsync();   // the TV sleeps, or its power ends, only when the mute is on the disk
+                        remember(app, Intent.ACTION_SHUTDOWN.equals(a) ? "shutdown" : "screen_off");
+                        if (word != null) off(word::finish);
+                    }
                 }
             }, f);
             StartApp.started(app);
@@ -48,10 +55,11 @@ public final class MuteKeep {
                 @Override public void onReceive(Context c, Intent i) {
                     if (i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) != AudioManager.STREAM_MUSIC) return;
                     boolean m = i.getBooleanExtra("android.media.EXTRA_STREAM_VOLUME_MUTED", false);
+                    toldMuted = m;
                     if (!m) off(() -> realLevel(app, muted(app)));
                     long now = SystemClock.elapsedRealtime();
                     if (!m) mutedAt = 0; else if (now - ourMuteAt >= 3000) mutedAt = now;   // not a level of ours: the TV may mute itself right after one
-                    if (m && MuteKeepRule.sleepMute(mutedAt, offAt)) remember(app, "sleep_mute");   // R-1728: the word came after «the screen is off»: the record is put right
+                    if (m) remember(app, "sleep_mute");   // R-1728: the word came after «the screen is off»: the record is put right
                     Log.i(TAG, "mute changed: muted=" + m + " uptime_ms=" + SystemClock.elapsedRealtime() + " by=" + (SystemClock.elapsedRealtime() - oursAt < 3000 ? "us" : "not us (the system, the TV or another app)"));
                 }
             }, new IntentFilter("android.media.STREAM_MUTE_CHANGED_ACTION"));
@@ -66,16 +74,21 @@ public final class MuteKeep {
         } catch (RuntimeException ignored) { }
         if (!app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("has", false)) remember(app, "first_start");   // a fresh install has no record yet (the mute was set before it): the first start writes one, or a restart soon after would find none (step 28)
         if (SystemClock.elapsedRealtime() < 120_000) woke(app, "boot");   // this process started with the TV: the wake is the boot
-        else off(() -> {   // R-1727
+        else { final int then = wake; final long at = SystemClock.elapsedRealtime(); off(() -> {   // R-1727
             boolean asleep = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("asleep", false);
             AudioManager a = audio(app);
             if (!asleep || !NetGateAndroid.displayOn(app)) return;   // it sleeps on: its wake will be heard
-            if (MuteKeepRule.missedWake(true, true, a != null && a.isMusicActive())) woke(app, "missed");
+            if (MuteKeepRule.missedWake(true, true, a != null && a.isMusicActive())) synchronized (MuteKeep.class) {
+                if (then != wake) { wokeAt = at; return; }   // R-1780: the TV was turned off again while it was asked: that sleep's record is on its way, and this wake is over
+                woke(app, "missed");
+            }
             else synchronized (STATE) { app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("asleep", false).apply(); }   // somebody hears it: this wake is over, also for a later start of ours
-        });
+        }); }
     }
 
     private static volatile long oursAt;
+    /** Android's last word about the music stream's mute (false: none since this process started) */
+    private static volatile boolean toldMuted;
     /** R-1728: when somebody else muted the stream (0: not, or unmuted since), and when this sleep began (0: awake) */
     private static volatile long mutedAt, offAt;
     /** when WE muted it last (said before the mute, for its word may come first), and when the last wake began */
@@ -117,37 +130,42 @@ public final class MuteKeep {
 
     /** the screen went off, or the TV shuts down: the mute and the volume as the owner left them */
     static void remember(Context c, String why) {
-        try {
+        final long now = SystemClock.elapsedRealtime();
+        final boolean first = "first_start".equals(why), late = "sleep_mute".equals(why);
+        final boolean before = sa.urtv.home.tilawah.MusicService.carryMutedBefore(c);   // as the word comes: the end of that adhan mutes the TV and forgets this, on the thread we are on now
+        final int mine;
+        synchronized (MuteKeep.class) { mine = first || late ? wake : ++wake; }   // nothing of the wake before may run into this sleep
+        final boolean told = toldMuted;   // R-1789: what Android has said of the mute until now, and when it came: a slow TV answers us only after its next wake, and has unmuted itself by then
+        final long then = mutedAt;
+        off(() -> {
             synchronized (STATE) {
-                long now = SystemClock.elapsedRealtime();
+                if (late && !MuteKeepRule.sleepMute(then, offAt)) return;   // any other mute: nothing to put right
                 SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                 if ("shutdown".equals(why) && sp.getBoolean("asleep", false) && !NetGateAndroid.displayOn(c)) { Log.i(TAG, "mute keep stage=remember why=shutdown: asleep already, the record stays"); return; }
-                if (offAt == 0 && !"first_start".equals(why)) {   // the first word of this sleep
+                if (offAt == 0 && !first) {   // the first word of this sleep
                     offAt = now;
                     stillOwed = MuteKeepRule.owed(wokeAt, now, sp.getBoolean("muted", false), sp.getBoolean("done", false));
-                    synchronized (MuteKeep.class) { ++wake; }   // nothing of the wake before may run into this sleep
                 }
-                boolean owed = stillOwed && !"first_start".equals(why);   // for every word of this sleep, the TV's own late mute too
-                boolean mutedNow = muted(c), tv = mutedNow && MuteKeepRule.sleepMute(mutedAt, offAt), m = mutedNow && !tv || owed || sa.urtv.home.tilawah.MusicService.carryMutedBefore(c);   // tv: it muted itself to sleep (R-1728); the last: the adhan unmuted a muted TV for its own time
+                boolean owed = stillOwed && !first;   // for every word of this sleep, the TV's own late mute too
+                boolean live = muted(c), mutedNow = live || !first && told && (mine != wake || !"shutdown".equals(why) && NetGateAndroid.displayOn(c));   // asked first, then: is that sleep over already?
+                boolean tv = mutedNow && (MuteKeepRule.sleepMute(then, offAt) || live && MuteKeepRule.sleepMute(mutedAt, offAt)), m = mutedNow && !tv || owed || before;   // tv: it muted itself to sleep (R-1728); the last: the adhan unmuted a muted TV for its own time
                 sp.edit().putBoolean("muted", m).putInt("vol", owed ? sp.getInt("vol", -1) : m && !mutedNow ? -1 : realLevel(c, mutedNow)).putBoolean("has", true).putBoolean("done", false).putBoolean("asleep", !"first_start".equals(why)).commit();
                 Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m + (tv ? " (the TV muted itself to sleep)" : "") + (owed ? " (still owed)" : ""));
             }
-        } catch (RuntimeException e) {
-            Log.w(TAG, "mute keep stage=remember result=error " + e.getClass().getSimpleName());
-        }
+        });
     }
 
     private static void woke(final Context app, final String why) {
         final int mine;
         synchronized (MuteKeep.class) { mine = ++wake; }
-        offAt = 0;
         final long at = SystemClock.elapsedRealtime();
-        wokeAt = at;
         final boolean boot = "boot".equals(why);
         final long window = MuteKeepRule.windowFor(boot, at);
         // uptime in the log: the boot's guard started this long after the TV did, and the checks run this long (step 39: was the unmute before the guard or after its window?)
         off(() -> {
             synchronized (STATE) {   // after a check of the older wake that still runs: its «done» must not stand for this one
+                offAt = 0;
+                wokeAt = at;
                 if (mine != wake) return;
                 app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("done", false).putBoolean("asleep", false).apply();   // a new wake: at most once for it
                 Log.i(TAG, "mute keep stage=wake why=" + why + " uptime_ms=" + at + " window_ms=" + window + " muted_now=" + muted(app));
