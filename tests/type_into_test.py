@@ -78,13 +78,6 @@ check("the typing path logs (tag UrTVType) at each hop", all(w in (svc + act) fo
 okline = re.compile(r'^(?:Log\.\w\()?(?:"UrTVType", |"UrTVPhone", |"UrTVWatch", |TAG, )?("[a-z= ]*"|"text request: mode=" \+ \("append"\.equals\(mode\) \? "append" : "replace"\) \+ " search=" \+ search \+ " len=" \+ \(text == null \? 0 : text\.length\(\)\)|"result=" \+ word|"home_cards sent=" \+ want\.size\(\) \+ " saved=" \+ \(got == null \? -1 : got\.size\(\)\) \+ " same=" \+ same|[a-z]+ != null \? "service=on" : "service=off"|root != null \? "root=present" : "root=null"|r == TypeInto\.Refusal\.NO_FIELD \? "field=none" : r == TypeInto\.Refusal\.PASSWORD_FIELD \? "field=password" : "field=found"|"search=" \+ how|"focus_class=" \+ AppSearch\.safeClass\(f == null \? null : f\.getClassName\(\)\)|Foreground\.current\(\) == null \? "foreground=other" : "foreground=own"|line'
                     # R-730: the add-on's own failure, by names of classes and methods of the code, nothing of a node or a window
                     r'|"window event error " \+ x\.getClass\(\)\.getName\(\)|StuckWatch\.line\(main\.getLooper\(\)\.getThread\(\)\.getStackTrace\(\)\))$')
-# R-1731: the held volume's word goes through volumeSaid alone: every word given to it is fixed, or the name of the exception's class
-said = re.findall(r'(?<!void )\bvolumeSaid\((.*?)\);', svc)
-hold = (ROOT / "android/extras/src/main/java/sa/urtv/home/VolumeHold.java").read_text(encoding="utf-8")
-whys = re.findall(r'(?<!long )\bend\(([^)]*)\)', hold) + re.findall(r'\bwhy = ([^;]*);', hold)
-WORDS = r'(?:[a-z]+ \? )?"[a-z ,]*"(?: : "[a-z ,A-Z]*")?'
-check("the held volume says fixed words only", len(said) >= 5 and len(whys) >= 8 and all(re.fullmatch(WORDS + r'|volume\.why|"refused " \+ e\.getClass\(\)\.getSimpleName\(\)', x) for x in said) and all(re.fullmatch(r'(?:[a-z]+ \? )?"[a-zA-Z ,]*"(?: : "[a-zA-Z ,]*")?|word', x) for x in whys), (said, whys))
-logs = [l for l in logs if l != '"UrTVVolume", word']
 bad = [l for l in logs if not okline.match(l.strip())]
 check("no log line carries the text, a package name or anything of a node: only fixed words and the length", not bad, bad)
 check("a log line has its own tag and the helper is one line", 'static final String TAG = "UrTVType";' in svc and 'static void log(String line) { Log.i(TAG, line); }' in svc)

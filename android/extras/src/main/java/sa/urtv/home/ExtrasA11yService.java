@@ -199,7 +199,7 @@ public class ExtrasA11yService extends AccessibilityService {
         changes = new android.content.BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 String a = i == null ? null : i.getAction();
-                if (Intent.ACTION_SCREEN_OFF.equals(a)) { awake = false; filterKeys(); volumeStop(); }   // 4.4: no key filter in the dark
+                if (Intent.ACTION_SCREEN_OFF.equals(a)) { awake = false; filterKeys(); }   // 4.4: no key filter in the dark
                 if (Intent.ACTION_SCREEN_OFF.equals(a)) { main.removeCallbacksAndMessages(BROUGHT_LOOK); main.removeCallbacksAndMessages(WAKE_LOOK); pinWatch.sleep(); endSession(); return; }
                 if (Intent.ACTION_SCREEN_ON.equals(a)) {
                     if (!mayTake() && !watch.paused(System.currentTimeMillis())) {   // R-628: the yes ran out while the TV slept: its home is looked at again after the new answer, as at our start
@@ -419,7 +419,6 @@ public class ExtrasA11yService extends AccessibilityService {
     }
     @Override public boolean onUnbind(Intent i) {
         running = null;
-        volumeStop();
         if (unlock != null) { try { unregisterReceiver(unlock); } catch (RuntimeException ignored) { } unlock = null; }
         main.removeCallbacksAndMessages(WAKE_LOOK);
         main.removeCallbacksAndMessages(BROUGHT_LOOK);
@@ -960,7 +959,6 @@ public class ExtrasA11yService extends AccessibilityService {
             if (info == null) return;
             boolean has = (info.flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0;
             watchMain(want);   // R-730
-            if (!want) volumeStop();   // R-1731: the release will not reach us
             if (has == want) return;
             if (has && held.held(android.os.SystemClock.uptimeMillis())) { main.postDelayed(this::filterKeys, HeldKey.LONGEST_MS); return; }   // the UP of the press we took comes first
             info.flags = want ? info.flags | AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS : info.flags & ~AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
@@ -984,7 +982,6 @@ public class ExtrasA11yService extends AccessibilityService {
             if (running != this) return false;   // R-500: a locked boot, not started yet: the key goes on untouched (our settings are not readable yet)
             long now = android.os.SystemClock.uptimeMillis();
             boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
-            if (!down || !VolumeHold.is(e.getKeyCode())) volumeStop();   // R-1731: any release, or another key
             if (held.ours(e.getKeyCode(), down && e.getRepeatCount() == 0, now)) {
                 if (held.home(e.getKeyCode())) homeKeyCaught(e); else keyEvent(e);
                 if (!down && held.up(e.getKeyCode())) main.post(this::filterKeys);
@@ -996,7 +993,6 @@ public class ExtrasA11yService extends AccessibilityService {
             homeKeyTaken = false;
             boolean took = keyEvent(e);
             if (down) held.down(e.getKeyCode(), took, homeKeyTaken, now);
-            if (down && !took && VolumeHold.is(e.getKeyCode()) && KeyButton.filterSafe()) volumeDown(e.getKeyCode(), now);
             return took;
         } catch (Throwable t) {
             log("settings key=error");   // one fixed word: never the key or the exception's text
@@ -1005,56 +1001,6 @@ public class ExtrasA11yService extends AccessibilityService {
     }
 
     private final HeldKey held = new HeldKey();
-
-    // ---------------------------------------------------------------- R-1731: a held volume key goes on, though it passes through us (VolumeHold)
-
-    private final VolumeHold volume = new VolumeHold();
-    private final Runnable volumeLook = this::volumeLook;
-    private VolumeHold.Tv volumeTv;
-
-    private void volumeDown(int code, long now) {
-        if (volumeTv == null) volumeTv = volumeTv((android.media.AudioManager) getSystemService(AUDIO_SERVICE));
-        boolean look = volume.down(code, now, volumeTv);
-        volumeSaid(look ? "down" : "down, nothing to do");
-        if (!look) return;   // a repeat of the same press, or a TV with one fixed level
-        main.removeCallbacks(volumeLook);   // the other volume key was still down
-        main.postDelayed(volumeLook, VolumeHold.FIRST);
-    }
-
-    private void volumeStop() {
-        if (!volume.on()) return;
-        volumeSaid("released");
-        volume.stop();
-        main.removeCallbacks(volumeLook);
-    }
-
-    private void volumeLook() {
-        try {
-            if (running != this || !filtering || !awake) { volumeSaid("no filter"); volume.stop(); return; }   // its release would never reach us
-            long at = android.os.SystemClock.uptimeMillis(), next = volume.tick(at, volumeTv);
-            volumeSaid(volume.why);
-            if (next != VolumeHold.END && android.os.SystemClock.uptimeMillis() - at < VolumeHold.SLOW) main.postDelayed(volumeLook, next);   // a TV that answers slowly: the release would wait behind us
-        } catch (RuntimeException e) {
-            volumeSaid("refused " + e.getClass().getSimpleName());
-            volume.stop();
-        }
-    }
-
-    /** fixed words, only while somebody asks at the TV's own debugging: setprop log.tag.UrTVVolume DEBUG */
-    private static void volumeSaid(String word) { if (Log.isLoggable("UrTVVolume", Log.DEBUG)) Log.d("UrTVVolume", word); }
-
-    private static VolumeHold.Tv volumeTv(final android.media.AudioManager am) {
-        final int music = android.media.AudioManager.STREAM_MUSIC;
-        return new VolumeHold.Tv() {
-            public int level() { return am.getStreamVolume(music); }
-            public int min() { return Build.VERSION.SDK_INT >= 28 ? am.getStreamMinVolume(music) : 0; }
-            public int max() { return am.getStreamMaxVolume(music); }
-            public boolean fixed() { return am.isVolumeFixed(); }
-            public void adjust(boolean up) { am.adjustStreamVolume(music, up ? android.media.AudioManager.ADJUST_RAISE : android.media.AudioManager.ADJUST_LOWER, android.media.AudioManager.FLAG_SHOW_UI); }
-            public boolean muted() { return am.isStreamMute(music); }
-        };
-    }
-
     /** the last key was taken by the Home catch */
     private boolean homeKeyTaken;
 

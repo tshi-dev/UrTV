@@ -12,8 +12,6 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- 4.4 beta 3, wireless debugging: the TLS connection to this TV's own adbd and its service discovery (NSD) on the local network; nothing goes outside the TV -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- R-1731: a held volume key goes on while the remote's keys pass through us (an ordinary permission, no question) -->
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <!-- Android 11+: what it may see. The home (to call it and to bring it back), the HOME answerers (the watch, the Settings key), the settings it opens -->
     <queries>
