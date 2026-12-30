@@ -15,22 +15,27 @@ public final class TvCleanRun {
         String media = "";
         long cache = 700_000;
         boolean trimLies, dfMute, psMute, mediaMute, oldAddon;
-        int cutAt = -1, asked;
+        int cutAt = -1, asked, trimCode;
+        boolean mediaFails, psFails;          // R-1740: the question fails: the shell prints the end marker all the same
+        String mediaRaw;                      // … or it is cut off in the middle
+        String startsAfter, starts;           // R-1741: {@code starts} begins to play when {@code startsAfter} was closed
+        boolean silentAfterKill;
 
         @Override public AdbClient.Result run(String c) {
             if (asked++ == cutAt) throw new Cut("the line to the TV broke");
             if (oldAddon && !(c.startsWith("df -k") || c.startsWith("pm "))) throw new Cut("not_allowed");
             log.add(c);
             ALL.add(c);
-            return new AdbClient.Result(say(c), 0);
+            return new AdbClient.Result(say(c), c.startsWith("pm trim-caches") ? trimCode : 0);
         }
 
         private String say(String c) {
             if (c.startsWith("df -k /data")) return dfMute ? "" : "/dev/block/dm-5 " + dfTotal + " 1 " + dfAvail + " 25% /data\n";
             if (c.startsWith("pm trim-caches")) { if (!trimLies) { dfAvail += cache; cache = 0; } return ""; }
+            if (c.startsWith("ps -A") && psFails) return "END_OF_LIST\n";
             if (c.startsWith("ps -A")) { if (psMute) return "NAME\nzygote\n"; StringBuilder b = new StringBuilder("NAME\ninit\nzygote64\n/system/bin/surfaceflinger\n"); for (String p : open) b.append(p).append("\n").append(p).append(":remote\n"); return b + "END_OF_LIST\n"; }
-            if (c.startsWith("dumpsys media_session")) return mediaMute ? "" : media + "END_OF_LIST\n";
-            if (c.startsWith("am kill ")) { String p = c.substring(8); if (!returns.contains(p)) open.remove(p); return ""; }
+            if (c.startsWith("dumpsys media_session")) return mediaMute ? "" : mediaFails ? "END_OF_LIST\n" : (mediaRaw != null ? mediaRaw : "    Sessions Stack - have " + (media.split("package=", -1).length - 1) + " sessions:\n" + media) + "END_OF_LIST\n";
+            if (c.startsWith("am kill ")) { String p = c.substring(8); if (!returns.contains(p)) open.remove(p); if (p.equals(startsAfter)) media = plays(starts); if (silentAfterKill) mediaFails = true; return ""; }
             return answer(c);
         }
     }
@@ -44,12 +49,15 @@ public final class TvCleanRun {
     static final String A = "com.shahid.example", B = "com.films.example", C = "com.game.example", MUSIC = "com.music.example";
     static final List<String> APPS = Arrays.asList(A, B, C, MUSIC, "com.google.android.inputmethod.latin", "com.google.android.apps.tv.launcherx", "sa.urtv.home");
 
+    static String plays(String p) { return "      package=" + p + "\n      state=PlaybackState {state=3, position=0}\n"; }
+
     static Tv tv() {
         Tv t = new Tv();
         t.open.addAll(Arrays.asList(A, B, "com.google.android.inputmethod.latin", "com.google.android.apps.tv.launcherx", "sa.urtv.home", "sa.urtv.screensaver", "com.hidden.service"));
         return t;
     }
     static String say(TvClean.Result r) { return "trimmed=" + r.trimmed + " space=" + (r.before < 0 || r.after < 0 ? "?" : r.after - r.before) + " closed=" + r.closed + " end=" + r.end; }
+    static Tv all(Tv t) { new TvClean(line(t)).all(false, APPS, new ArrayList<>()); return t; }
     static List<String> kills(Tv t) { List<String> l = new ArrayList<>(); for (String c : t.log) if (c.startsWith("am kill ")) l.add(c.substring(8)); return l; }
     static void p(String n, Object v) { System.out.println(n + "\t" + v); }
 
@@ -66,6 +74,45 @@ public final class TvCleanRun {
         p("ps_mute", say(new TvClean(line(t)).clean(true, null, APPS, new ArrayList<>())) + " kills=" + kills(t));
         t = tv(); t.mediaMute = true;
         p("media_mute", say(new TvClean(line(t)).clean(true, null, APPS, new ArrayList<>())) + " kills=" + kills(t));
+        // R-1740: a question that failed or was cut off is no answer
+        t = tv(); t.mediaFails = true;
+        p("media_fails", say(new TvClean(line(t)).all(false, APPS, new ArrayList<>())) + " kills=" + kills(t));
+        t = tv(); t.mediaRaw = "    Sessions Stack - have 2 sessions:\n      package=" + MUSIC + "\n      state=PlaybackState {state=1, position=0}\n";
+        p("media_cut", kills(all(t)));
+        t = tv(); t.mediaRaw = "    Sessions Stack - have 1 sessions:\n      package=" + A + "\n";
+        p("media_no_state", kills(all(t)));
+        t = tv(); t.mediaRaw = "    Sessions Stack - have 0 sessions:\n    Sessions Stack - have 1 sessions:\n      package=" + A + "\n      state=null\n";
+        p("media_users", kills(all(t)));
+        t = tv(); t.mediaRaw = "      package=" + B + "\n      state=PlaybackState {state=3, position=0}\n    Sessions Stack - have 1 sessions:\n      package=" + A + "\n      state=null\n";
+        p("media_global", kills(all(t)));
+        t = tv(); t.psFails = true;
+        p("ps_fails", say(new TvClean(line(t)).all(false, APPS, new ArrayList<>())) + " kills=" + kills(t));
+        // R-1741: asked again before each one
+        t = tv(); t.startsAfter = A; t.starts = B;
+        TvClean.Result again = new TvClean(line(t)).all(false, APPS, new ArrayList<>());
+        p("starts_playing", say(again) + " wanted=" + again.wanted + " kills=" + kills(t));
+        t = tv(); t.silentAfterKill = true;
+        again = new TvClean(line(t)).all(false, APPS, new ArrayList<>());
+        p("silent_midway", say(again) + " wanted=" + again.wanted + " kills=" + kills(t));
+        // R-1754: live TV, the makers' settings, the phone's screen on the TV, a VPN, our own player
+        StringBuilder tvs = new StringBuilder(), apart = new StringBuilder();
+        for (String n : new String[] {"com.mediatek.wwtv.tvcenter", "com.sony.dtv.tvx", "com.mstar.tv.tvplayer.ui", "org.droidtv.playtv", "com.cultraview.setting", "com.softwinner.miracastReceiver", "com.homwee.mmp.screenshare",
+            "com.xiaomi.mitv.smartshare", "com.mediatek.wfd", "com.tcl.miracast", "com.xiaomi.mitv.settings", "com.hisense.tvsettings", "com.maker.livetv", "com.ionitech.airscreen", "com.maker.airplay2", "com.nordvpn.android", "ch.protonvpn.android",
+            "com.wireguard.android", "com.tailscale.ipn", "com.urtv.player"}) if (!TvClean.never(n)) tvs.append(n).append(' ');
+        p("never_more", tvs.length() == 0 ? "none closed" : tvs);
+        for (String n : new String[] {A, B, C, MUSIC, "com.spotify.tv.android", "com.shahid.tv", "tv.twitch.android.app", "com.podcast.player", "com.broadcast.news", "com.stremio.one", "org.videolan.vlc", "com.plexapp.android", "ar.tvplayer.tv", "com.smartstb.iptv"})
+            if (TvClean.never(n)) apart.append(n).append(' ');
+        p("never_not_more", apart.length() == 0 ? "all may be closed" : apart);
+        // R-1742: what is in use could not be read
+        t = tv();
+        String unread;
+        try { unread = say(new TvClean(line(t)).all(true, APPS, null)); } catch (RuntimeException e) { unread = e.getClass().getSimpleName(); }
+        p("in_use_unread", unread + " kills=" + kills(t));
+        // R-1745: the TV refuses to clear the files
+        t = tv(); t.trimCode = 1; t.trimLies = true;
+        p("trim_refused", say(new TvClean(line(t)).trim()));
+        t = tv(); t.trimCode = -1;
+        p("trim_unsaid", say(new TvClean(line(t)).trim()));
         t = tv(); t.returns.add(B);
         p("comes_back", say(new TvClean(line(t)).clean(false, null, APPS, new ArrayList<>())) + " kills=" + kills(t));
 
@@ -147,7 +194,7 @@ public final class TvCleanRun {
         p("all_never", own + " trimmed=" + t.log.contains(TvClean.TRIM) + " kept=" + (kills(t).size() - own.size() == TvClean.PICKED.length));
 
         StringBuilder cuts = new StringBuilder();
-        for (int i = 0; i < 9; i++) { t = tv(); t.cutAt = i; r = new TvClean(line(t)).clean(true, null, APPS, new ArrayList<>()); cuts.append(r.trimmed ? 1 : 0).append(r.closed).append(r.end == TvClean.End.DONE ? 'd' : r.end == TvClean.End.CUT ? 'c' : '?').append(r.after < 0 ? "" : "s").append(' '); }
+        for (int i = 0; i < 11; i++) { t = tv(); t.cutAt = i; r = new TvClean(line(t)).clean(true, null, APPS, new ArrayList<>()); cuts.append(r.trimmed ? 1 : 0).append(r.closed).append(r.end == TvClean.End.DONE ? 'd' : r.end == TvClean.End.CUT ? 'c' : '?').append(r.after < 0 ? "" : "s").append(' '); }
         p("cuts", cuts.toString().trim());
         t = tv(); t.oldAddon = true;
         p("old_addon", say(new TvClean(line(t)).clean(true, null, APPS, new ArrayList<>())));

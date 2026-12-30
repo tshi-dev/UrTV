@@ -35,7 +35,7 @@ final class TvCleanPill {
         if (busy) return;
         if (TvCleaner.asked(home)) { go(); return; }
         new Ask(home, R.drawable.ic_clean, S.t("تنظيف بضغطة وحدة"), asks())
-                .answer(S.t("نظّف"), () -> { TvCleaner.setAsked(home); go(); return true; }).answer(S.t("إلغاء"), null).show();
+                .answer(S.t("نظّف"), () -> { TvCleaner.setAsked(home); if (TvCleaner.pill(home)) go(); return true; }).answer(S.t("إلغاء"), null).show();
     }
 
     /** what a press will do: the last way (R-1549) */
@@ -51,7 +51,7 @@ final class TvCleanPill {
         busy = true;
         final android.content.Context app = home.getApplicationContext();
         final GlassStyle.Look look = GlassSource.look(home);
-        show(look, S.t("لحظات، ننظّف الحين"), "", null, false);
+        show(look, S.t("لحظات، ننظّف الحين"), "", null, false, false);
         new Thread(() -> {
             final boolean may = TvCleaner.line(app);
             final boolean picks = TvCleaner.way(app) == TvCleanLast.Way.PICKS;
@@ -61,11 +61,12 @@ final class TvCleanPill {
                 busy = false;
                 if (home.isDestroyed() || home.isFinishing()) return;
                 hide();
+                if (!home.cleanLineHere()) return;   // R-1755: another screen, the apps below, the guests: what was done is not said over them
                 home.askPass();   // R-1695: the photo files may be gone
-                if (d == null) { if (home.hasWindowFocus()) home.startActivity(new android.content.Intent(home, TvCleanActivity.class)); return; }
+                if (d == null) { home.startActivity(new android.content.Intent(home, TvCleanActivity.class)); return; }
                 String did = TvCleanWords.did(d) + (none ? " " + S.t("ما فيه شي مفتوح من اللي اخترته آخر مرة") + "." : "");
-                if (d.trimmed && d.sorry.isEmpty()) show(look, S.t("خلّصنا التنظيف"), did + (d.before >= 0 && d.after >= 0 && !d.freed() ? " " + S.t("المساحة ما تغيّرت") + "." : ""), d.freed() ? d : null, true);
-                else show(look, did.isEmpty() ? S.t("ما قدرنا ننظّف") : did, d.sorry, null, true);
+                if (d.trimmed && d.sorry.isEmpty()) show(look, S.t("خلّصنا التنظيف"), did + (d.before >= 0 && d.after >= 0 && !d.freed() ? " " + S.t("المساحة ما تغيّرت") + "." : ""), d.freed() ? d : null, true, true);
+                else show(look, did.isEmpty() ? S.t("ما قدرنا ننظّف") : did, d.sorry, null, true, false);
             });
         }, "tv-clean").start();
     }
@@ -96,8 +97,8 @@ final class TvCleanPill {
         return t;
     }
 
-    /** {@code d}: the two numbers at the end, or null for none; {@code timed}: it goes by itself */
-    private void show(GlassStyle.Look look, String title, String under, TvCleaner.Done d, boolean timed) {
+    /** {@code d}: the two numbers at the end, or null for none; {@code timed}: it goes by itself; {@code well}: with the check */
+    private void show(GlassStyle.Look look, String title, String under, TvCleaner.Done d, boolean timed, boolean well) {
         hide();
         FrameLayout root = home.findViewById(android.R.id.content);
         if (root == null) return;
@@ -109,7 +110,7 @@ final class TvCleanPill {
         box.setFocusable(false);
         box.setClickable(false);
         ImageView mark = new ImageView(home);
-        mark.setImageResource(timed ? R.drawable.ic_check : R.drawable.ic_clean);
+        mark.setImageResource(well ? R.drawable.ic_check : R.drawable.ic_clean);
         mark.setColorFilter(look.text);
         mark.setPadding(px(20), px(20), px(20), px(20));
         mark.setBackground(GlassPaint.fill(home, look.text & 0xFFFFFF | 0x1E000000, 10, 0));

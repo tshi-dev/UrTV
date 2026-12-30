@@ -62,7 +62,7 @@ public final class PairCommandShapes {
         "dumpsys accessibility | grep -m1 'Bound services:'",
         "dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -n N",
         "dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|mFocusedApp'",
-        "dumpsys media_session N> /dev/null | grep -E '^ *(package=|state=PlaybackState)'; echo END_OF_LIST",
+        "dumpsys media_session N> /dev/null | grep -E '^ *(package=|state=|Sessions Stack)'; echo END_OF_LIST",
         "dumpsys package P N> /dev/null | grep -e versionName -e versionCode= | sed -n N,2p",
         "dumpsys role N> /dev/null | grep -A N 'name=P'",
         "dumpsys webviewupdate",

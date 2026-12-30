@@ -26,6 +26,8 @@ final class TvClean {
 
     static final class Result {
         boolean trimmed;
+        /** R-1745: the TV was asked to clear the files and did not say it did */
+        boolean refused;
         /** free space in kB; -1: the TV did not say */
         long before = -1, after = -1;
         /** how many of the closed apps are really closed now; -1: nobody read it */
@@ -51,7 +53,9 @@ final class TvClean {
 
     private static final Pattern NAME = Pattern.compile("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+");
     /** by what the name says: the remote, Bluetooth, the sound, another home, a screen reader; the maker's own names for them are not on any list */
-    private static final Pattern PART = Pattern.compile("(?i)(.*[._])?(bluetooth|remote\\w*|sound|audio|volume|\\w*launcher\\w*|talkback|accessibility|input\\w*)([._].*)?");
+    private static final Pattern PART = Pattern.compile("(?i)(.*[._])?(bluetooth|remote\\w*|sound|audio|volume|\\w*launcher\\w*|talkback|accessibility|input\\w*"
+        // R-1754: … live TV, the maker's settings, what waits for a phone's screen, a VPN: nobody opened them to close them again
+        + "|settings?|\\w*settings|live_?tv|play_?tv|tv_?center|tv[._]tvplayer|tvx|wfd|\\w*miracast\\w*|smart_?share|airplay\\w*|airscreen|\\w*screen_?(share|sharing|mirror\\w*|cast\\w*)|\\w*vpn\\w*|wireguard|tailscale)([._].*)?");
 
     /**
      * R-1547: of the setup's keep list, the apps a person opens to watch, to listen or to see their files: they are closed only when the person picked them or pressed «الكل» (R-1681, the owner's
@@ -72,7 +76,7 @@ final class TvClean {
 
     /** never closed (R-1541), but for {@link #PICKED} when the person picked it: ours, everything of the setup's keep, core and input lists, the TV's homes, and what a name says is the remote, Bluetooth or the sound */
     static boolean never(String p) {
-        if (!name(p) || p.startsWith("sa.urtv.")) return true;
+        if (!name(p) || p.startsWith("sa.urtv.") || p.startsWith("com.urtv.")) return true;
         for (String s : SetupLists.KEEP) if (s.equals(p)) return true;
         for (String s : SetupLists.HOME_HELPERS) if (s.equals(p)) return true;
         for (String s : SetupLists.CORE) if (p.matches(s)) return true;
@@ -107,32 +111,71 @@ final class TvClean {
     /** the packages that have a process now; null: the TV did not say */
     private Set<String> running() throws IOException {
         List<String> l = lines(RUNNING);
-        if (l == null) return null;
+        if (l == null || !l.contains("NAME") || !zygote(l)) return null;   // R-1740: the end marker alone (ps failed), or a list of one's own things only, is no list
         Set<String> p = new LinkedHashSet<>();
         for (String s : l) p.add(s.indexOf(':') > 0 ? s.substring(0, s.indexOf(':')) : s);
         return p;
     }
 
-    /** the packages whose player plays or loads now; null: the TV did not say (then nothing is closed) */
+    private static boolean zygote(List<String> l) { for (String s : l) if (s.startsWith("zygote")) return true; return false; }
+
+    private static final Pattern STACK = Pattern.compile("Sessions Stack - have (\\d+) sessions?:?");
+
+    /**
+     * the packages whose player plays or loads now; null: the TV did not say (then nothing is closed). R-1740: the whole answer or none: each user's list says how many players it has
+     * («Sessions Stack - have 2 sessions:»), and every one of them comes with its package and its state. A question that failed has no such line, one cut off has too few of them.
+     */
     private Set<String> playing() throws IOException {
         List<String> l = lines(PLAYING);
         if (l == null) return null;
         Set<String> p = new LinkedHashSet<>();
         String at = null;
+        boolean said = false, state = true;   // state: the last player's was read
+        int more = 0;
         for (String s : l) {
-            if (s.startsWith("package=")) { at = s.substring(8).trim(); continue; }
+            if (s.startsWith("Sessions Stack")) {
+                Matcher m = STACK.matcher(s);
+                if (more > 0 || !state || !m.matches()) return null;
+                try { more = Integer.parseInt(m.group(1)); } catch (NumberFormatException e) { return null; }
+                said = true;
+                continue;
+            }
+            if (s.startsWith("package=")) {
+                if (!state) return null;
+                at = s.substring(8).trim();
+                state = more <= 0;   // only the counted ones must have one
+                more--;
+                continue;
+            }
+            state = true;
+            if (!s.startsWith("state=PlaybackState")) { if (s.equals("state=null")) at = null; if (at == null) continue; }   // it has not said yet that it plays
             Matcher m = Pattern.compile("\\bstate=(?:[A-Z_]+\\()?(\\d+)").matcher(s.substring(s.indexOf('{') + 1));
             // 0 none, 1 stopped, 2 paused, 7 error; everything else plays, winds or loads. A state we cannot read counts as playing
             if (at != null && !(m.find() && (m.group(1).equals("0") || m.group(1).equals("1") || m.group(1).equals("2") || m.group(1).equals("7")))) p.add(at);
         }
-        return p;
+        return said && state && more <= 0 ? p : null;
     }
 
     /** the open apps, apart: {@code open} may be closed; {@code asked} only when the person picked it or pressed «الكل»; {@code playing} plays now and is not closed */
     static final class Open { final List<String> open = new ArrayList<>(), asked = new ArrayList<>(), playing = new ArrayList<>(); }
 
-    /** those of {@code apps} (the ones with an icon) that are open; {@code also}: more names to leave (the keyboard in use, …). null: the TV did not say */
+    /**
+     * R-1742: the names in use that no list of ours knows, or null when one of the three questions had no answer: then nothing may be closed. {@code keyboard}: the one in use
+     * (null or empty: Android names none, or could not say); {@code keyboards}: every one that is turned on, null: could not be read; {@code services}: the accessibility list,
+     * null: could not be read, "": none; {@code homes}: every home app, null or empty: could not be read (this app is one itself).
+     */
+    static Set<String> inUse(String keyboard, Collection<String> keyboards, String services, Collection<String> homes) {
+        if ((keyboard == null || keyboard.isEmpty()) && keyboards == null || services == null || homes == null || homes.isEmpty()) return null;
+        Set<String> p = new LinkedHashSet<>();
+        for (String v : new String[] {keyboard, services}) if (v != null) for (String s : v.split(":")) if (!s.isEmpty()) p.add(s.indexOf('/') > 0 ? s.substring(0, s.indexOf('/')) : s);
+        if (keyboards != null) p.addAll(keyboards);
+        p.addAll(homes);
+        return p;
+    }
+
+    /** those of {@code apps} (the ones with an icon) that are open; {@code also}: more names to leave (the keyboard in use, …), null: they could not be read. null: the TV did not say */
     Open shown(Collection<String> apps, Collection<String> also) throws IOException {
+        if (also == null) return null;
         Set<String> run = running();
         Set<String> plays = run == null ? null : playing();
         if (plays == null) return null;
@@ -162,7 +205,7 @@ final class TvClean {
     private Result clean(boolean trim, List<String> chosen, Collection<String> apps, Collection<String> also, boolean close, boolean every) {
         Result r = new Result();
         try {
-            if (trim) { r.before = free(); tv.run(TRIM); r.trimmed = true; }
+            if (trim) { r.before = free(); r.trimmed = tv.run(TRIM).code == 0; r.refused = !r.trimmed; }
             if (close) try { close(r, chosen, every, apps, also); } catch (IOException e) { if (!"not_allowed".equals(e.getMessage())) throw e; r.end = End.OLD_ADDON; }
             if (trim) r.after = free();
         } catch (IOException e) {
@@ -180,7 +223,11 @@ final class TvClean {
         if (chosen != null) open.retainAll(chosen);
         r.wanted = open.size();
         if (open.isEmpty()) { r.closed = 0; return; }
-        for (String p : open) tv.run(TvCleanCmds.kill(p));
+        for (String p : open) {
+            Set<String> plays = playing();   // R-1741: asked again right before each one: another may have begun to play since
+            if (plays == null) break;
+            if (!plays.contains(p)) tv.run(TvCleanCmds.kill(p));
+        }
         Set<String> still = running();
         if (still == null) return;
         r.closed = 0;

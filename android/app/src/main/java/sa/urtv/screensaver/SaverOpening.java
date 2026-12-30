@@ -101,7 +101,7 @@ final class SaverOpening extends View {
         int hour = day.get(Calendar.HOUR_OF_DAY), min = day.get(Calendar.MINUTE);
         if (clock != null && clock.dial) dial(g, clock, hour, min, w, h);
         else if (clock != null) digits(g, hour, min, w, h);
-        float dim = OpenClock.dim(seen.url, hour * 60 + min);
+        float dim = !seen.home.isEmpty() ? OpenClock.dimPass(seen.url, hour * 60 + min) : OpenClock.dim(seen.url, hour * 60 + min);
         if (dim > 0) g.drawColor(Math.round(dim * 255) << 24);
     }
 
@@ -179,7 +179,7 @@ final class SaverOpening extends View {
             if (k == 1) g.translate(Math.round(l.x), Math.round(l.base)); else { g.translate(l.x, l.base); g.scale(k, k); }
             ink.clearShadowLayer();
             ink.setFilterBitmap(true);
-            ink.setColor(SHADE);
+            ink.setColor((SHADE >>> 24) * (l.color >>> 24) / 255 << 24);   // it comes in with its letter
             float x = left - reach, y = top - reach + size * DROP;
             g.drawBitmap(shadow, null, new RectF(x, y, x + shadow.getWidth() * SMALL, y + shadow.getHeight() * SMALL), ink);
             ink.setColor(l.color);
@@ -352,6 +352,17 @@ final class SaverOpening extends View {
             if (look.equals(was[0]) && clock.equals(was[1]) && made.equals(was[2])) return;
             try (FileOutputStream o = new FileOutputStream(new File(dir(c), NOTES))) { o.write((look + "\n" + clock + "\n" + made).getBytes("UTF-8")); }
         } catch (Exception | OutOfMemoryError e) { android.util.Log.w("UrTVSaver", "opening: not kept (" + e.getClass().getSimpleName() + ")"); }
+    }
+
+    /** R-1746: the photo of the first start's picture as a window's ground; null: it could not be read */
+    static android.graphics.drawable.Drawable first(Context c) {
+        try (InputStream in = c.getAssets().open("opening.png")) {
+            Bitmap b = BitmapFactory.decodeStream(in);
+            if (b == null) return null;
+            android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(c.getResources(), b);
+            d.setFilterBitmap(true);
+            return d;
+        } catch (java.io.IOException | RuntimeException | OutOfMemoryError e) { return null; }
     }
 
     private static Bitmap soft(Context c, String photo, float dark, boolean veil) throws java.io.IOException {

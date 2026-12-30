@@ -2,6 +2,8 @@
 """4.6 «تنظيف التلفزيون»: clear the temporary files of every app, close the open ones the person picks, turn on again what the setup turned off.
 R-1540: nothing is said that was not measured: `pm trim-caches` answers «fine» also when it freed nothing. R-1541: never the home, the keyboard, the remote, the sound or what plays.
 R-1542: an app leaves our list only when the TV says it is on. R-1543: an add-on older than the home refuses the new command: said plainly.
+R-1740..R-1748 (a reading of 30 Dec 2026): a question that failed is no answer and nothing is closed; what plays is asked again before each one; once is once, also over a restart;
+the code is for one visit; a refused clearing is no clearing; what stayed open is said.
 R-1544: off until chosen: the setup's box is empty, the home's button is not there. R-1545: no word of ours promises a faster TV.
 The engine runs on a JVM against the setup's fake TV (tests/TvCleanRun.java); the wiring is read from the source.   python3 tests/tv_clean_test.py"""
 import re, shutil, subprocess, sys, tempfile
@@ -39,12 +41,19 @@ else:
     got = {}
     with tempfile.TemporaryDirectory() as tmp:
         pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in read(p)] + [HOME / n for n in ("phone/UpdateRules.java", "SuggestedApps.java", "ExtrasWords.java", "RoleBootRule.java", "StockHome.java")]
-        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, pure), str(ROOT / "tests/SetupEngineRun.java"), str(ROOT / "tests/TvCleanRun.java")], capture_output=True, text=True)
+        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, pure), str(ROOT / "tests/SetupEngineRun.java"), str(ROOT / "tests/AdbClientRun.java"), str(ROOT / "tests/SetupRunnerRun.java"), str(ROOT / "tests/CleanOnceRun.java"), str(ROOT / "tests/TvCleanRun.java")], capture_output=True, text=True)
         check("the engine compiles without Android", r.returncode == 0, r.stderr[-600:])
         if r.returncode == 0:
             r = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.TvCleanRun"], capture_output=True, text=True, encoding="utf-8")
             check("the scenarios end", r.returncode == 0, r.stderr[-600:])
             got = dict(l.split("\t", 1) for l in r.stdout.splitlines() if "\t" in l)
+            r = subprocess.run(["java", "-Dassets=" + str(ROOT / "android/launcher/src/main/assets"), "-cp", tmp, "sa.urtv.home.setup.CleanOnceRun"], capture_output=True, text=True, encoding="utf-8")
+            check("the setup's one cleaning: the scenarios end", r.returncode == 0, r.stderr[-600:])
+            got.update(l.split("\t", 1) for l in r.stdout.splitlines() if "\t" in l)
+            r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, "-cp", tmp, str(HOME / "CleanGate.java"), str(ROOT / "tests/TvCleanUseRun.java")], capture_output=True, text=True)
+            check("what is in use and the code of a visit are rules without Android", r.returncode == 0, r.stderr[-300:])
+            r = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.TvCleanUseRun"], capture_output=True, text=True, encoding="utf-8")
+            got.update(l.split("\t", 1) for l in r.stdout.splitlines() if "\t" in l)
     A, B, C, M = "com.shahid.example", "com.films.example", "com.game.example", "com.music.example"
     want = {
         "both": ("one press: the files and the open apps; an open app without an icon and our own are not touched", f"trimmed=true space=700000 closed=2 end=DONE kills=[{A}, {B}]"),
@@ -53,6 +62,35 @@ else:
         "df_mute": ("the TV does not say its space: no number", "trimmed=true space=? closed=-1 end=DONE"),
         "ps_mute": ("half a list of what is open is no list: nothing is closed, no count", "trimmed=true space=700000 closed=-1 end=DONE kills=[]"),
         "media_mute": ("the TV does not say what plays: nothing is closed", "trimmed=true space=700000 closed=-1 end=DONE kills=[]"),
+        "media_fails": ("R-1740: the question what plays fails and the end marker comes all the same: nothing is closed", "trimmed=false space=? closed=-1 end=DONE kills=[]"),
+        "media_cut": ("R-1740: the TV says two players and names one: nothing is closed", "[]"),
+        "media_no_state": ("R-1740: a player whose state did not come: nothing is closed", "[]"),
+        "media_users": ("R-1740: two users, one player that has not said it plays: a whole answer", f"[{A}, {B}]"),
+        "media_global": ("R-1740: the player Android names above the lists counts too", f"[{A}]"),
+        "ps_fails": ("R-1740: the question what runs fails: not «nothing is open», but no answer", "trimmed=false space=? closed=-1 end=DONE kills=[]"),
+        "starts_playing": ("R-1741: one that begins to play after the first was closed is left, and counted as left", f"trimmed=false space=? closed=1 end=DONE wanted=2 kills=[{A}]"),
+        "silent_midway": ("R-1741: the TV does not say any more what plays: the closing ends there", f"trimmed=false space=? closed=1 end=DONE wanted=2 kills=[{A}]"),
+        "in_use_unread": ("R-1742: the keyboard, the key services or the homes could not be read: the files are cleared, nothing is closed", "trimmed=true space=700000 closed=-1 end=DONE kills=[]"),
+        "use_all": ("R-1742: the keyboards, the services and the homes, by their packages", "[com.board.one, com.keys, com.reader, com.board.two, sa.urtv.home, com.maker.start]"),
+        "use_plain": ("R-1742: no accessibility service is an answer", "[com.board.one, sa.urtv.home, com.maker.start]"),
+        "use_no_board_set": ("R-1742: no keyboard named, the turned on ones known: those", "[com.board.one, com.board.two, sa.urtv.home, com.maker.start]"),
+        "use_board_unread": ("R-1742: neither the keyboard nor the list of them: no answer", "null null"),
+        "use_services_unread": ("R-1742: the accessibility list not read: no answer", "null"),
+        "use_homes_unread": ("R-1742: the homes not read (this app is one, so none is no answer)", "null null"),
+        "once_first": ("R-1743: the setup's box ticked: one cleaning", "trims=1"),
+        "once_again": ("R-1743: the power goes in the middle of it: the setup goes on after the start, without a second cleaning", "resumed=true trims=0 ended=true"),
+        "once_unwritten": ("R-1743: it cannot be written that the one time is used: no cleaning", "trims=0"),
+        "once_unticked": ("… and never without the tick", "trims=0"),
+        "ask_cancel": ("R-1750: «إلغاء» on Android's question: the wait ends six seconds after it went, not after a minute", "true falsefalsetrue"),
+        "ask_over": ("… and a question that is over ends nothing", "false false"),
+        "ask_waits": ("… while it stands there it is waited for", "false"),
+        "ask_never_came": ("… one that never came: half a minute, as in the setup", "falsetrue"),
+        "ask_twice": ("… and one that came again is waited for again", "false"),
+        "never_more": ("R-1754: live TV, the makers' settings, what takes a phone's screen, a VPN and our own player are never closed", "none closed"),
+        "never_not_more": ("R-1754: … and the apps for watching and listening still may be", "all may be closed"),
+        "gate": ("R-1744: the code opens the page for one visit; one typed for the visit before opens nothing", "falsefalsetrue false truefalse true false"),
+        "trim_refused": ("R-1745: the TV refuses to clear the files: not said as done", "trimmed=false space=0 closed=-1 end=DONE"),
+        "trim_unsaid": ("R-1745: … nor when it did not say how it went", "trimmed=false space=700000 closed=-1 end=DONE"),
         "comes_back": ("an app Android opens again at once is not counted", f"trimmed=false space=? closed=1 end=DONE kills=[{A}, {B}]"),
         "playing_3": ("R-1541: what plays is left (Android 8 to 12)", f"[{A}, {B}]"), "playing_PLAYING(3)": ("… and as 13 and 14 say it", f"[{A}, {B}]"),
         "playing_6": ("… also while it loads", f"[{A}, {B}]"), "playing_BUFFERING(6)": ("… also while it loads (13, 14)", f"[{A}, {B}]"),
@@ -74,7 +112,7 @@ else:
         "all": ("R-1681 (the owner's word, 29 Dec 2026): «الكل» closes YouTube and Prime Video too; what plays, the remote's part and what the TV uses stay", f"trimmed=false space=? closed=4 end=DONE wanted=4 kills=[{A}, {B}, com.google.android.youtube.tv, com.amazon.amazonvideo.livingroom]"),
         "all_never": ("R-1681: of the whole never-list «الكل» closes only the apps a person opens, and no part of the TV or app of ours", f"[{A}] trimmed=true kept=true"),
         "kept_list": ("the ones to pick are all of the setup's keep list, which stays as it is", "all on the keep list"),
-        "cuts": ("the line breaks at each command in turn: what was done is said, no number that was not read", "0-1c 0-1c 1-1c 1-1c 1-1c 1-1c 1-1c 12c 12ds"),
+        "cuts": ("the line breaks at each command in turn: what was done is said, no number that was not read", "0-1c 0-1c 1-1c 1-1c 1-1c 1-1c 1-1c 1-1c 1-1c 12c 12ds"),
         "old_addon": ("R-1543: an older add-on clears the files (it knows that command) and refuses the rest: its own end", "trimmed=true space=700000 closed=-1 end=OLD_ADDON"),
         "extra": ("the extra apps: ours that are off, without the TV's own home and its helper; one a TV update turned on again is counted apart", "off=[com.ads.example, com.stuck.example, com.more.example] back=1"),
         "on": ("one is on again: read back, then it leaves both lists", "[] ledger=[com.stuck.example, com.maker.home, com.tcl.tv.tclhome_passive, com.came.back] applied=[com.more.example]"),
@@ -90,6 +128,45 @@ else:
 check("R-1541 in the code too: no uninstall, no force-stop, no turning off anywhere in the new files",
       engine and cleaner and page and not re.search(r"uninstall|force-stop|disable|pm clear|pm hide|suspend", code(engine) + code(cleaner) + code(page) + code(pill)))
 
+check("R-1742: what is in use is asked of Android each time, and a failed question is told on", "return TvClean.inUse(board, boards, services, homes);" in cleaner and "if (also == null) return null;" in engine
+      and "ENABLED_ACCESSIBILITY_SERVICES" in cleaner and "names in use it leaves; null: they could not be read" in runner)
+stop = body(page, "@Override protected void onStop()")
+check("R-1744: left: the code is asked for again, the list is gone, a keypad left open too; a turn of the screen is no leaving",
+      "gate.left();" in stop and "if (list) page(true);" in stop and "isChangingConfigurations() || isFinishing()" in stop and "Parental.SESSION.clear();" in stop and "PinPrompt.dismiss(this);" in body(page, "@Override protected void onPause()"))
+check("R-1744: every press that does something asks first, those inside the lists and the question's «رجّعها» too; an answer of the visit before opens nothing",
+      "pin(() -> work(go, app -> {" in page and "pin(() -> on(r, Collections.singletonList(p)))" in page and "pin(() -> on(all, which));" in page and "(gate.same(visit) || !coded())) then.run();" in page
+      and "gate.opened(visit); if (gate.same(visit)) go.run();" in page and "gate.asks(Parental.state(this).pinSet, Parental.SESSION.has(ParentalPolicy.OWN_SETTINGS))" in page)
+check("R-1745: the day of the last cleaning moves only when the TV said it cleared, and a refusal is said", 'if (d.trimmed) prefs(c).edit().putLong("last"' in cleaner and 'if (r.refused) d.sorry = S.t("ما قدرنا نمسح الملفات المؤقتة. جرّب مرة ثانية.");' in cleaner)
+words = read(HOME / "TvCleanWords.java")
+if shutil.which("javac"):
+    m = re.search(r"    static String stayed\(int closed, int wanted\) \{.*?\n    \}\n", words, re.S)
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "Stay.java").write_text("public class Stay { static class S { static String t(String s, Object... a) { return String.format(s, a); } } static String n(int n) { return \"\" + n; }\n" + (m[0] if m else "static String stayed(int a, int b) { return null; }")
+            + "public static void main(String[] a) { System.out.print(stayed(4, 4) + \"|\" + stayed(3, 4) + \"|\" + stayed(0, 2) + \"|\" + stayed(1, 6) + \"|\" + stayed(-1, 4) + \"|\" + stayed(0, 0)); } }", encoding="utf-8")
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, tmp + "/Stay.java"], check=True)
+        said = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", tmp, "Stay"], capture_output=True, text=True, encoding="utf-8").stdout
+    check("R-1747: how many stayed open is said, for the page, «الكل» and the home's button; nothing when none did or nobody read it", said == "|باقي واحد مفتوح|باقي اثنين مفتوحة|باقي 5 مفتوحة||", said)
+check("R-1747: … in the one line all three use", "stayed(d.closed, d.wanted)" in body(words, "static String did(") and "TvCleanWords.did(d)" in page and "TvCleanWords.did(d)" in pill)
+
+# ---- a second reading of 30 Dec 2026
+back, resume, reads = body(page, "@Override public void onBackPressed()"), body(page, "@Override protected void onResume()"), body(page, "private void read(final boolean ask")
+check("R-1749: Android's question over the page: the page stays, its return starts no other reading, and the press goes on after the yes",
+      "if (!TvCleaner.asking()) super.onUserLeaveHint();" in page and "if (!list && !busy) read(false, null);" in resume and "(gate.same(visit) || !coded())" in reads and "return ASKED.on();" in cleaner)
+check("R-1750: the page and the home tell of the window's focus, and the wait asks for it", "TvCleaner.focus(has);" in page and "TvCleaner.focus(has);" in main_ and "return ASKED.cancelled(" in cleaner and "ASKED.over();" in cleaner)
+check("R-1751: nothing is opened by a page on its way out, and a row that is gone is not written in", reads.count("isDestroyed() || isFinishing()") == 1 and "isDestroyed() || isFinishing()" in body(page, "private void work(") and 'if (at != null) at.say("");' in page)
+check("R-1752: Back while something is being closed: the page is there once, no second time over the person's focus; a press then says «لحظات», and what went wrong is said on the other page too",
+      "if (!busy) read(false, null);" in back and "said(d); if (list) page(true);" in page and 'if (busy) { toast(S.t("لحظات")); return; }' in body(page, "private void pin(") and "if (!list && !busy && line == (files == null)) page(line);" in reads
+      and "if (close == null || close.under.getPaint()" in page)
+check("R-1752: each of the two lists needs only its own answer", "off ? seen.off != null : seen.open != null" in page and "again(close, false, this::pick)" in page and "again(extra, true, this::extras)" in page and "again(all, true, this::allBack)" in page)
+check("R-1747: files cleared but no app closed, for the TV did not say what plays: said, on the home's button too, and never with the check",
+      'if (closes && r.wanted < 0) d.sorry = S.t("ما سكّرنا شي، التلفزيون ما قال لنا وش يشتغل الحين.");' in cleaner and "setImageResource(well ? R.drawable.ic_check" in pill and "d.sorry, null, true, false);" in pill)
+check("R-1753: every kept pick is removed from the TV: the button is what it was before the first time", 'if (here.isEmpty()) e.remove("how");' in cleaner)
+here = body(main_, "boolean cleanLineHere()")
+check("R-1755: the button's line only over the home's first screen: not another screen, the apps below, the guests, the children", all(w in here for w in ("resumed", "hasWindowFocus()", "cleanPillWanted()", "Guests.on(this)", "OverHome.HOME", "getScrollY()"))
+      and pill.index("if (!home.cleanLineHere()) return;") < pill.index("home.askPass();") and "if (!has && cleaner != null) cleaner.hide();" in main_ and "if (cleaner != null && y > dp(60)) cleaner.hide();" in main_ and "if (TvCleaner.pill(home)) go();" in pill)
+check("the button's row: its line is there before a screen reader is told of it", page.index("pill.under.setText(!TvCleaner.pill(this)") < page.index("pill.say(TvCleaner.pill(this)"))
+check("R-1748: apps this TV needs were turned on again here: the home looks anew before it says they are off", "if (left != null) MainActivity.healAgain();" in page and "static void healAgain() { healDue = healChecked = false; }" in main_)
+
 # ---- the paired route
 shapes = read(HOME / "PairCommandShapes.java")
 check("R-1543: the add-on knows the new commands (the shared list), and an older one that refuses is told apart from a line that broke",
@@ -104,7 +181,7 @@ check("R-1544: the setup's box is empty until the person ticks it, and goes with
       and '(o.clean ? "\\nclean=1" : "")' in runner and 'o.clean = "1".equals(saved.get("clean"));' in runner)
 check("the setup cleans last, only after the remote passed, and a failure there is no failure of the setup",
       'p.add(new Def("after", true, c -> SetupClean.then(c, measureOrGoOn(c, "after"))));' in runner and runner.index('new Def("after"') > runner.index('new Def("extras"')
-      and "if (!c.options.clean) return r;" in read(SETUP / "SetupClean.java") and "c.engine.trust().mayTake()" in read(SETUP / "SetupClean.java") and code(read(SETUP / "SetupClean.java")).count("return r;") == 3 and "FAILED" not in read(SETUP / "SetupClean.java"))
+      and "if (!c.options.clean) return r;" in read(SETUP / "SetupClean.java") and "c.engine.trust().mayTake()" in read(SETUP / "SetupClean.java") and code(read(SETUP / "SetupClean.java")).count("return r;") == 4 and "FAILED" not in read(SETUP / "SetupClean.java"))
 check("hidden from children and guests, and in «الوضع البسيط»; the family's code is asked", "guests == null" in body(main_, "private boolean cleanPillWanted(") and "kids" in body(main_, "private boolean cleanPillWanted(") and "!cleanShown" in body(main_, "private boolean cleanPillWanted(")
       and "guarded(ParentalPolicy.OUR_SETTINGS" in main_[main_.index("cleanPill = pill("):][:400] if "cleanPill = pill(" in main_ else False)
 check("the first press of the button says what it does and asks, once; the answer «لا» changes nothing", 'getBoolean("asked", false)' in cleaner and "new Ask(" in pill and "TvCleaner.setAsked(" in pill)
@@ -122,7 +199,7 @@ check("opened only by our own apps: the signature permission", i > 0 and "sa.urt
 check("no new permission (28 in beta 3, UPDATE_PACKAGES_WITHOUT_USER_ACTION of R-1550 with them)", man.count("<uses-permission") == 28)
 check("a row in the settings, under «التحديثات» beside the temporary files", '{"تنظيف التلفزيون", UPDATE}' in hub and 'openHomePage("TvCleanActivity")' in read(APP / "SettingsActivity.java"))
 for t in (HOME / "GuestsRule.java", APP / "GuestsRule.java"):
-    check(f"the guests' table names the page and the button ({t.parent.name})", '{"page:TvCleanActivity", STAYS, "settings"}' in read(t) and '{"pill:clean", HIDDEN' in read(t))
+    check(f"the guests' table names the page and the button ({t.parent.name})", '{"page:TvCleanActivity", HIDDEN, "which apps' in read(t) and '{"pill:clean", HIDDEN' in read(t))
 
 # ---- R-1547: the keep list's apps on the page
 pick = body(page, "private void pick(")

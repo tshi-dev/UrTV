@@ -514,6 +514,7 @@ public class MainActivity extends Activity {
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
         if (cleaner != null) cleaner.hide();
         away = true;
+        saverPass.forget();   // R-1756: what it said is of before; the return asks again
         saverPass.end();   // R-1450: the screensaver is in front: the home under it stands whole again
         if (guests != null && guestsAside) guestsFront(true);   // back from an app: the guests' screen again
         watchAside = false;   // and the moon's page (its look is at the return)
@@ -524,6 +525,8 @@ public class MainActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean has) {
         super.onWindowFocusChanged(has);
         sa.urtv.home.setup.TrialActivity.homeInFront(this, has);   // 4.4: Home brought our home during the remote's trial
+        sa.urtv.home.setup.TvCleaner.focus(has);   // R-1750
+        if (!has && cleaner != null) cleaner.hide();   // R-1755
     }
 
     @Override
@@ -1243,7 +1246,7 @@ public class MainActivity extends Activity {
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setFillViewport(true);
         scroll.setOnFocusChangeListener((v, has) -> { if (has) handler.post(this::offScroll); });
-        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (sideCards != null) sideCards.refit(); if (!scrollGliding) couchAway(y); nudgeAway(y); });   // «كنبة»'s side cards leave with the first screen, the notice strip too
+        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (sideCards != null) sideCards.refit(); if (!scrollGliding) couchAway(y); if (cleaner != null && y > dp(60)) cleaner.hide(); nudgeAway(y); });   // «كنبة»'s side cards leave with the first screen, the notice strip too
         root.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
         if (Guests.on(this)) {   // over the home, under what may come over it (the adhan's bar, the dua's card, a goal)
             guests = new GuestsScreen(this, guestsHost(), font("display"), font("medium"), font("regular"));
@@ -2195,6 +2198,9 @@ public class MainActivity extends Activity {
 
     /** 4.6 «تنظيف»: only when the person turned it on, never for children or guests, nor in «الوضع البسيط» */
     private boolean cleanPillWanted() { return TvCleaner.pill(this) && !Parental.state(this).kids && guests == null && !cleanShown; }
+
+    /** R-1755: the home's first screen is what the person looks at now */
+    boolean cleanLineHere() { return resumed && hasWindowFocus() && cleanPillWanted() && !Guests.on(this) && overHome() == OverHome.HOME && scroll.getScrollY() <= dp(60); }
 
     /** where the line of «تنظيف» stands: over the cards of the row (it hides them whole while it shows), else a strip right above the favourites. In the window's px */
     android.graphics.RectF cardsPlace() {
@@ -4670,6 +4676,9 @@ public class MainActivity extends Activity {
             } finally { healChecking.set(false); }
         }, "heal-check").start();
     }
+
+    /** R-1748: «تنظيف التلفزيون» turned some on again: what was found before is of before */
+    static void healAgain() { healDue = healChecked = false; }
 
     /** the bar's line, when it has nothing else to say; its first showing decides this build */
     private boolean healAsk(boolean barBusy, boolean kids, boolean quiet) {
@@ -8623,6 +8632,7 @@ public class MainActivity extends Activity {
     private SaverPass.Now passNow() {
         if (!passOn) return null;
         if (!resumed || !hasWindowFocus() || lastCfg == null || !lastCfg.real() || !animationsOn || Motion.move(this) == 0 || guests != null || Guests.on(this) || cleanShown || scenesOn || sport != null && !clock.isShown()) return null;
+        if (screenTold != null && screenTold.blind()) return null;   // R-1748: a window Android does not draw (R-1725) moves nothing
         if (!Guests.told() || cleaner != null && cleaner.up()) return null;   // R-1694 the guests' switch is still on its way to the screensaver; R-1695 the line of «تنظيف» stands over the home
         if (overHome() != OverHome.HOME || asideGround != null || nightVeil != null || Asleep.on(this) || NowPlaying.adhanLive() || edit != null || appsEdit != null || Parental.state(this).kids || WatchTime.over(this)) return null;
         if (stage() != null && stage().covers() || wallFront.getAlpha() < 1f || wallFront.getScaleX() != 1f || wallFront.getTranslationX() != 0 || wallFront.getTranslationY() != 0 || !wallFront.isShown()) return null;   // a photo on its way, or laid otherwise (PhotoGlass)
@@ -8853,6 +8863,7 @@ public class MainActivity extends Activity {
 
     private boolean dispatchKey(KeyEvent e) {
         // while the adhan plays: OK on its bar stops it, and with «إيقاف الأذان بأي زر» any key does; that press is consumed whole
+        if (saverPass.running() && SaverPass.holds(e.getKeyCode())) return true;   // R-1757: the screensaver is on its way over the home: nothing under it is pressed any more
         if (adhanTakes(e)) return true;
         if (start != null && start.key(e)) return true;   // 4.4 «يفتح على طول»: any button keeps the home, and that press does nothing else
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's

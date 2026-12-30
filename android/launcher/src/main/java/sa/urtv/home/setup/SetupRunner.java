@@ -122,7 +122,7 @@ final class SetupRunner {
         default void trialBack() { }
         /** 4.4 (R-409): the setup wizard owns Home here: «إضافات تلفزيونك»'s Home key catch turned on (true when the add-on said on); quiet without it */
         default boolean homeCatchOn() { return false; }
-        /** 4.6: the apps with an icon, the only ones a cleaning may close, and the names in use it leaves (SetupClean) */
+        /** 4.6: the apps with an icon, the only ones a cleaning may close, and the names in use it leaves; null: they could not be read, and nothing is closed (SetupClean) */
         default java.util.Collection<String> cleanable() { return java.util.Collections.emptyList(); }
         default java.util.Collection<String> leaveOpen() { return java.util.Collections.emptyList(); }
         void sleep(int ms) throws IOException;
@@ -487,6 +487,13 @@ final class SetupRunner {
         if (!awaitingConfirm || confirmed != null) return;
         if (live != null) live.clean = yes;
         options.clean = yes;
+    }
+
+    /** R-1743: the one cleaning is about to begin: the choice is used up and written so first, or a restart in the middle would clean again without a press. False: it could not be written */
+    boolean cleanUsed(Context c) {
+        c.options.clean = false;
+        synchronized (this) { options.clean = false; }
+        try { writeState(c.store, c.options, "after", "started"); return true; } catch (IOException e) { return false; }
     }
 
     /** «ابدأ» on the start screen: the run goes on, with or without the extras. False when no run is waiting for it. */

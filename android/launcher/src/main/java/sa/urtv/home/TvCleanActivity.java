@@ -41,7 +41,8 @@ public class TvCleanActivity extends MiniPage {
     private String told = "";   // what the row says instead of what its lit choice does: «لحظات», the result
     private TextView space, memory;
     private TvCleaner.Look seen = new TvCleaner.Look();
-    private boolean passed, busy, list;
+    private final CleanGate gate = new CleanGate();
+    private boolean busy, list;
     private int asks;
 
     @Override boolean onPhoto() { return true; }
@@ -55,7 +56,29 @@ public class TvCleanActivity extends MiniPage {
 
     @Override protected void onResume() {
         super.onResume();
-        if (!list) read(false, null);
+        if (!list && !busy) read(false, null);   // R-1749: not over a press that still waits for Android's question: its answer would come too late for its own number
+    }
+
+    /** R-1749: Android's own question comes over the page and Android calls that leaving: the page stays while it waits */
+    @Override protected void onUserLeaveHint() { if (!TvCleaner.asking()) super.onUserLeaveHint(); }
+
+    @Override public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        TvCleaner.focus(has);
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        PinPrompt.dismiss(this);
+    }
+
+    /** R-1744: left: the code is asked for again, as on the parents' page, and the list of what the family opened is not there for whoever comes back */
+    @Override protected void onStop() {
+        super.onStop();
+        if (isChangingConfigurations() || isFinishing()) return;
+        gate.left();
+        if (!Front.is()) Parental.SESSION.clear();
+        if (list) page(true);
     }
 
     private boolean adb() {
@@ -64,7 +87,7 @@ public class TvCleanActivity extends MiniPage {
 
     /** the TV is asked for its numbers behind the page; {@code ask}: the person pressed something, so the TV may ask them too */
     private void read(final boolean ask, final Runnable then) {
-        final int n = ++asks;
+        final int n = ++asks, visit = gate.visit();
         if (io.isShutdown()) return;
         final android.content.Context app = getApplicationContext();
         io.execute(() -> {
@@ -72,11 +95,11 @@ public class TvCleanActivity extends MiniPage {
             final TvCleaner.Look l = line ? TvCleaner.look(app, ask) : new TvCleaner.Look();
             runOnUiThread(() -> {
                 if (then != null) { free(); if (!list) told = ""; }
-                if (isDestroyed() || n != asks) return;
+                if (isDestroyed() || isFinishing() || n != asks) return;   // R-1751: on its way out it opens nothing any more
                 seen = l;
-                if (!list && line == (files == null)) page(line);
+                if (!list && !busy && line == (files == null)) page(line);
                 numbers();
-                if (then != null && line) then.run();
+                if (then != null && line && (gate.same(visit) || !coded())) then.run();   // R-1744: not a list for whoever is there now
             });
         });
     }
@@ -186,12 +209,12 @@ public class TvCleanActivity extends MiniPage {
         long last = TvCleaner.last(this);
         files.say(last == 0 ? "" : S.t("آخر مرة %s", day(last)));
         tell(told);
-        extra.say(seen.off == null ? "" : TvCleanWords.off(seen.off.size()));
-        all.say("");
-        pill.say(TvCleaner.pill(this) ? S.t("شغّال") : S.t("مطفي"));
         // R-1549: what a press of the home's button does, the last way again
         TvCleanLast.Way way = TvCleaner.way(this);
         pill.under.setText(!TvCleaner.pill(this) ? S.t("تنظيف بضغطة وحدة") : way == TvCleanLast.Way.ALL ? S.t("يسكّر الكل مثل آخر مرة") : way == TvCleanLast.Way.PICKS ? S.t("يسكّر اللي اخترته آخر مرة") : S.t("يسكّر المفتوح غير يوتيوب ونتفلكس"));
+        extra.say(seen.off == null ? "" : TvCleanWords.off(seen.off.size()));
+        all.say("");
+        pill.say(TvCleaner.pill(this) ? S.t("شغّال") : S.t("مطفي"));
         LinearLayout col = (LinearLayout) files.getParent();
         View old = col.findViewWithTag("note");
         if (old != null) col.removeView(old);
@@ -232,7 +255,7 @@ public class TvCleanActivity extends MiniPage {
         io.execute(() -> {
             final Runnable then = w.run(app);
             runOnUiThread(() -> {
-                if (isDestroyed()) return;
+                if (isDestroyed() || isFinishing()) return;
                 free();
                 then.run();
                 if (!list) { numbers(); read(false, null); }
@@ -253,7 +276,7 @@ public class TvCleanActivity extends MiniPage {
     private static String done(TvCleaner.Done d) {
         String did = TvCleanWords.did(d), room = d.trimmed ? TvCleanWords.space(d) : "";
         if (!room.isEmpty()) did = did + " " + room + ".";
-        if (did.isEmpty() && d.sorry.isEmpty()) did = d.closed == 0 ? S.t("ما فيه شي تسكّر") : S.t("ما قدرنا نتأكد وش تسكّر");
+        if (did.isEmpty() && d.sorry.isEmpty()) did = d.closed == 0 ? S.t("ما فيه شي تسكّر")  : S.t("ما قدرنا نتأكد وش تسكّر");
         return d.sorry.isEmpty() ? did : did.isEmpty() ? d.sorry : did + " " + d.sorry;
     }
 
@@ -265,11 +288,11 @@ public class TvCleanActivity extends MiniPage {
     }
 
     private void allBack() {
-        if (seen.off == null) { again(all, this::allBack); return; }
+        if (seen.off == null) { again(all, true, this::allBack); return; }
         if (seen.off.isEmpty()) { toast(S.t("ما فيه تطبيق موقّف")); return; }
         final List<String> which = seen.off;
         new Ask(this, R.drawable.ln_back, S.t("نرجّع كل التطبيقات؟"), S.t("ترجع كلها تشتغل، مثل ما كانت قبل الإعداد."))
-                .answer(S.t("رجّعها"), () -> { on(all, which); return true; }).answer(S.t("إلغاء"), null).show();
+                .answer(S.t("رجّعها"), () -> { pin(() -> on(all, which)); return true; }).answer(S.t("إلغاء"), null).show();
     }
 
     private void on(Item at, final List<String> which) {
@@ -277,7 +300,8 @@ public class TvCleanActivity extends MiniPage {
             final String[] why = {""};
             final List<String> left = TvCleaner.backOn(app, which, why);
             return () -> {
-                at.say("");
+                if (at != null) at.say("");   // R-1751: the page became another one while its question stood there
+                if (left != null) MainActivity.healAgain();
                 toast(left == null ? why[0] : left.isEmpty() ? which.size() == 1 ? S.t("رجع يشتغل") : S.t("رجعت كلها تشتغل") : S.t("التلفزيون ما رضي يرجّع بعضها. جرّب مرة ثانية."));
                 if (left != null && seen.off != null) { List<String> now = new ArrayList<>(seen.off); now.removeAll(which); now.addAll(left); seen.off = now; }
                 if (list) { if (seen.off == null || seen.off.isEmpty()) page(true); else extras(); }
@@ -286,15 +310,15 @@ public class TvCleanActivity extends MiniPage {
     }
 
     /** the TV had not said it: asked now that the person is here, then the same again; still nothing: why */
-    private void again(Item at, final Runnable go) {
+    private void again(Item at, final boolean off, final Runnable go) {
         if (!take(at)) return;
-        read(true, () -> { if (seen.open != null && seen.off != null) go.run(); else toast(seen.sorry.isEmpty() ? S.t("التلفزيون ما قال لنا. جرّب مرة ثانية.") : seen.sorry); });
+        read(true, () -> { if (off ? seen.off != null : seen.open != null) go.run(); else toast(seen.sorry.isEmpty() ? S.t("التلفزيون ما قال لنا. جرّب مرة ثانية.") : seen.sorry); });
     }
 
     // ---------------------------------------------------------------- the two lists
 
     private void pick() {
-        if (seen.open == null) { again(close, this::pick); return; }
+        if (seen.open == null) { again(close, false, this::pick); return; }
         if (seen.open.isEmpty() && seen.asked.isEmpty()) { toast(seen.playing.isEmpty() ? S.t("ما فيه شي مفتوح") : S.t("اللي مفتوح يشتغل الحين، ما نسكّره")); return; }
         final Set<String> picked = new LinkedHashSet<>(TvCleaner.lastNow(this, seen));   // the picks of the last time that are open now
         clear();
@@ -306,10 +330,10 @@ public class TvCleanActivity extends MiniPage {
         words.run();
         go.setOnClickListener(v -> {
             if (picked.isEmpty()) { toast(S.t("اختر تطبيق أول")); return; }
-            work(go, app -> {
+            pin(() -> work(go, app -> {
                 final TvCleaner.Done d = TvCleaner.closePicked(app, new ArrayList<>(picked));   // R-1548: kept as the last way
-                return () -> { said(d); page(true); };
-            });
+                return () -> { said(d); if (list) page(true); };   // R-1752: Back was pressed meanwhile: the page is there already, and the focus where the person took it
+            }));
         });
         col.addView(go, row(LIST_H, GAP));
         for (Map.Entry<String, String> a : names(seen.playing).entrySet()) {   // R-1547: seen, said, not offered: the arrows pass it by
@@ -410,13 +434,13 @@ public class TvCleanActivity extends MiniPage {
             return () -> {
                 String s = done(d);
                 tell(s);
-                if (close != null && close.under.getPaint().measureText(s) > close.under.getWidth()) toast(s);   // too long for the row: whole below
+                if (close == null || close.under.getPaint().measureText(s) > close.under.getWidth()) toast(s);   // too long for the row: whole below
             };
         });
     }
 
     private void extras() {
-        if (seen.off == null) { again(extra, this::extras); return; }
+        if (seen.off == null) { again(extra, true, this::extras); return; }
         if (seen.off.isEmpty()) { toast(S.t("ما فيه تطبيق موقّف")); return; }
         clear();
         list = true;
@@ -427,7 +451,7 @@ public class TvCleanActivity extends MiniPage {
             final String p = a.getKey();
             final Item r = new Item(p, a.getValue(), "");
             r.say(S.t("رجّعه"));
-            r.setOnClickListener(v -> on(r, Collections.singletonList(p)));
+            r.setOnClickListener(v -> pin(() -> on(r, Collections.singletonList(p))));
             col.addView(r, row(LIST_H, GAP));
             if (first == null) first = r;
         }
@@ -466,7 +490,7 @@ public class TvCleanActivity extends MiniPage {
     }
 
     @Override public void onBackPressed() {
-        if (list) { page(true); read(false, null); } else super.onBackPressed();
+        if (list) { page(true); if (!busy) read(false, null); } else super.onBackPressed();
     }
 
     // ---------------------------------------------------------------- pieces
@@ -580,10 +604,13 @@ public class TvCleanActivity extends MiniPage {
 
     private void toast(String s) { if (!s.isEmpty()) Say.make(this, s, android.widget.Toast.LENGTH_LONG).show(); }
 
-    /** the family's code once for this page, when one is set */
+    private boolean coded() { return gate.asks(Parental.state(this).pinSet, Parental.SESSION.has(ParentalPolicy.OWN_SETTINGS)); }
+
+    /** the family's code once for this visit, when one is set */
     private void pin(final Runnable go) {
-        if (busy) return;
-        if (passed || !Parental.state(this).pinSet || Parental.SESSION.has(ParentalPolicy.OWN_SETTINGS)) { go.run(); return; }
-        Parental.confirm(this, Parental.adhanFirst(this), S.t("تنظيف التلفزيون"), () -> { passed = true; go.run(); }, () -> { });
+        if (busy) { toast(S.t("لحظات")); return; }
+        if (!coded()) { go.run(); return; }
+        final int visit = gate.visit();
+        Parental.confirm(this, Parental.adhanFirst(this), S.t("تنظيف التلفزيون"), () -> { gate.opened(visit); if (gate.same(visit)) go.run(); }, () -> { });
     }
 }

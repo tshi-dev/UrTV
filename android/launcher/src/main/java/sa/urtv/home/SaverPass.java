@@ -11,6 +11,7 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.SystemClock;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.PathInterpolator;
@@ -29,7 +30,7 @@ final class SaverPass {
     static final String ACTIVITY = "HomeSaverActivity", PHOTO = "home_photo";
     /** of the way: where the page is gone, and where the clock begins to grow */
     private static final float PAGE_OUT = 0.36f, CLOCK_FROM = 0.14f;
-    static final long MS = 360, FRESH_MS = 15 * 60_000L, LEFT_MS = 2_500;
+    static final long MS = 360, FRESH_MS = 15 * 60_000L, LEFT_MS = 3_500;
 
     /** what the screensaver said about one photo */
     private static final class Said { String key; int w, h; long at; OpenClock clock; float dark; boolean veil; }
@@ -97,6 +98,14 @@ final class SaverPass {
     }
 
     boolean running() { return undo != null; }
+
+    /** the home was left */
+    void forget() { asks++; said = null; }
+
+    /** R-1757: the keys that would act on the home under the move; the volume and the TV's own keys go on */
+    static boolean holds(int key) {
+        return key >= KeyEvent.KEYCODE_DPAD_UP && key <= KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER || key == KeyEvent.KEYCODE_NUMPAD_ENTER || key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_MENU;
+    }
 
     /** the press: the move begins as soon as its letters are made (a thread); the screensaver is started by the caller, without waiting. false: no thread could be made, nothing is changed */
     boolean begin(final Activity a, final Now n) {
@@ -177,7 +186,7 @@ final class SaverPass {
             super(c);
             photo = n.photo;
             shade = OpenShade.of(s.dark, s.veil);
-            dim = OpenClock.dim(n.url, n.minutes);
+            dim = OpenClock.dimPass(n.url, n.minutes);
             Typeface face = Typeface.createFromAsset(c.getAssets(), "fonts/" + s.clock.font + ".otf");
             ink.setTypeface(face);
             ink.setFontFeatureSettings("tnum");

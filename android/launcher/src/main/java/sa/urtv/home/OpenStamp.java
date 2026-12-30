@@ -54,7 +54,7 @@ final class OpenStamp {
         if (k == 1) g.translate(Math.round(l.x), Math.round(l.base)); else { g.translate(l.x, l.base); g.scale(k, k); }
         ink.clearShadowLayer();
         ink.setFilterBitmap(true);
-        ink.setColor(SHADE);
+        ink.setColor((SHADE >>> 24) * (l.color >>> 24) / 255 << 24);   // it comes in with its letter
         float x = left - reach, y = top - reach + size * DROP;
         g.drawBitmap(shadow, null, new RectF(x, y, x + shadow.getWidth() * SMALL, y + shadow.getHeight() * SMALL), ink);
         ink.setColor(l.color);

@@ -36,7 +36,7 @@ flat = lambda s: re.sub(r"\s+", " ", re.sub(r"/\*\*.*?\*/|//[^\n]*", "", s, flag
 stamp = (src(HOME / "OpenStamp.java").split("final class OpenStamp {", 1) + [""])[1].rsplit("}", 1)[0]
 check("the big digits are made the same way in both", flat(stamp) and flat(stamp).replace("OpenStamp", "Stamp") == flat(block(opening, "static final class Stamp {")))
 check("the last picture of the home and the first of the screensaver lay the photo and its shades with the same lines",
-      "OpenShade.frame(photo.getWidth(), photo.getHeight(), w, h, k)" in pas and "OpenShade.frame(seen.sharp.getWidth(), seen.sharp.getHeight(), w, h, 1)" in opening and "OpenShade.of(s.dark, s.veil)" in pas and "OpenClock.dim(n.url, n.minutes)" in pas)
+      "OpenShade.frame(photo.getWidth(), photo.getHeight(), w, h, k)" in pas and "OpenShade.frame(seen.sharp.getWidth(), seen.sharp.getHeight(), w, h, 1)" in opening and "OpenShade.of(s.dark, s.veil)" in pas and "OpenClock.dimPass(n.url, n.minutes)" in pas)
 
 # ---- the press
 go, now, ready, begin = body(main, "private boolean passToSaver()"), body(main, "private SaverPass.Now passNow()"), body(pas, "boolean ready("), body(pas, "boolean begin(")
@@ -54,6 +54,15 @@ check("off: an answer of another photo, another size, or an old one", all(w in r
 check("off: an older screensaver answers with its settings", 'getColumnIndex("veil") >= 0' in pas and "HomePage.providerIsOurs(app)" in pas)
 check("it is asked at every return, after the first frame, and for each new photo", re.search(r"AfterFrame\.run\([^\n]*askPass\(\)", body(main, "protected void onResume()")) and "if (resumed) askPass();" in main)
 
+check("R-1748: a window Android does not draw (R-1725) moves nothing: the start of before", 'if (screenTold != null && screenTold.blind()) return null;' in now)
+check("R-1756: what the screensaver said is forgotten when the home is left, and one switched off meanwhile opens as before", "saverPass.forget();" in body(main, "protected void onStop()") and "asks++; said = null;" in pas and 'if (again || !new Prefs(this).homePass()) return "";' in act)
+check("R-1756: a window Android made anew is a start like every other", "again = b != null;" in act and 0 < act.index("again = b != null;") < act.index("SaverOpening.early("))
+check("R-1758: both sides take the dimming of the home's own photo", "OpenClock.dimPass(n.url, n.minutes)" in pas and "!seen.home.isEmpty() ? OpenClock.dimPass(" in opening)
+holds = body(pas, "static boolean holds(int key)")
+check("R-1757: the arrows, OK, Back and Menu press nothing under the move; the volume goes on", "if (saverPass.running() && SaverPass.holds(e.getKeyCode())) return true;" in body(main, "private boolean dispatchKey(KeyEvent e)")
+      and all("KEYCODE_" + k in holds for k in ("DPAD_UP", "DPAD_CENTER", "ENTER", "BACK", "MENU")) and "VOLUME" not in holds)
+check("R-1757: a big digit's shadow comes in with the digit, on both sides", all("ink.setColor((SHADE >>> 24) * (l.color >>> 24) / 255 << 24);" in t for t in (opening, src(HOME / "OpenStamp.java"))))
+
 # ---- the home is never left as it was in the middle
 check("the home is as it was when it is left, when it comes back, and when nothing came", "saverPass.end();" in body(main, "protected void onStop()") and "saverPass.end();" in body(main, "protected void onResume()") and "postDelayed(late, LEFT_MS)" in begin)
 check("the picture kept for the next cold start is never one of the middle", "if (saverPass.running()) return false;" in body(main, "private boolean snapSettled()"))
@@ -65,7 +74,12 @@ one = (man.split('android:name=".HomeSaverActivity"', 1) + [""])[1].split("/>", 
 check("only our own home may start it with a photo", 'android:permission="sa.urtv.screensaver.READ_CONFIG"' in one and re.search(r'<permission[^>]*READ_CONFIG[^>]*signature', man, re.S), one)
 check("no window of Android's between: none before its first frame, see-through only where one would be shown (Android 12)",
       "@style/FromHome" in one and 'windowDisablePreview">true' in src(ROOT / "android/app/src/main/res/values/styles.xml") and "windowIsTranslucent" not in src(ROOT / "android/app/src/main/res/values/styles.xml") and 'windowIsTranslucent">true' in src(ROOT / "android/app/src/main/res/values-v31/styles.xml"))
-check("it holds its first drawing for its picture, a second at the most", "HOLD_MS = 1_000" in act and "if (!content &&" in act and "return false;" in act)
+num = lambda s, n: int((re.search(rf"{n} = ([\d_]+)", s) or [0, "0"])[1].replace("_", ""))
+late = body(act, "private void late()")
+check("R-1746: a picture that comes late: the home's photo stays under the window as long as the home itself waits, then a photo of ours; the dark ground is never drawn alone",
+      2_000 <= num(act, "HOLD_MS") <= num(pas, "LEFT_MS") - 1_000 and "all.postDelayed(late, HOLD_MS);" in act and "SaverOpening.first(this)" in late and "setBackgroundDrawable(d)" in late
+      and "all.postDelayed(close, HOLD_MS + 500);" in act and "removeCallbacks(late);" in act and 'getAssets().open("opening.png")' in body(opening, "static android.graphics.drawable.Drawable first("))
+check("it holds its first drawing for its picture, never as long as Android waits for a window (5 s)", 0 < num(act, "HOLD_MS") < 4_000 and "if (!content &&" in act and "return false;" in act)
 check("every other start stays as it was: the preview and the dream name no photo", 'String homePhoto() { return ""; }' in src(APP / "MainActivity.java") and '}, shownUrl, "", () -> {' in dream)
 check("a page built again in the same window opens as always", 'passed ? "" : homePhoto()' in src(APP / "MainActivity.java"))
 load = body(opening, "static Seen load(Context c, String url, int w, int h, String homePhoto)")

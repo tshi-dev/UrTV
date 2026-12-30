@@ -47,6 +47,12 @@ final class TvCleanWords {
         return n < 1 ? "" : n == 1 ? S.t("سكّرنا تطبيق واحد") : n == 2 ? S.t("سكّرنا تطبيقين") : n <= 10 ? S.t("سكّرنا %s تطبيقات", n(n)) : S.t("سكّرنا %s تطبيق", n(n));
     }
 
+    /** R-1747: how many of those that were to be closed are open still: Android opened them again, or they began to play; "" when none is, or nobody read it */
+    static String stayed(int closed, int wanted) {
+        int n = closed < 0 ? 0 : wanted - closed;
+        return n < 1 ? "" : n == 1 ? S.t("باقي واحد مفتوح") : n == 2 ? S.t("باقي اثنين مفتوحة") : S.t("باقي %s مفتوحة", n(n));
+    }
+
     /** the space after the files went: how much was freed, or that it did not change; "" when it was not read */
     static String space(TvCleaner.Done d) {
         return d.freed() ? S.t("فضينا %s", size(d.after - d.before)) : d.before >= 0 && d.after >= 0 ? S.t("المساحة ما تغيّرت") : "";
@@ -55,7 +61,7 @@ final class TvCleanWords {
     /** one line of what was done, each part only when it was: «مسحنا الملفات المؤقتة. سكّرنا ٤ تطبيقات.» */
     static String did(TvCleaner.Done d) {
         StringBuilder b = new StringBuilder();
-        for (String s : new String[] {d.trimmed ? S.t("مسحنا الملفات المؤقتة") : "", closed(d.closed)}) if (!s.isEmpty()) b.append(b.length() == 0 ? "" : ". ").append(s);
+        for (String s : new String[] {d.trimmed ? S.t("مسحنا الملفات المؤقتة") : "", d.closed == 0 && d.wanted > 0 ? S.t("ما فيه شي تسكّر") : closed(d.closed), stayed(d.closed, d.wanted)}) if (!s.isEmpty()) b.append(b.length() == 0 ? "" : ". ").append(s);
         return b.length() == 0 ? "" : b.append('.').toString();
     }
 }

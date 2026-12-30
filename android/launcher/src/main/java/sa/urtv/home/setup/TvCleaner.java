@@ -6,7 +6,10 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
+import android.os.SystemClock;
 import android.provider.Settings;
+import android.view.inputmethod.InputMethodInfo;
+import android.view.inputmethod.InputMethodManager;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -45,7 +48,11 @@ public final class TvCleaner {
     public static List<String> picks(Context c) {
         List<String> kept = TvCleanLast.read(prefs(c).getString("picks", "")), here = new ArrayList<>();
         for (String p : kept) try { c.getPackageManager().getApplicationInfo(p, PackageManager.MATCH_DISABLED_COMPONENTS); here.add(p); } catch (PackageManager.NameNotFoundException gone) { }   // removed since: dropped
-        if (here.size() != kept.size()) prefs(c).edit().putString("picks", TvCleanLast.write(here)).apply();
+        if (here.size() != kept.size()) {
+            SharedPreferences.Editor e = prefs(c).edit().putString("picks", TvCleanLast.write(here));
+            if (here.isEmpty()) e.remove("how");   // R-1753: none is left: «مثل آخر مرة» would close nothing for ever
+            e.apply();
+        }
         return here;
     }
 
@@ -68,18 +75,27 @@ public final class TvCleaner {
         return p;
     }
 
-    /** the names in use that no list of ours knows: the keyboard, the services of the accessibility list (a key mapper is a remote too), the homes */
+    /** the names in use that no list of ours knows: the keyboards, the services of the accessibility list (a key mapper is a remote too), the homes; null: one of them could not be read (R-1742) */
     static Collection<String> inUse(Context c) {
-        Set<String> p = new LinkedHashSet<>();
-        for (int i = 0; i < 2; i++) {
-            try {
-                String v = i == 0 ? Settings.Secure.getString(c.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD) : sa.urtv.home.A11yHeal.services(c);
-                if (v != null) for (String s : v.split(":")) p.add(s.indexOf('/') > 0 ? s.substring(0, s.indexOf('/')) : s);
-            } catch (RuntimeException ignored) { }
-        }
-        try { for (ResolveInfo r : c.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)) if (r.activityInfo != null) p.add(r.activityInfo.packageName); }
-        catch (RuntimeException ignored) { }
-        return p;
+        List<String> boards = null, homes = null;
+        String board = null, services = null;
+        try { board = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD); } catch (RuntimeException ignored) { }
+        try {
+            List<String> l = new ArrayList<>();
+            for (InputMethodInfo i : ((InputMethodManager) c.getSystemService(Context.INPUT_METHOD_SERVICE)).getEnabledInputMethodList()) l.add(i.getPackageName());
+            boards = l;
+        } catch (RuntimeException ignored) { }
+        services = sa.urtv.home.A11yHeal.services(c);
+        // null: never written, or not read. Only the list itself tells: no cursor at all is a question that failed, one without a row is a TV that never had a service
+        if (services == null) try (android.database.Cursor q = c.getContentResolver().query(Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), new String[] {"value"}, null, null, null)) {
+            if (q != null) services = q.moveToFirst() && q.getString(0) != null ? q.getString(0) : "";
+        } catch (RuntimeException ignored) { }
+        try {
+            List<String> l = new ArrayList<>();
+            for (ResolveInfo r : c.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)) if (r.activityInfo != null) l.add(r.activityInfo.packageName);
+            homes = l;
+        } catch (RuntimeException ignored) { }
+        return TvClean.inUse(board, boards, services, homes);
     }
 
     // ---------------------------------------------------------------- the line to the TV
@@ -110,10 +126,22 @@ public final class TvCleaner {
         }
     }
 
+    /** R-1750: Android's question, and whether it was answered with «إلغاء» */
+    private static final AskWait ASKED = new AskWait();
+    /** the window of the page or of the home got the focus, or lost it to another */
+    public static void focus(boolean has) { ASKED.focus(has, SystemClock.elapsedRealtime()); }
+    /** Android may be asking the person now */
+    public static boolean asking() { return ASKED.on(); }
+
     private static SetupSession open(final Context c, boolean ask) throws IOException {
+        if (ask) ASKED.open();
         try {
-            return SetupSession.openAny(c, ask ? ASK_MS : 0, new AdbClient.Approval() { @Override public void waiting() { SaverHold.begin(c); } }, l -> { });
+            return SetupSession.openAny(c, ask ? ASK_MS : 0, new AdbClient.Approval() {
+                @Override public void waiting() { ASKED.asked(SystemClock.elapsedRealtime()); SaverHold.begin(c); }
+                @Override public boolean cancelled() { return ASKED.cancelled(SystemClock.elapsedRealtime()); }
+            }, l -> { });
         } finally {
+            ASKED.over();
             SaverHold.end();
         }
     }
@@ -174,6 +202,9 @@ public final class TvCleaner {
             d.after = r.after < 0 ? -1 : r.after * 1024;
             d.closed = r.closed;
             d.wanted = chosen != null && chosen.isEmpty() ? 0 : r.wanted;
+            boolean closes = chosen == null || !chosen.isEmpty();
+            if (closes && r.wanted < 0) d.sorry = S.t("ما سكّرنا شي، التلفزيون ما قال لنا وش يشتغل الحين.");   // R-1747: asked for and not done is said, on the home too
+            if (r.refused) d.sorry = S.t("ما قدرنا نمسح الملفات المؤقتة. جرّب مرة ثانية.");
             if (r.end == TvClean.End.OLD_ADDON) d.sorry = S.t("حدّث إضافات تلفزيونك، وجرّب مرة ثانية");
             if (r.end == TvClean.End.CUT) d.sorry = S.t("انقطع الاتصال بالتلفزيون في النص. جرّب مرة ثانية.");
         });

@@ -1935,3 +1935,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 نمسح الملفات المؤقتة ونسكّر كل التطبيقات المفتوحة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.	Clears temporary files and closes every open app. You stay signed in, and whatever is playing now is left alone.
 نمسح الملفات المؤقتة ونسكّر التطبيقات المفتوحة غير يوتيوب ونتفلكس. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.	Clears temporary files and closes the open apps, but not YouTube and Netflix. You stay signed in, and whatever is playing now is left alone.
 البطاقات والساعة والشريط	Cards, clock and bar
+باقي واحد مفتوح	1 is still open
+باقي اثنين مفتوحة	2 are still open
+باقي %s مفتوحة	%s are still open
+ما قدرنا نمسح الملفات المؤقتة. جرّب مرة ثانية.	We could not clear the temporary files. Try again.
+ما سكّرنا شي، التلفزيون ما قال لنا وش يشتغل الحين.	Nothing was closed: the TV did not say what is playing now.
