@@ -28,16 +28,21 @@ other_tv() {   # prints this TV's id when the record in the run folder is anothe
   done
   echo "$now"
 }
-# The record to undo from: the run folder's when it is this TV's (or nobody can tell), else the newest one set aside for this TV. 1: the folder is another TV's and this TV has none here
+# The record to undo from: the run folder's when it is this TV's (or nobody can tell), else the newest one set aside for this TV. 1: the folder is another TV's and this TV has none here.
+# Only a record that was not undone yet (.aside: run.sh sets it, a finished reset.sh takes it away). A folder with no id (another TV was reset since) says nothing: this TV's own is looked for first
 own_record() {
-  local now d mine=""
-  now=$(other_tv) || return 0
+  local now d mine="" free=""
+  if [ -s "${URTV_RUN_DIR:-optimize/run}/.tv" ]; then now=$(other_tv) || return 0
+  else
+    free=1; compgen -G "${URTV_RUN_DIR:-optimize/run}-*/.aside" > /dev/null || return 0
+    now=$("$PY" -I optimize/tv.py --id 2> /dev/null | tr -d '\r\n ' || true); [ -n "$now" ] || return 0
+  fi
   for d in "${URTV_RUN_DIR:-optimize/run}"-*/; do   # their names end with the date: the last is the newest
-    [ "$(cat "$d.tv" 2> /dev/null | tr -d '\r\n ' || true)" = "$now" ] && mine=${d%/}
+    if [ -f "$d.aside" ] && [ "$(cat "$d.tv" 2> /dev/null | tr -d '\r\n ' || true)" = "$now" ]; then mine=${d%/}; fi
   done
-  [ -n "$mine" ] || return 1
+  if [ -z "$mine" ]; then [ -n "$free" ]; return; fi
   export URTV_RUN_DIR=$mine
-  echo "Note: ${mine%-*-*} is the record of another TV; this TV's own is $mine, and that one is used."
+  echo "Note: this TV's own record is $mine, and that one is used."
 }
 
 jstate() {   # new state, if there is a journal

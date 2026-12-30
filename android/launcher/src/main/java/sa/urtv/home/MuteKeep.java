@@ -118,6 +118,7 @@ public final class MuteKeep {
         // uptime in the log: the boot's guard started this long after the TV did, and the checks run this long (step 39: was the unmute before the guard or after its window?)
         off(() -> {
             synchronized (STATE) {   // after a check of the older wake that still runs: its «done» must not stand for this one
+                if (mine != wake) return;
                 app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("done", false).apply();   // a new wake: at most once for it
                 Log.i(TAG, "mute keep stage=wake why=" + why + " uptime_ms=" + at + " window_ms=" + window + " muted_now=" + muted(app));
             }
@@ -133,11 +134,16 @@ public final class MuteKeep {
      * (a TCL G08, Android 14: «Slow dispatch took 780ms main … MuteKeep»). The main thread only keeps the time.
      */
     private static void off(Runnable r) {
-        new Thread(() -> {
+        ONE.execute(() -> {
             try { r.run(); }
             catch (RuntimeException e) { Log.w(TAG, "mute keep stage=check result=error " + e.getClass().getSimpleName()); }
-        }, "mute-keep").start();
+        });
     }
+
+    /** one after the other, in the order they came: a slow TV must not begin a wake after its first check (a second mute after the owner's own unmute). It ends when idle */
+    private static final java.util.concurrent.ThreadPoolExecutor ONE = new java.util.concurrent.ThreadPoolExecutor(1, 1, 30, java.util.concurrent.TimeUnit.SECONDS,
+        new java.util.concurrent.LinkedBlockingQueue<>(), r -> new Thread(r, "mute-keep"));
+    static { ONE.allowCoreThreadTimeOut(true); }
 
     private static void check(Context app, String why, int mine, long wakeAt, long window) {
         synchronized (STATE) {

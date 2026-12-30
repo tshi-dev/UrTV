@@ -1489,6 +1489,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             resumeOnFocus = false;
             waitingFocus = false;
             endFocusWatch();
+            if (source == Prefs.SOURCE_ADHAN) adhanVolumeBack();   // R-1711: the adhan's level waits with it (playbackStarted sets it again)
             updateSession();
             updateNotification();
             return;

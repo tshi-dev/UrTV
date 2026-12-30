@@ -263,7 +263,7 @@ if [ -n "$tv_id" ] && [ "$saved_id" != "$tv_id" ]; then
     # what the last TV had is not this TV's (its backup, tweaks and home switch journals), but it is the only record of what was turned off there:
     # set aside, never deleted (#90). optimize/reset.sh and restore.sh find it again by the TV's id (home-journal.sh, own_record)
     aside="$RUN-$(date +%Y%m%d-%H%M%S)"
-    record="backup.txt tweaks-journal.txt family-dns-journal.txt family-dns-journal.done grants-journal.txt disabled-by-us.txt .package-change community-applied.txt community-ask.txt tweaks-journal.done home-switch.json wifi-ask.txt accessibility-before.txt .screen-off-timeout restore-scripts"
+    record="backup.txt tweaks-journal.txt family-dns-journal.txt family-dns-journal.done grants-journal.txt disabled-by-us.txt install-appop.txt .package-change community-applied.txt community-ask.txt tweaks-journal.done home-switch.json wifi-ask.txt accessibility-before.txt .screen-off-timeout restore-scripts"
     for f in $record; do
       [ -e "$RUN/$f" ] || continue
       mkdir -p "$aside"; mv "$RUN/$f" "$aside/"

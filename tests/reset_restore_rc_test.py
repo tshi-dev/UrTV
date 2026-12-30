@@ -28,7 +28,7 @@ case "$1" in
 esac
 exit 0
 '''
-def run(restore_exit, saved=None, now="", kept=None):   # saved: the id in optimize/run; now: the connected TV's; kept: a folder set aside for that id
+def run(restore_exit, saved=None, now="", kept=None, mark=True, gone=False):   # saved: the id in optimize/run; now: the connected TV's; kept: a folder set aside for that id
     d = Path(tempfile.mkdtemp()); tr = d / "tree"; (tr / "optimize" / "lists").mkdir(parents=True); (tr / "optimize" / "run").mkdir()
     for f in ("reset.sh", "home-journal.sh"):
         shutil.copy(ROOT / "optimize" / f, tr / "optimize")
@@ -38,6 +38,8 @@ def run(restore_exit, saved=None, now="", kept=None):   # saved: the id in optim
     if saved: (tr / "optimize/run/.tv").write_text(saved + "\n")
     if kept:
         (tr / "optimize/run-20261001-120000").mkdir(); (tr / "optimize/run-20261001-120000/.tv").write_text(kept + "\n")
+        if mark: (tr / "optimize/run-20261001-120000/.aside").write_text("")
+    if gone: shutil.rmtree(tr / "optimize/run")
     for f in ("keep.sh", "tweaks.sh", "settle.sh", "familydns.sh"):
         (tr / "optimize" / f).write_text("#!/usr/bin/env bash\nexit 0\n")
     for f in tr.glob("optimize/*.sh"): f.chmod(0o755)
@@ -66,6 +68,13 @@ rc, out, err = run(0, saved="LIVING1", now="BEDROOM2")
 check("#90 the record is another TV's and there is none of this one: nothing is run, said", rc == 1 and seen == "" and "record of another TV" in out + err and (tree / "run/.done-lists").exists(), f"{rc} {out} {err}")
 rc, out, err = run(0, saved="BEDROOM2", now="LIVING1", kept="LIVING1")
 check("#90 the record set aside for this TV is the one used, and the other TV's stays", rc == 0 and seen == "run-20261001-120000" and (tree / "run/disabled-by-us.txt").exists(), f"{rc} {seen} {out} {err}")
+check("R-1724 ... and once undone it is never used again", not list(tree.glob("run-*/.aside")), list(tree.iterdir()))
+rc, out, err = run(0, saved="BEDROOM2", now="LIVING1", kept="LIVING1", mark=False)
+check("R-1724 a record that was undone before is not undone twice", rc == 1 and seen == "", f"{rc} {seen} {out} {err}")
+rc, out, err = run(0, now="LIVING1", kept="LIVING1", gone=True)
+check("R-1724 the other TV was reset since, its folder is gone: this TV's own is still found", rc == 0 and seen == "run-20261001-120000", f"{rc} {seen} {out} {err}")
+rc, out, err = run(0, now="THIRD3", kept="LIVING1")
+check("R-1724 ... and a third TV gets nobody's: as before", rc == 0 and seen == "run", f"{rc} {seen} {out} {err}")
 for a, b in (("LIVING1", "LIVING1"), ("LIVING1", ""), ("192.0.2.7", "LIVING1"), ("LIVING1", "192.0.2.7:5555"), (None, "LIVING1")):
     rc, out, err = run(0, saved=a, now=b)
     check(f"#90 the same TV, or nobody can tell ({a}, {b or 'no answer'}): as before", rc == 0 and seen == "run", f"{rc} {seen} {out} {err}")

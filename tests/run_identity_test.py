@@ -62,6 +62,7 @@ check("another real serial: a different TV, its folder starts empty", not kept a
 check("#90 ... and the last TV's record is set aside with its id, never deleted", len(aside) == 1 and all((aside[0] / f).exists() for f in ("backup.txt", "tweaks-journal.txt"))
       and (aside[0] / ".tv").read_text().strip() == "ZZZ999" and aside[0].name in out, f"{aside} {out}")
 out, kept, ident, marks = run("ABC123", "192.0.2.2", saved="ZZZ999", kept_for="ABC123")
+check("R-1724 the permission another TV had for installing goes with its record", "install-appop.txt" in block.split('record="')[1].split('"')[0])
 check("#90 back to a TV that was here before: its own record comes back, and the last one's is set aside", ledger == "com.tcl.one" and not kept and not marks and len(aside) == 1
       and (aside[0] / ".tv").read_text().strip() == "ZZZ999" and "its own record is back" in out, f"{ledger} {aside} {out}")
 out, kept, ident, marks = run("ABC123", "192.0.2.2", saved="ZZZ999", kept_for="OTHER7")
