@@ -42,7 +42,7 @@ if not shutil.which("javac"):
     print("SKIP fav bar: no javac here")
     check("build 180: the tray cuts everything it holds to its rounded outline (a sixth tile was drawn outside it, x 0..128), and the name stays in one place: above the tray at its start edge, in line with the inner padding, never following a tile",
       "tray.setClipToOutline(true);" in main_src and "tray.setClipChildren(true);" in main_src and "o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), bar(tv != null ? TvosPlan.TRAY_RADIUS : FavBar.RADIUS))" in main_src
-      and "nameRow.setTranslationX(0);" in main_src and "setMarginStart(bar(FavBar.PAD_SIDE))" in main_src and "FavBar.nameX(cardCentre" not in main_src)
+      and "nameRow.setTranslationX(tray.getParent() instanceof View" in main_src and "FavBar.nameShift(Dir.rtl(), tray.getLeft(), tray.getRight()" in main_src and "setMarginStart(bar(FavBar.PAD_SIDE))" in main_src and "FavBar.nameX(cardCentre" not in main_src)
     sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "FavBar.java"), str(ROOT / "tests/FavBarRun.java")], check=True)

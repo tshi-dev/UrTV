@@ -120,7 +120,10 @@ public final class UpdateCarry {
                     audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE));
                 } catch (RuntimeException ignored) { }
             }
-            @Override public String list() { return safe(c, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES); }
+            @Override public String list() {
+                try { String l = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES); return l == null ? "" : l; }   // never set: none is on
+                catch (RuntimeException e) { return null; }
+            }
             @Override public boolean switchOn() { return "1".equals(safe(c, Settings.Secure.ACCESSIBILITY_ENABLED)); }
             @Override public boolean bound() { return A11yHeal.listedAndBound(c); }
             @Override public boolean canWrite() { return c.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED; }

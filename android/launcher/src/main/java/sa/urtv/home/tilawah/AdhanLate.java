@@ -24,5 +24,16 @@ final class AdhanLate {
         return null;
     }
 
+    /**
+     * R-1702: the time at `due` is the prayer that already sounded for `last`: the same minute, or the same prayer (its number, -1 not known) whose time was
+     * corrected a little after it sounded (the day's times came from the network just then: the same adhan sounded twice some minutes apart).
+     */
+    static boolean samePrayer(long last, int lastPrayer, long due, int prayer) {
+        if (last == due) return true;
+        return last > 0 && prayer >= 0 && prayer == lastPrayer && Math.abs(due - last) <= SAME_MS;
+    }
+
+    static final long SAME_MS = 45 * 60_000L;
+
     private static long minutes(long ms) { return Math.max(1, ms / 60_000L); }
 }

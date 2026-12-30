@@ -46,7 +46,7 @@ check("R-1237: nothing of java.util.function in the settings' new pages (Android
 check("R-1237: a link kept from before, to a row that went to another section, opens the section the row is in now", "SettingsHub.home(forceWant)" in st and "screen = hubAt = home;" in st)
 check("R-1237: every search of the settings leaves out the stocks card's rows while there is no such card",
       st.count("Parts.withLocked(") == st.count("present(Parts.withLocked(SettingsHub.search(") == 3 and "stocksCard()" in fn("private List<String[]> present("))
-check("R-1237: part of a row's old name still finds it", "fold(o[0]).contains(q)" in hub)
+check("R-1237: part of a row's old name still finds it", "if (f.old[i].contains(q) ||" in hub and "old[i] = fold(OLD_ROWS[i][0]);" in hub and "once.contains(r[0])) alias.add(hit);" in hub)   # R-1674: the old names are kept folded
 
 check("R-1221: a page opened on a row keeps the focus there when a late answer builds the list again before the first key, and DOWN on the last row of a short page stays",
       "if (!keyed && aimed != null && forceWant == null && page == null) forceWant = aimed;" in st and "keyed = true; aimed = null;" in st and "lowRow != null && lowRow.isFocused()) {\n            scroll.arrowScroll(View.FOCUS_DOWN);\n            return true;" in st)

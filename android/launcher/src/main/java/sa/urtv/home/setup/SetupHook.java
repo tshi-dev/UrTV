@@ -484,13 +484,14 @@ public final class SetupHook {
             if (who == sa.urtv.home.RoleBootRule.TV) PROOF.found(in);   // adb may answer only later: it counts until our home is left
             return who;
         } catch (RuntimeException e) {
-            return sa.urtv.home.RoleBootRule.DOUBT;
+            return sa.urtv.home.RoleBootRule.UNASKED;
         }
     }
 
     /** true: Home is not to be taken back: the person's own choice, or nobody knows. Then our wish for it ends here; in doubt our app says so in one line */
     private static boolean leftToThem(Context app) {
         int who = took(app);
+        if (who == sa.urtv.home.RoleBootRule.UNASKED) return true;   // one failed question ended the wish for Home for good
         if (who != sa.urtv.home.RoleBootRule.PERSON && who != sa.urtv.home.RoleBootRule.DOUBT) return false;
         personTookHome(app);
         if (who == sa.urtv.home.RoleBootRule.DOUBT) homeLost(app);

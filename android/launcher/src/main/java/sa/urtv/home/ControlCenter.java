@@ -291,7 +291,7 @@ final class ControlCenter {
         if (next >= 0) {
             sa.urtv.home.tilawah.PrayerScreen.mask(act);   // the iqama's minutes of this home are loaded with it
             long iq = ControlText.iqamaAt(times, next);
-            adhanValue = ControlText.adhanLine(S.tv(ControlText.prayerName(next, times)), host.clock(times[next]), iq > 0 ? host.clock(iq) : "");
+            adhanValue = ControlText.adhanLine(S.tv(ControlText.prayerName(next, times)), iq > 0 ? ControlText.bareTime(host.clock(times[next])) : host.clock(times[next]), iq > 0 ? ControlText.bareTime(host.clock(iq)) : "");
         }
         final Item adhan = tile("adhan", ControlText.ADHAN, adhanValue, R.drawable.ic_listen, null);
         adhan.action = () -> {

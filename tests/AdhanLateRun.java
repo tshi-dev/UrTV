@@ -30,6 +30,11 @@ public final class AdhanLateRun {
         check("and a stale midnight alarm with no such prayer: skipped", AdhanLate.skipReason(day + 24 * H, day + 24 * H, times) != null);
         check("no list of times (not known): only the lateness rules apply", AdhanLate.skipReason(dhuhr, dhuhr, null) == null && AdhanLate.skipReason(dhuhr, dhuhr + H, null) != null);
         check("the zone's offset is in minutes (the identity carries it)", SchedIdentity.offsetMinutes(3 * H) == 180 && SchedIdentity.offsetMinutes(-5 * H - 30 * M) == -330 && SchedIdentity.offsetMinutes(0) == 0);
+        // R-1702: the day's times came from the network just after the adhan, a few minutes later than the ones it was set from
+        check("the same prayer, its time corrected 4 minutes after it sounded: it has sounded", AdhanLate.samePrayer(dhuhr, 1, dhuhr + 4 * M, 1) && AdhanLate.samePrayer(dhuhr, 1, dhuhr - 4 * M, 1));
+        check("the same alarm again: it has sounded", AdhanLate.samePrayer(dhuhr, -1, dhuhr, -1) && AdhanLate.samePrayer(dhuhr, 1, dhuhr, 1));
+        check("the next prayer, however near, and tomorrow's same prayer: they sound", !AdhanLate.samePrayer(dhuhr, 3, dhuhr + 30 * M, 4) && !AdhanLate.samePrayer(dhuhr, 1, dhuhr + 24 * H, 1));
+        check("a TV just updated (no number written yet), or never an adhan: it sounds", !AdhanLate.samePrayer(dhuhr, -1, dhuhr + 4 * M, 1) && !AdhanLate.samePrayer(0, -1, dhuhr, 1));
         System.exit(0);
     }
 }

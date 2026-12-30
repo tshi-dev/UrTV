@@ -76,6 +76,7 @@ final class HomeLost {
                 if (l.ours && !l.atStart) return FINE;
                 if (l.wanted != null && l.wanted.trim().isEmpty()) return UNKNOWN;   // our wish for Home was ended on purpose
                 if (l.atStart) return START;
+                if (l.who == sa.urtv.home.RoleBootRule.UNASKED) return UNKNOWN;
                 if (l.neverOurs) return l.addon ? FINE : ADDON;
                 return l.who == sa.urtv.home.RoleBootRule.PERSON ? CHOSEN : l.who == sa.urtv.home.RoleBootRule.TV ? TV : l.who == sa.urtv.home.RoleBootRule.NOBODY ? NOBODY : NOT_KNOWN;
             default: return UNKNOWN;
