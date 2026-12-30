@@ -75,7 +75,7 @@
 يسألك عن مدينتك وأنديتك، والتلفزيون يسألك السماح مرة، ويطلب منك تجرّب الريموت، والباقي عليه.
 
 ### بعد التثبيت
-- **نزلت نسخة جديدة؟** الإعدادات ← حول والتحديث ← **تحديث تلفزيوني**، وإعداداتك باقية. أندرويد يسألك عن كل تطبيق: وافق كل مرة وانتظر. وإذا تحدّث واحد بس: اضغط **كمّل** في الشاشة الرئيسية ويجيب الباقي، وإذا ما نفع: Downloader ثم **9378345**.
+- **نزلت نسخة جديدة؟** تلفزيونك يقول لك بنفسه من 4.4. أو افتح الإعدادات ← حول والتحديث ← **تحديث تلفزيوني**، وإعداداتك باقية. عندك 4.3؟ الإعدادات ← **تحديث تلفزيوني**، أو اكتب **urtv.tv/apk** في Downloader. أندرويد يسألك عن كل تطبيق: وافق كل مرة وانتظر. وإذا تحدّث واحد بس: اضغط **كمّل** في الشاشة الرئيسية ويجيب الباقي، وإذا ما نفع: Downloader ثم **9378345**.
 - **تبي ترجّعه مثل ما كان؟** زر **تراجع** في **إعداد تلفزيوني**، أو `optimize/reset.sh`.
 - **تحديث للتلفزيون وقّف UrTV؟** شغّل الإعداد من جديد: **ابدأ** في **إعداد تلفزيوني**، أو `optimize/run.sh again`.
 - **زر الإعدادات أو يوتيوب ما يشتغل داخل التطبيقات، أو تبي تكتب من جوالك فيها، أو تبي المؤقت يطفي الشاشة؟** ركّب **إضافات تلفزيونك** مرة وحدة: الإعدادات ← التطبيقات والأزرار.
@@ -137,7 +137,7 @@ Turn on debugging as above, then paste this into your AI agent (Codex, Claude Co
 It asks for your city and clubs, the TV asks you to allow it once and to try the remote, and it does the rest.
 
 ### After installing
-- **A new version?** Settings → About and updates → **Update Your TV**. Your settings stay. Android asks about each app: agree every time and wait. Only one updated? Press **Continue** on the home, it brings the rest; if that fails, Downloader, then **9378345**.
+- **A new version?** From 4.4 on the TV tells you by itself. Or open Settings → About and updates → **Update Your TV**. Your settings stay. Still on 4.3? Settings → **Update Your TV**, or type **urtv.tv/apk** in Downloader. Android asks about each app: agree every time and wait. Only one updated? Press **Continue** on the home, it brings the rest; if that fails, Downloader, then **9378345**.
 - **Put it back as it was?** **Undo** in **Your TV setup**, or `optimize/reset.sh`.
 - **A system update stopped UrTV?** Run the setup again: **Start** in **Your TV setup**, or `optimize/run.sh again`.
 - **The Settings or YouTube key does nothing inside apps, you want to type in them from your phone, or you want the sleep timer to turn the screen off?** Install **UrTV Extras** once: Settings → Apps and buttons.
