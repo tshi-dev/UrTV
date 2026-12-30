@@ -47,6 +47,7 @@ final class BetaNotes {
             final boolean crashed = "crash".equals(what);
             final String error = crash;
             new Ask(a, crashed ? R.drawable.ic_info : R.drawable.ic_note, crashed ? S.t("صار خطأ، تبي ترسل تقرير؟") : S.t("انت على النسخة التجريبية، إذا شفت شي غريب أرسل ملاحظة"), null)
+                .byItself()
                 .answer(crashed ? S.t("أرسل تقرير") : S.t("أرسل ملاحظة"), () -> {
                     Intent i = new Intent(a, ReportActivity.class);
                     if (crashed) i.putExtra("error", error);
@@ -54,6 +55,7 @@ final class BetaNotes {
                     return true;
                 })
                 .answer(crashed ? S.t("لا") : S.t("تمام"), null)
+                .safe()   // R-1827: it comes by itself, and a quick OK opened the report
                 .show();
         } catch (RuntimeException ignored) { }
     }

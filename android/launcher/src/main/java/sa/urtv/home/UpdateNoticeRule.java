@@ -96,6 +96,16 @@ final class UpdateNoticeRule {
         return home > 0 && differ && newest < high;
     }
 
+    /** R-1826: this long in view, with the remote able to reach it, and the card was seen */
+    static final long SEEN_MS = 10_000L;
+    /** R-1826: it was only passed by (an app was opened, the TV went off): not again before this */
+    static final long PASSED_MS = 3600_000L;
+
+    /** R-1826: may the due card stand up now? It stands already, or it did not stand for a target this high within the last hour (a clock gone back counts as old) */
+    static boolean mayStand(long target, long passedTarget, long passedAt, long onScreen, long now) {
+        return onScreen == target || target > passedTarget || passedAt <= 0 || now < passedAt || now - passedAt >= PASSED_MS;
+    }
+
     /**
      * Does the one-time card show now? Something is behind and: it is on screen in this visit already ({@code onScreen} = its target), or it was never shown for a target this
      * high, or the last showing is AGAIN_MS old (a clock gone back counts as old).

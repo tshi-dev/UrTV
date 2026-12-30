@@ -204,9 +204,17 @@ public final class UpdateSourceRun {
         s.tick();
         check("R-1807 the card under a scroll is there and not on the screen", s.nudgeIsUpdate && !s.nudgeIsFinish && s.nudge.getVisibility() == android.view.View.INVISIBLE, s);
         Tv.up += 60_000; s.tick(); s.leave();
-        check("R-1807 so its three days are not used up", Tv.numbers.get("update_notice/card_target") == null, Tv.numbers);
+        check("R-1807 so neither its hour nor its three days are used up", Tv.numbers.get("update_notice/card_target") == null && Tv.numbers.get("update_notice/pass_target") == null, Tv.numbers);
         s.scrollY = 400; s.tick(); s.scroll(0);
-        check("R-1807 the page comes back up: now it is shown", Long.valueOf(776).equals(Tv.numbers.get("update_notice/card_target")) && s.nudge.getVisibility() == android.view.View.VISIBLE, Tv.numbers);
+        check("R-1807, R-1826 the page comes back up: now it stands, and that is not «seen» yet", Long.valueOf(776).equals(Tv.numbers.get("update_notice/pass_target")) && Tv.numbers.get("update_notice/card_target") == null && s.nudge.getVisibility() == android.view.View.VISIBLE, Tv.numbers);
+        Tv.up += 4000; s.scroll(500); Tv.up += 60_000; s.look(); s.scroll(0); Tv.up += 4000; s.look();
+        check("R-1807, R-1826 the minute under the scroll is no part of the ten seconds", Tv.numbers.get("update_notice/card_target") == null, Tv.numbers);
+        s.leave(); s.tick();
+        check("R-1826 passed by: not again at once", !s.nudgeIsUpdate, s);
+        Tv.now += 61 * MIN; s.tick();
+        check("R-1826 an hour later it stands again", s.nudgeIsUpdate, s);
+        Tv.up += 10_000; s.look();
+        check("R-1826 ten seconds on the screen: seen", Long.valueOf(776).equals(Tv.numbers.get("update_notice/card_target")), Tv.numbers);
         s.scroll(500); s.tick(); s.scroll(0); s.tick();
         check("R-1807 it stays for the visit", s.nudgeIsUpdate, s);
         s.leave(); s.tick();
@@ -234,8 +242,8 @@ public final class UpdateSourceRun {
         tv(737, 737, 0, 0, "latest", 776, 0);
         s = new Strip();
         s.couch = new Object(); s.scrollY = 400; s.tick(); s.leave();
-        check("R-1807 «كنبة»: its card has scrolled away with the row: not shown", Tv.numbers.get("update_notice/card_target") == null, Tv.numbers);
+        check("R-1807 «كنبة»: its card has scrolled away with the row: not shown", Tv.numbers.get("update_notice/pass_target") == null, Tv.numbers);
         s.scrollY = 400; s.tick(); s.scroll(0);
-        check("R-1807 «كنبة»: back at the top it is", Long.valueOf(776).equals(Tv.numbers.get("update_notice/card_target")), Tv.numbers);
+        check("R-1807 «كنبة»: back at the top it is", Long.valueOf(776).equals(Tv.numbers.get("update_notice/pass_target")), Tv.numbers);
     }
 }

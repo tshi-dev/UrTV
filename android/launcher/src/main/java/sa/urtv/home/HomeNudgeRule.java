@@ -60,6 +60,9 @@ final class HomeNudgeRule {
             since = seen ? now : -1;
         }
 
+        /** so far, and it goes on */
+        long soFar(long now) { return sum + (since >= 0 ? now - since : 0); }
+
         long end(long now) { look(false, now); long all = sum; sum = 0; return all; }
     }
 
