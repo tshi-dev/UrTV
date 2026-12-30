@@ -64,7 +64,7 @@ check("R-1420 …the matches alone start with the clear one", "int l = GlassStyl
 check("R-1420 the home drawn in small wears it too", "GlassStyle.cardGlass() >= 0) { liquid(" in read(HOME / "HomeMini.java"))
 prefs, recv, prov = read(APP / "Prefs.java"), read(APP / "SaverReceiver.java"), read(APP / "ConfigProvider.java")
 check("R-1420 nothing is stored before a choice, and then no word of it goes to the home", 'sp.getString("cardGlass", "")' in prefs and 'if (!glass.isEmpty()) s.append(";glass=").append(glass);' in prefs and "&& glass.isEmpty()) return" in prefs)
-check("R-1420 a choice is written only by the person's own doors", prefs.count('"cardGlass"') == 4 and sum(read(p).count(".setCardGlass(") for p in APP.glob("*.java")) == 4)
+check("R-1420 a choice is written only by the person's own doors", prefs.count('"cardGlass"') == 5 and 'if (back && sp.contains(OneLook.GLASS)) e.remove("cardGlass");' in prefs and sum(read(p).count(".setCardGlass(") for p in APP.glob("*.java")) == 4)
 fields = prefs.split("PRESET_FIELDS")[1][:900]
 check("R-1420 no part of a ready look (another look never changes it), but kept with the look for «رجّع الشكل السابق»", "cardGlass" not in fields.split("};")[0] and re.search(r'PREV_KEYS = \{[^}]*"cardGlass"', prefs) and "rememberLook();" in body(prefs, "void setCardGlass(String v) {"))
 keep = APP / "LookKeep.java"

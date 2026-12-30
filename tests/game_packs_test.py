@@ -24,7 +24,7 @@ check("the packs come from urtv-data over Net (a size cap, no redirect) and noth
 check("the packs screen lists size, «خلّه دايم» / «تلقائي» and «حذف الآن»; the games list sweeps expired packs when it opens",
       'S.t("حذف الآن")' in act and 'S.t("خلّه دايم")' in act and 'S.t("تلقائي")' in act and "GamePackStore.sweep(this)" in gl)
 check("R-1768: a pack whose first address stopped in the middle is written from its start by the next one", "class Sink extends java.io.OutputStream implements Net.Again" in ps
-      and "o.flush(); f.getChannel().truncate(0).position(0); md.reset();" in ps and "new Sink());" in ps)
+      and "o.flush(); f.getChannel().truncate(0).position(0); md.reset();" in ps and "Sink sink = new Sink();" in ps)
 doc = (ROOT / "docs/GAMES-PACKS.md").read_text(encoding="utf-8") if (ROOT / "docs/GAMES-PACKS.md").exists() else ""
 check("docs/GAMES-PACKS.md says where packs live, the two modes, the 14 days, the low-storage rule and how a pack is built", all(w in doc for w in ("games/packs/", "خلّه دايم", "14 days", "400 MB", "pack_bundle.py", "index.json")))
 sys.exit(1 if failed else 0)

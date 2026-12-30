@@ -124,7 +124,8 @@ final class GamePackStore {
                         md.update(b, off, len); o.write(b, off, len);
                     }
                 }
-                Net.Reply d = Net.get(BASE + p.id + "/pack.gb", null, 20000, 120000, (int) GamePacks.PACK_MAX, new Sink());
+                Sink sink = new Sink();
+                Net.Reply d = Net.get(BASE + p.id + "/pack.gb", null, 20000, 120000, (int) GamePacks.PACK_MAX, sink);
                 if (d.status != 200) return false;
             }
             ok = tmp.length() == p.bytes && GamePacks.hex(md.digest()).equals(p.sha) && tmp.renameTo(file(app, p.id));

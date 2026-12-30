@@ -526,7 +526,7 @@ public class MainActivity extends Activity {
         super.onWindowFocusChanged(has);
         sa.urtv.home.setup.TrialActivity.homeInFront(this, has);   // 4.4: Home brought our home during the remote's trial
         sa.urtv.home.setup.TvCleaner.focus(has);   // R-1750
-        if (!has && cleaner != null) cleaner.hide();   // R-1755
+        if (!has && cleaner != null) cleaner.hide();
     }
 
     @Override
@@ -1246,7 +1246,7 @@ public class MainActivity extends Activity {
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setFillViewport(true);
         scroll.setOnFocusChangeListener((v, has) -> { if (has) handler.post(this::offScroll); });
-        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (sideCards != null) sideCards.refit(); if (!scrollGliding) couchAway(y); if (cleaner != null && y > dp(60)) cleaner.hide(); nudgeAway(y); });   // «كنبة»'s side cards leave with the first screen, the notice strip too
+        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (sideCards != null) sideCards.refit(); if (!scrollGliding) couchAway(y); nudgeAway(y); });   // «كنبة»'s side cards leave with the first screen, the notice strip too
         root.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
         if (Guests.on(this)) {   // over the home, under what may come over it (the adhan's bar, the dua's card, a goal)
             guests = new GuestsScreen(this, guestsHost(), font("display"), font("medium"), font("regular"));
@@ -4978,6 +4978,7 @@ public class MainActivity extends Activity {
     private boolean nudgeBelow(int y) { return couch == null && y > dp(60); }   // until then it goes up with the top row (nudgeFollows)
 
     private void nudgeAway(int y) {
+        lineAway(y);
         if (nudge == null || couch != null || nudge.getVisibility() == View.GONE) return;   // «كنبة»: a card of its row
         int want = nudgeBelow(y) ? View.INVISIBLE : View.VISIBLE;
         if (nudge.getVisibility() == want) return;
@@ -4986,6 +4987,9 @@ public class MainActivity extends Activity {
         java.util.Arrays.fill(nudgeBeside, -1);   // R-971 back on the screen it is placed again, whatever moved while it was away
         wireNudge();   // hidden: the top row's UP leads nowhere; back: to the strip
     }
+
+    /** R-1755: down at the apps the line of the cleaning goes */
+    private void lineAway(int y) { if (cleaner != null && y > dp(60)) cleaner.hide(); }
 
     /** R-1552: half an update, not a new release: the bar offers to finish it («كمّل», UpdateFinish) in the card's place; {@code no}: kids mode, our recitation, the adhan, or something is wrong with the home */
     private UpdateNotice.Card finishCard(UpdateNotice.Card card, boolean no, long nowMs) {
@@ -8863,9 +8867,9 @@ public class MainActivity extends Activity {
     }
 
     private boolean dispatchKey(KeyEvent e) {
-        if (saverPass.running() && SaverPass.holds(e.getKeyCode())) return true;   // R-1757: the screensaver is on its way over the home: nothing under it is pressed any more
         // while the adhan plays: OK on its bar stops it, and with «إيقاف الأذان بأي زر» any key does; that press is consumed whole
         if (adhanTakes(e)) return true;
+        if (saverPass.running() && SaverPass.holds(e.getKeyCode())) return true;   // R-1757: the screensaver is on its way over the home: nothing under it is pressed any more
         if (start != null && start.key(e)) return true;   // 4.4 «يفتح على طول»: any button keeps the home, and that press does nothing else
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's
         if (takbeer != null && takbeer.key(e)) return true;   // «تكبير العيد»: any key puts it away until the next prayer
