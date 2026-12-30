@@ -24,11 +24,13 @@ public final class HomeNudgeRun {
         long m = 60 * s, t0 = 180 * s;   // R-1366: three minutes after an update
         long first = HomeNudgeRule.stuckSince(0, true, t0);
         check("R-1366: the add-on is found stopped once: nothing is said, a second look is due two minutes later", first == t0 && !HomeNudgeRule.stuckSays(first, true, t0) && !HomeNudgeRule.stuckSays(first, true, t0 + 2 * m - 1)
-            && HomeNudgeRule.stuckLookIn(first, true, false, t0) == 2 * m);
+            && HomeNudgeRule.stuckLookIn(first, true, false, true, t0) == 2 * m);
         check("R-1366: it runs in between (the owner's TV: under a minute): forgotten, and a later stop waits its own two minutes", HomeNudgeRule.stuckSince(first, false, t0 + m) == 0 && HomeNudgeRule.stuckSince(0, true, t0 + 5 * m) == t0 + 5 * m);
         check("R-1366: still stopped at the second look: said, but only from a new answer", HomeNudgeRule.stuckSince(first, true, t0 + 2 * m) == first && HomeNudgeRule.stuckSays(first, true, t0 + 2 * m) && !HomeNudgeRule.stuckSays(first, false, t0 + 2 * m)
-            && HomeNudgeRule.stuckLookIn(first, false, false, t0 + 2 * m) < s);
-        check("R-1366: while the line stands it is looked at every few seconds, and goes when the service runs", HomeNudgeRule.stuckLookIn(first, true, true, t0 + 3 * m) == 5 * s && !HomeNudgeRule.stuckSays(HomeNudgeRule.stuckSince(first, false, t0 + 3 * m), true, t0 + 3 * m));
+            && HomeNudgeRule.stuckLookIn(first, false, false, true, t0 + 2 * m) < s);
+        check("R-1366: while the line stands it is looked at every few seconds, and goes when the service runs", HomeNudgeRule.stuckLookIn(first, true, true, true, t0 + 3 * m) == 5 * s && !HomeNudgeRule.stuckSays(HomeNudgeRule.stuckSince(first, false, t0 + 3 * m), true, t0 + 3 * m));
+        check("R-1759: after «لاحقاً», or with another line there: each minute, not every five seconds, and no question at once", HomeNudgeRule.stuckLookIn(first, true, true, false, t0 + 3 * m) == m && HomeNudgeRule.stuckLookIn(first, false, false, false, t0 + 3 * m) == m
+            && HomeNudgeRule.stuckLookIn(first, true, false, false, t0) == 2 * m);
         HomeNudgeRule.Read r = new HomeNudgeRule.Read();
         r.look(true, 1000); r.look(false, 2000); r.look(false, 9000); r.look(true, 60_000); r.look(true, 60_500);
         check("R-1591 the time a line was on the screen: the pieces together, without what lay between them; the end begins anew", r.end(62_000) == 3000 && r.end(99_000) == 0);

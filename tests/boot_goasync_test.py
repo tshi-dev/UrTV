@@ -32,6 +32,9 @@ else:
 
 # R-1467: the looks of the boot ran on the thread that draws, in the moment the home makes its first picture. The real receiver, over stand-ins (tests/BootOrderRun.java)
 STAND = {
+    "android/os/Looper": "package android.os; public class Looper { public static Looper getMainLooper() { return null; } }",
+    "android/os/Handler": "package android.os; public class Handler { public static long after; public static Runnable what; public Handler(Looper l) { } public boolean postDelayed(Runnable r, long ms) { what = r; after = ms; return true; } }",
+    "sa/urtv/home/setup/SetupRevertReceiver": "package sa.urtv.home.setup; public class SetupRevertReceiver { static final int HOLD_MS = " + re.search(r"HOLD_MS = ([\d_]+)", (SETUP / "SetupRevertReceiver.java").read_text(encoding="utf-8"))[1] + "; }",
     "android/content/Context": "package android.content; public class Context { public static final String ACTIVITY_SERVICE = \"activity\"; public Context getApplicationContext() { return this; } public String getPackageName() { return \"sa.urtv.home\"; } public Object getSystemService(String n) { return null; } public android.content.pm.PackageManager getPackageManager() { return new android.content.pm.PackageManager(); } }",
     "android/content/Intent": "package android.content; public class Intent { public static final String ACTION_MAIN = \"m\", CATEGORY_HOME = \"h\"; public Intent(String a) { } public Intent addCategory(String c) { return this; } }",
     "android/content/BroadcastReceiver": "package android.content; public abstract class BroadcastReceiver { public static Runnable ended; public static class PendingResult { public void finish() { ended.run(); } } public final PendingResult goAsync() { return new PendingResult(); } public abstract void onReceive(Context c, Intent i); }",
@@ -64,7 +67,7 @@ if shutil.which("javac") and shutil.which("java"):
         r = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", tmp, *files], capture_output=True, text=True)
         check("R-1467: the boot receiver compiles over the stand-ins", r.returncode == 0, r.stderr[-900:])
         seen = 0
-        for arg in ([], ["bad"]) if r.returncode == 0 else ():
+        for arg in ([], ["bad"], ["bad", "long"]) if r.returncode == 0 else ():
             try:
                 out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.BootOrderRun", *arg], capture_output=True, text=True, encoding="utf-8", timeout=40).stdout
             except subprocess.TimeoutExpired:
@@ -74,7 +77,7 @@ if shutil.which("javac") and shutil.which("java"):
                     seen += 1
                     print(line[:5] + "R-1467: " + line[5:])
                     failed += line.startswith("FAIL ")
-        check("R-1467: every one of its checks ran", seen == 5, seen)
+        check("R-1467: every one of its checks ran", seen == 10, seen)
 
 src = (SETUP / "SetupBootReceiver.java").read_text(encoding="utf-8")
 code = "\n".join(l for l in src.splitlines() if not l.lstrip().startswith(("*", "//", "/*")))

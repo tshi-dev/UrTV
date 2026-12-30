@@ -4825,12 +4825,12 @@ public class MainActivity extends Activity {
     private static long stuckSince;   // the first look that found the add-on's service stopped (elapsedRealtime), 0: it runs
     private final Runnable stuckLook = () -> { if (this.resumed && !isDestroyed()) Extras.ask(() -> { if (this.resumed && !isDestroyed()) updateHomeNudge(false); }); };
     /** R-1366: only when a second look two minutes later finds it so too (after an update the TV starts it by itself, a little late); the line goes as soon as it runs */
-    private boolean stuckStill(boolean kids, long upMs) {
+    private boolean stuckStill(boolean kids, boolean wanted, long upMs) {
         boolean fresh = Extras.fresh();
         stuckSince = HomeNudgeRule.stuckSince(stuckSince, !kids && android.os.SystemClock.elapsedRealtime() > 90_000 && A11yHeal.stuck(this), upMs);
         boolean says = HomeNudgeRule.stuckSays(stuckSince, fresh || nudgeIsExtras, upMs);
         handler.removeCallbacks(stuckLook);
-        if (stuckSince > 0) handler.postDelayed(stuckLook, HomeNudgeRule.stuckLookIn(stuckSince, fresh, says, upMs));
+        if (stuckSince > 0) handler.postDelayed(stuckLook, HomeNudgeRule.stuckLookIn(stuckSince, fresh, says, wanted, upMs));
         return says;
     }
     private boolean nudgeIsExtras;    // 4.4: the bar says «إضافات تلفزيونك» is on but not running (A11yHeal.stuck), OK fixes it
@@ -5024,7 +5024,8 @@ public class MainActivity extends Activity {
         boolean askUpdate = card != null;
         if (card != null && updateCardOnScreen != card.target) { updateCardOnScreen = card.target; UpdateNotice.shown(this, card.target, nowMs); }
         // 4.4: «إضافات تلفزيونك» turned on but Android does not run it (a TCL refused the bind; a force-stop): the one-line fix, once the TV has been up a while
-        boolean askExtras = stuckStill(kids, upMs) && !askStock && !askUpdate && HomeNudgeRule.show(false, false, np.getLong("extras_later_until", 0), nowMs);
+        boolean extrasWanted = !askStock && !askUpdate && HomeNudgeRule.show(false, false, np.getLong("extras_later_until", 0), nowMs);
+        boolean askExtras = stuckStill(kids, extrasWanted, upMs) && extrasWanted;
         // 4.4: «فوق تطبيق آخر» moved to the add-on: offered once to whoever used it (checkOverlayOffer), after the problems above, before the city
         boolean askOverlay = (overlayDue || overlayOnScreen) && !askStock && !askUpdate && !askExtras && !kids && !quiet && !sa.urtv.home.setup.SetupHold.on();
         if (askOverlay && !overlayOnScreen) { overlayOnScreen = true; overlayShownAt = android.os.SystemClock.elapsedRealtime(); }   // marked seen when the person answers it or leaves after a few seconds of seeing it (onPause), not on first appearance
@@ -8631,8 +8632,8 @@ public class MainActivity extends Activity {
     /** the home as it stands, when the screensaver can go on from it; null: any doubt */
     private SaverPass.Now passNow() {
         if (!passOn) return null;
-        if (!resumed || !hasWindowFocus() || lastCfg == null || !lastCfg.real() || !animationsOn || Motion.move(this) == 0 || guests != null || Guests.on(this) || cleanShown || scenesOn || sport != null && !clock.isShown()) return null;
         if (screenTold != null && screenTold.blind()) return null;   // R-1748: a window Android does not draw (R-1725) moves nothing
+        if (!resumed || !hasWindowFocus() || lastCfg == null || !lastCfg.real() || !animationsOn || Motion.move(this) == 0 || guests != null || Guests.on(this) || cleanShown || scenesOn || sport != null && !clock.isShown()) return null;
         if (!Guests.told() || cleaner != null && cleaner.up()) return null;   // R-1694 the guests' switch is still on its way to the screensaver; R-1695 the line of «تنظيف» stands over the home
         if (overHome() != OverHome.HOME || asideGround != null || nightVeil != null || Asleep.on(this) || NowPlaying.adhanLive() || edit != null || appsEdit != null || Parental.state(this).kids || WatchTime.over(this)) return null;
         if (stage() != null && stage().covers() || wallFront.getAlpha() < 1f || wallFront.getScaleX() != 1f || wallFront.getTranslationX() != 0 || wallFront.getTranslationY() != 0 || !wallFront.isShown()) return null;   // a photo on its way, or laid otherwise (PhotoGlass)
@@ -8862,8 +8863,8 @@ public class MainActivity extends Activity {
     }
 
     private boolean dispatchKey(KeyEvent e) {
-        // while the adhan plays: OK on its bar stops it, and with «إيقاف الأذان بأي زر» any key does; that press is consumed whole
         if (saverPass.running() && SaverPass.holds(e.getKeyCode())) return true;   // R-1757: the screensaver is on its way over the home: nothing under it is pressed any more
+        // while the adhan plays: OK on its bar stops it, and with «إيقاف الأذان بأي زر» any key does; that press is consumed whole
         if (adhanTakes(e)) return true;
         if (start != null && start.key(e)) return true;   // 4.4 «يفتح على طول»: any button keeps the home, and that press does nothing else
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's

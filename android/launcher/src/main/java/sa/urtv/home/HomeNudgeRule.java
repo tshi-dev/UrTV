@@ -45,10 +45,13 @@ final class HomeNudgeRule {
     static long stuckSince(long since, boolean stuck, long now) { return !stuck ? 0 : since > 0 ? since : Math.max(1, now); }
     static boolean stuckSays(long since, boolean fresh, long now) { return since > 0 && fresh && now - since >= STUCK_MS; }
 
-    /** when to look again: as soon as the two minutes are over, at once for a new answer, every few seconds while the line stands (it goes as soon as the service runs), else each minute */
-    static long stuckLookIn(long since, boolean fresh, boolean shown, long now) {
+    /**
+     * when to look again: as soon as the two minutes are over, at once for a new answer, every few seconds while the line stands (it goes as soon as the service runs), else each minute.
+     * R-1759: {@code wanted}: the line may be shown at all; after «لاحقاً», or with another line in its place, nothing stands there that has to go: each minute
+     */
+    static long stuckLookIn(long since, boolean fresh, boolean shown, boolean wanted, long now) {
         long left = since + STUCK_MS - now;
-        return left > 0 ? left : !fresh ? 200 : shown ? STUCK_SHOWN_MS : STUCK_REST_MS;
+        return left > 0 ? left : !wanted ? STUCK_REST_MS : !fresh ? 200 : shown ? STUCK_SHOWN_MS : STUCK_REST_MS;
     }
 
     /** R-1591: how long a line of the bar was on the screen, in all its pieces since the home came to the front */

@@ -205,6 +205,27 @@
         <package android:name="com.google.android.apps.tv.launcherx" />
         <package android:name="com.google.android.tvlauncher" />
         <package android:name="com.google.android.leanbacklauncher" />
+        <!-- R-1763: the makers' own homes (StockHome.KNOWN): one that is off answers to no «home» question, only to its name -->
+        <package android:name="org.droidtv.ui.home" />
+        <package android:name="org.droidtv.home" />
+        <package android:name="com.tpvision.home" />
+        <package android:name="com.tcl.cyberui" />
+        <package android:name="com.tcl.tv.launcher" />
+        <package android:name="com.tcl.launcher" />
+        <package android:name="com.falcon.launcher" />
+        <package android:name="com.ffalcon.launcher" />
+        <package android:name="com.hisense.tv.launcher" />
+        <package android:name="com.mi.tv.launcher" />
+        <package android:name="com.mitv.tvhome" />
+        <package android:name="com.sony.dtv.homemenu" />
+        <package android:name="com.skyworth.tvos.launcher" />
+        <package android:name="com.coocaa.tv.launcher" />
+        <package android:name="com.haier.tv.launcher" />
+        <package android:name="com.homwee.launcher" />
+        <package android:name="com.zeasn.whaleos.launcher" />
+        <package android:name="com.sdmc.launcher" />
+        <package android:name="com.amazon.tv.launcher" />
+        <package android:name="com.amazon.firehomestarter" />
         <!-- #85: the apps an older setup turned off and the TV needs (SetupEngine.HEAL): whether one is off now (SetupHook.neededOff) -->
         <package android:name="com.tcl.partnercustomizer" />
         <package android:name="com.google.android.partnersetup" />

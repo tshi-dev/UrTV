@@ -16,6 +16,12 @@ final class AsyncCount {
     /** a task is about to start its thread: call before the thread starts */
     synchronized void hold() { if (!finished) open++; }
 
+    /** R-1764: the time is up: the broadcast ends now, whoever still holds it; the tasks go on as long as Android lets them */
+    void end() {
+        synchronized (this) { if (finished) return; finished = true; }
+        if (finish != null) try { finish.run(); } catch (RuntimeException ignored) { }
+    }
+
     /** a task ended, or onReceive has started them all: the last one ends the broadcast, once */
     void release() {
         boolean last;
