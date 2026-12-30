@@ -31,7 +31,7 @@ def method(name):
 
 
 check("R-1701: a new player starts with no dry spell of the last one", "rebufferStart = 0;" in src.split("private void startUrl(String url) {")[1].split("wish.newPlayer()")[0])
-NAMES = ["playItem", "nextLater", "playOwn", "playSurahById", "playSurah", "playSurahAgain", "playAdhan", "prepareAdhanPause", "leaveAdhan", "finishAdhan", "onNetworkBack", "playbackStarted", "next", "setSleep", "fadeOut"]
+NAMES = ["playItem", "nextLater", "playOwn", "playSurahById", "playSurah", "playSurahAgain", "playAdhan", "prepareAdhanPause", "leaveAdhan", "finishAdhan", "onNetworkBack", "playbackStarted", "next", "setSleep", "fadeOut", "startAtLevel", "levelFirst", "resume"]
 NAMES += [n for n in ("again",) if re.search(r"\n    private \w+ " + n + r"\(", src)]
 check("the person's own press on the list starts with nothing held against an item", re.search(r"case ACTION_PLAY_ITEM: laterTried\.clear\(\); playItem\(", src))
 check("a stop forgets what was on its way from the list", "laterItem = null;" in src.split("void stopPlayback() {")[1].split("\n    }\n")[0])
@@ -54,6 +54,6 @@ with tempfile.TemporaryDirectory() as tmp:
         rows = [x.split("\t") for x in p.stdout.splitlines()]
         for name, res, seen in rows:
             check(name, res == "ok", seen)
-        check("every case ran", len(rows) == 33, (len(rows), p.stderr[-800:]))
+        check("every case ran", len(rows) == 36, (len(rows), p.stderr[-800:]))
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

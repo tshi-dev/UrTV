@@ -63,6 +63,11 @@ public final class MuteKeep {
         } catch (RuntimeException ignored) { }
         if (!app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("has", false)) remember(app, "first_start");   // a fresh install has no record yet (the mute was set before it): the first start writes one, or a restart soon after would find none (step 28)
         if (SystemClock.elapsedRealtime() < 120_000) woke(app, "boot");   // this process started with the TV: the wake is the boot
+        else off(() -> {   // R-1727
+            boolean asleep = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("asleep", false);
+            AudioManager a = audio(app);
+            if (asleep && MuteKeepRule.missedWake(true, NetGateAndroid.displayOn(app), a != null && a.isMusicActive())) woke(app, "missed");
+        });
     }
 
     private static volatile long oursAt;
@@ -101,7 +106,7 @@ public final class MuteKeep {
         try {
             synchronized (STATE) {
                 boolean m = muted(c);
-                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("muted", m).putInt("vol", realLevel(c, m)).putBoolean("has", true).putBoolean("done", false).commit();
+                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("muted", m).putInt("vol", realLevel(c, m)).putBoolean("has", true).putBoolean("done", false).putBoolean("asleep", !"first_start".equals(why)).commit();
                 Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m);
             }
         } catch (RuntimeException e) {
@@ -119,7 +124,7 @@ public final class MuteKeep {
         off(() -> {
             synchronized (STATE) {   // after a check of the older wake that still runs: its «done» must not stand for this one
                 if (mine != wake) return;
-                app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("done", false).apply();   // a new wake: at most once for it
+                app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("done", false).putBoolean("asleep", false).apply();   // a new wake: at most once for it
                 Log.i(TAG, "mute keep stage=wake why=" + why + " uptime_ms=" + at + " window_ms=" + window + " muted_now=" + muted(app));
             }
         });

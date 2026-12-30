@@ -278,10 +278,10 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     /** R-1726: a paused adhan that goes on: its own level before its sound, never an instant of it at the TV's */
     private void levelFirst() { if (source == Prefs.SOURCE_ADHAN && savedVolume < 0) adhanVolumeUp(); }
 
-    /** every start of a sound: the level first, and when the player refuses, the TV's own level is put back at once */
+    /** every start of a sound: the level first; a player that refuses is an error like any other (the TV's level back in playbackPaused, tried again, another voice, or said) */
     private boolean startAtLevel(Playback mp) {
         levelFirst();
-        try { mp.start(); return true; } catch (IllegalStateException e) { Log.w(TAG, "the player refused to start"); adhanVolumeBack(); return false; }
+        try { mp.start(); return true; } catch (IllegalStateException e) { Log.w(TAG, "the player refused to start"); onPlaybackError(MediaPlayer.MEDIA_ERROR_UNKNOWN, 0); return false; }
     }
 
     /** Playing stopped for now (a pause, another app's sound, an error): the tick and the lock off, the pause timer on. */
@@ -1061,7 +1061,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             } else if (requestFocus()) {
                 boolean rise = source == Prefs.SOURCE_ADHAN && duaNow != null && duaFade;   // 4.4 «يبدأ بهدوء»: from silence
                 if (rise) { try { mp.setVolume(0f, 0f); } catch (IllegalStateException ignored) { } fadeInStart = SystemClock.elapsedRealtime(); handler.post(fadeIn); }
-                if (!startAtLevel(mp)) { if (source == Prefs.SOURCE_ADHAN) finishAdhan(); return; }
+                if (!startAtLevel(mp)) return;
                 playing = true;
                 resumeOnFocus = false;
                 waitingFocus = false;

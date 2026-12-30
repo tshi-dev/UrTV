@@ -38,6 +38,9 @@ public final class MuteKeepRun {
         check("inside the boot window an unmute at uptime 85 s is muted again, at 91 s it is the owner's",
             MuteKeepRule.decide(true, true, 7, false, 40_000, 85_000, false, 7, false, bw).equals("mute") && MuteKeepRule.decide(true, true, 7, false, 40_000, 91_000, false, 7, false, bw).equals("window_over"));
         check("the boot's checks are increasing and the last is inside the longest boot window", MuteKeepRule.BOOT_CHECKS_MS[MuteKeepRule.BOOT_CHECKS_MS.length - 1] <= MuteKeepRule.BOOT_UNTIL_MS);
+        check("R-1727: started after a wake nobody told us of: it is the wake", MuteKeepRule.missedWake(true, true, false));
+        check("R-1727: not when the TV still sleeps (its wake will be heard), not when something sounds already, not when it was awake all the time",
+            !MuteKeepRule.missedWake(true, false, false) && !MuteKeepRule.missedWake(true, true, true) && !MuteKeepRule.missedWake(false, true, false));
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
         if (failed != 0) System.exit(1);
     }

@@ -47,6 +47,8 @@ check("no key is read for this (the accessibility service stays blind to everyth
 check("the boot wake logs its uptime, the window and every check and the system's mute changes with their uptime (step 39: when did the guard start, when did the TV unmute)",
       'stage=wake why=" + why + " uptime_ms="' in keep and '" uptime_ms=" + now' in keep and '"mute changed: muted=" + m + " uptime_ms="' in keep)
 check("the boot's window is MuteKeepRule.windowFor (from the boot), with its own checks", "MuteKeepRule.windowFor(boot, at)" in keep and "MuteKeepRule.BOOT_CHECKS_MS" in keep)
+check("R-1727: «asleep» is on the disk from the sleep to the wake, and a process that starts after a wake it did not hear checks as after any wake",
+      '.putBoolean("asleep", !"first_start".equals(why)).commit();' in keep and '.putBoolean("asleep", false).apply();' in woke and 'MuteKeepRule.missedWake(true, NetGateAndroid.displayOn(app)' in keep and 'woke(app, "missed");' in keep)
 if not shutil.which("javac"):
     print("SKIP mute keep rule: no javac here")
     sys.exit(1 if failed else 0)

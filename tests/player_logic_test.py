@@ -38,8 +38,9 @@ check("#80 the adhan's level is for its sound only: back with every pause of it 
       "if (source == Prefs.SOURCE_ADHAN) adhanVolumeBack();" in paused and "levelFirst();" in started
       and "private void levelFirst() { if (source == Prefs.SOURCE_ADHAN && savedVolume < 0) adhanVolumeUp(); }" in service)
 at = service.split("private boolean startAtLevel(Playback mp) {")[1].split("\n    }\n")[0]
-check("R-1726: a sound starts in one place alone: the adhan's level first, and the TV's own put back when the player refuses",
-      len(re.findall(r"\b(?:mp|player)\.start\(\);", service)) == 1 and at.index("levelFirst();") < at.index("mp.start(); return true;") < at.index("adhanVolumeBack(); return false;")
+check("R-1726: a sound starts in one place alone: the adhan's level first, and a player that refuses goes the way of every error, where the TV's own comes back",
+      len(re.findall(r"\b(?:mp|player)\.start\(\);", service)) == 1 and at.index("levelFirst();") < at.index("mp.start(); return true;") < at.index("onPlaybackError(MediaPlayer.MEDIA_ERROR_UNKNOWN, 0); return false;")
+      and "playbackPaused();" in service.split("private void onPlaybackError(int what, int extra) {")[1].split("\n    }\n")[0][:900]
       and len(re.findall(r"if \(!startAtLevel\((?:mp|player)\)\)", service)) == 5)
 vback = service.split("private void adhanVolumeBack() {")[1].split("\n    }\n")[0]
 check("#80 the mute is read before a level is set (a level set can end it)", vback.index("boolean mutedNow = audio.isStreamMute(") < vback.index("audio.setStreamVolume("))
