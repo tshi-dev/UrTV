@@ -49,7 +49,7 @@ def run():
         time.sleep(12)
         b = follows()
         shot(f"37-cured-{i + 1}")
-        result(f"37 cured, {('the control left as it was, a key', 'a key', 'a return')[i]}", "PASS" if a and b and cured() == n + 1 else "FAIL",
+        result(f"37 cured, {('the control left as it was, a key', 'a key', 'a return')[i]}", "PASS" if a and b and cured() == n + (1 if i or still else 0) else "FAIL",   # Android 9: recreate() alone had already healed the control
                f"follows at once {a}, later {b}; made new {cured() - n}; {facts()}; {front()}")
         time.sleep(62)
     n = cured()
