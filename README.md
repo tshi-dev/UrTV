@@ -149,8 +149,8 @@ It asks for your city and clubs, the TV asks you to allow it once and to try the
 |---|---|---|
 | <img src="docs/screenshots/01-home.jpg" alt="The تلفزيونك home screen" width="100%"> | <img src="docs/screenshots/02-tilawah-reciters.jpg" alt="تلاوة وأذان: the reciters" width="100%"> | <img src="docs/screenshots/03-adhan-times.jpg" alt="Today's prayer times" width="100%"> |
 | **The home screen** | **The Quran: 43 reciters** | **The adhan and today's prayer times** |
-| <img src="docs/screenshots/43/home-football.jpg" alt="The home with the day's matches, the prayers and the weather" width="100%"> | <img src="docs/screenshots/43/match-sheet.jpg" alt="A match's page with the prayer times" width="100%"> | <img src="docs/screenshots/43/screensaver.jpg" alt="The screensaver: the clock, the verse of the day, the prayers and the matches" width="100%"> |
-| **The home with the day's matches** | **A match, and when it starts next to the prayers** | **The screensaver** |
+| <img src="docs/screenshots/43/home-football.jpg" alt="The Stadium home: your team's game, the table and the next prayer" width="100%"> | <img src="docs/screenshots/43/match-sheet.jpg" alt="A match's page with the prayer times" width="100%"> | <img src="docs/screenshots/43/screensaver.jpg" alt="The screensaver: the clock, a verse and the day's prayers" width="100%"> |
+| **The home for football: your team's game and the table** | **A match, and when it starts next to the prayers** | **The screensaver** |
 
 - **Home screen:** your favorite apps, the time with the Hijri date, the weather, and cards you pick by picture: prayers, matches, stocks, a verse, tasks and more.
 - **Six ready looks:** UrTV's own, Rahb with its big clock and glass bar, Stadium for football, Islamic, Quiet night, and Photo and clock. Try one and come back; your arrangement stays.
