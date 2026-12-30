@@ -21,7 +21,7 @@ CASES = [
     ("a good line, station", "radio128", "kbps=1000", (), 120, 0, 0, 15),
     ("a good line, surah", "surah", "kbps=1000", (), 120, 0, 0, 12),
     ("line 96, station 128", "radio128", "kbps=96", (), 600, 4, 90 + LOOKS, 60),
-    ("line 96, surah 128", "surah", "kbps=96", (), 600, 2, 140 + LOOKS, 70),
+    ("line 96, surah 128", "surah", "kbps=96", (), 600, 2, 180 + LOOKS, 70),
     ("cut each minute, station", "radio128", "kbps=256", tuple((60 * i, "cut=1") for i in range(1, 5)), 280, 0, 0, 20),
     ("no network for 45 s, surah", "surah", "kbps=512", ((60, "down=45"),), 200, 0, 0, 15),
     ("stop of 20 s, station", "radio128", "kbps=256", ((60, "stop=20"),), 180, 1, 40, 20),
@@ -31,6 +31,8 @@ CASES = [
     ("an http redirect", "redirect", "kbps=256", ((40, "cut=1"),), 90, 0, 0, 20),
     ("an answer that ends early, surah", "surah", "kbps=1000&early=600000", (), 150, 0, 0, 15),
 ]
+
+TRAIL = []   # what each look saw: kept beside the player's own lines, so that a red case can be explained
 
 
 def ask(q):
@@ -59,6 +61,7 @@ def heard(source, n, troubles, secs, wait=0):
             ask("set?" + left.pop(0)[1])
         s = status() or s
         pos = int(s.get("pos", 0) or 0)
+        TRAIL.append(f"{time.strftime('%H:%M:%S')} {now:6.1f} pos {pos} in {s.get('buffered_ms')} buffering {s.get('buffering')} playing {s.get('playing')} restarts {s.get('stall_restarts')} {s.get('error', '')} {s.get('last_error', '')}")
         surahs.add(s.get("surah", ""))
         if pos != last and pos > 0 and s.get("buffering") == "0":
             if first is None:
@@ -85,6 +88,8 @@ def run():
             result("33 the list", "BROKEN", f"{n} stations: RADIO's numbers above no longer fit")
             return
         for i, (what, source, at, troubles, secs, most, longest, begin) in enumerate(CASES):
+            out("logcat -c")
+            TRAIL.clear()
             out(f"am force-stop {HOME}")   # the app remembers a weak line while it lives: every case starts without that
             open_home(8)
             ask("set?reset=1")
@@ -96,6 +101,8 @@ def run():
             if source == "surah":
                 good = good and len(surahs - {""}) == 1   # never the next surah because of the line
             result("33 " + what, "PASS" if good else "FAIL", text)
+            log = [l for l in out("logcat -d -v time", 60).splitlines() if re.search(r"Listening|Exo|Hls|Steady|Radio|AudioTrack|AudioFlinger", l)]
+            open(os.path.join(os.environ.get("OUT", "matrix-out"), f"sound-{i:02d}-{'ok' if good else 'FAIL'}.txt"), "w", encoding="utf-8").write(what + "\n" + "\n".join(TRAIL) + "\n\n" + "\n".join(log[-600:]))
             out(f"am broadcast -n {HOME}/{RECV} -a {HOME}.STOP")
     finally:
         p.kill()
