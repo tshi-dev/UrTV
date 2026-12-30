@@ -1335,6 +1335,7 @@ public class SettingsActivity extends Activity {
             @Override public void onTextChanged(CharSequence c, int a, int b, int d) { }
             @Override public void afterTextChanged(android.text.Editable e) { h.removeCallbacks(look_); h.postDelayed(look_, SEARCH_MS); }
         });
+        tick(in, () -> { h.removeCallbacks(look_); look_.run(); found.requestFocus(); });
         final AlertDialog dialog = new Dlg(this).setTitle("بحث في الإعدادات").setView(box)
             .setPositiveButton("بحث", (d, w) -> showFound(in.getText().toString().trim()))
             .setNegativeButton("إلغاء", null).create();
@@ -1351,6 +1352,21 @@ public class SettingsActivity extends Activity {
         in.requestFocus();
     }
     static final long SEARCH_MS = 120;
+
+    /**
+     * R-1773: the keyboard's tick in the search. Left to Android it means «the next place» (the last button, «إلغاء») with the keyboard still up. Here it
+     * looks at once and the keyboard goes; {@code then} takes the focus to the first found row, and with nothing found it stays in the field.
+     */
+    private void tick(final EditText in, final Runnable then) {
+        in.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        in.setOnEditorActionListener((v, action, e) -> {
+            if (e != null && e.getAction() != android.view.KeyEvent.ACTION_DOWN) return true;
+            android.view.inputmethod.InputMethodManager m = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (m != null) m.hideSoftInputFromWindow(in.getWindowToken(), 0);
+            then.run();
+            return true;
+        });
+    }
 
     /** 4.4 «مصادر البيانات»: each source and what it gives; OK on one says its terms, and «الإعداد» lands on the row of what it gives */
     private void showSources() {
@@ -2339,6 +2355,7 @@ public class SettingsActivity extends Activity {
                 @Override public void onTextChanged(CharSequence c, int a, int b, int e) { }
                 @Override public void afterTextChanged(android.text.Editable e) { searchH.removeCallbacks(searchNow); searchH.postDelayed(searchNow, SEARCH_MS); }
             });
+            tick(searchIn, () -> { searchH.removeCallbacks(searchNow); searchNow.run(); if (searchFound != null) searchFound.requestFocus(); });
         }
         if (searchIn.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) searchIn.getParent()).removeView(searchIn);
         LinearLayout box = new LinearLayout(this);   // couch-tv's typing box; R-1480: the focus is a whole light block with dark words, as on every row, no white edge

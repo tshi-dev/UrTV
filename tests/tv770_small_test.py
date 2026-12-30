@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """R-1772 to R-1775: four small faults the owner's TV showed on build 770.
 R-1772 the settings' search: the first found row was white on white while the words were typed.
+R-1773 the same search with nothing found: the keyboard's tick went to «إلغاء» and the keyboard stayed.
 Read from the source: nothing here runs on an Android.
 Run: python3 tests/tv770_small_test.py"""
 import re
@@ -28,5 +29,14 @@ check("R-1772 the found rows' light block is there only while the list has the f
       and "state_focused}, GlassPaint.focused(" in block and "sel.addState(new int[] {}, new android.graphics.drawable.ColorDrawable(0));" in block, "the selector is one solid block in every state")
 check("R-1772 the row that had the focus takes its quiet colour again when the focus leaves the list",
       "found.setOnFocusChangeListener((v, has) -> v.requestLayout());" in search)
+
+# ---- R-1773. A line to type in without an action of its own gives the tick to Android: «the next place», the keyboard still up
+tick = body(st, "    private void tick(final EditText in, final Runnable then) {") if "    private void tick(final EditText in" in st else ""
+check("R-1773 the tick is «done»: it puts the keyboard away and never goes to the next place by itself",
+      "in.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);" in tick and "hideSoftInputFromWindow(in.getWindowToken(), 0)" in tick
+      and re.findall(r"return (\w+);", tick) == ["true", "true"] and "Focus" not in tick, "no action of its own")
+check("R-1773 with the rows found the focus goes to the first of them, with none it stays in the field; no button is named (both shapes of the search)",
+      "tick(in, () -> { h.removeCallbacks(look_); look_.run(); found.requestFocus(); });" in search and search.index("found.setAdapter(") < search.index("tick(in,")
+      and "tick(searchIn, () -> { searchH.removeCallbacks(searchNow); searchNow.run(); if (searchFound != null) searchFound.requestFocus(); });" in st)
 
 sys.exit(1 if failed else 0)
