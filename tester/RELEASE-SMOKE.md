@@ -95,7 +95,8 @@ the same network. Note the build in the report's first line.
   passes the USB question and ends with UrTV as the home, casting, the remote keys, USB viewer and inputs still working.
   Rows: R-259, R-260, R-262, R-265, R-267, R-017, R-040, R-052, R-061, R-073, R-133, R-134, R-145, R-162, R-173, R-244, R-169, R-043, R-172, R-041, R-038, R-283, R-285, R-287 (on a Google TV: update the home over the last build with `pm install -r`, then the FIRST Home press opens UrTV), R-304 (on a TV with only wireless debugging, «جهّز كل شي» pairs once, and when pairing is refused it says why).
 - **S-16b The TV sleeps while an app is in front.** An app in front for a few minutes, the TV off by the remote for five minutes, on, Home: the clock and the focus on the picture move at once.
-  Rows: R-1725.
+  The cure itself is calm: the same picture stands still, then it is live; no black, no other photo, the focus where it was.
+  Rows: R-1725, R-1770.
 - **S-16c A muted TV wakes muted, also when our home ended meanwhile.** Muted, an app in front, off, `adb shell am kill sa.urtv.home`, a minute, on: muted again within some seconds.
   And with sound: off and on by the remote, twice: it wakes with its sound.
   Rows: R-1727, R-1728.
