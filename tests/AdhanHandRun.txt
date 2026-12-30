@@ -8,14 +8,14 @@ package sa.urtv.home.tilawah;
 public class AdhanHandRun {
     static class AudioManager {
         static final int STREAM_MUSIC = 3, ADJUST_MUTE = -100, ADJUST_UNMUTE = 100;
-        int level = 10, loudest; boolean muted, stubborn;
+        int level = 10, loudest, spoken; boolean muted, stubborn, stock, sounding;
         boolean isStreamMute(int s) { return muted; }
         int getStreamVolume(int s) { return muted ? 0 : level; }
         int getStreamMaxVolume(int s) { return 100; }
-        void setStreamVolume(int s, int v, int f) { level = v; heard(); }
+        void setStreamVolume(int s, int v, int f) { level = v; if (stock && !stubborn) muted = v == 0; heard(); }   // stock: Android's own, a level ends a mute and 0 is one
         void adjustStreamVolume(int s, int d, int f) { muted = d == ADJUST_MUTE || stubborn; heard(); }
         /** the loudest that could be heard since it was last asked */
-        void heard() { if (!muted) loudest = Math.max(loudest, level); }
+        void heard() { if (!muted) { loudest = Math.max(loudest, level); if (sounding) spoken = Math.max(spoken, level); } }
     }
     static class Log { static void i(String a, String b) { } }
     static class Prefs { static final int SOURCE_ADHAN = 3; int vol = -1, lvl = -1; boolean m; void setSavedTvMuted(boolean b) { m = b; } boolean savedTvMuted() { return m; }
@@ -27,16 +27,21 @@ public class AdhanHandRun {
     // CUT
 
     /** a new adhan, as playAdhan begins one */
-    void begins(int percent) { volumePercent = percent; NEW; adhanVolumeUp(); }
+    void begins(int percent) { volumePercent = percent; NEW; audio.spoken = 0; adhanVolumeUp(); sounds(); }
+    /** the player starts, after the level (startAtLevel) */
+    void sounds() { audio.sounding = true; audio.heard(); }
+    /** the person, or whoever muted it for a moment */
+    void unmutes() { audio.muted = false; audio.heard(); }
     /** a pause, another app's sound, an error; and going on */
-    void cut() { adhanVolumeBack(); audio.loudest = 0; }
-    void goesOn() { levelFirst(); }
+    void cut() { audio.sounding = false; adhanVolumeBack(); audio.loudest = audio.spoken = 0; }
+    void goesOn() { levelFirst(); sounds(); }
     void ends() { adhanVolumeBack(); }
 
     static void out(String name, boolean ok, Object... seen) { System.out.println(name + "\t" + (ok ? "ok" : "bad") + "\t" + java.util.Arrays.toString(seen)); }
     static AdhanHandRun tv(int level, boolean muted) { AdhanHandRun m = new AdhanHandRun(); m.audio.level = level; m.audio.muted = muted; return m; }
 
     public static void main(String[] a) {
+        boolean still_;
         AdhanHandRun m = tv(10, false); m.begins(30); int heard = m.audio.level; m.cut(); int between = m.audio.level; m.goesOn(); int again = m.audio.level; m.ends();
         out("nobody touches it: 30, the TV's 10 while it is cut, 30 again, and 10 after it", heard == 30 && between == 10 && again == 30 && m.audio.level == 10, heard, between, again, m.audio.level);
 
@@ -52,7 +57,7 @@ public class AdhanHandRun {
         m = tv(10, false); m.begins(30); m.audio.level = 15; m.cut(); m.audio.level = 8; m.goesOn(); on = m.audio.level; m.ends();
         out("turned to 15, and the TV to 8 for what they watch meanwhile: the adhan at 15, then the TV's 8", on == 15 && m.audio.level == 8, on, m.audio.level);
 
-        m = tv(10, false); m.begins(30); m.audio.muted = true; m.cut(); m.goesOn(); boolean silent = m.audio.muted; loud = m.audio.loudest; m.ends(); m.audio.muted = false;
+        m = tv(10, false); m.begins(30); m.audio.muted = true; m.cut(); m.goesOn(); boolean silent = m.audio.muted; loud = m.audio.spoken; m.ends(); m.audio.muted = false;
         out("muted by the person, cut for a moment: it goes on muted, nothing is heard, and their unmute after it finds the TV's 10", silent && loud == 0 && m.audio.level == 10, silent, loud, m.audio.level);
 
         m = tv(10, false); m.begins(30); m.audio.muted = true; m.cut(); m.audio.muted = false; m.goesOn();
@@ -73,5 +78,30 @@ public class AdhanHandRun {
 
         m = tv(20, false); m.begins(-1); m.audio.level = 12; m.cut(); m.goesOn(); m.ends();
         out("«مثل صوت التلفزيون»: turned to 12 it is 12 all the way", m.audio.level == 12, m.audio.level);
+
+        // ---- R-1783: the unmute comes when the adhan goes on already
+        for (boolean stock : new boolean[] {false, true}) for (int own : new int[] {60, 3}) {
+            String on_ = " (the TV at " + own + (stock ? ", Android's own way with a mute)" : ")");
+            m = tv(own, false); m.audio.stock = stock; m.begins(30); m.audio.muted = true; m.cut(); m.goesOn(); silent = m.audio.muted && m.audio.spoken == 0; m.unmutes(); on = m.audio.level; loud = m.audio.spoken; m.ends();
+            out("muted, cut, going on muted, then unmuted: heard at its own 30, the TV's own level after it, not muted" + on_, silent && on == 30 && loud == 30 && m.audio.level == own && !m.audio.muted, silent, on, loud, m.audio.level, m.audio.muted);
+            m = tv(own, false); m.audio.stock = stock; m.begins(30); m.audio.muted = true; m.cut(); m.goesOn(); m.cut(); between = m.audio.level; boolean still = m.audio.muted; m.goesOn(); silent = m.audio.muted && m.audio.spoken == 0; m.unmutes(); on = m.audio.level; m.ends();
+            out("the same after two cuts, the TV's own level under the mute in each" + on_, still && between == own && silent && on == 30 && m.audio.level == own, still, between, silent, on, m.audio.level);
+            m = tv(own, false); m.audio.stock = stock; m.begins(30); m.audio.muted = true; m.cut(); m.goesOn(); m.ends(); still = m.audio.muted; m.audio.muted = false; between = m.audio.level; m.begins(30);
+            out("never unmuted: muted after it too, the TV's own level under it, and the next adhan at 30" + on_, still && between == own && !m.audio.muted && m.audio.level == 30, still, between, m.audio.muted, m.audio.level);
+            m = tv(own, false); m.audio.stock = stock; m.begins(30); m.audio.muted = true; m.cut(); m.goesOn(); m.unmutes(); m.cut(); still = m.audio.muted; m.audio.muted = true; m.goesOn(); on = m.audio.level;
+            out("unmuted, cut again, and muted by another app meanwhile: that is not a mute of the adhan, it is heard at 30" + on_, !still && !m.audio.muted && on == 30, still, m.audio.muted, on);
+            m = tv(own, false); m.audio.stock = stock; m.begins(-1); m.audio.muted = true; m.cut(); m.goesOn(); m.unmutes(); on = m.audio.level; m.ends();
+            out("«مثل صوت التلفزيون», muted, cut and unmuted: as the TV" + on_, on == own && m.audio.level == own && !m.audio.muted, on, m.audio.level, m.audio.muted);
+        }
+        m = tv(60, false); m.begins(30); m.audio.muted = true; m.cut(); m.audio.stubborn = true; m.goesOn(); m.audio.stubborn = false; m.ends(); m.audio.muted = false;
+        out("a TV that does not unmute for us as it goes on: nothing is remembered wrongly, its own 60 is there", m.audio.level == 60, m.audio.level);
+
+        // ---- R-1784: a passing change is over for good
+        m = tv(10, false); m.begins(30); m.audio.level = 5; m.cut(); m.audio.level = 30; m.goesOn(); int once = m.audio.level; m.cut(); m.audio.level = 8; m.goesOn(); on = m.audio.level; m.ends();
+        out("turned to 5 and back to 30 by a voice search, later cut again with the TV at 8: still its own 30, then the TV's 8", once == 30 && on == 30 && m.audio.level == 8, once, on, m.audio.level);
+
+        // ---- R-1785: 0% on Android, where that is a mute
+        m = tv(10, false); m.audio.stock = true; m.begins(0); silent = m.audio.muted; m.cut(); between = m.audio.level; still_ = m.audio.muted; m.goesOn(); m.ends();
+        out("an adhan or a preview at 0%: silent, and the TV sounds at its own 10 while it is cut and after it", silent && between == 10 && !still_ && m.audio.level == 10 && !m.audio.muted, silent, between, still_, m.audio.level, m.audio.muted);
     }
 }

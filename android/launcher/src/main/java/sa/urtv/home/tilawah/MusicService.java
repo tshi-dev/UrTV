@@ -144,6 +144,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     private int fadeStep;
     /** R-1777: the sleep timer ran out, and waits only for the adhan to end */
     private boolean sleepDue;
+    /** R-1786: the adhan is over, and the fade that waited for it begins within 5 s */
+    private boolean sleepLate;
     /** the 1-second position tick runs only while something plays */
     private boolean ticking;
     private String currentUrl;
@@ -248,6 +250,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     private final Runnable sleepStart = new Runnable() {
         @Override public void run() {
             sleepDue = source == Prefs.SOURCE_ADHAN;
+            sleepLate = false;
             if (source == Prefs.SOURCE_ADHAN) { handler.postDelayed(this, 5_000); return; }   // 4.4: never cut an adhan: the recitation it brings back fades after it
             fadeStep = 0;
             fadeOut();
@@ -440,8 +443,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { resume(); }
             @Override public void onPause() { pause(); }
-            @Override public void onSkipToNext() { next(); }
-            @Override public void onSkipToPrevious() { prev(); }
+            @Override public void onSkipToNext() { awake(); next(); }
+            @Override public void onSkipToPrevious() { awake(); prev(); }
             @Override public void onStop() { stopPlayback(); }
             @Override public void onSeekTo(long pos) { seekTo((int) pos); }
         });
@@ -462,6 +465,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         cannonFirst = intent.getBooleanExtra("cannon", false);   // 4.5: only an adhan's own start says it (AdhanReceiver)
         softFirst = intent.getBooleanExtra("soft", false);
         if (intent.getBooleanExtra("phone", false) && source == Prefs.SOURCE_ADHAN && adhanLive) return START_NOT_STICKY;
+        switch (action) { case ACTION_PLAY_SURAH: case ACTION_PLAY_ITEM: case ACTION_PLAY_RADIO: case ACTION_NEXT: case ACTION_PREV: awake(); break; default: break; }
         switch (action) {
             case ACTION_PLAY_SURAH: {   // 4.4: a surah heard half way goes on from its place (SurahPlaces); the next surah after an end starts at 0
                 String rid = intent.getStringExtra(EXTRA_RECITER);
@@ -958,6 +962,9 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         adhanName = null; adhanLive = false; adhanPrayer = -1; duaNow = null;
     }
 
+    /** R-1786: a sound the person picked themselves (never one that follows by itself): a sleep timer that ran out in the adhan, or that fades already, does not end it. As OK in the fade (toggle) */
+    private void awake() { if (sleepLate || fadeStep > 0) setSleep(0); }
+
     /** The adhan is over: put the surah back where it was, or stop. */
     private boolean tvMuted() {
         try { return ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).isStreamMute(android.media.AudioManager.STREAM_MUSIC); } catch (RuntimeException e) { return false; }
@@ -971,6 +978,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         adhanCutMs = 0;
         adhanVolumeBack();
         boolean resume = resumeAfterAdhan && !staysQuiet;
+        boolean late = sleepDue;
         sleepDue = false;   // what comes back by itself is nobody's pick: it fades as asked
         resumeAfterAdhan = false;
         adhanName = null; adhanLive = false; adhanPrayer = -1; duaNow = null;
@@ -979,9 +987,11 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         } else if (resume && pausedSource == Prefs.SOURCE_RADIO) {
             playRadio(pausedStation);
         } else {
+            late = false;
             stopPlayback();
             if (FocusRule.letGoAfterAdhan(false)) abandonFocus();   // YouTube, Shahid… were paused for a while: they hear it is theirs again
         }
+        sleepLate = late && source != Prefs.SOURCE_NONE;
     }
 
     /**
@@ -1003,7 +1013,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (audio == null || savedVolume < 0) return;
         boolean mutedNow = audio.isStreamMute(AudioManager.STREAM_MUSIC);
         int current = audio.getStreamVolume(AudioManager.STREAM_MUSIC), to = AdhanVolume.restore(savedVolume, adhanLevel, current, mutedNow);
-        prefs.setSavedTvMuted(AdhanVolume.muteAgain(prefs.savedTvMuted() || mutedNow, to));
+        prefs.setSavedTvMuted(AdhanVolume.muteAgain(prefs.savedTvMuted() || AdhanVolume.theirMute(mutedNow, adhanLevel, adhanOpen), to));   // R-1785: not the mute that our own level 0 made
         if (to < 0) savedVolume = current;   // they turned it themselves: that is the TV's level now
         prefs.setSavedTvVolume(savedVolume);
         if (to >= 0) audio.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0);   // the level first, then the sound: no loud moment
@@ -1014,10 +1024,10 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     private void adhanVolumeUp() {
         if (audio == null) return;
-        if (handMuted) {   // R-1776: they muted this adhan: it goes on muted, until they (or whoever muted it for a moment) unmute
-            if (audio.isStreamMute(AudioManager.STREAM_MUSIC)) return;
-            handMuted = false;
-        }
+        // R-1776: they muted this adhan: it goes on muted, until they (or whoever muted it for a moment) unmute. R-1783: its level is set under that mute all the same, or the unmute
+        // finds the TV's own: louder than the person chose, or next to nothing. Its sound has not begun yet (startAtLevel), so nothing of it is heard meanwhile
+        boolean theirs = handMuted && audio.isStreamMute(AudioManager.STREAM_MUSIC);
+        handMuted = theirs;
         int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
         if (savedVolume < 0) {   // the TV's own, put back at the end (also after a restart of the player: on disk)
             // a muted TV: Android says 0 for a muted stream, so it is unmuted first (the adhan would unmute it anyway) to read the real level,
@@ -1028,19 +1038,26 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
                 sa.urtv.home.MuteKeep.ours(this, "adhan_unmute");
                 Log.i("UrTVAdhan", "adhan volume: the TV was muted, unmuted for the adhan (it is muted again at its end)");
             }
+            if (theirs && audio.isStreamMute(AudioManager.STREAM_MUSIC)) return;   // a TV that does not unmute: its own level cannot be read
             savedVolume = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
-            prefs.setSavedTvMuted(muted);
+            prefs.setSavedTvMuted(muted && !theirs);   // a mute of theirs in the middle ends when they end it
             prefs.setSavedTvVolume(savedVolume);
         }
         int want = AdhanLevel.index(volumePercent, max);   // the adhan's own level, or a dua's (4.4); -1 «مثل صوت التلفزيون»: left as it is
         if (soft) want = sa.urtv.home.AsleepNow.softStep(want, savedVolume, max);   // «هادي وقصير»: never louder than the family's own level
+        if (AdhanVolume.passing(handLevel, handFrom, savedVolume)) handLevel = handFrom = -1;   // R-1784: taken back once, it does not come again at the next cut
         want = AdhanVolume.goesOnAt(handLevel, handFrom, savedVolume, want);
         if (want >= 0) {
             audio.setStreamVolume(AudioManager.STREAM_MUSIC, want, 0);
             sa.urtv.home.MuteKeep.ours(this, "adhan_volume_set");   // a volume set can end a mute by itself on some TVs: the state after it is in the log
         }
         adhanLevel = audio.getStreamVolume(AudioManager.STREAM_MUSIC);   // what it took, which can differ from what was asked
-        adhanOpen = !audio.isStreamMute(AudioManager.STREAM_MUSIC);   // a TV that would not unmute: that mute is nobody's answer to this adhan
+        if (theirs) {
+            sa.urtv.home.MuteKeep.ourMute();
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+            sa.urtv.home.MuteKeep.ours(this, "adhan_goes_on_muted");
+        }
+        adhanOpen = theirs || !audio.isStreamMute(AudioManager.STREAM_MUSIC);   // a TV that would not unmute: that mute is nobody's answer to this adhan
         prefs.setAdhanLevel(adhanLevel);
     }
 
@@ -1051,16 +1068,20 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             int level = adhanLevel >= 0 ? adhanLevel : prefs.adhanLevel();
             boolean mutedNow = audio.isStreamMute(AudioManager.STREAM_MUSIC);   // #80: read before anything is set
             int current = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
-            if (mutedNow && adhanOpen) handMuted = true;
-            else if (AdhanVolume.hand(level, current, mutedNow) >= 0) { handLevel = current; handFrom = level; }
+            boolean theirMute = AdhanVolume.theirMute(mutedNow, level, adhanOpen);
+            handMuted = mutedNow && adhanOpen;
+            if (!handMuted && AdhanVolume.hand(level, current, mutedNow) >= 0) { handLevel = current; handFrom = level; }
             int to = AdhanVolume.restore(savedVolume, level, current, mutedNow);
             if (to >= 0) { audio.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
             boolean wasMuted = prefs.savedTvMuted();
-            if (AdhanVolume.muteAgain(wasMuted || mutedNow, to)) {
+            if (AdhanVolume.muteAgain(wasMuted || theirMute, to)) {
                 sa.urtv.home.MuteKeep.ourMute();
                 audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
                 sa.urtv.home.MuteKeep.ours(this, "adhan_remute");
                 Log.i("UrTVAdhan", "adhan end: re-mute " + (audio.isStreamMute(AudioManager.STREAM_MUSIC) ? "done" : "FAILED (still unmuted)") + ", volume back to " + to);
+            } else if (mutedNow && !theirMute) {   // R-1785: Android mutes a stream that is set to 0: ours, so ours to end (most TVs end it at the level above)
+                if (audio.isStreamMute(AudioManager.STREAM_MUSIC)) audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+                sa.urtv.home.MuteKeep.ours(this, "adhan_zero_over");
             } else if (wasMuted) {
                 Log.i("UrTVAdhan", "adhan end: re-mute not done: the volume was changed during the adhan (the person chose to hear it)");
             }
@@ -1631,7 +1652,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         fromLater = false;
         laterItem = null;
         adhanName = null; adhanLive = false; adhanPrayer = -1; duaNow = null;
-        sleepDue = false;
+        sleepDue = sleepLate = false;
         handler.removeCallbacks(sleepStart);
         handler.removeCallbacks(fade);
         fadeStep = 0;
@@ -1707,7 +1728,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     // ---- sleep timer: a 15-second gentle fade, then stop ----
 
     void setSleep(int minutes) {
-        sleepDue = false;
+        sleepDue = sleepLate = false;
         handler.removeCallbacks(sleepStart);
         if (fadeStep > 0) {   // cancelled (or set again) in the middle of the fade: it stops, and the sound is back to full
             handler.removeCallbacks(fade);

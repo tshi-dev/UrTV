@@ -92,7 +92,7 @@ public class MusicServiceRun {
     } };
     int fadeStep;
     long sleepUntil;
-    boolean sleepDue;
+    boolean sleepDue, sleepLate;
     // SLEEP
     void updateSession() { } void updateNotification() { } void endFocusWatch() { } void acquireWifi() { } void startTick() { } void foreground() { } void abandonFocus() { } void week(int k) { }
     void forgetHand() { }
@@ -172,6 +172,17 @@ public class MusicServiceRun {
         m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.setSleep(10); m.handler.run(590_000); m.playAdhan(1, "x", 0, 2); m.sounds(); m.handler.run(60_000); m.setSleep(20); m.playSurah(1, 9, 0); m.sounds(); m.handler.run(60_000);
         plays = m.source == 1 && m.playing; m.handler.run(1_200_000);
         out("a new timer set during the adhan is the one that counts", plays && m.source == 0, plays, m.source);
+
+        // ---- R-1786: … or in the seconds after it, before the fade that waited has begun, or in the fade itself
+        for (int wait : new int[] {500, 3_000, 9_000}) {
+            m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.setSleep(10); m.handler.run(590_000); m.playAdhan(1, "x", 0, 2); m.sounds(); m.handler.run(61_000); m.ends(); m.sounds(); m.handler.run(wait);
+            step = m.fadeStep; m.PICK; m.playSurah(1, 9, 0); m.sounds(); m.handler.run(120_000);
+            out("a surah picked " + wait + " ms after that adhan plays on" + (wait > 5_000 ? ", though the one before was fading" : ""), wait > 5_000 == step > 0 && m.source == 1 && m.playing && m.fadeStep == 0 && m.sleepUntil == 0 && m.last().equals("B/009.mp3"), step, m.source, m.playing, m.fadeStep);
+        }
+        m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.setSleep(10); m.handler.run(590_000); m.playAdhan(1, "x", 0, 2); m.sounds(); m.handler.run(61_000); m.ends(); m.sounds(); m.handler.run(1_000); m.ends(); m.sounds(); m.handler.run(30_000);
+        out("the surah that came back ends in those seconds and the next follows by itself: nobody's pick, it fades and ends", m.source == 0 && m.last().equals("A/008.mp3"), m.source, m.played);
+        m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.setSleep(30); m.handler.run(60_000); m.PICK; m.playSurah(1, 9, 0); m.sounds(); m.handler.run(60_000); plays = m.source == 1 && m.playing; m.handler.run(1_800_000);
+        out("a pick with no adhan about and time left on the timer: the timer counts on", plays && m.source == 0, plays, m.source);
 
         AudioStore.THERE.add(5); m = with(""); m.press("a:5"); m.sounds(); m.playAdhan(1, "x", 0, 2); m.sounds(); AudioStore.THERE.remove(5); m.ends();
         boolean over = m.source == 0; m.playAdhan(1, "x", 0, 3); m.sounds();

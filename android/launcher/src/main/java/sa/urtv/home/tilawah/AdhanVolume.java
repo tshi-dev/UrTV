@@ -30,6 +30,15 @@ final class AdhanVolume {
      */
     static int goesOnAt(int hand, int from, int now, int own) { return hand < 0 || now == from ? own : hand; }
 
+    /** R-1784: that change was a passing one: it is over for good, not only for this going on */
+    static boolean passing(int hand, int from, int now) { return hand >= 0 && now == from; }
+
+    /**
+     * R-1785: is the TV muted because somebody muted it? Android mutes a stream that is set to 0, so an adhan or a preview at 0% finds a mute that is its own. {@code open}: it was not muted
+     * after its level was set (so what mutes it later is somebody's); not known after a restart of the player, and then a level of 0 speaks for itself.
+     */
+    static boolean theirMute(boolean mutedNow, int level, boolean open) { return mutedNow && (level != 0 || open); }
+
     /**
      * The TV was muted when the adhan came (the owner's TCL test: muted before, unmuted after): the adhan is heard, and the TV is muted again
      * when its volume goes back. Not when the person changed the volume during the adhan (restoreTo -1): then they chose to hear it.
