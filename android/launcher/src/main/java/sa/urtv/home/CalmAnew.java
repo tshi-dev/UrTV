@@ -10,6 +10,8 @@ final class CalmAnew {
     interface Win {
         /** the window still believes in a dark screen */
         boolean blind();
+        /** the keys go to our window: no page, menu or box of ours stands over it */
+        boolean alone();
         /** ask for the picture that stands on the TV; the answer comes to {@link #copied} */
         void copy();
         /** the picture in a window over ours; its first drawing comes to {@link #covered}. False: it was refused */
@@ -39,6 +41,9 @@ final class CalmAnew {
 
     boolean on() { return step != IDLE; }
 
+    /** the picture is waited for (R-1788: one that comes later is nobody's) */
+    boolean copying() { return step == COPY; }
+
     /** false: the old way is the caller's to take. {@code alone}: the keys go to our window, so no page of ours stands over it (it would end with it) */
     boolean begin(boolean alone) {
         if (failed || !alone || on()) return false;
@@ -65,6 +70,7 @@ final class CalmAnew {
 
     private void swap() {
         if (!w.blind()) { step = IDLE; w.uncover(true); return; }   // Android's word came after all
+        if (!w.alone()) { step = IDLE; w.uncover(false); w.old(); return; }   // R-1787: a menu was opened meanwhile (OK still works): it hangs on the window and would go with it, its button dead. This TV did nothing wrong
         step = SWAPPED;
         drawings = 0;
         w.wake(PROOF_MS);

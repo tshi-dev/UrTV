@@ -32,14 +32,17 @@ final class CalmWindow implements CalmAnew.Win {
     private Bitmap picture;
     private ImageView cover;
     private long since;
+    private int asked;   // the number of the picture asked for last
 
     CalmWindow(Activity a, Handler ui, Home home) { this.a = a; this.ui = ui; this.home = home; }
 
     /** false: ScreenTold.anew, please */
     boolean begin() {
         since = SystemClock.elapsedRealtime();
-        return steps.begin(a.hasWindowFocus());
+        return steps.begin(alone());
     }
+
+    @Override public boolean alone() { return a.hasWindowFocus(); }
 
     boolean left() { ui.removeCallbacks(tick); return steps.left(); }
 
@@ -55,7 +58,9 @@ final class CalmWindow implements CalmAnew.Win {
             final float s = Math.min(1f, (Ram.low(a) ? 960f : 1920f) / w);
             final Bitmap b = Bitmap.createBitmap(Math.round(w * s), Math.round(h * s), Bitmap.Config.ARGB_8888);
             final int[] own = HomeSnapshot.ownGrid(root);
+            final int mine = ++asked;
             PixelCopy.request(a.getWindow(), null, b, r -> {
+                if (mine != asked || !steps.copying()) return;   // R-1788: too late: up to 8 MB that nobody would let go
                 boolean ours = r == PixelCopy.SUCCESS && (own == null || SnapshotOwn.same(HomeSnapshot.grid(b), own));   // some TVs give another app's screen here
                 if (!ours) Log.i("UrTVHome", "calm window: no picture to hold (" + r + ")");
                 picture = ours ? b : null;

@@ -820,6 +820,12 @@ public class MainActivity extends Activity {
         @Override public void out() {   // of onPause: what a press or a page holds on to the window
             remoteKeys.reset();
             upFrom = null; upHeld = false; handler.removeCallbacks(upLate);
+            // R-1787: one that opened in this very moment (its window has no focus yet) goes as it does when the home is left: Android would take it with the window, and its button would believe in it
+            if (inputsPopup != null) inputsPopup.dismiss();
+            if (control != null) control.dismiss();   // its speed test stops with it
+            if (roomBox != null) roomBox.dismiss();
+            if (appOptions != null) { appOptions.dismiss(); appOptions = null; }
+            if (cardPopup != null) { cardPopup.dismiss(); cardPopup = null; }
             homeCard.pause();
             if (sideCards != null) sideCards.pause();
             if (homeRoot != null) homeRoot.dispatchWindowFocusChanged(false);   // a tile held down lets go

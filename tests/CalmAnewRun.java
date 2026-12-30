@@ -14,12 +14,13 @@ public final class CalmAnewRun {
         final TreeMap<Long, List<Runnable>> at = new TreeMap<>();
         long now, wake = -1, inAt = -1;
         // how this TV is
-        long copyMs = 30, coverMs = 40, frameMs = 60; boolean copies = true, covers = true, goesOut = true, cures = true, draws = true, healed;
+        long copyMs = 30, coverMs = 40, frameMs = 60; boolean copies = true, covers = true, goesOut = true, cures = true, draws = true, healed, menu;
         // what is on it
         boolean window = true, windowDrew = true, blind = true, cover, coverDrew; int olds, swaps, copiesAsked, black, soft, hard, asked;
 
         void in(long ms, Runnable r) { at.computeIfAbsent(now + ms, k -> new ArrayList<>()).add(r); }
         public boolean blind() { return blind && !healed; }
+        public boolean alone() { return !menu; }
         public void copy() { copiesAsked++; if (copyMs >= 0) in(copyMs, () -> c.copied(copies)); }
         public boolean cover() { if (!covers) return false; cover = true; coverDrew = false; if (coverMs >= 0) in(coverMs, () -> { coverDrew = cover; c.covered(); }); return true; }
         public void uncover(boolean softly) { if (softly) soft++; else hard++; cover = coverDrew = false; }
@@ -65,6 +66,15 @@ public final class CalmAnewRun {
         t = new Tv(); t.goesOut = false; t.c.begin(true); t.run(5000);
         ok("the window does not go out: the old way at once", t.olds == 1 && t.swaps == 0 && !t.cover, t.olds);
         t = new Tv(); ok("a page of ours over the home: the old way is the caller's", !t.c.begin(false) && t.copiesAsked == 0, "");
+        for (int open : new int[] {10, 50, 180}) {
+            t = new Tv(); t.coverMs = 100; t.c.begin(true); t.run(open); boolean before = t.swaps == 0; t.menu = true; t.run(5000);
+            ok("R-1787 a menu opened " + open + " ms after the beginning: our window is not taken out from under it, the old way, once, and the picture is gone", before && t.swaps == 0 && t.olds == 1 && !t.cover && !t.c.on(), t.swaps + " " + t.olds);
+            t.menu = false; ok("... and this TV may have the calm way the next time", t.c.begin(true), "");
+        }
+        t = new Tv(); t.c.begin(true); t.run(20); boolean waits = t.c.copying(); t.run(5000);
+        ok("R-1788 the picture is waited for only until it is there", waits && !t.c.copying(), waits);
+        t = new Tv(); t.copyMs = 900; t.c.begin(true); t.run(500);
+        ok("R-1788 ... or until its time is over", !t.c.copying() && t.c.on(), "");
         t = new Tv(); t.c.begin(true); ok("not twice at the same time", !t.c.begin(true), ""); t.run(20); t.healed = true; t.run(5000);
         ok("Android's word comes while the picture is made: nothing is taken out", t.swaps == 0 && t.olds == 0 && !t.cover, t.swaps);
         t = new Tv(); t.c.begin(true); t.run(50); boolean cut = t.c.left(); t.run(5000);
