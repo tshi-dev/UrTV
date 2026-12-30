@@ -451,7 +451,8 @@ for f in tracked("*.sh"):
 # ---- nothing private or secret in the repo
 texts = [f for f in tracked() if f.suffix in {".md", ".py", ".sh", ".java", ".xml", ".json", ".yml", ".html", ".txt", ".gradle"}]
 ip = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
-allowed_ip = {"0.0.0.0", "127.0.0.1", "10.0.2.2"}   # the last: what every Android emulator calls the computer it runs on
+allowed_ip = {"0.0.0.0", "127.0.0.1"}
+emulator_code = {ROOT / "tester/auto/ci/matrix/slow_net.py"}   # may name 10.0.2.2, what every Android emulator calls the computer it runs on; nothing that goes into an app may
 # the network check and its simulation hold only address ranges and made-up addresses, never someone's network
 network_code = {ROOT / "optimize/find-tv.py", ROOT / "tests/find_tv_test.py", ROOT / "optimize/wireless.py", ROOT / "tests/wireless_test.py",
                 # the report's privacy filter and its test: version strings that look like addresses, and made-up addresses it must remove
@@ -466,7 +467,7 @@ for f in texts:
             found.append(f"{f.relative_to(ROOT)}: tailscale")
         continue
     s = f.read_text(encoding="utf-8", errors="ignore")
-    found += [f"{f.relative_to(ROOT)}: {m}" for m in set(ip.findall(s)) - allowed_ip
+    found += [f"{f.relative_to(ROOT)}: {m}" for m in set(ip.findall(s)) - allowed_ip - ({"10.0.2.2"} if f in emulator_code else set())
               if all(0 <= int(x) <= 255 for x in m.split(".")) and not m.startswith(("1.", "2.", "3.", "4."))
               and not m.startswith(("192.0.2.", "198.51.100.", "203.0.113."))]   # reserved for examples
     if re.search(r"(?i)(client-id|access_key|api_key)\s*[:=]\s*['\"][A-Za-z0-9_-]{20,}", s):

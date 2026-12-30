@@ -111,6 +111,14 @@ public final class LookKeepRun {
     p.setHomePanels(new ArrayList<>(Arrays.asList("prayerrow"))); p.chooseLook("family", false); is("the person's own change of the new one stays", p.homePanel(), "prayerrow");
     done("«إسلامي» on a TV that had «الصلوات»: nothing grows by itself, OK does it");
 
+    // «رَحب» with its cards hidden, chosen again with «خلّ بطاقاتي داخل التصميم» (R-1675): one step back hides them again
+    p = fill(sp, c, "homePanel", "stocks,verse"); p.setPreset("couch"); p.setRoom("cards", "hidden"); is("hidden", p.room("cards"), "hidden");
+    p.chooseWithCards(); is("the same look again: seen", p.room("cards") + " " + p.preset(), "shown couch");
+    p.restorePreviousLook(); is("one step back", p.room("cards") + " " + p.preset(), "hidden couch");
+    p.setPreset("clean"); String was = p.preset() + home(p); p.chooseWithCards(); is("from another look: seen", p.room("cards") + " " + p.preset(), "shown couch");
+    p.restorePreviousLook(); is("back at the other look, whole", p.preset() + home(p), was); is("and the cards still hidden for «رَحب»", p.cardsPlace(), "none");
+    done("cards kept in «رَحب» after they were hidden there: one change, one step back");
+
     // a card this version does not have
     is("the nearest of its kind", CardFit.standIn("adhkar,stocks", new String[][] {{"stocks"}, {"verse"}, {"nextprayer"}}), "verse,stocks");
     is("no nearest: one every TV fills", CardFit.standIn("gone,stocks", Prefs.PANELS), "nextprayer,stocks");

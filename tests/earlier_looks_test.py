@@ -102,6 +102,6 @@ if r.returncode:
 r = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", f"{tmp}/out:{jar}", f"-Dassets={ROOT}/android/app/src/main/assets", "sa.urtv.screensaver.LookKeepRun", tmp + "/files"], capture_output=True, text=True, encoding="utf-8")
 print(r.stdout.rstrip())
 runs = [l for l in r.stdout.splitlines() if l.startswith(("PASS ", "FAIL "))]
-check("every walk ran", len(runs) == 10 and r.returncode == 0 and not any(l.startswith("FAIL ") for l in runs), (len(runs), r.stderr[-900:]))
+check("every walk ran", len(runs) == 11 and r.returncode == 0 and not any(l.startswith("FAIL ") for l in runs), (len(runs), r.stderr[-900:]))
 shutil.rmtree(tmp, ignore_errors=True)
 sys.exit(1 if failed else 0)

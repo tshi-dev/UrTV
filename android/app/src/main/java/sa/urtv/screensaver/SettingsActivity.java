@@ -1507,7 +1507,7 @@ public class SettingsActivity extends Activity {
             intro += " " + String.format(java.util.Locale.ROOT, "بطاقة %s ما تناسب %s، فبنحط مكانها %s.", Prefs.panelName(w[0]), name, Prefs.panelName(w[1]));
         final String[] labels = {"خلّ بطاقاتي داخل التصميم", String.format(java.util.Locale.ROOT, "%s بدون بطاقات", name)};
         final String[] subs = {String.format(java.util.Locale.ROOT, "%s، على %s", keptNames, name), "الساعة والتطبيقات بس. بطاقاتك محفوظة، وترجّعها من الشكل"};
-        pickOneWithLines(String.format(java.util.Locale.ROOT, "%s: وش تبي مع بطاقاتك؟", name), intro, labels, subs, i -> { if (i == 0 && OneLook.KEY.equals(key)) prefs.keepCards(); applyPreset(key, i == 1); });
+        pickOneWithLines(String.format(java.util.Locale.ROOT, "%s: وش تبي مع بطاقاتك؟", name), intro, labels, subs, i -> applyPreset(key, i == 1));
     }
 
     /** «رَحب» is the look: its own choices stand in the place of the other looks' */
@@ -1626,7 +1626,8 @@ public class SettingsActivity extends Activity {
     private void applyPreset(String key) { applyPreset(key, false); }
     private void applyPreset(String key, boolean noCards) {
         String style = prefs.settingsStyle();
-        prefs.chooseLook(key, noCards);   // R-774: OK on the look that is on throws nothing of the person's away
+        if (!noCards && OneLook.KEY.equals(key) && !prefs.homePanels().isEmpty()) prefs.chooseWithCards();   // askCards' answer (R-1675)
+        else prefs.chooseLook(key, noCards);   // R-774: OK on the look that is on throws nothing of the person's away
         simpleNote();
         afterLook(style);
     }
