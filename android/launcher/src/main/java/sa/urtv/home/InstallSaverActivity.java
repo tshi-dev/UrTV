@@ -137,7 +137,9 @@ public class InstallSaverActivity extends Activity {
         new Thread(() -> {
             File f = new File(getCacheDir(), "saver-install.apk");
             try {
-                String sha = MirrorInstall.download(SaverInstallRule.URL, f);
+                String from = SaverInstallRule.urlFor(PartsChannel.of(getApplicationContext()));   // R-1734: of the home's own release; the official one when that has no file
+                String sha = MirrorInstall.download(from, f);
+                if (sha == null && !from.equals(SaverInstallRule.URL)) sha = MirrorInstall.download(SaverInstallRule.URL, f);
                 if (sha == null) { failed(S.t("ما قدرنا ننزّله. جرّب مرة ثانية")); return; }
                 int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_SIGNATURES : PackageManager.GET_SIGNATURES;
                 PackageInfo info = getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), flags);

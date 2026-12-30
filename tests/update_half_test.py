@@ -24,7 +24,10 @@ def text(p):
 
 if shutil.which("javac") and shutil.which("java"):
     with tempfile.TemporaryDirectory() as tmp:
-        src = [HOME / "UpdateNoticeRule.java", HOME / "phone/UpdateAsk.java", HOME / "phone/UpdateOrder.java", HOME / "phone/UpdateRules.java", ROOT / "tests/UpdateHalfRun.java"]
+        stub = Path(tmp) / "src/S.java"   # the words of SaverInstallRule are not asked here
+        stub.parent.mkdir()
+        stub.write_text("package sa.urtv.home; final class S { static String t(String s) { return s; } }", encoding="utf-8")
+        src = [stub, HOME / "SaverInstallRule.java", HOME / "UpdateNoticeRule.java", HOME / "phone/UpdateAsk.java", HOME / "phone/UpdateOrder.java", HOME / "phone/UpdateRules.java", ROOT / "tests/UpdateHalfRun.java"]
         r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, src)], capture_output=True, text=True)
         check("the rules compile", r.returncode == 0, r.stderr[-600:])
         if r.returncode == 0:
@@ -88,6 +91,16 @@ due = body(un, "static void checkIfDue(", "new Thread(")
 check("R-1588 playback and the adhan are looked at before the one early read is used up", 0 < due.find("carryOurPlaying()") < due.find("UpdateFinish.readNow(app)"))
 check("R-1589 the page: the home itself is among what is left: not «your TV has the newest version»; from Android 12 «if Android asks», below it as before",
       "UpdateText.foundWhy(apps, home, S::tv)" in ua and "UpdateAsk.mayBeSilent(android.os.Build.VERSION.SDK_INT) ? UpdateText.AGREE : UpdateText.ASKS" in ua)
+uc, pc, si = text(HOME / "phone/UpdateChannel.java"), text(HOME / "PartsChannel.java"), text(HOME / "setup/SetupInstall.java")
+check("R-1734 the home alone by the beta's link: the notice and the update both turn to the beta once the official release was read, before anything is compared",
+      'if ("latest".equals(ch) && UpdateChannel.byLink(app, build))' in un and un.index("UpdateChannel.byLink(app, build)") < un.index('if ("beta".equals(ch)) {')
+      and 'if ("latest".equals(channel) && UpdateChannel.byLink(c, builtOf(ver)))' in prep and prep.index("UpdateChannel.byLink(") < prep.index('if ("beta".equals(channel))'))
+check("R-1734 it ends by itself when the apps are of one build again", "if (linked) byLink(c, 1);" in uc and "return cached();" in uc)
+check("R-1734 a failed read is tried again in half an hour on both channels", 'putLong("at_" + asked, UpdateNoticeRule.failedAt(' in un and 'putLong("at_" + ch, UpdateNoticeRule.failedAt(' in un)
+check("R-1734 a part that is missing comes from the home's own release: its own page, the add-on's page and the setup; the official file when that release has none",
+      "UpdateRules.partsFrom(" in pc and "PartsChannel.of(" in text(HOME / "InstallSaverActivity.java") and "PartsChannel.of(" in text(HOME / "ExtrasActivity.java") and "PartsChannel.of(app)" in text(HOME / "setup/SetupApks.java")
+      and si.count("String from = apks.base();") == 1 and si.count("from = apks.base()") == 2 and si.count("!from.equals(UpdateRules.BASE)") == 2)
+check("R-1734 the beta that got a «لاحقاً» and is on the TV all the same is not held back any more", "no <= sa.urtv.home.BuildConfig.VERSION_CODE ? -1 : no" in pu)
 check("the order stays: the screensaver first, the home last",
       re.search(r"contains\(SAVER\).*contains\(EXTRAS\).*contains\(RESCUE\).*contains\(LAUNCHER\)", text(HOME / "phone/UpdateOrder.java"), re.S) is not None)
 sys.exit(1 if failed else 0)

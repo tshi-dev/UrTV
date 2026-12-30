@@ -41,7 +41,7 @@ else:
 check("the screen: «ثبّت الجزء الثاني», a button that downloads and installs, Downloader's code in Latin digits (not through S.t), in the one box (4.4, Box: the 5 % safe area)",
       'S.t("ثبّت الجزء الثاني")' in act and 'S.t("نزّل وثبّت")' in act and "SaverInstallRule.DOWNLOADER_CODE" in act and "Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line)," in act and "setContentView(box.page);" in act)
 check("it downloads, verifies the package and the key BEFORE the installer, and uses the same install path as the other installs",
-      "MirrorInstall.download(SaverInstallRule.URL, f)" in act and "SaverInstallRule.verify(" in act and act.index("SaverInstallRule.verify(") < act.index("MirrorInstall.commit(")
+      "SaverInstallRule.urlFor(PartsChannel.of(getApplicationContext()))" in act and "MirrorInstall.download(from, f)" in act and "MirrorInstall.download(SaverInstallRule.URL, f)" in act and "SaverInstallRule.verify(" in act and act.index("SaverInstallRule.verify(") < act.index("MirrorInstall.commit(")
       and "MirrorInstall.signers(getPackageManager(), getPackageName())" in act)
 check("REQUEST_INSTALL_PACKAGES flow: Android's «allow this source» screen when needed, then it goes on by itself; the installer's own confirmation is opened",
       "canRequestPackageInstalls()" in act and "Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES" in act and "STATUS_PENDING_USER_ACTION" in act and "REQUEST_INSTALL_PACKAGES" in manifest)

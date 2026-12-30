@@ -23,7 +23,7 @@ consts = {"TVBRO": "com.phlox.tvwebbrowser", "SMARTTUBE": "org.smarttube.stable"
 rows = [(r, consts[c], pat.replace("\\\\", "\\")) for r, c, pat in re.findall(r'\{"([^"]+)", (TVBRO|SMARTTUBE), "([^"]+)"\}', inst)]
 check("the extras are install.sh's: the same repositories, packages and asset patterns", len(rows) == 2 and all(f"from_github {r} {p} '{pat}'" in sh for r, p, pat in rows)
       and f'TVBRO = "{consts["TVBRO"]}"' in inst and f'SMARTTUBE = "{consts["SMARTTUBE"]}"' in inst, rows)
-check("the screensaver comes from our release (apk-latest), the file install.sh and «تحديث تلفزيونك» use", 'UpdateRules.BASE + "urtv-screensaver.apk"' in inst and "apk-latest/" in (SETUP.parent / "phone/UpdateRules.java").read_text())
+check("the screensaver comes from our release (apk-latest), the file install.sh and «تحديث تلفزيونك» use", 'apks.download(from + "urtv-screensaver.apk")' in inst and 'UpdateRules.BASE + "urtv-screensaver.apk"' in inst and "apk-latest/" in (SETUP.parent / "phone/UpdateRules.java").read_text())
 check("downloads only from our release or the extras' own GitHub releases, over https, at most UpdateRules.MAX_APK_BYTES",
       "UpdateRules.isReleaseUrl(url)" in apks and '"https://github.com/" + x[0] + "/releases/download/"' in apks and "MAX_APK_BYTES" in apks and 'getProtocol().equals("https")' in apks)
 check("an update goes by UpdateRules.verify, a fresh install by InstallRules.fresh, an extra by its package name",

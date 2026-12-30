@@ -76,6 +76,8 @@ final class SetupApks implements SetupInstall.Apks {
         return new SetupInstall.Apk(info.packageName, code(info), signers, f.length(), () -> new FileInputStream(f), f::delete);
     }
 
+    @Override public String base() { return UpdateRules.baseFor(sa.urtv.home.PartsChannel.of(app)); }
+
     @Override public Set<String> selfSigners() { return signersOf(app.getPackageName()); }
 
     @Override public long installedCode(String pkg) {

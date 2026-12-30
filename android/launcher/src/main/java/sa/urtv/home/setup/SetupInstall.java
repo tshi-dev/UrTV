@@ -49,6 +49,8 @@ final class SetupInstall {
     interface Apks {
         /** Downloads a file and reads it as an APK; null when it could not be downloaded or read. */
         Apk download(String url) throws IOException;
+        /** R-1734: the release this home is of (UpdateRules.baseFor): the screensaver and the add-on come from the same one */
+        default String base() { return UpdateRules.BASE; }
         Set<String> selfSigners();
         long installedCode(String pkg);
         Set<String> installedSigners(String pkg);
@@ -144,9 +146,10 @@ final class SetupInstall {
     // ---- the screensaver from our release -------------------------------------------------------------------------------------------
 
     SetupEngine.Result screensaver() throws IOException {
-        String pkg = SetupEngine.SAVER, url = UpdateRules.BASE + "urtv-screensaver.apk";
+        String pkg = SetupEngine.SAVER, from = apks.base();
         boolean installed = tv.installed(pkg);
-        Apk apk = apks.download(url);
+        Apk apk = apks.download(from + "urtv-screensaver.apk");
+        if (apk == null && !from.equals(UpdateRules.BASE)) apk = apks.download(UpdateRules.BASE + "urtv-screensaver.apk");
         if (apk == null) {
             if (installed) return skipped("ما قدرنا ننزّل آخر نسخة من شاشة التوقف (الإنترنت؟)، فبقيت النسخة المثبّتة.");
             return failed("ما قدرنا ننزّل شاشة التوقف (الإنترنت؟). تأكد من الاتصال ثم اضغط ابدأ مرة ثانية.");
@@ -180,7 +183,9 @@ final class SetupInstall {
     SetupEngine.Result addon() throws IOException {
         String pkg = sa.urtv.home.ExtrasWords.PACKAGE;
         boolean installed = tv.installed(pkg);
-        Apk apk = apks.download(UpdateRules.BASE + "urtv-extras.apk");
+        String from = apks.base();
+        Apk apk = apks.download(from + "urtv-extras.apk");
+        if (apk == null && !from.equals(UpdateRules.BASE)) apk = apks.download(UpdateRules.BASE + "urtv-extras.apk");
         if (apk == null) apk = apks.download(UpdateRules.NEXT_BASE + "urtv-extras.apk");
         if (apk == null) {
             if (installed) return done("إضافات تلفزيونك مثبّتة (ما قدرنا ننزّل أحدث منها).");

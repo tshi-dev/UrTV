@@ -33,6 +33,16 @@ public final class UpdateHalfRun {
             check("R-1554 «" + w + "» cannot get better by asking again: the offer stops for this build", UpdateNoticeRule.lasting(w));
         for (String w : new String[] {"download", "network", "space", "storage", "exception", "record", "unreadable", "declined", "permission_screen", "", null})
             check("R-1554 «" + w + "» may be fine tomorrow: the offer is only quiet for the day", !UpdateNoticeRule.lasting(w));
+        // R-1734: byLink(home, saver, extras, rescue, official), partsFrom(channel, home, official, beta)
+        check("R-1734 urtv.tv/apkbeta brought the home alone over 4.3.8: the rest comes from the beta", UpdateRules.byLink(776, 737, -1, -1, 737) && UpdateRules.byLink(776, 776, 737, 737, 737));
+        check("R-1734 all of one build: the person's own word counts again («النسخ التجريبية» off stays off)", !UpdateRules.byLink(776, 776, 776, 776, 737) && !UpdateRules.byLink(776, 776, -1, -1, 737));
+        check("R-1734 the official release is as new as this home, or was not read: from there, as always", !UpdateRules.byLink(776, 737, 737, 737, 776) && !UpdateRules.byLink(776, 737, 737, 737, 800) && !UpdateRules.byLink(776, 737, 737, 737, -1) && !UpdateRules.byLink(776, 737, 737, 737, 0));
+        check("R-1734 only the home is old, or no other app is there: nothing to bring by the link", !UpdateRules.byLink(737, 776, -1, -1, 730) && !UpdateRules.byLink(776, -1, 0, -1, 737));
+        check("R-1734 a part that is not there yet: a beta's home takes it from the beta, an official home from the official release", UpdateRules.partsFrom("latest", 776, 737, 776).equals("beta") && UpdateRules.partsFrom("latest", 737, 737, 776).equals("latest"));
+        check("R-1734 the switch on: the newer of both; an old beta never beats the official release", UpdateRules.partsFrom("beta", 737, 737, 776).equals("beta") && UpdateRules.partsFrom("beta", 790, 790, 776).equals("latest") && UpdateRules.partsFrom("latest", 795, 790, 776).equals("latest"));
+        check("R-1734 no answer from a release: the person's own channel; the test channel stays", UpdateRules.partsFrom("latest", 776, -1, 776).equals("latest") && UpdateRules.partsFrom("beta", 776, 737, -1).equals("beta") && UpdateRules.partsFrom("next", 776, 737, 776).equals("next"));
+        for (String ch : new String[] {"latest", "beta", "next", "???", null})
+            check("R-1734 the second part's file of the channel " + ch, SaverInstallRule.urlFor(ch).equals(UpdateRules.baseFor(ch) + "urtv-screensaver.apk") && UpdateRules.isReleaseUrl(SaverInstallRule.urlFor(ch)));
         long day = 24 * 3600_000L;
         check("R-1552 the day is the TV's own, by its time zone", UpdateNoticeRule.day(10 * day - 1, 3 * 3600_000) == 10 && UpdateNoticeRule.day(10 * day - 1, 0) == 9);
         // mustRead(home, saver, extras, rescue, newest)

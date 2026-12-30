@@ -88,6 +88,17 @@ public final class UpdateRules {
     /** 4.3.4: the beta build is offered when it wins and is newer than the one the person answered «لاحقاً» to (an official build is never held back) */
     public static boolean betaOffered(int betaBuild, int latestBuild, int declined) { return betaWins(betaBuild, latestBuild) && betaBuild > declined; }
 
+    /** R-1734: this home is newer than the official release and an app of ours on the TV is older than this home (a missing app, 0 or -1, never counts) */
+    public static boolean byLink(long home, long saver, long extras, long rescue, int official) {
+        return official > 0 && home > official && (saver > 0 && saver < home || extras > 0 && extras < home || rescue > 0 && rescue < home);
+    }
+
+    /** R-1734: the channel a part that is not on the TV yet comes from: the one this home itself is of. A build is -1 when it was not read (then the person's own channel). */
+    public static String partsFrom(String channel, long home, int official, int beta) {
+        if ("next".equals(channel) || official <= 0 || beta <= 0) return channel;
+        return betaWins(beta, official) && ("beta".equals(channel) || home > official) ? "beta" : "latest";
+    }
+
     /** 4.3.4: a beta build waits for the TV's question («نسخة تجريبية»): download only once «حمّل» was answered for this very build */
     public static boolean betaAsks(boolean fromBeta, int newest, int agreed) { return fromBeta && newest != agreed; }
 
