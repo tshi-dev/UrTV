@@ -80,6 +80,8 @@ public final class MuteKeep {
     private static volatile long mutedAt, offAt;
     /** when WE muted it last (said before the mute, for its word may come first), and when the last wake began */
     private static volatile long ourMuteAt = -3000, wokeAt;
+    /** this sleep began before the mute of the sleep before was put back (MuteKeepRule.owed). Under STATE */
+    private static boolean stillOwed;
 
     /** before every mute of ours, the family's by our remote too */
     public static void ourMute() { ourMuteAt = SystemClock.elapsedRealtime(); }
@@ -120,12 +122,12 @@ public final class MuteKeep {
                 long now = SystemClock.elapsedRealtime();
                 SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                 if ("shutdown".equals(why) && sp.getBoolean("asleep", false) && !NetGateAndroid.displayOn(c)) { Log.i(TAG, "mute keep stage=remember why=shutdown: asleep already, the record stays"); return; }
-                boolean owed = false;
                 if (offAt == 0 && !"first_start".equals(why)) {   // the first word of this sleep
                     offAt = now;
-                    owed = MuteKeepRule.owed(wokeAt, now, sp.getBoolean("muted", false), sp.getBoolean("done", false));
+                    stillOwed = MuteKeepRule.owed(wokeAt, now, sp.getBoolean("muted", false), sp.getBoolean("done", false));
                     synchronized (MuteKeep.class) { ++wake; }   // nothing of the wake before may run into this sleep
                 }
+                boolean owed = stillOwed && !"first_start".equals(why);   // for every word of this sleep, the TV's own late mute too
                 boolean mutedNow = muted(c), tv = mutedNow && MuteKeepRule.sleepMute(mutedAt, offAt), m = mutedNow && !tv || owed || sa.urtv.home.tilawah.MusicService.carryMutedBefore(c);   // tv: it muted itself to sleep (R-1728); the last: the adhan unmuted a muted TV for its own time
                 sp.edit().putBoolean("muted", m).putInt("vol", owed ? sp.getInt("vol", -1) : m && !mutedNow ? -1 : realLevel(c, mutedNow)).putBoolean("has", true).putBoolean("done", false).putBoolean("asleep", !"first_start".equals(why)).commit();
                 Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m + (tv ? " (the TV muted itself to sleep)" : "") + (owed ? " (still owed)" : ""));
