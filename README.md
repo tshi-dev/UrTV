@@ -184,6 +184,10 @@ Every feature: [docs/FEATURES.md](docs/FEATURES.md) (Arabic). Every setting with
 - Download the apps: [the latest release](https://github.com/tshi-dev/UrTV/releases/latest). Release tags and build numbers: [docs/DEVELOPERS.md](docs/DEVELOPERS.md#releases-and-build-numbers).
 - [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 
+<p align="center"><a href="https://urtv.tv/support"><img src=".github/brand/support.jpg" alt="ادعم UrTV · Support UrTV" width="100%"></a></p>
+<p align="center" dir="rtl">UrTV مجاني كامل. وإذا ودّك تدعمه: <a href="https://urtv.tv/support">urtv.tv/support</a></p>
+<p align="center">UrTV is completely free. If you would like to support it: <a href="https://urtv.tv/support">urtv.tv/support</a></p>
+
 ## License
 
 The code is MIT. The games' content (the banks, prompts, puzzles and packs of the family games) is **all rights reserved**, kept in a private repository and shipped to TVs only as compiled, compressed, encrypted bundles: see [docs/LICENSE-CONTENT.md](docs/LICENSE-CONTENT.md).
