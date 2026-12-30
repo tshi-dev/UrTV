@@ -112,6 +112,7 @@ else:
         "public boolean getBoolean(String k, boolean d) { return g(k, d); } public String getString(String k, String d) { return g(k, d); } public Editor edit() { return new Editor(); } "
         "public class Editor { public Editor putLong(String k, long v) { m.put(k, v); return this; } public Editor putInt(String k, int v) { m.put(k, v); return this; } public Editor putBoolean(String k, boolean v) { m.put(k, v); return this; } "
         "public Editor putString(String k, String v) { m.put(k, v); return this; } public void apply() { } } }",
+        "android/os/SystemClock.java": "package android.os; public class SystemClock { public static long elapsedRealtime() { return System.nanoTime() / 1000000; } }",
         "android/os/Looper.java": "package android.os; public class Looper { public static Looper getMainLooper() { return null; } }",
         "android/os/Handler.java": "package android.os; public class Handler { public Handler(Looper l) { } public boolean post(Runnable r) { return true; } }",
         "org/json/JSONObject.java": "package org.json; public class JSONObject { final String s; public JSONObject(String s) { this.s = s; } public Object getJSONArray(String k) { if (!s.contains(k)) throw new RuntimeException(k); return s; } }",
