@@ -94,6 +94,7 @@ public class MusicServiceRun {
     long sleepUntil;
     // SLEEP
     void updateSession() { } void updateNotification() { } void endFocusWatch() { } void acquireWifi() { } void startTick() { } void foreground() { } void abandonFocus() { } void week(int k) { }
+    void forgetHand() { }
     int savedVolume = -1; void adhanVolumeUp() { savedVolume = 7; STEPS.add("up"); } void adhanVolumeBack() { if (savedVolume >= 0) STEPS.add("back"); savedVolume = -1; } void playbackPaused() { if (source == Prefs.SOURCE_ADHAN) adhanVolumeBack(); }
     void onPlaybackError(int what, int extra) { STEPS.add("error"); playing = prepared = false; playbackPaused(); } boolean requestFocus() { return true; } boolean tvMuted() { return false; } void playRadio(int i) { } void resumeLastInternal() { } void startRadio(String a, int n) { }
     boolean[] hiddenStations() { return null; }
