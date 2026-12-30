@@ -174,8 +174,12 @@ def outside():
         a = rounds(3)   # the app was force-stopped above: a cold process is no measure (one-62, api 33: 46 -> 115), so it is warm first
         b = rounds(25)
         c = rounds(25)   # a leak goes on growing, a filled cache does not
+        d = rounds(25) if c > b + 30 else c   # Android 12 gives back 40 MB when it likes (one-64: 94, 84, 106; one-66: 64, 104): a leak grows this time too
         key("BACK")
-        told(f"{name} opened and left 25 times", [f"memory {a} -> {b} MB" if b > a * 1.6 + 40 else "", f"it goes on growing: {b} -> {c} MB" if c > b + 30 else ""], f"memory {a} -> {b} -> {c} MB")
+        time.sleep(3)
+        m = re.search(r"Activities:\s+(\d+)", out(f"dumpsys meminfo {SAVER}"))
+        alive = int(m.group(1)) if m else 0   # pages Android still holds: the leak itself, whatever the memory says
+        told(f"{name} opened and left 25 times", [f"memory {a} -> {b} MB" if b > a * 1.6 + 40 else "", f"it goes on growing: {b} -> {c} -> {d} MB" if c > b + 30 and d > c + 15 else "", f"{alive} pages still held" if alive > 8 else ""], f"memory {a} -> {b} -> {c} -> {d} MB, {alive} pages held")
 
 
 def plug():
