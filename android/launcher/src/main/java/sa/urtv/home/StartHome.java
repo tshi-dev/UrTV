@@ -88,6 +88,7 @@ final class StartHome {
         if (eat == k && (!down || e.getRepeatCount() > 0)) { if (!down) eat = -1; return true; }
         if (!down) return false;
         eat = -1;
+        if (AdhanKeys.reserved(k)) return false;   // the TV's own volume, mute and power: they do their work, the count goes on
         if (!pressed()) return false;
         eat = k;
         return true;

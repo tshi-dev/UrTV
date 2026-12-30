@@ -70,6 +70,8 @@ check("R-1552 the release is read at once after the home came alone (once in a p
       "UpdateFinish.readNow(app)" in un and '"rescue_absent_" + ch' in un)
 check("R-1555 our own replace without a question: the cover first when our page is in front, never over another app, and not in the middle of the adhan",
       "UpdateAsk.selfSilent(" in nxt and "waitsForAdhan(" in nxt and nxt.index("openCover(c)") < nxt.index("session.commit(") and "PhoneUpdater.inFront()" in text(HOME / "UpdateCarry.java"))
+check("R-1686 a yes that a slow TV is still working on is not asked again", "if (in == 0 && PhoneUpdater.saidYes(this)) col.postDelayed(opener, 2000);" in ua and "askedProgress = asked;" in pu and "now > at + UpdateAsk.MOVED" in pu)
+check("R-1687 the cover under the question the page has just opened is not closed", "if (visible || confirmShown || confirm == null) return true;" in pu)
 check("R-1555 Android asks after all: the cover goes and the question is opened from the page, not lost behind it", "uncover(c)" in res and res.index("uncover(c)") < res.index("showConfirm(c)"))
 check("R-1553 the last question answered is not waiting any more: «كمّل» works again after it", "confirm = null;" in body(nxt, "if (queue.isEmpty()) {", 'set("done"'))
 cp = nxt.index("session.fsync(out)") if "session.fsync(out)" in nxt else 0

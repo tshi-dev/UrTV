@@ -66,7 +66,7 @@ public final class PhoneHost {
         else if (control == null || !control.isOn()) Foreground.untrack(app);
         return on ? new PhoneActions(app) : null;
     }
-    public static boolean privateScreen() { return Foreground.current() instanceof PrivateScreen; }
+    public static boolean privateScreen() { android.app.Activity a = Foreground.current(); return a instanceof PrivateScreen && !(a instanceof PrivateScreen.Asks); }
 
     /** The screen showing the state wants to hear about changes (called from any thread); null to stop. */
     public static void setUi(Runnable r) { ui = r; }

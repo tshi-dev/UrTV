@@ -13,27 +13,30 @@ import sa.urtv.home.S;
 /**
  * «الجوال والأذان» in the adhan's page: which phones may change the adhan (none until somebody said yes here), and the last change with its way back in one press.
  * With EXTRA_ASK it is the one question («هذا الجوال يضبط الأذان؟»), two equal answers; a yes needs the family PIN when there is one, a no is never asked again.
+ * R-1684: a PrivateScreen: a phone that is the TV's remote already cannot press «نعم» for itself.
  */
-public class AdhanPhoneActivity extends RowScreen {
+public class AdhanPhoneActivity extends RowScreen implements sa.urtv.home.phone.PrivateScreen.Asks {
     static final String EXTRA_ASK = "ask";
     /** the page is there: a second question waits for it */
     static volatile boolean open;
 
     @Override protected void onCreate(android.os.Bundle state) {
         super.onCreate(state);
-        open = true;
         question();
     }
 
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); question(); }
+    /** in front or under the PIN's box; left with Home, the question may come again */
+    @Override protected void onStart() { super.onStart(); open = true; }
+    @Override protected void onStop() { super.onStop(); open = false; }
 
-    @Override protected void onDestroy() { super.onDestroy(); open = false; }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); question(); }
 
     private void question() {
         final String who = AdhanPhone.asking();
-        if (!getIntent().getBooleanExtra(EXTRA_ASK, false) || who == null) return;
+        if (!getIntent().getBooleanExtra(EXTRA_ASK, false)) return;
+        if (who == null) { finish(); return; }   // too late: there is no question any more
         ask(S.t("%s يضبط الأذان؟", AdhanPhone.askingName()), S.t("الأوقات والإقامة والصوت وأذان من ملف. ترجّع أي تغيير بضغطة."), false, new String[] {S.t("نعم"), S.t("لا")},
-                new Runnable[] {() -> LinkedNames.grown(this, S.n("الجوال والأذان"), () -> { answer(who, true); }, AdhanPhone::askLater), () -> answer(who, false)});
+                new Runnable[] {() -> LinkedNames.grown(this, S.n("الجوال والأذان"), () -> { answer(who, true); }, this::later), () -> answer(who, false)});
     }
 
     private void answer(String who, boolean yes) {
@@ -42,9 +45,12 @@ public class AdhanPhoneActivity extends RowScreen {
         finish();
     }
 
+    /** no PIN given: no answer, and the page of the phones is not left open behind it */
+    private void later() { AdhanPhone.askLater(); finish(); }
+
     /** Back on the question is no answer: it goes away, and the phone may ask another time */
     @Override public boolean onKeyDown(int code, android.view.KeyEvent e) {
-        if (code == android.view.KeyEvent.KEYCODE_BACK && getIntent().getBooleanExtra(EXTRA_ASK, false)) { AdhanPhone.askLater(); finish(); return true; }
+        if (code == android.view.KeyEvent.KEYCODE_BACK && getIntent().getBooleanExtra(EXTRA_ASK, false)) { later(); return true; }
         return super.onKeyDown(code, e);
     }
 

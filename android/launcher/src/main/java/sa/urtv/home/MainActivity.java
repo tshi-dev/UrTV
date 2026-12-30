@@ -4348,11 +4348,13 @@ public class MainActivity extends Activity {
         boolean has = nudgeAsk.length() > 0;   // every notice has words; without them the strip is its buttons
         int buttons = nudge.getWidth() - (nudgeAsk.getVisibility() == View.VISIBLE ? nudgeAsk.getWidth() : 0), askMax = Math.max(dp(120), Math.round(screenW * NUDGE_MAX) - buttons);
         if (bar != null && has) {
-            float line = nudgeAsk.getPaint().measureText(nudgeAsk.getText().toString()) + nudgeAsk.getPaddingLeft() + nudgeAsk.getPaddingRight() + 1;
+            float widest = 0;   // a notice may be two sentences, each on its own line
+            for (String part : nudgeAsk.getText().toString().split("\n")) widest = Math.max(widest, nudgeAsk.getPaint().measureText(part));
+            float line = widest + nudgeAsk.getPaddingLeft() + nudgeAsk.getPaddingRight() + 1;
             String of = nudgeAsk.getText() + "|" + nudgeCard.getText() + (tv != null ? "|tv" : "");
             if (!of.equals(nudgeFitOf)) { nudgeFitOf = of; nudgeFit = NudgeFit.WHOLE; }
             nudgeFit = NudgeFit.pick(nudgeFit, NudgeFit.room(bar, words, screenW, bar(HomeGrid.EDGE), gap), buttons + Math.min(line, askMax), line, buttons, nudgeIsCity || nudgeIsUpdate || nudgeIsStock && !noticeFixed || nudgeIsResume);
-            if (nudgeFit == NudgeFit.SHORT) askMax = Math.min(askMax, Math.round(line * NudgeFit.HALF));
+            if (nudgeFit == NudgeFit.SHORT && nudgeAsk.getText().toString().indexOf('\n') < 0) askMax = Math.min(askMax, Math.round(line * NudgeFit.HALF));
             int seen = nudgeFit == NudgeFit.BUTTONS ? View.GONE : View.VISIBLE;
             if (nudgeAsk.getVisibility() != seen) { nudgeAsk.setVisibility(seen); return; }   // laid out again, then placed
         }

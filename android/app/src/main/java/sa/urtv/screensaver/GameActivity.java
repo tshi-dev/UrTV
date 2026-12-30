@@ -422,7 +422,7 @@ public abstract class GameActivity extends Activity {
     private void anyPhone(long now) {
         int[] in = !(inPlay() || gone) ? null : phonesHere(); if (in == null) { goneAt = 0; none = false; return; }
         if (none != (in[0] == 0)) { none = !none; if (pauseCard) { pauseSel = Math.max(0, pauseSel + (none ? -1 : 1)); redraw(); } }   // the first line goes or comes back: the focus stays on its own
-        if (in[1] > 0) { goneAt = 0; if (gone && pauseCard) closePause(); gone = false; return; }
+        if (in[1] > 0) { goneAt = 0; if (gone && pauseCard && !howtoOpen) closePause(); gone = false; return; }
         if (goneAt == 0) goneAt = now;
         if (!pauseCard && !howtoOpen && (in[0] == 0 || now - goneAt >= GONE_MS)) { gone = true; openPause(); pauseSel = none || otherWay() == null ? 0 : 1; redraw(); }   // on «كمّلوا بالريموت», when there is one
     }

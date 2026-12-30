@@ -47,6 +47,11 @@ rule = read(H / "BackupRule.java")
 check("a backup keeps the minutes, never a file's number", "iqama_min" in rule and 'key.startsWith("pp_")' in rule)
 man = read(ROOT / "android/launcher/src/main/AndroidManifest.xml")
 check("both pages are ours alone", all(re.search(r'android:name="\.tilawah\.%s"[^>]*android:exported="false"' % n, man, re.S) for n in ("AdhanPhoneActivity", "LaterActivity")))
+ask, acts, host = read(T / "AdhanPhoneActivity.java"), read(H / "phone/PhoneActions.java"), read(H / "phone/PhoneHost.java")
+check("R-1684: a phone cannot answer the TV's question about itself, and is not told «busy» while it waits", "extends RowScreen implements sa.urtv.home.phone.PrivateScreen.Asks {" in ask
+      and 'if (a instanceof PrivateScreen) return Result.fail("private_screen");' in acts and "a instanceof PrivateScreen && !(a instanceof PrivateScreen.Asks)" in host)
+check("R-1685: no PIN given closes the page too, and «open» is only while it is there", "() -> { answer(who, true); }, this::later)" in ask and "private void later() { AdhanPhone.askLater(); finish(); }" in ask
+      and "super.onStop(); open = false;" in ask and "if (who == null) { finish(); return; }" in ask)
 rows = read(T / "RowScreen.java")
 check("a page of choices opens on the one that is set now", "show(0); int at = chosen(); if (at > 0) show(at); }" in rows and 'detail.startsWith(sa.urtv.home.S.t("الحالي"))' in rows)
 check("English: the question is answered by Yes, the name is asked for each time, and on has its mark", 'S.t("إيه")' not in read(T / "AdhanPhoneActivity.java") and "askName" not in read(T / "AdhanPhone.java").replace("askingName", "") and 'd.startsWith(w + ",")' in rows)
