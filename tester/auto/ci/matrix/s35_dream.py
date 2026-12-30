@@ -19,17 +19,17 @@ def state(name):
     w = out("dumpsys window displays | grep -E 'mCurrentFocus|mFocusedApp|mFocusedWindow|isKeyguardShowing|mDreaming'; dumpsys window | grep -E 'mCurrentFocus|mFocusedApp|mAwake|mDreaming|mShowingDream|KeyguardShowing|mOccluded|mTopFullscreen'")
     d = out("dumpsys dreams | head -40; dumpsys power | grep -E 'mWakefulness=|mDreamsEnabled|mUserActivitySummary'; dumpsys activity activities | grep -E 'ResumedActivity|DreamActivity' | head -8; settings get secure screensaver_components; settings get secure screensaver_enabled")
     with open(f"{OUT}/35-{name}.txt", "w", encoding="utf-8") as f:
-        f.write(w + "\n=====\n" + d + "\n=====\n" + out("dumpsys window windows | grep -E 'Window #|mAttrs|isVisible|mViewVisibility|mHasSurface|canReceiveKeys|isOnScreen' | cut -c1-220 | head -160"))
+        f.write(w + "\n=====\n" + d + "\n=====\n" + out("dumpsys window windows | grep -E 'Window #|mAttrs|fl=|pfl=|focusable|isVisible|mViewVisibility|mHasSurface|canReceiveKeys|isOnScreen' | cut -c1-220 | head -160"))
     m = re.findall(r"mCurrentFocus=(\S+(?: \S+){0,2})", w)
     return f"focus {m[0] if m else '?'}; {' '.join(re.findall(r'mWakefulness=(\w+)', d)[:1])}"
 
 
-def rounds(who, act):
+def rounds(who, act, opens="am start -W -a android.intent.action.MAIN -c android.intent.category.HOME"):
     before = len(anrs())
     said = []
     for i in range(3):
         out("input keyevent KEYCODE_WAKEUP")
-        out(f"am start -W -a android.intent.action.MAIN -c android.intent.category.HOME")
+        out(opens)
         time.sleep(6)
         a = state(f"{who}-{i}-0-before")
         out("cmd dreams start-dreaming || am start -n com.android.systemui/.Somnambulator")
@@ -54,14 +54,16 @@ def run():
     make_default()
     go_home()
     time.sleep(10)
-    rounds("ours", HOME_ACT)
-    stock = out("cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
-    other = next((x.strip() for x in stock.split("\n") if "/" in x and "tvlauncher" in x), "")
-    if not other:
-        result("35 the TV's own home", "SKIP", stock[:300])
-        return
-    out(f"cmd role add-role-holder --user 0 android.app.role.HOME {other.split('/')[0]}")
-    out(f"cmd package set-home-activity {other}")
-    time.sleep(2)
-    result("35 the TV's own home", "INFO", resolves())
-    rounds("stock", other)
+    rounds("ours-off", HOME_ACT)
+    rounds("settings-off", "", "am start -W -a android.settings.SETTINGS")
+    out("settings put secure screensaver_enabled 1; settings put secure screensaver_components sa.urtv.screensaver/.UrTVDream; settings put secure screensaver_default_component sa.urtv.screensaver/.UrTVDream")
+    dream = re.search(r"(sa\.urtv\.screensaver/\S+)", out("cmd package query-services --brief -a android.service.dreams.DreamService"))
+    if dream:
+        out(f"settings put secure screensaver_components {dream.group(1)}")
+    result("35 the screensaver chosen", "INFO", dream.group(1) if dream else "none found")
+    rounds("ours-on", HOME_ACT)
+    rounds("settings-on", "", "am start -W -a android.settings.SETTINGS")
+    out("settings put secure screensaver_enabled 0")
+    out("pm enable com.google.android.tvlauncher")
+    time.sleep(4)
+    rounds("google-off", "", "am start -W -n com.google.android.tvlauncher/.MainActivity")
