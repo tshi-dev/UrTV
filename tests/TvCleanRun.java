@@ -164,14 +164,14 @@ public final class TvCleanRun {
         TvClean c = new TvClean(line(t));
         TvClean.Extra e = c.extra(m);
         p("extra", "off=" + e.off + " back=" + e.back);
-        p("on", c.turnOn(m, Arrays.asList("com.ads.example")) + " ledger=" + names(m, SetupCommunity.LEDGER) + " applied=" + names(m, SetupCommunity.APPLIED));
-        p("on_refused", c.turnOn(m, Arrays.asList("com.stuck.example")) + " ledger=" + names(m, SetupCommunity.LEDGER));
-        p("on_not_ours", c.turnOn(m, Arrays.asList("com.other.off", "com.maker.home", "com.tcl.tv.tclhome_passive")) + " off=" + t.off.contains("com.other.off") + t.off.contains("com.maker.home") + t.off.contains("com.tcl.tv.tclhome_passive"));
-        p("all_on", c.turnOn(m, c.extra(m).off) + " ledger=" + names(m, SetupCommunity.LEDGER) + " applied=" + names(m, SetupCommunity.APPLIED));
+        p("on", c.backOn(m, Arrays.asList("com.ads.example")) + " ledger=" + names(m, SetupCommunity.LEDGER) + " applied=" + names(m, SetupCommunity.APPLIED));
+        p("on_refused", c.backOn(m, Arrays.asList("com.stuck.example")) + " ledger=" + names(m, SetupCommunity.LEDGER));
+        p("on_not_ours", c.backOn(m, Arrays.asList("com.other.off", "com.maker.home", "com.tcl.tv.tclhome_passive")) + " off=" + t.off.contains("com.other.off") + t.off.contains("com.maker.home") + t.off.contains("com.tcl.tv.tclhome_passive"));
+        p("all_on", c.backOn(m, c.extra(m).off) + " ledger=" + names(m, SetupCommunity.LEDGER) + " applied=" + names(m, SetupCommunity.APPLIED));
         m.files.put(SetupCommunity.LEDGER, "com.stuck.example\n");
         t.cutAt = t.asked + 1;
         String cut;
-        try { cut = c.turnOn(m, Arrays.asList("com.stuck.example")).toString(); } catch (IOException x) { cut = "cut"; }
+        try { cut = c.backOn(m, Arrays.asList("com.stuck.example")).toString(); } catch (IOException x) { cut = "cut"; }
         p("on_cut", cut + " ledger=" + names(m, SetupCommunity.LEDGER));
         SetupEngineRun.Mem none = new SetupEngineRun.Mem();
         t = tv();

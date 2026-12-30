@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
  * ({@code am kill}: Android itself leaves alone what is in front or plays; the harder way to stop an app is not used, for it would also silence the app's alarms), and turning on again
  * what our setup turned off. Nothing here turns an app off, removes one or empties an app's own data.
  *
- * <p>R-1540: only what was read is said: the space before and after, never the word of the command. R-1541: {@link #never}. R-1542: {@link #turnOn}.
+ * <p>R-1540: only what was read is said: the space before and after, never the word of the command. R-1541: {@link #never}. R-1542: {@link #backOn}.
  */
 final class TvClean {
     static final String DF = "df -k /data 2> /dev/null | tail -n 1", TRIM = "pm trim-caches 999G", RUNNING = TvCleanCmds.RUNNING, PLAYING = TvCleanCmds.PLAYING;
@@ -202,7 +202,7 @@ final class TvClean {
     }
 
     /** R-1542: turns these on again (only ones of our list) and answers the ones the TV did not; one leaves our list only when the TV itself says it is on */
-    List<String> turnOn(SetupEngine.Store store, Collection<String> which) throws IOException {
+    List<String> backOn(SetupEngine.Store store, Collection<String> which) throws IOException {
         List<String> want = SetupEngine.turnedOff(store);
         want.retainAll(which);
         for (String p : new ArrayList<>(want)) if (homes(store, p)) want.remove(p);

@@ -275,7 +275,7 @@ public class TvCleanActivity extends MiniPage {
     private void on(Item at, final List<String> which) {
         work(at, app -> {
             final String[] why = {""};
-            final List<String> left = TvCleaner.turnOn(app, which, why);
+            final List<String> left = TvCleaner.backOn(app, which, why);
             return () -> {
                 at.say("");
                 toast(left == null ? why[0] : left.isEmpty() ? which.size() == 1 ? S.t("رجع يشتغل") : S.t("رجعت كلها تشتغل") : S.t("التلفزيون ما رضي يرجّع بعضها. جرّب مرة ثانية."));

@@ -66,6 +66,8 @@ check("the cleaning: no button on the home, no tick in the setup, no last way", 
 check("…and the setup without its tick returns the step's own result before anything else", first(read(HOME / "setup/SetupClean.java"), "static SetupEngine.Result then(") == "if (!c.options.clean) return r;")
 check("…the button joins the row only by the switch", "applyQuickPill(cleanPill, cleanPillWanted()," in main and "return TvCleaner.pill(this) && " in main)
 
+check("R-1698: the kept picture of the home knows the button's name, which changes with the last way", "cleanPillWanted() ? TvCleaner.way(this)" in body(main, "private String snapState()"))
+
 # ---- where they meet
 now = body(main, "private SaverPass.Now passNow()")
 check("R-1694: the guests' switch pressed a moment ago is waited for, as every start of the screensaver does", "!Guests.told()" in now and re.search(r"static boolean told\(\) \{ synchronized \(WAIT\) \{ return said >= asked; \} \}", read(HOME / "Guests.java")))

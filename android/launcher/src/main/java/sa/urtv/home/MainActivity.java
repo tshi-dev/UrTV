@@ -509,9 +509,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         shown = false;
-        if (cleaner != null) cleaner.hide();
         if (backLayer != null) backLayer.left();
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
+        if (cleaner != null) cleaner.hide();
         away = true;
         saverPass.end();   // R-1450: the screensaver is in front: the home under it stands whole again
         if (guests != null && guestsAside) guestsFront(true);   // back from an app: the guests' screen again
@@ -699,7 +699,7 @@ public class MainActivity extends Activity {
     /** what the home shows now, for SnapFresh: another word, another picture (this screen, its favourites as built, the photo or the scene, the cards' pages, the screensaver's settings, our own (HomeDrawn), the views that show) */
     private String snapState() {
         return HomeSnapshot.key(this, homeRoot.getWidth(), homeRoot.getHeight()) + "|" + System.identityHashCode(this) + "|" + appsShownGen + "|" + wallShownKey + "|" + wallShownRev + "|" + (stage() != null ? stage().word() + "|" + homeCard.turnNow() : sceneHome == null ? "" : sceneHome.word()) + "|" + homeCard.shownUrl() + "|" + (sideCards == null ? "" : sideCards.word())
-                + "|" + (lastCfg == null ? "" : lastCfg.fragment + "|" + lastCfg.values()) + "|" + cleanShown + "|" + Ram.tier(this) + "|" + drawnWith + "|" + HomeSnapshot.shape(homeRoot, 1) + "|" + lookId();
+                + "|" + (lastCfg == null ? "" : lastCfg.fragment + "|" + lastCfg.values()) + "|" + cleanShown + "|" + Ram.tier(this) + "|" + drawnWith + "|" + HomeSnapshot.shape(homeRoot, 1) + "|" + lookId() + "|" + (cleanPillWanted() ? TvCleaner.way(this) : "");   // R-1698: the button «تنظيف» changes its name
     }
     /** 4.4 «شكلك السابق»: which of the person's looks this home is; "" for the simple one, the guests', the night's and a look only tried */
     private String lookId() { return lastCfg == null || cleanShown || guests != null || lookPreview != null ? "" : lastCfg.lookId; }

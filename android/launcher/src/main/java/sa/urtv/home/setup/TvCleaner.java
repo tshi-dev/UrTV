@@ -197,9 +197,9 @@ public final class TvCleaner {
     }
 
     /** turns these on again: {the refused ones}, or null and {@code sorry} in {@code why[0]} */
-    public static List<String> turnOn(Context c, List<String> which, String[] why) {
+    public static List<String> backOn(Context c, List<String> which, String[] why) {
         final List<String> left = new ArrayList<>();
-        why[0] = with(c, true, (s, t) -> left.addAll(t.turnOn(new FileStore(c), which)));
+        why[0] = with(c, true, (s, t) -> left.addAll(t.backOn(new FileStore(c), which)));
         return why[0].isEmpty() ? left : null;
     }
 
@@ -210,7 +210,7 @@ public final class TvCleaner {
     public static long ours(Context c) {
         long n = CacheSweep.clear(c.getCacheDir());
         try {
-            android.os.Bundle b = c.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "clear_cache", null, null);
+            android.os.Bundle b = !sa.urtv.home.PhoneApps.saverIsOurs(c) ? null : c.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "clear_cache", null, null);
             if (b != null) n += Math.max(0, b.getLong("bytes", 0));
         } catch (RuntimeException ignored) { }   // no screensaver on this TV, or an older one
         return n;
