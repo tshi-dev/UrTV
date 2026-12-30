@@ -167,7 +167,8 @@ final class PenaltyArt {
     static Bitmap keeper(GameArt art, int who, char look, boolean caught, int s) {
         Bitmap b = GameArt.blank(Math.round(s * BOX), s, true); if (b == null) return null;
         Canvas c = new Canvas(b); c.translate(s * BOX / 2, 0); c.scale(s, s); Paint p = pen(); int w = Math.round(.92f * s * 200 / GameArt.BOX_W);
-        Bitmap man = art == null ? null : art.person(who, look, w); int sleeve = man == null ? GameLook.KICK_SLEEVE : cloth(man); boolean up = art != null && art.hand(who, look), holds = man != null && GamePeople.IDS[GamePeople.who(who)].startsWith("hakam");
+        Bitmap man = art == null ? null : art.person(who, look, w); Bitmap calm = man == null || look == GamePeople.CALM ? man : art.person(who, GamePeople.CALM, w); int sleeve = calm == null ? GameLook.KICK_SLEEVE : cloth(calm);   // one colour in every pose
+        boolean up = art != null && art.hand(who, look), holds = man != null && GamePeople.IDS[GamePeople.who(who)].startsWith("hakam");
         RectF at = new RectF(-.46f, .025f, .46f, .9868f); float l = .365f, y = .3f;
         if (!caught) {
             if (!holds) arm(c, p, -1, sleeve, man != null); arm(c, p, 1, sleeve, man != null); if (man != null) c.drawBitmap(man, null, at, whole(p));

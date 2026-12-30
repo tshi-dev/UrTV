@@ -66,10 +66,13 @@ public final class PenaltyGame {
     public boolean extra() { return phase == Phase.CHOOSE ? taken >= 2 * KICKS : taken > 2 * KICKS; }
 
     /** the five places under a name: 1 a goal, 0 saved, -1 to come. After five kicks each they move on, so the last five are always seen. */
-    public int[] marks(int side) {
-        int[] m = new int[KICKS]; int round = Math.max(kicks[0].length(), kicks[1].length()); if (phase == Phase.CHOOSE && taken % 2 == 0) round++;
-        int from = Math.max(0, round - KICKS);
-        for (int i = 0; i < KICKS; i++) m[i] = from + i < kicks[side].length() ? kicks[side].charAt(from + i) - '0' : -1;
+    public int[] marks(int side) { return row(side, KICKS); }
+    /** the same for the last page: every kick of a longer game too, the last `most` of them at least five places wide */
+    public int[] marks(int side, int most) { return row(side, Math.max(KICKS, Math.min(most, Math.max(kicks[0].length(), kicks[1].length())))); }
+    private int[] row(int side, int n) {
+        int[] m = new int[n]; int round = Math.max(kicks[0].length(), kicks[1].length()); if (phase == Phase.CHOOSE && taken % 2 == 0) round++;
+        int from = Math.max(0, round - n);
+        for (int i = 0; i < n; i++) m[i] = from + i < kicks[side].length() ? kicks[side].charAt(from + i) - '0' : -1;
         return m;
     }
 

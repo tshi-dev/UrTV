@@ -27,7 +27,7 @@ public class PenaltyActivity extends PartyActivity {
     private String[] seats; private int[][] faces; private boolean teams;
     /** per side whose kick it is: a seat, -1 with the remote */
     private final int[] now = {-1, -1}; private final int[] cards = new int[2];
-    private long pressed; private boolean flying;
+    private long pressed, shown; private boolean held, flying;
 
     @Override protected String id() { return "penalty"; }
     @Override protected String namesKind() { return chips.picked("sides") == 1 ? "teams" : "players"; }
@@ -43,7 +43,13 @@ public class PenaltyActivity extends PartyActivity {
         remembered(soundChip(chips));
     }
     @Override protected void onDestroy() { super.onDestroy(); place = null; ball = null; for (int i = 0; i < 2; i++) { figure[i] = null; figureKey[i] = null; } }
-    private void go(Screen s) { screen = s; flying = false; mark(); redraw(); }
+    private void go(Screen s) { screen = s; flying = false; mark(); redraw(); drawn(); root.post(this::drawn); }
+    private void drawn() { shown = android.os.SystemClock.uptimeMillis(); }
+    /** by the time the key was really pressed: on a slow TV a second quick press waits while the screen is drawn, and is still a second quick press */
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        if (e.getAction() == android.view.KeyEvent.ACTION_DOWN) { long at = e.getEventTime() > 0 ? e.getEventTime() : android.os.SystemClock.uptimeMillis(); held = at - pressed < PRESS_MS || at - shown < PRESS_MS; pressed = at; }
+        return super.dispatchKeyEvent(e);
+    }
 
     // ---- the start
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
@@ -146,10 +152,9 @@ public class PenaltyActivity extends PartyActivity {
             return;
         }
         if (back) { openPause(); return; }
-        long at = android.os.SystemClock.elapsedRealtime(); boolean held = at - pressed < PRESS_MS; pressed = at;   // a key held down, or pressed twice, never chooses for the other one too
         if (screen == Screen.CHOOSE && seats == null) {
             int part = ok ? 1 : dx == 0 ? -1 : (dx > 0) == rtl ? 0 : 2;   // the left of the remote is the left of the goal, in both languages
-            if (held || part < 0 || age() < PRESS_MS) return;
+            if (held || part < 0) return;   // a key held down, pressed twice, or meant for the screen before never chooses for the other one too
             if (!game.choose(turn(), part)) return;
             came(); if (game.ready()) moment(); else go(Screen.CHOOSE);   // the same for every key: nothing on the screen or in the sound says which one it was
         } else if (screen == Screen.RESULT && ok && onPhones() && age() > PRESS_MS) onward();   // with the remote alone an early OK would be the next one's choice
@@ -194,7 +199,8 @@ public class PenaltyActivity extends PartyActivity {
         int s = game.keeper(), k = caught ? 1 : 0, man = scene.on() ? face(s) : -1, size = px(MAN); String key = man + " " + look + " " + size;
         ImageView v = picture(null); if (key.equals(figureKey[k]) && figure[k] != null) v.setImageBitmap(figure[k]);
         else { GameArt art = scene.figures(); scene.later(v, () -> { Bitmap b = PenaltyArt.keeper(art, man, look, caught, size); figure[k] = b; figureKey[k] = key; return b; }); }
-        float w = MAN * PenaltyArt.BOX; root.addView(v, from(w, MAN, PenaltyArt.mid(part) - w / 2, keeperTop())); return v;
+        float w = MAN * PenaltyArt.BOX; v.setClipBounds(new android.graphics.Rect(0, 0, px(w), px(PenaltyArt.GY + PenaltyArt.GH + 2 - keeperTop())));   // nothing of a sleeve under the goal's line, between two numbers
+        root.addView(v, from(w, MAN, PenaltyArt.mid(part) - w / 2, keeperTop())); return v;
     }
     private static float keeperTop() { return PenaltyArt.PLATES + 6 - MAN * PenaltyArt.FOOT; }
 
@@ -275,7 +281,8 @@ public class PenaltyActivity extends PartyActivity {
             if (scene.on()) scene.man(look, first ? GamePeople.WON : GamePeople.CALM, x + w / 2 - m / 2, y + 4 - GameArt.BOX_H * m / 200 * .88f, m, GameScene.STILL);
             FrameLayout f = new FrameLayout(this); f.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); android.graphics.drawable.GradientDrawable g = round(GameLook.KICK_SIDES[s], 0); float r = px(40); g.setCornerRadii(new float[] {r, r, r, r, 0, 0, 0, 0}); f.setBackground(g);
             float high = 908 - y, big = first ? 130 : 84, foot = first ? 34 : 16; TextView n = nameIn(names[s], first ? 58 : 48, w - 40, GameLook.WHITE); f.addView(n, from(w, 80, 0, first ? 14 : 4));
-            f.addView(centered(num(game.score(s)), big, GameLook.WHITE, true), from(w, big * 1.3f, 0, first ? 84 : 72)); f.addView(still(.5f, PenaltyArt.marks(game.marks(s), rtl)), from(290, 52, (w - 286) / 2, high - foot - 50));
+            f.addView(centered(num(game.score(s)), big, GameLook.WHITE, true), from(w, big * 1.3f, 0, first ? 84 : 72)); int[] m5 = game.marks(s, 10); float u = Math.min(.5f, 420f / (m5.length * 118 - 18)), wide = (m5.length * 118 - 18) * u;   // after five each: all of them, smaller
+            f.addView(still(u, PenaltyArt.marks(m5, rtl)), from(wide + 4, 52, (w - wide) / 2, high - foot - 25 - 50 * u));
             f.setContentDescription(names[s] + ". " + num(game.score(s))); root.addView(f, scene.box(w, high, x, y));
         }
         String t = win < 0 ? S.t("تعادل") : TeamTurnView.to(S.n("الفوز من نصيب %s"), names[win]); if (line) { TextView v = centered(t, fitLine(t, 110, 760), GameLook.WHITE, true); v.setSingleLine(true); root.addView(v, scene.box(780, 190, 600, 54)); } else word(t, 120, 84, 800);

@@ -27,6 +27,8 @@ public class PenaltyTest {
         boolean gives = false; for (java.lang.reflect.Method m : PenaltyGame.class.getMethods()) gives |= m.getName().toLowerCase().contains("secret") || m.getReturnType() == int[].class && !m.getName().equals("marks");
         for (java.lang.reflect.Field f : PenaltyGame.class.getDeclaredFields()) if (f.getName().equals("secret") || f.getName().equals("ball")) gives |= !java.lang.reflect.Modifier.isPrivate(f.getModifiers());
         check("the choices are private: no method gives them out", !gives, "");
+        g = play("101"); String was = Arrays.toString(g.marks(0)) + Arrays.toString(g.marks(1)) + Arrays.toString(g.marks(0, 10)) + Arrays.toString(g.marks(1, 10)); g.choose(0, 2); g.choose(1, 0);
+        check("the marks of the kicks say nothing of a choice, also when both have chosen", g.ready() && was.equals(Arrays.toString(g.marks(0)) + Arrays.toString(g.marks(1)) + Arrays.toString(g.marks(0, 10)) + Arrays.toString(g.marks(1, 10))), was);
 
         g = play("1111111110"); check("five each, 5 to 4: the end", g.phase() == PenaltyGame.Phase.END && g.winner() == 0 && g.score(0) == 5 && g.score(1) == 4 && g.kicked(1) == 5, g);
         g = play("101010"); check("everybody has all five kicks, also when it is decided before", g.phase() == PenaltyGame.Phase.CHOOSE && g.winner() == -1, g);
@@ -36,6 +38,8 @@ public class PenaltyTest {
         PenaltyGame h = play("11111111111"); kick(h, false); check("one scored and the other did not: the end", h.phase() == PenaltyGame.Phase.END && h.winner() == 0 && h.score(0) == 6 && h.score(1) == 5, h);
         kick(g, true); check("both scored: again", g.phase() == PenaltyGame.Phase.CHOOSE, g); kick(g, false); kick(g, false); check("both were saved: again", g.phase() == PenaltyGame.Phase.CHOOSE, g);
         kick(g, false); kick(g, true); check("the first missed and the second scored: the second wins", g.winner() == 1, g);
+
+        g = play("10110111001110"); int all5 = 0; for (int v : g.marks(0, 10)) all5 += v; int five = g.marks(0).length; check("the last page has every kick of a longer game: as many goals marked as the score says", g.phase() == PenaltyGame.Phase.END && g.marks(0, 10).length == 7 && all5 == g.score(0) && five == 5 && g.marks(1, 6).length == 6 && play("1111111110").marks(0, 10).length == 5, g + " " + Arrays.toString(g.marks(0, 10)));
 
         Random r = new Random(4); boolean fair = true; int longest = 0;
         for (int i = 0; i < 3000; i++) { PenaltyGame q = new PenaltyGame(); int n = 0; while (q.phase() != PenaltyGame.Phase.END && n < 500) { q.choose(1, r.nextInt(3)); q.choose(0, r.nextInt(3)); q.kick(); q.next(); n++; } longest = Math.max(longest, n); fair &= q.phase() == PenaltyGame.Phase.END && q.kicked(0) == q.kicked(1) && q.kicked(0) >= 5 && q.winner() >= 0 && (q.kicked(0) == 5 || Math.abs(q.score(0) - q.score(1)) == 1); }

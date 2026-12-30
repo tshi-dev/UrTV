@@ -49,7 +49,7 @@ check("both parts are secret in the rules until kick(): private, given out as -1
 check("nothing of the game is written to a log, a file, the preferences or another screen", not re.search(r"\bLog\.|System\.out|printStackTrace|getSharedPreferences|openFile|putExtra|sendBroadcast|Toast", act + art + rules))
 key = body(act, "protected void onKey(")
 check("one remote: the same sound and the same screen for every key (no word, colour or tone depends on the part), and a key held down never chooses for the other one",
-      key.count("came();") == 1 and "came(part" not in key and "effect(" not in key and "play(" not in key and "held || part < 0 || age() < PRESS_MS" in key)
+      key.count("came();") == 1 and "came(part" not in key and "effect(" not in key and "play(" not in key and "if (held || part < 0) return;" in key and "e.getEventTime()" in body(act, "public boolean dispatchKeyEvent(") and "held = at - pressed < PRESS_MS || at - shown < PRESS_MS; pressed = at;" in body(act, "public boolean dispatchKeyEvent("))
 check("the left of the remote is the left of the goal in both languages", "(dx > 0) == rtl ? 0 : 2" in key and "Gravity.LEFT | Gravity.TOP" in act)
 
 # ---- what moves, and a weak TV
