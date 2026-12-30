@@ -548,7 +548,7 @@
 ما فيه أحدث	None newer
 الإصدار الحالي: %s	Current version: %s
 الإصدار المتاح: %s	Available version: %s
-طريقة التحديث: اطلب من مساعد الذكاء الاصطناعي يحدّث تلفزيونك، وإعداداتك كلها تبقى.	To update: ask your AI assistant to update your TV; all your settings stay.
+طريقة التحديث: من تحديث تلفزيوني، وإعداداتك كلها تبقى.	To update: open Update Your TV; all your settings stay.
 # ---- the app's name (res/values/strings.xml; the system shows the Arabic label)
 شاشة تلفزيونك	Your TV Screen
 # ---- photo packs («صور شاشة التوقف», PhotoPacksActivity)
