@@ -728,6 +728,7 @@ python3 tests/game_packs_test.py   # the games' packs
 python3 tests/link_rules_test.py   # «الكلمة المخفية»: rules, clues, fingers, captains, words
 FONTS="$PWD/assets/fonts" node tests/link_phone_page.test.mjs   # its captain's and team's phones against the real room
 python3 tests/new_games_test.py   # the new games' rules and screens
+python3 tests/pair_games_test.py   # the forms for two people
 python3 tests/game_engine_test.py   # the games engine and its remote release switch (docs/GAME-ENGINE.md, docs/GAMES-RELEASE.md)
 python3 tests/saver_review44_test.py   # 4.4 review fixes in the screensaver app (F12-F15)
 python3 tests/saver_once_test.py   # R-790: the screensaver's page is built once at a start

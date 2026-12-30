@@ -9,7 +9,7 @@ The owner's rule of 23 Dec 2026 for the question games: **the question belongs t
 | الأسرع, سباق الحساب, ألغاز المنطق, اقرأ الإيموجي, كمّل الآية | the question belongs to one team, four answers | `GameTurns` over `QuizTeams`; `QuizActivity`, `AskActivity` |
 | أقرب رقم | the same, with the nearest of four numbers (from small to big; the answer shown is the exact one) | `ClosestActivity`, `ClosestGame.options` |
 | على جبيني | «ولّ ظهرك للتلفزيون» (the guesser), then the word stays on the TV for everyone else and the clock starts; OK = «صح» and the next word, ◀ = «تخطّي» | `CharadesActivity` (`behind`), `CharadesGame.behind` |
-| واحد يكذب | the remote goes to each of the three tellers (the kit's hand-over: «احكِ قصة حقيقية» or «اكذب»), they tell, the room points on three and the host marks who has the most fingers, or «ما اتفقنا». One verdict for everyone but the liar | `LiarActivity`, `LiarGame.room` |
+| واحد يكذب | the remote goes to each of the three tellers (the kit's hand-over: «احكِ قصة حقيقية» or «اكذب»), they tell, the room points on three and the host marks who has the most fingers, or «ما اتفقنا». One verdict for everyone but the liar. Two people: the one who tells chooses in secret with the remote which of three stories is made up, the other picks one | `LiarActivity`, `LiarGame.room` |
 
 This replaced «نادوا الجواب» (everybody called the answer, the host picked who was first) and the paper of «أقرب رقم»: the host had to judge and one loud person played alone.
 

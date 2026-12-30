@@ -1630,9 +1630,11 @@ public abstract class GameActivity extends Activity {
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }
     /** the best result of someone who played alone, kept on this TV: saves `v` when it beats the old one and says so; null for a first try with nothing */
-    protected final String bestLine(String variant, int v, String words) {
-        String k = id() + "." + variant; int old = GamePrefs.best(this, k); if (v > old) { GamePrefs.setBest(this, k, v); return S.t("أفضل نتيجة لك!"); }
-        return old <= 0 ? null : S.t("أفضل نتيجة لك: %s", words != null ? words : num(old));
+    protected final String bestLine(String variant, int v, String words) { return bestLine(variant, v, words, false); }
+    /** `us`: said to two people who played together */
+    protected final String bestLine(String variant, int v, String words, boolean us) {
+        String k = id() + "." + variant; int old = GamePrefs.best(this, k); if (v > old) { GamePrefs.setBest(this, k, v); return us ? S.t("أفضل نتيجة لكم!") : S.t("أفضل نتيجة لك!"); }
+        String o = words != null ? words : num(old); return old <= 0 ? null : us ? S.t("أفضل نتيجة لكم: %s", o) : S.t("أفضل نتيجة لك: %s", o);
     }
 
     /** a bar that empties with the time, red in its last five seconds with the tick sound */

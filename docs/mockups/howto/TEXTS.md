@@ -128,12 +128,12 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 ## 12. واحد يكذب (One Is Lying)
 **الهدف** ثلاثة يحكون قصصهم وواحد منهم يكذب. اكشفوه. / Three tell their stories and one of them is lying. Find them.
 **كيف تلعب**
-1. من 3 إلى 10 لاعبين، بريموت واحد أو بالجوالات. / 3 to 10 players, with one remote or with phones.
+1. من 2 إلى 10 لاعبين، بريموت واحد أو بالجوالات. / 2 to 10 players, with one remote or with phones.
 2. التلفزيون يختار ثلاثة وموضوع. كل واحد منهم يشوف سره وحده: يحكي قصة حقيقية أو يكذب. / The TV picks three players and a topic. Each of them sees their secret alone: tell a true story, or lie.
 3. بريموت واحد: الريموت يمر عليهم، والباقين يغطون عيونهم. / One remote: it goes round to them while the others cover their eyes.
-4. يحكون، والباقي يسألون. بعدها الكل يصوّت، حتى اللي حكوا. / They tell, the others ask. Then everyone votes, the tellers too.
+4. يحكون، والباقي يسألون. بعدها الكل يصوّت، حتى اللي حكوا. وإذا كنتم اثنين: واحد يحكي ثلاث قصص ووحدة منها خيال، والثاني يكشفها. / They tell, the others ask. Then everyone votes, the tellers too. With two people: one tells three stories, one of them made up, and the other finds it.
 **بالجوالات** كل واحد يشوف سره في جواله، ويصوّت منه. / Everyone sees their secret on their phone, and votes there.
-**النقاط** اللي يكشف الكذّاب له نقطة. وإذا كشفه أقل من نص اللاعبين، للكذّاب نقطتين. / Finding the liar is 1 point. If fewer than half of the players find them, the liar gets 2.
+**النقاط** اللي يكشف الكذّاب له نقطة. وإذا كشفه أقل من نص اللاعبين، للكذّاب نقطتين. ولاثنين: كشف الخيال نقطتين، وإذا ما انكشف نقطة لمن حكى. / Finding the liar is 1 point. If fewer than half of the players find them, the liar gets 2. For two people: finding the made-up story is 2 points, and if it is not found, whoever told it gets 1.
 **النهاية** بعد آخر جولة يفوز الأعلى نقاطًا. / After the last round the highest score wins.
 
 ## 13. اقرأ الإيموجي (Read the Emoji)
@@ -171,12 +171,12 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 ## 16. ارسم وخمّن (Draw and Guess)
 **الهدف** ارسموا الكلمة بالإصبع، والباقي يخمّنها. / Draw the word with a finger, and the others guess it.
 **كيف تلعب**
-1. من 3 إلى 10 جوالات. الجوال هو القلم، والكلمة على جوال من يرسم وحده. / 3 to 10 phones. The phone is the pen, and the word is only on the phone of whoever draws.
+1. من 2 إلى 10 جوالات. الجوال هو القلم، والكلمة على جوال من يرسم وحده. / 2 to 10 phones. The phone is the pen, and the word is only on the phone of whoever draws.
 2. جوال واحد يستلم كلمة ويرسمها، والرسم يطلع على التلفزيون أول بأول. / One phone gets a word and draws it, and the drawing shows on the TV as it goes.
 3. الباقي يكتبون تخمينهم في جوالاتهم. بدون حروف ولا أرقام في الرسم. / The others type their guesses on their phones. No letters or numbers in the drawing.
-4. يخلص الدور إذا خمّن الكل أو خلص الوقت، وتقدرون تلعبون بدون وقت. / The turn ends when everyone has guessed or the time is over, and you can play without time.
-**النقاط** أول تخمين صح 3، الثاني 2، والباقي 1. ومن يرسم له نقطة عن كل تخمين صح. / 3 for the first right guess, 2 for the second, 1 for the rest. Whoever draws gets a point for each right guess.
-**النهاية** كل واحد يرسم مرة أو مرتين، ويفوز الأعلى. / Everyone draws once or twice, and the highest score wins.
+4. يخلص الدور إذا خمّن الكل أو خلص الوقت، وتقدرون تلعبون بدون وقت. وإذا كنتم اثنين: تلعبون سوا ضد الوقت، وكل كلمة تنعرف تجي بعدها كلمة. / The turn ends when everyone has guessed or the time is over, and you can play without time. With two people: you play together against the time, and each word you get brings the next.
+**النقاط** أول تخمين صح 3، الثاني 2، والباقي 1. ومن يرسم له نقطة عن كل تخمين صح. ولاثنين: كل كلمة نقطة لكم سوا. / 3 for the first right guess, 2 for the second, 1 for the rest. Whoever draws gets a point for each right guess. For two people: each word is a point for you both.
+**النهاية** كل واحد يرسم مرة أو مرتين، ويفوز الأعلى. وإذا كنتم اثنين، التلفزيون يحفظ أفضل نتيجة لكم. / Everyone draws once or twice, and the highest score wins. With two people, the TV keeps your best result.
 
 ## 17. كمّل الآية (Finish the Verse)
 **الهدف** تطلع لكم آية، واختاروا تكملتها من أربعة. / A verse comes up, and you pick its ending from four.

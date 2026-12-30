@@ -31,7 +31,9 @@ final class PlayRuleRun {
         say("only games of so many people, with small ones only games for them, and to people whose switch says no phones never one that needs them", bad.isEmpty(), bad);
         say("whoever they are there is a game, and «غيرها» has another one", nothing.isEmpty(), nothing);
         say("eight and more: only the games that take ten", !PlayRule.fits("maths", 8, false, PlayRule.NEVER) && PlayRule.fits("maths", 7, false, PlayRule.NEVER) && PlayRule.fits("quiz", 8, false, PlayRule.NEVER), "");
-        say("one alone is never offered a game of guessing one another", !PlayRule.fits("odd-one", 1, false, PlayRule.NEVER) && !PlayRule.fits("liar", 2, false, PlayRule.NEVER) && PlayRule.fits("word5", 1, false, PlayRule.NEVER), "");
+        say("one alone is never offered a game of guessing one another", !PlayRule.fits("odd-one", 1, false, PlayRule.NEVER) && !PlayRule.fits("liar", 1, false, PlayRule.NEVER) && !PlayRule.fits("odd-one", 2, false, PlayRule.NEVER) && !PlayRule.fits("author", 2, false, PlayRule.NEVER) && !PlayRule.fits("night", 2, false, PlayRule.NEVER) && PlayRule.fits("word5", 1, false, PlayRule.NEVER), "");
+
+        say("two people are offered «واحد يكذب» with one remote, and «ارسم وخمّن» where phones are there (4.5)", PlayRule.fits("liar", 2, false, PlayRule.REMOTE) && PlayRule.fits("draw", 2, false, PlayRule.PHONES) && !PlayRule.fits("draw", 2, false, PlayRule.REMOTE), "");
 
         // ---- the switch «كيف تلعبون؟», as it stands in the game opened last: no third question
         say("no game was opened yet, or only the packs were: nothing is known", PlayRule.way("", "") == PlayRule.NEVER && PlayRule.way(null, null) == PlayRule.NEVER && PlayRule.way("packs", "") == PlayRule.NEVER, "");

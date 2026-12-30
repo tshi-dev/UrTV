@@ -49,8 +49,8 @@ check("«على جبيني» and «واحد يكذب» leave the phone road as i
       and all("protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }" in src(f) for f in ("LiarActivity.java", "ForeheadActivity.java")))
 check("the old «نادوا الجواب» and the paper of «أقرب رقم» are gone: no screen, no rules, nothing in the manifest",
       not (APP / "CallAloudActivity.java").exists() and not (APP / "games/remote/CallAloudRound.java").exists() and not (APP / "games/closest/PaperPlaces.java").exists() and "CallAloud" not in manifest)
-check("«واحد يكذب» with one remote: the remote goes to each teller (handOver), the room votes by pointing (the host picks), one verdict for everyone; the least is the phones' (LiarGame.MIN_PLAYERS, 3)",
-      "handOver(names[p], game.liarIs(p)" in li and "game.room(sel < 3 ? game.tellers()[sel] : -1); reveal();" in li and "LiarGame.MIN_PLAYERS + chips.picked(\"players\")" in li and "MIN_PLAYERS = 3" in src("games/liar/LiarGame.java"))
+check("«واحد يكذب» with one remote: the remote goes to each teller (handOver), the room votes by pointing (the host picks), one verdict for everyone; the least is the phones': two, who have their own form (LiarPair, 4.5), and three for this one (LiarGame.MIN_PLAYERS, 3)",
+      "handOver(names[p], game.liarIs(p)" in li and "game.room(sel < 3 ? game.tellers()[sel] : -1); reveal();" in li and "LiarPair.PLAYERS + chips.picked(\"people\")" in li and "pair = names.length == LiarPair.PLAYERS;" in li and "PLAYERS = 2" in src("games/liar/LiarPair.java") and "MIN_PLAYERS = 3" in src("games/liar/LiarGame.java"))
 check("«واحد يكذب»: the switch keeps the same people, points and round, and gives the secret again the new way",
       "new int[] {game.players, game.players}" in li and "if (screen == Screen.DEAL) deal(); else if (screen == Screen.TELL) tellCards();" in li)
 check("«على جبيني» is a mode of «بدون كلام»: the forehead's setup hands its teams, time and kids to the charades screen with `behind`, which uses the «وصّف» words, shows the word on the TV to all but the guesser and starts the clock at once",
