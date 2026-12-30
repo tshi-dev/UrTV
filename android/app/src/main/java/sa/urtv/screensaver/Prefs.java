@@ -201,7 +201,7 @@ final class Prefs {
     /** R-1561: a TV a beta put on the look «tvOS» (or a backup of such a TV) is moved once to the one look, with what it had (OneLook); any other TV: nothing is written */
     private void oneLook() {
         String prev = sp.getString("lookPrev", null);
-        if (!OneLook.OLD.equals(sp.getString("homeLayout", "")) && !OneLook.OLD.equals(sp.getString("preset", "")) && !sp.contains(MINE + OneLook.OLD) && (prev == null || !prev.contains("=" + OneLook.OLD))) return;
+        if (!OneLook.OLD.equals(sp.getString("homeLayout", "")) && !OneLook.OLD.equals(sp.getString("preset", "")) && !sp.contains(MINE + OneLook.OLD) && (prev == null || !prev.contains("=" + OneLook.OLD)) && !sp.getString("presetBefore", "").contains("layout=" + OneLook.OLD)) return;
         synchronized (LOOK_LOCK) {
             java.util.Map<String, String> v = new java.util.HashMap<>();
             for (String k : new String[] {"homeLayout", "preset", "presetApplied", "presetBefore", "cardsPlace"}) if (sp.contains(k)) v.put(k, sp.getString(k, ""));
@@ -1889,11 +1889,12 @@ final class Prefs {
             SharedPreferences.Editor e = sp.edit().putString("settingsStyle", v);
             if (couchOn() && !sp.getBoolean("uiOneForm", false)) e.putString("settingsStyleBefore", "buttons");   // the look «كنبة» gave it: «شكلك المعتاد» gives the buttons back, as before
             e.apply();
+            SettingsCopy.guessed(ctx, v);
         }
         return java.util.Arrays.asList(SETTINGS_STYLES).contains(v) ? v : "buttons";
     }
     /** the person's own choice: kept as theirs («شكلك المعتاد» no longer puts an older one back) */
-    void setSettingsStyle(String v) { if (java.util.Arrays.asList(SETTINGS_STYLES).contains(v)) sp.edit().putString("settingsStyle", v).remove("settingsStyleBefore").apply(); }
+    void setSettingsStyle(String v) { if (java.util.Arrays.asList(SETTINGS_STYLES).contains(v)) { sp.edit().putString("settingsStyle", v).remove("settingsStyleBefore").apply(); SettingsCopy.guessed(ctx, null); } }
     static String settingsStyleLabel(String v) { int i = java.util.Arrays.asList(SETTINGS_STYLES).indexOf(v); return SETTINGS_STYLE_NAMES[Math.max(0, i)]; }
     /** «لوحة المظهر على الرئيسية»: the row that opens LookPanelActivity, and the panel itself (saver.sh lookpanel) */
     boolean uiPanel() { return sp.getBoolean("uiPanel", false); }

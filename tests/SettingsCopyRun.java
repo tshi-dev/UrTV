@@ -31,6 +31,8 @@ public final class SettingsCopyRun {
             && !SettingsCopyRule.shouldRestore(new HashSet<String>(), true), "");
         check("the home keeps a real copy that differs, never an empty or broken one over the kept copy",
             SettingsCopyRule.worthKeeping(t, "old") && !SettingsCopyRule.worthKeeping(t, t) && !SettingsCopyRule.worthKeeping("", t) && !SettingsCopyRule.worthKeeping(null, t), "");
+        check("R-1767: the settings' style the app wrote itself before the copy came is no choice; the person's own is", SettingsCopyRule.guess("couch", "couch") && !SettingsCopyRule.guess("couch", "buttons") && !SettingsCopyRule.guess(null, "couch")
+            && SettingsCopyRule.STYLE.contains("settingsStyle") && SettingsCopyRule.STYLE.contains("settingsStyleBefore") && !SettingsCopyRule.STYLE.contains("cityName"), "");
         int full = 0; boolean waits = true;
         for (int i = 0; i < 50; i++) { full = SettingsCopyRule.startsAfter(full, 5, true, true); waits &= full < 5; }
         check("R-1474: a full disk uses up no start, however often: the home's good copy is still waited for", waits && full == 0 && SettingsCopyRule.startsAfter(3, 5, true, true) == 3 && SettingsCopyRule.startsAfter(4, 5, true, true) == 4, full);

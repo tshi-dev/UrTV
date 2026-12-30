@@ -80,7 +80,7 @@ final class LookKeep {
         for (String line : before.split("\n")) { int eq = line.indexOf('='); if (eq > 0) m.put(line.substring(0, eq), line.substring(eq + 1)); }
         m.put("preset", "tv");
         m.remove("presetCombo");
-        if (m.containsKey(OneLook.LINE) && !m.get(OneLook.LINE).isEmpty()) {   // R-1561: the cards were hidden for the look that is on, not in that home
+        if (OneLook.KEY.equals(LookHistory.values(now).get("layout")) && m.containsKey(OneLook.LINE) && !m.get(OneLook.LINE).isEmpty()) {   // R-1561: the cards were hidden for the look that is on, not in that home
             String were = m.get(OneLook.WERE);
             m.put("cardsPlace", were == null || were.isEmpty() ? Prefs.CARDS_PLACES[0] : were);
             for (String k : OneLook.KEYS) if (m.containsKey(k)) m.put(k, "");
@@ -173,7 +173,7 @@ final class LookKeep {
     private static String one(String look) {
         if (look == null || !look.contains("=" + OneLook.OLD)) return look;
         Map<String, String> v = LookHistory.values(look), out = new LinkedHashMap<>();
-        if (!OneLook.move(v, "layout", "preset")) return look;
+        OneLook.move(v, "layout", "preset");   // R-1766: also one with the old look only under it
         List<String> order = new ArrayList<>(Arrays.asList("preset", "presetCombo"));
         order.addAll(Arrays.asList(Prefs.PRESET_FIELDS));
         for (String[] x : MORE) order.add(x[0]);

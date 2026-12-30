@@ -115,6 +115,6 @@ else:
     r = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-cp", sdk, "-d", str(tmp / "a"), "-sourcepath", f"{ROOT}/android/app/src/main/java:{tmp}/src", str(src / "OneLookRun.java")], capture_output=True, text=True)
     check("the settings compile", r.returncode == 0, r.stderr[-1200:])
     if r.returncode == 0:
-        walks(subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", f"{tmp}/a:{jar}", "sa.urtv.screensaver.OneLookRun", str(tmp / "files")], capture_output=True, text=True, encoding="utf-8"), 3)
+        walks(subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", f"{tmp}/a:{jar}", "sa.urtv.screensaver.OneLookRun", str(tmp / "files")], capture_output=True, text=True, encoding="utf-8"), 4)
 shutil.rmtree(tmp, ignore_errors=True)
 sys.exit(1 if failed else 0)

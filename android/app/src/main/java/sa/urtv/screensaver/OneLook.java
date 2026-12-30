@@ -50,15 +50,20 @@ final class OneLook {
     static String now(String key) { return OLD.equals(key) ? KEY : key; }
     private static String lines(String v) { return ("\n" + v).replace("\nlayout=" + OLD, "\nlayout=" + KEY).substring(1); }
 
+    /** R-1766: the old look is the person's own home under another look that is on: its choices are noted now (only this look reads them), and that home comes back as it was. With this very look on, its screen stays as it is */
+    private static boolean under(String before, String layout) { return before != null && ("\n" + before + "\n").contains("\nlayout=" + OLD + "\n") && !KEY.equals(layout); }
+
     /** a look as its settings (their names in {@code layout} and {@code preset}) said in today's words; true: it was the old one and is moved */
     static boolean move(Map<String, String> v, String layout, String preset) {
         boolean on = OLD.equals(v.get(layout)) || OLD.equals(v.get(preset));
+        String before = v.get("presetBefore");
         if (OLD.equals(v.get(layout))) v.put(layout, KEY);
         if (OLD.equals(v.get(preset))) v.put(preset, KEY);
         for (String k : new String[] {"presetApplied", "presetBefore"}) if (v.get(k) != null) v.put(k, lines(v.get(k)));
         String were = v.get("cardsPlace");
-        if (on && were != null && !"none".equals(were)) v.put(WERE, were);
-        if (on) for (String[] m : MOVED) v.put(m[0], m[1]);
+        boolean under = !on && under(before, v.get(layout));
+        if ((on || under) && were != null && !"none".equals(were)) v.put(WERE, were);
+        if (on || under) for (String[] m : MOVED) v.put(m[0], m[1]);
         return on;
     }
 
@@ -66,8 +71,22 @@ final class OneLook {
     static String moveBefore(String whole) {
         if (whole == null || !whole.contains("=" + OLD)) return whole;
         boolean on = ("\n" + whole + "\n").contains("\n#preset=" + OLD + "\n") || ("\n" + whole).contains("\nlayout=" + OLD + "\n");
-        StringBuilder b = new StringBuilder(("\n" + whole).replace("layout=" + OLD, "layout=" + KEY).replace("\n#preset=" + OLD, "\n#preset=" + KEY).substring(1));
+        String own = null, layout = null, were = null;
+        for (String l : whole.split("\n")) {
+            if (l.startsWith("#presetBefore=")) own = l.substring(14).replace("\\n", "\n");
+            if (l.startsWith("layout=")) layout = l.substring(7);
+            if (l.startsWith("#cardsPlace=")) were = l.substring(12);
+        }
+        on |= under(own, layout);
+        StringBuilder b = new StringBuilder();
+        String said = ("\n" + whole).replace("layout=" + OLD, "layout=" + KEY).replace("\n#preset=" + OLD, "\n#preset=" + KEY).substring(1);
+        for (String l : said.split("\n")) {   // R-1766: each setting once, or the look that is on would never be the same as this one («الشكل السابق» stayed there)
+            boolean again = l.startsWith("#" + WERE + "=");
+            for (String[] m : MOVED) again |= l.startsWith("#" + m[0] + "=");
+            if (!on || !again) b.append(b.length() == 0 ? "" : "\n").append(l);
+        }
         if (on) for (String[] m : MOVED) b.append("\n#").append(m[0]).append('=').append(m[1]);
+        if (on && were != null && !"none".equals(were) && !"\u0000".equals(were)) b.append("\n#").append(WERE).append('=').append(were);
         return b.toString();
     }
 }
