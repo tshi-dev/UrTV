@@ -5929,7 +5929,9 @@ public class MainActivity extends Activity {
         if (!inBar || nameCard == null) return;
         // the name has ONE place: above the tray at its start edge (right in Arabic, left in English), never following a tile (build 180). R-1708: the tray's edge, not the
         // screen's: a dock of two or three apps is narrower and stands in the middle, and the name was far off at the side
-        nameRow.setTranslationX(tray.getParent() instanceof View && tray.getWidth() > 0 ? FavBar.nameShift(Dir.rtl(), tray.getLeft(), tray.getRight(), ((View) tray.getParent()).getPaddingLeft(), ((View) tray.getParent()).getWidth() - ((View) tray.getParent()).getPaddingRight()) : 0);
+        View room = tray.getParent() instanceof View && tray.getWidth() > 0 ? (View) tray.getParent() : null;
+        int roomLeft = room == null ? 0 : room.getPaddingLeft(), roomRight = room == null ? 0 : room.getWidth() - room.getPaddingRight();
+        nameRow.setTranslationX(room == null ? 0 : FavBar.nameShift(Dir.rtl(), tray.getLeft(), tray.getRight(), roomLeft, roomRight, Dir.rtl() ? nameRow.getLeft() - roomLeft : roomRight - nameRow.getRight()));
     }
 
     /** 4.4 «شكل التطبيقات: تكبير وظل»: the focused app's name under the tray, centred on its tile (null: hidden); made the first time it is needed */

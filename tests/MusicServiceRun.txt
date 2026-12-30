@@ -91,7 +91,7 @@ public class MusicServiceRun {
     long sleepUntil;
     // SLEEP
     void updateSession() { } void updateNotification() { } void endFocusWatch() { } void acquireWifi() { } void startTick() { } void foreground() { } void abandonFocus() { } void week(int k) { }
-    void adhanVolumeUp() { } void adhanVolumeBack() { } void playbackPaused() { } boolean tvMuted() { return false; } void playRadio(int i) { } void resumeLastInternal() { } void startRadio(String a, int n) { }
+    int savedVolume = -1; void adhanVolumeUp() { } void adhanVolumeBack() { } void playbackPaused() { } boolean tvMuted() { return false; } void playRadio(int i) { } void resumeLastInternal() { } void startRadio(String a, int n) { }
     boolean[] hiddenStations() { return null; }
     boolean fireCannon(Runnable adhan) { if (!cannonWorks) return false; wish.newPlayer(); buffering = true; return cannon.fire(new IftarCannon.Sound() { public void start() { } public void stop() { } }, adhan, 4000); }
     void startAdhan(int voice, int previewSeconds) { startUrl("adhan" + voice); if (previewSeconds > 0) handler.postDelayed(previewStop, previewSeconds * 1000L); }

@@ -32,7 +32,7 @@ public class ReminderReceiver extends BroadcastReceiver {
             ReminderScheduler.schedule(c);
             return;
         }
-        if (PartsHome.off(c, "tasks")) { ReminderScheduler.schedule(c); return; }   // 4.4 «أجزاء UrTV»: «المهام والتذكيرات» off, no card; the next is still set
+        if (PartsHome.off(c, "tasks")) { ReminderScheduler.schedule(c, 0); return; }   // 4.4 «أجزاء UrTV»: «المهام والتذكيرات» off, no card; the next is still set
         long now = System.currentTimeMillis();
         ReminderScheduler.schedule(c, deliver(c, now));   // R-1703: the minute's wait for the adhan was set, and the next reminder's alarm took its place at once
     }

@@ -74,7 +74,7 @@ check("the owner: «المواقيت والأذان» off silences the adhan and
       and 'PartsHome.off(app, "prayer")' in read(HOME / "tilawah/IqamaReceiver.java") and "(إيقافها يوقف الأذان)" in sa and "والأذان ما يشتغل" in sa)
 check("the duas and the tasks: no card while their part is off, the next alarm still set",
       '|| sa.urtv.home.PartsHome.off(c, "duas")) { DuaScheduler.schedule(c); return; }' in read(HOME / "tilawah/DuaReceiver.java")
-      and 'if (PartsHome.off(c, "tasks")) { ReminderScheduler.schedule(c); return; }' in read(HOME / "ReminderReceiver.java"))
+      and 'if (PartsHome.off(c, "tasks")) { ReminderScheduler.schedule(c, 0); return; }' in read(HOME / "ReminderReceiver.java"))
 hand = read(HOME / "setup/SaverHandoff.java")
 check("the owner: «شاشة التوقف» off gives the TV its own screensaver (the one the setup kept); on gives ours back only after our own hand-off",
       'Settings.Secure.putString(r, "screensaver_components", theirs);' in hand and 'if (!sp.getBoolean("handedOff", false)) return "kept";' in hand

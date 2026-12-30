@@ -26,12 +26,26 @@ final class AdhanLate {
 
     /**
      * R-1702: the time at `due` is the prayer that already sounded for `last`: the same minute, or the same prayer (its number, -1 not known) whose time was
-     * corrected a little after it sounded (the day's times came from the network just then: the same adhan sounded twice some minutes apart).
+     * corrected a little after it sounded (the day's times came from the network just then: the same adhan sounded twice some minutes apart). In another city
+     * ({@code moved}) it is that city's own prayer, and it sounds.
      */
-    static boolean samePrayer(long last, int lastPrayer, long due, int prayer) {
+    static boolean samePrayer(long last, int lastPrayer, long due, int prayer, boolean moved) {
         if (last == due) return true;
-        return last > 0 && prayer >= 0 && prayer == lastPrayer && Math.abs(due - last) <= SAME_MS;
+        return !moved && last > 0 && prayer >= 0 && prayer == lastPrayer && Math.abs(due - last) <= SAME_MS;
     }
+
+    /** where an adhan was, for {@link #moved}: «lat,lng» */
+    static String where(double lat, double lng) { return lat + "," + lng; }
+
+    /** another city than the one of the last adhan: more than FAR degrees away (a city's own place read a little better is the same city). Not known where it was: the same */
+    static boolean moved(String last, double lat, double lng) {
+        String[] p = last == null ? new String[0] : last.split(",");
+        if (p.length != 2) return false;
+        try { return Math.abs(Double.parseDouble(p[0]) - lat) > FAR || Math.abs(Double.parseDouble(p[1]) - lng) > FAR; }
+        catch (NumberFormatException e) { return false; }
+    }
+
+    private static final double FAR = 0.25;
 
     static final long SAME_MS = 45 * 60_000L;
 
