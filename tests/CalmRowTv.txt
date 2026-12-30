@@ -1,0 +1,91 @@
+//// android/graphics/Rect.java
+package android.graphics;
+public class Rect { public int left, top, right, bottom; }
+//// android/view/View.java
+package android.view;
+public class View {
+    public int x, w, scrollX;
+    boolean laid;
+    public boolean isLaidOut() { return laid; }
+    public int getWidth() { return w; }
+    public int getScrollX() { return scrollX; }
+    public void getDrawingRect(android.graphics.Rect r) { r.left = 0; r.right = w; }
+    /** as View.layout: the mark comes after onLayout; as View.onDetachedFromWindowInternal: it goes with the window */
+    public void layout() { onLayout(true, 0, 0, w, 0); laid = true; }
+    public void offWindow() { laid = false; }
+    protected void onLayout(boolean changed, int l, int t, int r, int b) { }
+}
+//// android/widget/HorizontalScrollView.java
+package android.widget;
+import android.graphics.Rect;
+import android.view.View;
+/** the part of Android 14's own that places the row (HorizontalScrollView.onLayout) */
+public class HorizontalScrollView extends View {
+    public static boolean rtl;
+    public View row = new View(), focus, childToScrollTo;
+    public int getChildCount() { return 1; }
+    public View getChildAt(int i) { return row; }
+    public View findFocus() { return focus; }
+    public void offsetDescendantRectToMyCoords(View v, Rect r) { r.left += v.x; r.right += v.x; }
+    public void scrollTo(int x, int y) { scrollX = Math.max(0, Math.min(x, Math.max(0, row.w - w))); }
+    public void scrollBy(int x, int y) { scrollTo(scrollX + x, 0); }
+    protected int computeScrollDeltaToGetChildRectOnScreen(Rect r) { return 0; }
+    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        if (childToScrollTo != null) { Rect at = new Rect(); childToScrollTo.getDrawingRect(at); offsetDescendantRectToMyCoords(childToScrollTo, at); scrollBy(computeScrollDeltaToGetChildRectOnScreen(at), 0); }
+        childToScrollTo = null;
+        if (!isLaidOut() && rtl) scrollX = Math.max(0, row.w - w) - scrollX;
+        scrollTo(scrollX, 0);
+    }
+}
+//// sa/urtv/home/CalmRowTv.java
+package sa.urtv.home;
+import android.view.View;
+public class CalmRowTv {
+    static class Dir { static boolean rtl() { return android.widget.HorizontalScrollView.rtl; } }
+    static Object roomBox;
+    static int bar(int px) { return px; }
+    static class TraySnap extends android.widget.HorizontalScrollView {
+        void wholeOnly() { }
+@@TRAY@@
+    }
+    /** six favourites of 304 with 24 between, the tray 1676 wide, as on the fake TV of Android 14; i counts from the row's start */
+    static TraySnap tray(boolean rtl, int focus) {
+        android.widget.HorizontalScrollView.rtl = rtl;
+        TraySnap t = new TraySnap();
+        t.w = 1676; t.row.w = 60 + 6 * 304 + 5 * 24;
+        focus(t, focus);
+        t.layout();
+        return t;
+    }
+    static void focus(TraySnap t, int i) {
+        View v = new View();
+        v.w = 304;
+        v.x = Dir.rtl() ? t.row.w - 30 - 304 - i * 328 : 30 + i * 328;
+        t.focus = v;
+        t.childToScrollTo = v;
+    }
+    static void say(String name, int got, int want) { System.out.println((got == want ? "ok   " : "FAIL ") + name + (got == want ? "" : " -> stands at " + got + ", not " + want)); }
+    public static void main(String[] a) {
+        for (boolean rtl : new boolean[] {true, false}) {
+            String way = rtl ? "Arabic" : "English";
+            int start = rtl ? 328 : 0, end = rtl ? 0 : 328;
+            TraySnap t = tray(rtl, 0);
+            say(way + ": the home opens at the row's start", t.scrollX, start);
+            focus(t, 3); t.layout();
+            say(way + ": a tile in sight moves nothing", t.scrollX, start);
+            t.offWindow();   // the calm way: our window out and in
+            focus(t, 3); t.layout();   // and the row built again, the same app with the focus
+            say(way + ": the row built again after the calm way stands where it stood", t.scrollX, start);
+            t.layout();
+            say(way + ": and stays there", t.scrollX, start);
+            focus(t, 5); t.layout();
+            say(way + ": the last app is brought in", t.scrollX, end);
+            t.offWindow(); t.childToScrollTo = null; t.layout();
+            say(way + ": the calm way at the row's end keeps the end", t.scrollX, end);
+            focus(t, 2); t.layout(); t.offWindow(); t.layout(); t.offWindow(); t.layout();
+            say(way + ": twice in a row", t.scrollX, end);
+            t.offWindow(); focus(t, 0); t.layout();
+            say(way + ": another app with the focus is still brought whole into view", t.scrollX, start);
+        }
+    }
+}
