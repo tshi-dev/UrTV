@@ -128,7 +128,6 @@ public class ExtrasA11yService extends AccessibilityService {
         awake = screenOn();
         firmwareKeys = KeyButton.firmwareKeys();
         watchPointers();
-        watchVolume();
         keepExtras();
         watchChanges();
         watchIme();
@@ -200,7 +199,7 @@ public class ExtrasA11yService extends AccessibilityService {
         changes = new android.content.BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 String a = i == null ? null : i.getAction();
-                if (Intent.ACTION_SCREEN_OFF.equals(a)) { awake = false; filterKeys(); volumeStop(); }   // 4.4: no key filter in the dark
+                if (Intent.ACTION_SCREEN_OFF.equals(a)) { awake = false; filterKeys(); }   // 4.4: no key filter in the dark
                 if (Intent.ACTION_SCREEN_OFF.equals(a)) { main.removeCallbacksAndMessages(BROUGHT_LOOK); main.removeCallbacksAndMessages(WAKE_LOOK); pinWatch.sleep(); endSession(); return; }
                 if (Intent.ACTION_SCREEN_ON.equals(a)) {
                     if (!mayTake() && !watch.paused(System.currentTimeMillis())) {   // R-628: the yes ran out while the TV slept: its home is looked at again after the new answer, as at our start
@@ -423,8 +422,6 @@ public class ExtrasA11yService extends AccessibilityService {
         if (unlock != null) { try { unregisterReceiver(unlock); } catch (RuntimeException ignored) { } unlock = null; }
         main.removeCallbacksAndMessages(WAKE_LOOK);
         main.removeCallbacksAndMessages(BROUGHT_LOOK);
-        volumeStop();
-        if (volumeTold != null) { try { unregisterReceiver(volumeTold); } catch (RuntimeException ignored) { } volumeTold = null; }
         if (imeChanged != null) { try { getContentResolver().unregisterContentObserver(imeChanged); } catch (RuntimeException ignored) { } imeChanged = null; }
         if (changes != null) { try { unregisterReceiver(changes); } catch (RuntimeException ignored) { } changes = null; }
         if (pointers != null) { try { ((android.hardware.input.InputManager) getSystemService(Context.INPUT_SERVICE)).unregisterInputDeviceListener(pointers); } catch (RuntimeException ignored) { } pointers = null; }
@@ -546,7 +543,6 @@ public class ExtrasA11yService extends AccessibilityService {
             if (front && !screen && cls != null && cls.endsWith("Activity")) came = true;
             else if (came && screen) { came = false; askLock(); }
             if (!stockPackages.contains(pkg)) return;   // any other app's window: nothing read further, nothing logged
-            if (volumeRest.home(android.os.SystemClock.uptimeMillis())) volumeLook();   // R-1771: Home was pressed while the filter rested: the next press is caught
             if (!homeKeyFiltering() && homeKeyActive()) filterKeys();   // beta 2: the catch went off while ours was being installed; on again for the next press
             if (android.os.SystemClock.uptimeMillis() - roleAskedAt > ROLE_REASK_MS) refreshRole();   // beta 2: the role asked again (a thread), for the next press
             if (HomeWatch.answer(pkg, cls)) { watch.answering(System.currentTimeMillis()); Log.i("UrTVWatch", "a voice answer left"); return; }   // #92: ours over it would hide what the person asked for
@@ -939,55 +935,6 @@ public class ExtrasA11yService extends AccessibilityService {
         catch (InterruptedException | java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) { return null; }
     }
 
-    // ---------------------------------------------------------------- R-1771: the filter rests while the volume is turned (VolumeRest)
-
-    private final VolumeRest volumeRest = new VolumeRest();
-    private android.content.BroadcastReceiver volumeTold;
-    private static final Object VOLUME_LOOK = new Object();
-
-    /** not on a Xiaomi, nor on TCL's Android 11 (KeyFilterRule: their volume and a filter have faults of their own) */
-    private void watchVolume() {
-        if (volumeTold != null || !KeyButton.mayFilter() || !KeyButton.filterSafe()) return;
-        volumeTold = new android.content.BroadcastReceiver() {
-            @Override public void onReceive(Context c, Intent i) {
-                if (running != ExtrasA11yService.this || i == null || i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) != android.media.AudioManager.STREAM_MUSIC) return;
-                volumeMoved(i.getIntExtra("android.media.EXTRA_PREV_VOLUME_STREAM_VALUE", -1), i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", -1));
-            }
-        };
-        try { registerReceiver(volumeTold, new IntentFilter("android.media.VOLUME_CHANGED_ACTION")); } catch (RuntimeException e) { volumeTold = null; log("volume watch=failed"); }
-    }
-
-    /** a press of ours that is down comes first; and never where a Home pressed meanwhile would stay in the TV's own home (the window watch is off, or steps aside) */
-    private void volumeMoved(int was, int is) {
-        try {
-            long now = android.os.SystemClock.uptimeMillis();
-            boolean caught = homeKeyActive(), may = awake && homeKeyFiltering() && !teaching() && !held.held(now) && (!caught || watchOn(this) && !watch.paused(System.currentTimeMillis()));
-            if (volumeRest.moved(was, is, may, now)) { log("key filter=rests for the volume"); filterKeys(); }
-            if (volumeRest.resting(now)) volumeLater(now);
-        } catch (RuntimeException e) {
-            log("volume watch=failed");
-            volumeStop();
-            filterKeys();
-        }
-    }
-
-    private void volumeLater(long now) {
-        main.removeCallbacksAndMessages(VOLUME_LOOK);
-        main.postAtTime(this::volumeLook, VOLUME_LOOK, now + volumeRest.left(now) + 10);
-    }
-
-    /** its time is over, or was made shorter */
-    private void volumeLook() {
-        if (running != this) return;
-        long now = android.os.SystemClock.uptimeMillis();
-        if (volumeRest.resting(now)) { volumeLater(now); return; }
-        main.removeCallbacksAndMessages(VOLUME_LOOK);
-        log("key filter=back after the volume");
-        filterKeys();
-    }
-
-    private void volumeStop() { volumeRest.stop(); main.removeCallbacksAndMessages(VOLUME_LOOK); }
-
     // ---------------------------------------------------------------- the remote's Settings key outside our home (SettingsKey)
 
     private void filterKeys() {
@@ -1007,7 +954,6 @@ public class ExtrasA11yService extends AccessibilityService {
             want = want && KeyButton.mayFilter();   // 4.4: never, for any of these, on a TV that is not on the list (KeyFilterRule: cheap boxes whose remote died under a filter)
             want = want && mayFilter();   // 4.4: only where our home said so (askTrust)
             want = want && KeyFilterRule.now(awake, pointer, firmwareKeys);   // 4.4: not with the screen off, a mouse or gamepad, or a firmware that runs the buttons itself
-            want = want && (teaching() || !volumeRest.resting(android.os.SystemClock.uptimeMillis()));   // R-1771: a held volume key runs on only without a filter
             want = KeyFilterSwitch.want(keyFilter(this), want);   // R-408: the person turned our key filter off (a key remapper of theirs)
             AccessibilityServiceInfo info = getServiceInfo();
             if (info == null) return;

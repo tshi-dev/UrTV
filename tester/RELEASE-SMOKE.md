@@ -102,8 +102,6 @@ the same network. Note the build in the report's first line.
   Rows: R-1727, R-1728.
 - **S-16d Held OK and the room's reset.** OK held on an app in a row under the bar: its menu, which stays after letting go. «شكل الشاشة»: the glass changed, «رجّع الأصل»: the cards are as before.
   Rows: R-1729, R-1730.
-- **S-16e The volume held.** «إضافات تلفزيونك» on: in an app hold volume up two seconds (one step), let go, hold it again within three seconds: the level runs on and stops at the release; the same down; ten short presses are ten steps. Then five seconds of rest and Home: our home, without the TV's own first. Volume up once and Home at once: the TV's own home may show for a moment, then ours stays. Put the level back.
-  Rows: R-1771.
 - **S-17 English.** «اللغة» English for a minute: app captions, the grid heading, Tilawah footers, the favourites left to right, the
   long-press hint. Back to Arabic. Rows: R-142, R-143, R-144, R-185.
 - **S-18 Games.** «الأسرع» with one phone: room code shown, digits as set, the podium right; «خمّن الكلمة» takes a common word and has
