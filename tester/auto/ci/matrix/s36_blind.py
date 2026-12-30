@@ -29,7 +29,7 @@ def picture():
 def follows():
     """does an arrow change the picture"""
     a = picture()
-    for k in ("DPAD_DOWN", "DPAD_LEFT", "DPAD_RIGHT", "DPAD_RIGHT"):
+    for k in ("DPAD_DOWN", "DPAD_UP", "DPAD_LEFT", "DPAD_RIGHT", "DPAD_RIGHT", "DPAD_UP"):
         key(k)
         time.sleep(1.2)
         b = picture()

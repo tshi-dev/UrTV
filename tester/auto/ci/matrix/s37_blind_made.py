@@ -27,13 +27,13 @@ def run():
     go_home()
     time.sleep(15)
     result("37 before it", "PASS" if follows() else "FAIL", "the picture follows the remote")
-    ok = blind("--es plain 1")   # our cure is held back for a minute by its own rule
+    ok = blind("--es plain 1")   # our cure is held back for 25 s
     time.sleep(5)
     result("37 the fault can be made", "PASS" if ok else "FAIL", f"the door answered: {ok}; {lines('BLINDDOOR failed')} failures")
     still = not follows()
     result("37 control: recreate() alone", "INFO", f"the picture stands still: {still}; Android says {facts()}")
     shot("37-control")
-    time.sleep(62)
+    time.sleep(22)
     for i in range(3):
         n = cured()
         if i:   # the first time the fault of the control is still there

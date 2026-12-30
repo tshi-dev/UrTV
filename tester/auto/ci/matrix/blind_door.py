@@ -7,7 +7,7 @@ t = t.replace(was, was + """
         blindDoor = new android.content.BroadcastReceiver() {
             @Override public void onReceive(android.content.Context c, android.content.Intent i) {
                 try {
-                    if (i.hasExtra("plain")) { blindAt = android.os.SystemClock.elapsedRealtime(); }
+                    if (i.hasExtra("plain")) { blindAt = android.os.SystemClock.elapsedRealtime() - 35000; }
                     java.lang.reflect.Field f = View.class.getDeclaredField("mAttachInfo"); f.setAccessible(true);
                     Object info = f.get(getWindow().getDecorView());
                     java.lang.reflect.Field s = info.getClass().getDeclaredField("mDisplayState"); s.setAccessible(true);
