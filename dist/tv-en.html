@@ -1380,7 +1380,7 @@ const saveTeamData=()=>{try{const k=o=>Object.fromEntries(CONFIG.teamIds.filter(
 localStorage.setItem('teamData',JSON.stringify({at:Date.now(),m:k(MATCHES),r:k(RESULTS),n:k(NEXT_LIST)}));}catch(e){}};
 let MATCH_RETRIED=false;
 let MATCH_OK_AT=0,MATCH_FAIL_AT=0;
-const FIRST_FAILS_SHOWN=2,firstRetryMs=n=>n<FIRST_FAILS_SHOWN?Math.min(15000,CONFIG.retryMs):CONFIG.retryMs;
+const FIRST_FAILS_SHOWN=2,firstRetryMs=n=>n<FIRST_FAILS_SHOWN?Math.min(15000,CONFIG.retryMs):Math.max(CONFIG.retryMs,Math.min(18e5,CONFIG.retryMs*Math.pow(2,Math.min(n - FIRST_FAILS_SHOWN,10))));
 let MATCH_FAILS=0,WEEK_FAILS=0,MATCH_T=0,WEEK_T=0;
 try{MATCH_OK_AT=+localStorage.getItem(LS.matches)||0;}catch(e){}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1399,7 +1399,7 @@ return v*60000;
 })();
 const spread=ms=>Math.floor(JITTER_MS*Math.min(ms,30*60000)/(30*60000));
 const OFF=new Set();
-addEventListener('online',()=>{OFF.forEach(f=>f());OFF.clear();});
+addEventListener('online',()=>{OFF.forEach(f=>f());OFF.clear();if(MATCH_FAILS){MATCH_FAILS=1;loadMatches();}if(WEEK_FAILS){WEEK_FAILS=1;loadWeek();}});
 const periodic=(fn,ms)=>{const g=()=>navigator.onLine===false?OFF.add(fn):fn();setTimeout(()=>{g();setInterval(g,ms);},ms + spread(ms));};
 const AGAIN_MS=[5000,10000,20000,40000,60000,120000,300000];
 const keepAsking=fn=>{

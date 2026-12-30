@@ -657,10 +657,10 @@ final class ScreenPage {
         h.postDelayed(new Runnable() {
             int tries;
             @Override public void run() {
-                if (web != w || loads != mine || ++tries > 30) return;
+                if (web != w || loads != mine || !showing()) return;
                 w.evaluateJavascript(DRAWN, r -> {
                     if (web != w || loads != mine) return;
-                    if (!"1".equals(r)) { h.postDelayed(this, 400); return; }
+                    if (!"1".equals(r)) { h.postDelayed(this, ++tries < 30 ? 400 : 3000); return; }   // R-1768: a slow TV's page came after 12 s and stayed unseen
                     h.postDelayed(() -> { if (web != w || loads != mine) return; webDrawn = true; if (webUrl.equals(nextUrl)) w.animate().alpha(1f).setDuration(Motion.MS).start(); }, 900);   // its photo comes a moment after its words
                 });
             }

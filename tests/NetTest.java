@@ -74,6 +74,25 @@ public final class NetTest {
         check("the size cap counts what went to the sink (a chunked body over it is an error)", sinkBig);
         s.close();
 
+        // R-1768: one host with two addresses, the first stops in the middle
+        ServerSocket half = serve("half", (out, rq) -> write(out, "HTTP/1.1 200 OK\r\nContent-Length: 11\r\n\r\nhello"));
+        InetAddress second = InetAddress.getByAddress(new byte[] {127, 0, 0, 2});
+        ServerSocket whole = new ServerSocket(half.getLocalPort(), 5, second);
+        Thread wt = new Thread(() -> { while (!whole.isClosed()) try (Socket c = whole.accept()) {
+            BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream())); String l; while ((l = br.readLine()) != null && !l.isEmpty()) { }
+            write(c.getOutputStream(), "HTTP/1.1 200 OK\r\nContent-Length: 11\r\n\r\nhello world"); } catch (Exception ignored) { } });
+        wt.setDaemon(true); wt.start();
+        List<InetAddress> two = Arrays.asList(InetAddress.getLoopbackAddress(), second);
+        class Can extends ByteArrayOutputStream implements Net.Again { public void again() { reset(); } }
+        Can can = new Can(); long until = System.nanoTime() + 5_000_000_000L;
+        Net.Reply both = Net.over(two, "h", half.getLocalPort(), false, "/", null, 3000, until, 1000, can);
+        check("R-1768: the first address stops in the middle of a big file: the second one's whole is written from the start", both.status == 200 && can.toString("UTF-8").equals("hello world"));
+        ByteArrayOutputStream cannot = new ByteArrayOutputStream(); boolean ended = false;
+        try { Net.over(two, "h", half.getLocalPort(), false, "/", null, 3000, until, 1000, cannot); } catch (IOException e) { ended = true; }
+        check("R-1768: a sink that cannot start again never gets a second beginning after a half", ended && cannot.toString("UTF-8").equals("hello"));
+        check("... and a body kept in memory comes from the second address", Net.over(two, "h", half.getLocalPort(), false, "/", null, 3000, until, 1000, null).text().equals("hello world"));
+        half.close(); whole.close();
+
         s = serve("big", (out, rq) -> write(out, "HTTP/1.1 200 OK\r\nContent-Length: 5000\r\n\r\n" + "x".repeat(5000)));
         boolean big = false; try { Net.get(url(s), null, 3000, 5000, 1000); } catch (IOException e) { big = true; }
         check("a body over the cap (by its Content-Length) is an error, before it is read", big);

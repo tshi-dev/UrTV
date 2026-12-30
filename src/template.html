@@ -2916,7 +2916,7 @@ let MATCH_RETRIED = false;
 let MATCH_OK_AT = 0, MATCH_FAIL_AT = 0;   // when a refresh last answered, and when the last one got no answer at all (0 = never)
 // 4.4 beta 4 (a user: «تعذّر التحديث» on the screensaver, then the data came): a first load that gets no answer is asked again soon, and the
 // card keeps «جاري التحميل…» until that retry also failed (FIRST_FAILS_SHOWN tries in all); a TV just woken often has no network for some seconds
-const FIRST_FAILS_SHOWN = 2, firstRetryMs = n => n < FIRST_FAILS_SHOWN ? Math.min(15000, CONFIG.retryMs) : CONFIG.retryMs;
+const FIRST_FAILS_SHOWN = 2, firstRetryMs = n => n < FIRST_FAILS_SHOWN ? Math.min(15000, CONFIG.retryMs) : Math.max(CONFIG.retryMs, Math.min(18e5, CONFIG.retryMs * Math.pow(2, Math.min(n - FIRST_FAILS_SHOWN, 10))));   // then slower and slower, to half an hour (R-1768)
 let MATCH_FAILS = 0, WEEK_FAILS = 0, MATCH_T = 0, WEEK_T = 0;   // FAILS: the first load's tries that got no answer (back to 0 once one answers); T: the one retry that waits (each run used to leave one more)
 try{ MATCH_OK_AT = +localStorage.getItem(LS.matches) || 0; }catch(e){}
 
@@ -2941,7 +2941,7 @@ const JITTER_MS = (()=>{
 const spread = ms => Math.floor(JITTER_MS * Math.min(ms, 30*60000) / (30*60000));
 // G3: while the TV says it is offline a periodic load is not tried; each one skipped runs once when the network is back
 const OFF = new Set();
-addEventListener('online', () => { OFF.forEach(f => f()); OFF.clear(); });
+addEventListener('online', () => { OFF.forEach(f => f()); OFF.clear(); if(MATCH_FAILS){ MATCH_FAILS = 1; loadMatches(); } if(WEEK_FAILS){ WEEK_FAILS = 1; loadWeek(); } });   // the network is back: the first loads do not wait their long turn
 const periodic = (fn, ms) => { const g = () => navigator.onLine === false ? OFF.add(fn) : fn(); setTimeout(() => { g(); setInterval(g, ms); }, ms + spread(ms)); };   // the first periodic run is late by the offset
 // 4.4 (a card just added said «no data» until the next turn, 30 to 59 minutes on): a load that got no answer is asked again after 5 seconds, then slower;
 // an answer puts it back to its own beat. fn gives false when it got nothing
