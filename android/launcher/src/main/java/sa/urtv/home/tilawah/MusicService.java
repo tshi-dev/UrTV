@@ -774,6 +774,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (gone && duaUrl == null) name = null;
         volumePercent = duaUrl != null ? duaVolume : prefs.volumeFor(prayer);   // 4.4 «مستوى صوت الأذان»: the prayer's own, or the general (TV: left as it is)
         Log.i("UrTVAdhan", "adhan start: prayer=" + prayer + (previewSeconds > 0 ? " preview=" + previewSeconds + "s" : " live") + " tv_muted_before=" + mutedBefore);   // before the unmute: the first read
+        if (wasAdhan) overOurs();
         forgetHand();   // a new adhan is heard at its own level, whatever was done with the last one
         adhanVolumeUp();
         boolean comeBack = prepareAdhanPause();   // false when an adhan was already on
@@ -992,6 +993,24 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     /** R-1776: the person's hand on the volume counts for the adhan it was in, never for the next */
     private void forgetHand() { handLevel = handFrom = -1; handMuted = false; }
+
+    /**
+     * R-1782: a sound of ours that is on makes way for a new one (a dua or a preview for an adhan): its account is closed as at its end, so the new one begins from the TV's own level and not from that
+     * sound's, and is heard: a mute given to that sound was not meant for this one. After the new one the TV is as they left it: muted, if they had muted.
+     */
+    private void overOurs() {
+        if (player != null) try { player.setVolume(0f, 0f); } catch (IllegalStateException ignored) { }   // it is let go in a moment: not a word of it as the TV is unmuted
+        if (audio == null || savedVolume < 0) return;
+        boolean mutedNow = audio.isStreamMute(AudioManager.STREAM_MUSIC);
+        int current = audio.getStreamVolume(AudioManager.STREAM_MUSIC), to = AdhanVolume.restore(savedVolume, adhanLevel, current, mutedNow);
+        prefs.setSavedTvMuted(AdhanVolume.muteAgain(prefs.savedTvMuted() || mutedNow, to));
+        if (to < 0) savedVolume = current;   // they turned it themselves: that is the TV's level now
+        prefs.setSavedTvVolume(savedVolume);
+        if (to >= 0) audio.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0);   // the level first, then the sound: no loud moment
+        if (mutedNow) audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+        sa.urtv.home.MuteKeep.ours(this, mutedNow ? "adhan_unmute_over" : "adhan_over");
+        if (mutedNow) Log.i("UrTVAdhan", "adhan volume: the sound before was muted, unmuted for this one (muted again at its end)");
+    }
 
     private void adhanVolumeUp() {
         if (audio == null) return;
