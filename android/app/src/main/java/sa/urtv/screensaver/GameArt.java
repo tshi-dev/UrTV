@@ -81,6 +81,8 @@ final class GameArt {
         Person p = d.people.get(id); char mood = mood(p, look); return kept(key(id, mood, tone(d, p, mood, GamePeople.tone(who)), w));
     }
     private static char mood(Person p, char look) { return p.moods.indexOf(look) >= 0 ? look : GamePeople.CALM; }
+    /** does its picture with this face have a hand up beside the head (a glove goes over that one)? A face with no picture is the calm one. */
+    boolean hand(int who, char look) { Data d = data(); who = GamePeople.who(who); if (d == null || who < 0 || who >= d.people.size()) return false; Person p = d.people.get(who); char m = mood(p, look); return m != GamePeople.CALM && p.wide.indexOf(m) >= 0; }
     private static int tone(Data d, Person p, char mood, int tone) { return tone > d.tones.length || !p.base.containsKey(mood) ? 0 : tone; }
     private static String key(int who, char mood, int tone, int w) { return "p" + who + mood + tone + "." + w; }
     /** head and shoulders in one soft colour, for a character whose picture cannot be read: the seat is never empty, and the character's own box and name still say who it is */

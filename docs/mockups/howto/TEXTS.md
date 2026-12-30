@@ -231,3 +231,15 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **بالجوالات** كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد. / Everyone picks the answer from four on their phone; one phone is enough.
 **النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الغلط ما يخصم شي. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
+
+## 22. ركلات الترجيح (Penalty Shootout)
+**الهدف** واحد يشوت وواحد يحرس: ادخلوا أهداف أكثر من الثاني. / One shoots, one keeps: score more goals than the other.
+**كيف تلعب**
+1. المرمى ثلاثة أماكن: 1 و2 و3. واللي عليه الكرة يختار وين تروح، والحارس يختار وين يوقف. / The goal has three places: 1, 2 and 3. The shooter picks where the ball goes, the keeper picks where to stand.
+2. التلفزيون يقول مين جاهز بس، وما يقول وش اختار. / The TV only says who is ready, never what was picked.
+3. نفس المكان: صدّة. مكان ثاني: هدف. وبعد كل ركلة تتبادلون. / Same place: a save. Another place: a goal. You swap after every kick.
+4. بريموت واحد: يسار 1، واختيار 2، ويمين 3. غطّوا الريموت بيدكم. / With one remote: left is 1, OK is 2, right is 3. Hide the remote with your hand.
+5. في الفريقين، كل ركلة للي بعده في الفريق. / In two teams, each kick goes to the next person of the team.
+**بالجوالات** كل واحد يختار من جواله. شخصين، أو فريقين لين 12 جوال. / Everyone chooses on their own phone. Two people, or two teams of up to 12 phones.
+**النقاط** هدف: نقطة للي يشوت. صدّة: لا أحد ياخذ شي. / Goal: a point for the shooter. Save: nobody gets anything.
+**النهاية** خمس ركلات لكل طرف. وإذا تعادلتوا: ركلة زيادة لكل طرف، لين يسجّل واحد وما يسجّل الثاني. / Five kicks each side. Still even? One more each, until one scores and the other doesn’t.

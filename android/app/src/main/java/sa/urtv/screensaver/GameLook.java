@@ -60,6 +60,9 @@ final class GameLook {
     static final int LINK_CARD = 0xFFE6DAC0, LINK_EDGE = 0xFFB8A683, LINK_SMALL = 0xFF9A8762;
     /** its cards by LinkGame's kinds (a passer-by, team 1, team 2, the forbidden one): {face, deeper, light, words} */
     static final int[][] LINK_KIND = {{0xFFC9AE7C, 0xFFA88B58, 0xFFF3E6C8, 0xFF16140F}, {0xFF2B6CB0, 0xFF1B4A80, 0xFFBFE0FF, 0xFFFFFFFF}, {0xFFC0432F, 0xFF8C2A1D, 0xFFFFD2C4, 0xFFFFFFFF}, {0xFF17151A, 0xFF050506, 0xFFB9B4C4, 0xFFFFFFFF}};
+    /** «ركلات الترجيح»: the night sky from above to the horizon, the ground {far, near}, the glass of a plate, the people far away, the lamps, the dark edge, the two sides {right, left}, the stars and the shade of the ball, and one's foot */
+    static final int[] KICK_SKY = {0xFF070C24, 0xFF18235A, 0xFF33438F}, KICK_GROUND = {0xFF27346F, 0xFF141B45}, KICK_SIDES = {0xFF2F6DB0, 0xFFB5402E}, KICK_BALL = {0xFFFFFFFF, 0xFFF3EDE0, 0xFFA9A091, 0xFF24357F, 0xFF8D8575};
+    static final int KICK_GLASS = 0xFF33458F, KICK_CROWD = 0xFFAEBCFF, KICK_LAMP = 0xFFEAF0FF, KICK_EDGE = 0xFF0B1130, KICK_SLEEVE = 0xFFF6F1E6;
     /** a colour with an alpha 0..255 */
     static int soft(int c, int alpha) { return (c & 0x00FFFFFF) | (alpha << 24); }
 

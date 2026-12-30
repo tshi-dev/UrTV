@@ -1056,6 +1056,10 @@ public abstract class GameActivity extends Activity {
         HomePeople.Line l = HomeStore.change(this, h -> h.over(countId(), ids.toArray(new String[0]), w, HomeStore.evening()));
         homeLine = l == null ? null : l.kind == HomePeople.Line.RUN ? S.t("%s: %s صح ورا بعض، أطول مرة", l.who.name, num(l.n)) : l.kind == HomePeople.Line.WINS ? S.t("%s: الفوز رقم %s", l.who.name, num(l.n)) : HomePeople.many(l.n) ? S.t("%s: باقي %s جواب وتطلع النسبة", l.who.name, num(l.n)) : S.t("%s: باقي %s أجوبة وتطلع النسبة", l.who.name, num(l.n));
     }
+    /** the end of a game that draws its own last screen (PenaltyActivity): counted for the people of the home as on the kit's end, and their line at the top; true when there is one */
+    protected final boolean ended(GameScore s, String[] names) {
+        int[] r = new int[s.n]; for (int i = 0; i < r.length; i++) r[i] = s.rank(i); homeOver(names, s.nobody() ? null : r); if (homeLine != null) endLine(homeLine, 500); return homeLine != null;
+    }
     /** the one line the end of a game may say, at the end side */
     private void endLine(String s, float w) { TextView t = centered(s, fitLine(s, 42, w - 50), GameLook.WORD, true); t.setSingleLine(true); t.setBackground(round(GameLook.LAMP, 24)); t.setPadding(px(20), 0, px(20), px(8)); root.addView(t, atEnd(w, 88, 96, 96)); }
 
