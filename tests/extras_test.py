@@ -42,8 +42,8 @@ if shutil.which("javac") and shutil.which("java"):
 act_ = (HOME / "ExtrasActivity.java").read_text(encoding="utf-8")
 inst_ = act_[act_.index("private void install() {"):]
 check("the add-on's download takes the TV's channel (UpdateChannel.read, on the install thread, never the fixed apk-latest file) (report 837)",
-      "MirrorInstall.download(ExtrasWords.urlFor(sa.urtv.home.phone.UpdateChannel.read(getApplicationContext())), f)" in inst_ and "MirrorInstall.download(ExtrasWords.URL" not in act_
-      and inst_.index("new Thread(() -> {") < inst_.index("UpdateChannel.read("))
+      "MirrorInstall.download(ExtrasWords.urlFor(PartsChannel.of(getApplicationContext())), f)" in inst_ and "MirrorInstall.download(ExtrasWords.URL" not in act_
+      and inst_.index("new Thread(() -> {") < inst_.index("PartsChannel.of("))
 
 man, xman = text(ROOT / "android/launcher/src/main/AndroidManifest.xml"), text(EXT / "AndroidManifest.xml")
 svc, prov = text(EXT / "java/sa/urtv/home/ExtrasA11yService.java"), text(EXT / "java/sa/urtv/home/ExtrasCallProvider.java")

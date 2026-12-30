@@ -44,7 +44,7 @@ else:
     print("SKIP the JVM half: no javac")
 
 check("ExtrasActivity downloads the file of the TV's own update channel (ExtrasWords.urlFor), never a chain over the other channels (a stable TV must not get a newer beta add-on; review F162)",
-      "MirrorInstall.download(ExtrasWords.urlFor(sa.urtv.home.phone.UpdateChannel.read(getApplicationContext())), f)" in act and "ExtrasWords.URLS" not in act and "MirrorInstall.download(ExtrasWords.URL," not in act)
+      "MirrorInstall.download(ExtrasWords.urlFor(PartsChannel.of(getApplicationContext())), f)" in act and "ExtrasWords.URLS" not in act and "MirrorInstall.download(ExtrasWords.URL," not in act)
 check("…nothing downloaded: the line says to check the internet",
       'S.t("ما قدرنا ننزّلها: تأكد أن التلفزيون متصل بالإنترنت وجرّب مرة ثانية")' in act)
 check("the installer's answer is read into words: failed(SaverInstallRule.installFailed(UpdateFlow.failure(status)))",

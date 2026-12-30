@@ -20,7 +20,7 @@ def check(name, ok, detail=""):
 
 if shutil.which("javac") and shutil.which("java"):
     with tempfile.TemporaryDirectory() as tmp:
-        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "UpdateNoticeRule.java"), str(ROOT / "tests/UpdateNoticeRun.java")], capture_output=True, text=True)
+        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "UpdateNoticeRule.java"), str(HOME / "ReleaseBuild.java"), str(HOME / "Net.java"), str(HOME / "NetLog.java"), str(HOME / "PlayerUpdate.java"), str(HOME / "SuggestedApps.java"), str(HOME / "phone/UpdateRules.java"), str(ROOT / "tests/UpdateNoticeRun.java")], capture_output=True, text=True)
         check("it compiles", r.returncode == 0, r.stderr)
         if r.returncode == 0:
             out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.UpdateNoticeRun"], capture_output=True, text=True).stdout
@@ -34,12 +34,12 @@ un = (HOME / "UpdateNotice.java").read_text(encoding="utf-8")
 check("a pill «تحديث جديد» opens the update screen (behind its lock) and is in the row only while UpdateNotice says so, never in kids mode or before guests",
       'new Intent(this, UpdateActivity.class)' in main and "UpdateNotice.wanted(this)" in main and main.count("!Parental.state(this).kids && guests == null && UpdateNotice.wanted(this)") == 2)
 check("the release of the person's channel (apk-latest, or apk-next for a tester) is read off the main thread, at most every 6 hours, only its first 64 bytes, never during playback or the adhan; nothing is installed from the notice",
-      "new Thread(" in un and "Net.get(base + \"version.txt\", null, 10000, 12000, 64)" in un and "UpdateChannel.cached()" in un
+      "new Thread(" in un and "ReleaseBuild.at(base, u -> Net.get(u, null, 10000, 12000, 512))" in un and "UpdateChannel.cached()" in un
       and "MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive()" in un and "UpdateNoticeRule.due(" in un and "PackageInstaller" not in un and "ACTION_VIEW" not in un)
 check("4.4: all three apps are compared (the home, the screensaver app, «إضافات تلفزيونك» where it is installed); a missing screensaver keeps «ثبّت الجزء الثاني»",
       "UpdateNoticeRule.behind(code(c, c.getPackageName()), code(c, SAVER), code(c, ExtrasWords.PACKAGE), newest(c), extrasAbsent(c))" in un and "k < 0 ? 0 : k" in un)
 check("4.4: the one-time card «فيه تحديث لـ …» on the home's bar: OK opens «تحديث تلفزيوني» behind its lock, never in kids mode or over playback or the adhan, marked shown as it appears, «لاحقاً» hides it",
-      'S.t("فيه تحديث لـ %s", names(b))' in un and "UpdateNotice.card(this, updateCardOnScreen, nowMs)" in main and "kids || quiet || askStock ? null :" in main
+      'S.t("فيه تحديث لـ %s", names(b))' in un and "UpdateNotice.card(this, updateCardOnScreen, nowMs)" in main and "kids || quiet || askStock || KickoffOverlay.showing() || sa.urtv.home.setup.SetupHold.on() ? null :" in main
       and "UpdateNotice.shown(this, card.target, nowMs)" in main and "if (nudgeIsUpdate) { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(this, UpdateActivity.class)" in main
       and "if (nudgeIsUpdate) { updateCardOnScreen = -1; updateHomeNudge(false); return; }" in main)
 check("4.4: a good read of the release updates the pill and the card at once", "if (resumed) updateHomeNudge(false);" in main)

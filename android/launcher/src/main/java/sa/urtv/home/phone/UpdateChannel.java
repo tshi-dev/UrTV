@@ -23,10 +23,27 @@ public final class UpdateChannel {
      */
     public static String cached() {
         String k = known;
-        return k == null ? "latest" : k;
+        return k == null || "latest".equals(k) ? linked ? "beta" : "latest" : k;
     }
 
     private static volatile String known;
+    private static volatile boolean linked;   // R-1734, byLink()
+
+    /**
+     * R-1734: the home came alone by the beta's own link (urtv.tv/apkbeta): it is newer than the official release, and an app of ours beside it is still behind. The rest
+     * comes from the beta then, whatever the switch says; all of one build: the person's word again. official: the build of apk-latest, just read (0 or less: not known).
+     */
+    public static boolean byLink(Context c, int official) { return linked = UpdateChannel.official(official) > 0 && UpdateRules.byLink(code(c, UpdateOrder.LAUNCHER), code(c, UpdateOrder.SAVER), code(c, UpdateOrder.EXTRAS), code(c, UpdateOrder.RESCUE), official); }
+
+    /** the official release's build as just read (0 or less: no answer, the last one stays); gives the known one */
+    public static int official(int build) { return build > 0 ? official = build : official; }
+
+    private static volatile int official;
+
+    /** ConfigSnapshot's background read: the apps may be of one build by now, or the official release may have reached them */
+    public static void settle(Context c) { if (linked) byLink(c, official); }
+
+    private static long code(Context c, String pkg) { return PhoneUpdater.installedCode(c, pkg); }
 
     /** what the screensaver said (ConfigSnapshot's background read, or read()) */
     public static void remember(String v) { known = "next".equals(v) || "beta".equals(v) ? v : "latest"; }
@@ -34,7 +51,8 @@ public final class UpdateChannel {
     public static String read(Context c) {
         String v = ask(c);
         remember(v);
-        return v;
+        settle(c);
+        return cached();
     }
 
     private static String ask(Context c) {

@@ -436,6 +436,7 @@ final class ConfigSnapshot {
                 if (lid >= 0 && cur.getString(lid) != null) lookId = cur.getString(lid);
                 int uc = cur.getColumnIndex("update_channel");   // 4.3.3 hotfix: kept for the UI thread (UpdateChannel.cached), read here off it
                 if (uc >= 0) sa.urtv.home.phone.UpdateChannel.remember(cur.getString(uc));
+                sa.urtv.home.phone.UpdateChannel.settle(c);   // R-1734
             }
         } catch (RuntimeException ignored) {
             // the screensaver is missing or signed with another key: the defaults (Riyadh, on)

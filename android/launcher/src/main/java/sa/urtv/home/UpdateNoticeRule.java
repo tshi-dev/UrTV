@@ -33,7 +33,8 @@ final class UpdateNoticeRule {
 
     /**
      * Which of our apps are behind the target, as bits (HOME, SAVER, EXTRAS). A build of 0 or less is «not installed» or «not known»: never behind (a missing screensaver
-     * app has its own way, «ثبّت الجزء الثاني»; a missing add-on is optional).
+     * app has its own way, «ثبّت الجزء الثاني»; a missing add-on is optional). R-1734: once the release is known, only what it can bring forward counts: an app at the release's build
+     * beside a newer home was announced for ever, and the update page said that all is up to date.
      */
     static int behind(long home, long saver, long extras, int newest) { return behind(home, saver, extras, newest, false); }
 
@@ -44,9 +45,10 @@ final class UpdateNoticeRule {
     static int behind(long home, long saver, long extras, int newest, boolean extrasAbsent) {
         long t = target(home, saver, extras, newest);
         int b = 0;
-        if (home > 0 && home < t) b |= HOME;
-        if (saver > 0 && saver < t) b |= SAVER;
-        if (extras > 0 && !extrasAbsent && extras < t) b |= EXTRAS;
+        long top = newest > 0 ? newest : t;
+        if (home > 0 && home < top) b |= HOME;
+        if (saver > 0 && saver < top) b |= SAVER;
+        if (extras > 0 && !extrasAbsent && extras < top) b |= EXTRAS;
         return b;
     }
 

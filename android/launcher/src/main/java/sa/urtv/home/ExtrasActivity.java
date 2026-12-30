@@ -225,7 +225,7 @@ public class ExtrasActivity extends Activity {
         new Thread(() -> {
             File f = new File(getCacheDir(), "extras-install.apk");
             try {
-                String sha = MirrorInstall.download(ExtrasWords.urlFor(sa.urtv.home.phone.UpdateChannel.read(getApplicationContext())), f);   // off the UI thread (this is the install thread): the TV's channel, not always apk-latest (report 837)
+                String sha = MirrorInstall.download(ExtrasWords.urlFor(PartsChannel.of(getApplicationContext())), f);   // off the UI thread (this is the install thread): the TV's channel, not always apk-latest (report 837)
                 if (sha == null) { f.delete(); working = false; say(S.t("ما قدرنا ننزّلها: تأكد أن التلفزيون متصل بالإنترنت وجرّب مرة ثانية")); return; }   // report 837: the words of the reports branch
                 int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_SIGNATURES : PackageManager.GET_SIGNATURES;
                 PackageInfo info = getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), flags);

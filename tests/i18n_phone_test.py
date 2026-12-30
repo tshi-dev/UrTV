@@ -67,7 +67,7 @@ import build   # noqa: E402  (src/build.py: its comment stripper)
 for n in ("template.html", "sports.js", "eid.js", "iftar.js", "school.js"):
     s = (ROOT / "src" / n).read_text(encoding="utf-8")
     s = build.strip_js_comments(s) if n.endswith(".js") else build.strip_page_js(build.strip_css_comments(re.sub(r"<!--.*?-->", "", s, flags=re.S)))
-    marks = [x for x in re.findall("[^\n]{0,30}[«»“”][^\n]{0,30}", re.sub(r"/\*.*?\*/", "", s, flags=re.S)) if "`«${saw(esc(t))}»`" not in x]
+    marks = [x for x in re.findall("[^\n]{0,30}[«»“”][^\n]{0,30}", re.sub(r"/\*.*?\*/", "", s, flags=re.S)) if "`«${saw(lz(esc(t)))}»`" not in x]
     check(f"src/{n}: the only « » is round the hadith's own words", not marks, marks[:3])
 guide, prompt = ((ROOT / "docs" / d).read_text(encoding="utf-8") for d in ("RESCUE.md", "SETUP-PROMPT.md"))
 said = [x for x in prompt.split("\n") if x.startswith(">")]

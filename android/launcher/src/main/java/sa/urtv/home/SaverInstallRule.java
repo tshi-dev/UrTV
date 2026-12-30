@@ -14,6 +14,8 @@ final class SaverInstallRule {
     static final String PACKAGE = "sa.urtv.screensaver";
     /** the file of the latest release (the same one the setup and the updater read) */
     static final String URL = "https://github.com/tshi-dev/UrTV/releases/download/apk-latest/urtv-screensaver.apk";
+    /** R-1734: the same file in the release this home is of (PartsChannel.of) */
+    static String urlFor(String channel) { return "beta".equals(channel) || "next".equals(channel) ? URL.replace("/apk-latest/", "/apk-" + channel + "/") : URL; }
     /** Downloader's code for the same file: the way in when the TV cannot download it itself (digits never turned to Arabic) */
     static final String DOWNLOADER_CODE = "2927902";
 

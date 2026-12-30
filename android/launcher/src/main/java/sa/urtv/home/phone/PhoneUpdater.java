@@ -181,11 +181,17 @@ public final class PhoneUpdater {
     private static void prepare(Context c, boolean download) throws Exception {
         final boolean goOn = goingOn;
         clearReady();
-        final String channel = UpdateChannel.read(c);
+        String channel = UpdateChannel.read(c);
         String base = UpdateRules.baseFor(channel);
         Version ver = readVersion(base + "version.txt");
+        if ("latest".equals(channel) && UpdateChannel.byLink(c, builtOf(ver))) {   // R-1734: the home came by the beta's link: the rest from there
+            channel = "beta";
+            base = UpdateRules.baseFor(channel);
+            ver = readVersion(base + "version.txt");
+        }
         if ("beta".equals(channel)) {   // 4.3.4: the newer of apk-beta and apk-latest (a 404 on beta, or an older beta: the latest release)
             Version latest = readVersion(UpdateRules.BASE + "version.txt");
+            UpdateChannel.official(builtOf(latest));
             if (!UpdateRules.betaOffered(builtOf(ver), builtOf(latest), betaDeclined(c))) { ver = latest; base = UpdateRules.BASE; }
         }
         releaseBase = base;
@@ -209,8 +215,8 @@ public final class PhoneUpdater {
             case NEED_PERMISSION: set("error", "need_permission", ""); return;
             default: break;
         }
+        if (!late.isEmpty() && (goOn && UpdateOrder.has(have(c, gone), newest) || installedCode(c, UpdateOrder.LAUNCHER) == newest)) betaAgreed = newest;   // this very build is on the TV: the question was answered then
         if (UpdateFlow.plan(v, download).result == UpdateFlow.Result.FOUND) { set("found", "", ""); return; }
-        if (goOn && !late.isEmpty() && UpdateOrder.has(have(c, gone), newest)) betaAgreed = newest;   // one of our apps has this very build: the question was answered then
         if (UpdateRules.betaAsks(fromBeta(), newest, betaAgreed)) { set("found", "", ""); return; }   // 4.3.4: a beta build: the TV asks before anything is downloaded
         if (!goOn) { downloadAndVerify(c, false); return; }
         sa.urtv.home.setup.SaverHold.begin(c, sa.urtv.home.setup.SaverHoldRule.UPDATE_MS, HOLD);   // as in install()
@@ -359,7 +365,10 @@ public final class PhoneUpdater {
     private static volatile int betaAgreed = -1;   // the beta build «حمّل» was answered for (this process)
 
     /** the beta build the person answered «لاحقاً» to: not offered again; a newer beta, or any official build, is */
-    public static int betaDeclined(Context c) { return c.getSharedPreferences(BETA_PREFS, Context.MODE_PRIVATE).getInt("declined", -1); }
+    public static int betaDeclined(Context c) {
+        int no = c.getSharedPreferences(BETA_PREFS, Context.MODE_PRIVATE).getInt("declined", -1);
+        return no <= sa.urtv.home.BuildConfig.VERSION_CODE ? -1 : no;   // R-1734: this home is that build or newer (the beta's link brought it after the «لاحقاً»): the «no» is over
+    }
 
     /** the found update is a beta build and «نسخة تجريبية» was not answered yet for it (the TV's screen asks) */
     public static synchronized boolean betaQuestion() { return state.equals("found") && UpdateRules.betaAsks(fromBeta(), build, betaAgreed); }
