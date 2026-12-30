@@ -81,7 +81,7 @@ okline = re.compile(r'^(?:Log\.\w\()?(?:"UrTVType", |"UrTVPhone", |"UrTVWatch", 
 # R-1731: the held volume's word goes through volumeSaid alone: every word given to it is fixed, or the name of the exception's class
 said = re.findall(r'(?<!void )\bvolumeSaid\((.*?)\);', svc)
 hold = (ROOT / "android/extras/src/main/java/sa/urtv/home/VolumeHold.java").read_text(encoding="utf-8")
-whys = re.findall(r'(?<!String )\bend\(([^)]*)\)', hold) + re.findall(r'\bwhy = ([^;]*);', hold)
+whys = re.findall(r'(?<!long )\bend\(([^)]*)\)', hold) + re.findall(r'\bwhy = ([^;]*);', hold)
 WORDS = r'(?:[a-z]+ \? )?"[a-z ,]*"(?: : "[a-z ,A-Z]*")?'
 check("the held volume says fixed words only", len(said) >= 5 and len(whys) >= 8 and all(re.fullmatch(WORDS + r'|volume\.why|"refused " \+ e\.getClass\(\)\.getSimpleName\(\)', x) for x in said) and all(re.fullmatch(r'(?:[a-z]+ \? )?"[a-zA-Z ,]*"(?: : "[a-zA-Z ,]*")?|word', x) for x in whys), (said, whys))
 logs = [l for l in logs if l != '"UrTVVolume", word']
