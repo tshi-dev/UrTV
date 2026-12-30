@@ -96,12 +96,7 @@ final class UpdateNotice {
 
     /** one release's version.txt: its build, or -1 (no answer, not 200) */
     static int newestAt(String base) {
-        try {
-            Net.Reply r = Net.get(base + "version.txt", null, 10000, 12000, 64);   // IPv4 first, 4 s per address, 12 s in all (Net)
-            return r.status == 200 ? UpdateRules.buildOf(r.text()) : -1;
-        } catch (java.io.IOException | RuntimeException e) {
-            return -1;
-        }
+        return ReleaseBuild.at(base, u -> Net.get(u, null, 10000, 12000, 512));   // IPv4 first, 4 s per address, 12 s in all (Net)
     }
 
     /** 404 on an optional app's file at a release: true (absent), false (there: 200 or 206), null (no answer or anything else: what was known stays) */
@@ -129,6 +124,7 @@ final class UpdateNotice {
                     int build = newestAt(UpdateRules.baseFor(ch));
                     if ("latest".equals(ch) && UpdateChannel.byLink(app, build)) {   // R-1734: the home came by the beta's link: what is behind comes from there
                         ch = "beta";
+                        sp.edit().putLong("at_" + ch, System.currentTimeMillis()).apply();   // this is the beta's read as well
                         build = newestAt(UpdateRules.baseFor(ch));
                     }
                     String base = UpdateRules.baseFor(ch);

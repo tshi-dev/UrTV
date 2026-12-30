@@ -43,7 +43,7 @@ public class Context { public static final int MODE_PRIVATE = 0; public static f
     "sa/urtv/home/LiteOfferStore": "package sa.urtv.home; class LiteOfferStore { static void answered(android.content.Context c) { } }",
     "sa/urtv/home/Guests": "package sa.urtv.home; class Guests { static boolean on(android.content.Context c) { return false; } static boolean known() { return false; } }",
     "sa/urtv/home/Digits": "package sa.urtv.home; class Digits { static void remember(android.content.Context c, ConfigSnapshot s) { } }",
-    "sa/urtv/home/phone/UpdateChannel": "package sa.urtv.home.phone; public class UpdateChannel { public static void remember(String v) { } }",
+    "sa/urtv/home/phone/UpdateChannel": "package sa.urtv.home.phone; public class UpdateChannel { public static void remember(String v) { } public static void settle(android.content.Context c) { } }",
     "sa/urtv/home/Run": """package sa.urtv.home;
 import android.content.*;
 public class Run {
