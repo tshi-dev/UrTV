@@ -138,5 +138,17 @@ def run():
         fresh(0, "--ei percent 0")
         was = (True, door("look"))
         case(name + " at 0%, a TV with sound", was, {**start(), "level": 0}, {"muted": 0, "level": own})
+    fresh(0, "--ei percent 80")   # R-1736: turned to 0 by the remote's own key; Android 8 lets no app end that silence, the newer ones do: heard or as quiet as the TV, and the home lives
+    for _ in range(most + 2):
+        out("input keyevent 25")
+    low = door("look")
+    want = adhan()
+    good, s = wait(want)
+    music("STOP")
+    over, e = wait({"source": 0, "level": 0})
+    result("38 a TV turned to 0 by its remote, an adhan with a level of its own", "PASS" if low.get("level") == 0 and good and s.get("level") in (0, prayer) and over else "FAIL", f"before {low}; the adhan: {s}; after it: {e}")
+    for _ in range(2):
+        out("input keyevent 24")
     door("mute", 0)
+    door("level", own)
     volume("--ei percent 30")
