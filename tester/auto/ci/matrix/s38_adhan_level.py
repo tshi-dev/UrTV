@@ -1,5 +1,5 @@
-"""38 the adhan's level and mute through the real service and the real AudioManager (R-1776, R-1782), with the door of sound_door.py: what a person does with the remote while a dua or a preview of ours
-plays, then the adhan. The TV's own level is a third of its loudest, the dua's 60 percent. About four minutes, no network."""
+"""38 the adhan's level and mute through the real service and the real AudioManager (R-1776, R-1782, R-1783, R-1785), with the door of sound_door.py: what a person does with the remote while a dua or a preview of ours
+plays, then the adhan. The TV's own level is a third of its loudest, the dua's 60 percent. About five minutes, no network."""
 import time
 from tvlib import *
 
@@ -122,5 +122,21 @@ def run():
     over = wait({"source": 0, "muted": 1})
     door("dua", 60)
     case("the adhan muted and over, then its dua", (was[0] and over[0], was[1], over[1]), {"playing": 1, "dua": 1, "level": dua, "muted": 0}, {"muted": 1})
+
+    fresh(0, "--ei percent 80")   # R-1783: muted by hand, cut for a moment, and unmuted only while it goes on
+    want = adhan()
+    was = wait({**want, "level": prayer})
+    door("mute", 1)
+    music("PAUSE")
+    held = wait({"playing": 0, "muted": 1})
+    music("RESUME")
+    still = wait({**want, "muted": 1})
+    door("mute", 0)
+    case("the adhan muted, cut, then unmuted as it goes on", (was[0] and held[0] and still[0], was[1], held[1], still[1]), {**want, "level": prayer, "muted": 0}, {"muted": 0, "level": own})
+
+    for name, start in (("an adhan", adhan), ("a preview", lambda: door("preview") and {"playing": 1, "dua": 0, "live": 0})):   # R-1785: Android mutes a stream that is set to 0: that mute is not the person's
+        fresh(0, "--ei percent 0")
+        was = (True, door("look"))
+        case(name + " at 0%, a TV with sound", was, {**start(), "level": 0}, {"muted": 0, "level": own})
     door("mute", 0)
     volume("--ei percent 30")
