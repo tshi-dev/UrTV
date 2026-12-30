@@ -297,6 +297,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     // ---- state for the screens and optimize/music.sh ----
     /** for UpdateCarry: is the adhan sounding or loading, and is anything of ours playing (a pause key must not stop it) */
     public static boolean carryAdhanActive() { return source == Prefs.SOURCE_ADHAN && (playing || buffering); }
+    /** the TV was muted before the adhan that sounds now, which unmuted it for its own time */
+    public static boolean carryMutedBefore(Context c) { return new Prefs(c).savedTvMuted(); }
     public static boolean carryOurPlaying() { return playing || buffering; }
 
     static int currentSource() { return source; }
@@ -1009,6 +1011,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             if (to >= 0) { audio.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
             boolean wasMuted = prefs.savedTvMuted();
             if (AdhanVolume.muteAgain(wasMuted || mutedNow, to)) {
+                sa.urtv.home.MuteKeep.ourMute();
                 audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
                 sa.urtv.home.MuteKeep.ours(this, "adhan_remute");
                 Log.i("UrTVAdhan", "adhan end: re-mute " + (audio.isStreamMute(AudioManager.STREAM_MUSIC) ? "done" : "FAILED (still unmuted)") + ", volume back to " + to);

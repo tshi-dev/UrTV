@@ -108,6 +108,7 @@ public final class UpdateCarry {
             @Override public String bringFront(int attempt) { return UpdateCarry.bringFront(c, attempt); }
             @Override public boolean mute() {
                 try {
+                    MuteKeep.ourMute();
                     audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
                     return audio.isStreamMute(AudioManager.STREAM_MUSIC);
                 } catch (RuntimeException e) {
