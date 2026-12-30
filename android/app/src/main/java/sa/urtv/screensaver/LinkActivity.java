@@ -45,7 +45,9 @@ public class LinkActivity extends PartyActivity {
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LEARN && screen != Screen.LOBBY && screen != Screen.END; }
     @Override protected String namesKind() { return chips != null && together() ? null : "teams"; }
     @Override protected int namesCount() { return 2; }
-    private boolean together() { return !posing() && chips.picked("kind") == 1; }
+    /** two or three phones came in with «فريقين» picked: this round is played together, and what was picked stays as it is (R-1840) */
+    private boolean few;
+    private boolean together() { return !posing() && (chips.picked("kind") == 1 || few && screen != Screen.SETUP); }
     private int least() { return together() ? LinkGame.MIN_TOGETHER : LinkGame.MIN_PLAYERS; }
 
     @Override protected void onCreate(Bundle b) {
@@ -80,18 +82,18 @@ public class LinkActivity extends PartyActivity {
     /** new people, or the same ones who chose something else: nobody has won yet and any team may start */
     private void anew() { nth = first = wins[0] = wins[1] = 0; if (GamePrefs.learnt(this, TAUGHT)) start(); else go(Screen.LEARN); }
     private void start() {
-        keep(); game = null;
+        keep(); game = null; few &= screen == Screen.END;   // «العب من جديد» on the remote: the same few people
         if (bank == null) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
         if (remoteOn(chips)) { closePhones(); sides(); begin(); return; }
-        if (allHere() && phones.room.count() >= least()) { withPhones(); return; }   // «العب من جديد»
+        if (allHere() && phones.room.count() >= LinkGame.MIN_TOGETHER) { withPhones(); return; }   // «العب من جديد»
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         wood();
         phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
-        if (takeSeats(least(), LinkGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")) != null) withPhones();
+        if (takeSeats(LinkGame.MIN_TOGETHER, LinkGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")) != null) withPhones();
     }
-    private void withPhones() { seats(); begin(); }
+    private void withPhones() { few = LinkGame.tooFew(chips.picked("kind") == 0, phones.room.count()); seats(); begin(); }
     /** the phones lie on the same table: one brown to the very edges of the screen */
     private void wood() { phones.room.ground(GameLook.LINK_WOOD[1], GameLook.LINK_WOOD[1]); }
     /** who sits where with one remote */
@@ -284,7 +286,7 @@ public class LinkActivity extends PartyActivity {
         switch (screen) {
             case SETUP: rows(); setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); return;
             case LEARN: page(gameName(), null); learn(); hints(S.t("اختيار"), S.t("يلا نلعب"), S.t("رجوع"), S.t("الإعدادات")); return;
-            case LOBBY: drawPhoneLobby(least(), LinkGame.MAX_PLAYERS); return;
+            case LOBBY: drawPhoneLobby(LinkGame.MIN_TOGETHER, LinkGame.MAX_PLAYERS); return;
             case PASS: gameGround(); return;   // under the hand-over
             case KEY:
                 board(true); say(S.t("%s. قل كلمة وحدة، وكم كلمة تربط؟", together() ? S.t("كلماتكم بالأزرق") : colour(game.turn)), 46, GameLook.LAMP, 42, 62); stepper();
