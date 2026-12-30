@@ -75,7 +75,11 @@ rc, out, err = run(0, now="LIVING1", kept="LIVING1", gone=True)
 check("R-1724 the other TV was reset since, its folder is gone: this TV's own is still found", rc == 0 and seen == "run-20261001-120000", f"{rc} {seen} {out} {err}")
 rc, out, err = run(0, now="THIRD3", kept="LIVING1")
 check("R-1724 ... and a third TV gets nobody's: as before", rc == 0 and seen == "run", f"{rc} {seen} {out} {err}")
-for a, b in (("LIVING1", "LIVING1"), ("LIVING1", ""), ("192.0.2.7", "LIVING1"), ("LIVING1", "192.0.2.7:5555"), (None, "LIVING1")):
+for a, b in (("LIVING1", "LIVING1"), ("192.0.2.7", ""), ("192.0.2.7:5555", ""), (None, ""), ("192.0.2.7", "LIVING1"), ("LIVING1", "192.0.2.7:5555"), (None, "LIVING1")):
     rc, out, err = run(0, saved=a, now=b)
     check(f"#90 the same TV, or nobody can tell ({a}, {b or 'no answer'}): as before", rc == 0 and seen == "run", f"{rc} {seen} {out} {err}")
+for a in ("LIVING1", "aid:1234567890123456"):
+    rc, out, err = run(0, saved=a, now="")
+    check(f"R-1790 the folder has a real id ({a}) and the TV does not say which it is: nothing is run, said in one line", rc == 1 and seen == "" and "did not say which TV it is" in out + err
+          and (tree / "run/.done-lists").exists() and (tree / "run/disabled-by-us.txt").exists(), f"{rc} {seen} {out} {err}")
 sys.exit(1 if failed else 0)

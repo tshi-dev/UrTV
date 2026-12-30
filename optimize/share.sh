@@ -4,6 +4,7 @@
 # and the agent's notes. Nothing personal (no city, clubs, apps, names, network addresses or paths).
 #   optimize/share.sh --preview "what went wrong, how long it cost, how it was fixed"
 #   optimize/share.sh --send
+#   optimize/share.sh --problem                 something does not work: the same way, for a problem (docs/PROBLEM-REPORTS.md)
 # --preview writes optimize/run/share.md and prints exactly what would be sent; nothing is sent. Show the owner that
 # text and ask. --send then sends the file as it is to our own small service (docs/PROBLEM-REPORTS.md; anonymous, no account); without a
 # file it says so. If it can't send, a QR code takes it to the phone: docs/share/ (GitHub Pages) shows it with a

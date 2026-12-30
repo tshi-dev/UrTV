@@ -250,7 +250,7 @@ is_placeholder() { "$PY" -I optimize/tv.py --is-placeholder "$1" 2> /dev/null; }
 tv_id=$(tv --id 2> /dev/null | tr -d '\r\n ' || true)
 if [ -z "$tv_id" ]; then tv_id="${TV_HOST:-$(cat optimize/.tv_host 2> /dev/null || true)}"; fi
 saved_id=$(cat "$RUN/.tv" 2> /dev/null || true)
-looks_like_address() { [[ "$1" =~ ^[0-9]+(\.[0-9]+){3}(:[0-9]+)?$ ]] || [[ "$1" =~ ^[A-Za-z0-9.-]+:[0-9]+$ ]]; }
+looks_like_address() { [[ "$1" =~ ^[0-9]+(\.[0-9]+){3}(:[0-9]+)?$ ]] || [[ "$1" =~ ^[A-Za-z0-9.-]+:[0-9]+$ && "$1" != aid:* ]]; }   # R-1791: an Android id of digits only is an id
 # an id saved by an older run that was a placeholder says nothing about which TV it was: it is replaced without wiping (as before this check)
 if [ -n "$saved_id" ] && is_placeholder "$saved_id" && [ -n "$tv_id" ]; then echo "$tv_id" > "$RUN/.tv"; saved_id=$tv_id; fi
 if [ -n "$tv_id" ] && [ "$saved_id" != "$tv_id" ]; then
