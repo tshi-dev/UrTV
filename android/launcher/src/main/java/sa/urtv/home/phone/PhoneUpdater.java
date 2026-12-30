@@ -215,7 +215,7 @@ public final class PhoneUpdater {
             default: break;
         }
         if (UpdateFlow.plan(v, download).result == UpdateFlow.Result.FOUND) { set("found", "", ""); return; }
-        if (goOn && !late.isEmpty() && UpdateOrder.has(have(c, gone), newest)) betaAgreed = newest;   // one of our apps has this very build: the question was answered then
+        if ((goOn || UpdateChannel.linked()) && !late.isEmpty() && UpdateOrder.has(have(c, gone), newest)) betaAgreed = newest;   // one of our apps has this very build: the question was answered then
         if (UpdateRules.betaAsks(fromBeta(), newest, betaAgreed)) { set("found", "", ""); return; }   // 4.3.4: a beta build: the TV asks before anything is downloaded
         if (!goOn) { downloadAndVerify(c, false); return; }
         sa.urtv.home.setup.SaverHold.begin(c, sa.urtv.home.setup.SaverHoldRule.UPDATE_MS, HOLD);   // as in install()

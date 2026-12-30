@@ -35,6 +35,12 @@ public final class UpdateChannel {
      */
     public static boolean byLink(Context c, int official) { return linked = UpdateRules.byLink(code(c, UpdateOrder.LAUNCHER), code(c, UpdateOrder.SAVER), code(c, UpdateOrder.EXTRAS), code(c, UpdateOrder.RESCUE), official); }
 
+    /** ConfigSnapshot's background read: the apps may be of one build by now */
+    public static void settle(Context c) { if (linked) byLink(c, 1); }
+
+    /** the rest of this home's own version is being brought: the person took that version with the link */
+    static boolean linked() { return linked; }
+
     private static long code(Context c, String pkg) { return PhoneUpdater.installedCode(c, pkg); }
 
     /** what the screensaver said (ConfigSnapshot's background read, or read()) */
@@ -43,7 +49,7 @@ public final class UpdateChannel {
     public static String read(Context c) {
         String v = ask(c);
         remember(v);
-        if (linked) byLink(c, 1);   // are they still apart? (the release was asked when it was set)
+        settle(c);
         return cached();
     }
 

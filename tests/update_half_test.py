@@ -81,7 +81,7 @@ cp = nxt.index("session.fsync(out)") if "session.fsync(out)" in nxt else 0
 check("R-1585 the adhan that begins during the copy or under the cover is waited for as well, inside the one limit, right before the installer gets the file; what the page looked like is written down again after a wait",
       0 < cp < nxt.find("waited = adhanOver(waited);", cp) < nxt.find("openCover(c);", cp) < nxt.find("UpdateAsk.waitsForAdhan(sa.urtv.home.tilawah.NowPlaying.adhanLive(), waited)", cp) < nxt.find("UpdateCarry.before(c, (int) Math.min(target, 999_999_999L));", cp) < nxt.find("session.commit(")
       and "long waited = silentSelf ? adhanOver(0) : 0;" in nxt)
-check("R-1586 «كمّل» stands for the beta's question only where one of our apps has this very build", "if (goOn && !late.isEmpty() && UpdateOrder.has(have(c, gone), newest)) betaAgreed = newest;" in prep)
+check("R-1586 «كمّل» stands for the beta's question only where one of our apps has this very build", "if ((goOn || UpdateChannel.linked()) && !late.isEmpty() && UpdateOrder.has(have(c, gone), newest)) betaAgreed = newest;" in prep)
 ver = body(pu, "private static String verify(Context c", "// ---- Android's installer")
 check("R-1586 a file older than the release's own build is refused (a release that is still being uploaded), in words of its own", "UpdateRules.ofRelease(" in ver and "build)" in ver)
 check("R-1587 the installer's answer counts only for the session that is open now", "UpdateRules.sameSession(sessionId, intent.getIntExtra(\"session\", -1), intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1))" in res
@@ -95,7 +95,7 @@ uc, pc, si = text(HOME / "phone/UpdateChannel.java"), text(HOME / "PartsChannel.
 check("R-1734 the home alone by the beta's link: the notice and the update both turn to the beta once the official release was read, before anything is compared",
       'if ("latest".equals(ch) && UpdateChannel.byLink(app, build))' in un and un.index("UpdateChannel.byLink(app, build)") < un.index('if ("beta".equals(ch)) {')
       and 'if ("latest".equals(channel) && UpdateChannel.byLink(c, builtOf(ver)))' in prep and prep.index("UpdateChannel.byLink(") < prep.index('if ("beta".equals(channel))'))
-check("R-1734 it ends by itself when the apps are of one build again", "if (linked) byLink(c, 1);" in uc and "return cached();" in uc)
+check("R-1734 it ends by itself when the apps are of one build again", "if (linked) byLink(c, 1);" in uc and "settle(c);\n        return cached();" in uc and "UpdateChannel.settle(c)" in text(HOME / "ConfigSnapshot.java"))
 check("R-1734 a failed read is tried again in half an hour on both channels", 'putLong("at_" + asked, UpdateNoticeRule.failedAt(' in un and 'putLong("at_" + ch, UpdateNoticeRule.failedAt(' in un)
 check("R-1734 a part that is missing comes from the home's own release: its own page, the add-on's page and the setup; the official file when that release has none",
       "UpdateRules.partsFrom(" in pc and "PartsChannel.of(" in text(HOME / "InstallSaverActivity.java") and "PartsChannel.of(" in text(HOME / "ExtrasActivity.java") and "PartsChannel.of(app)" in text(HOME / "setup/SetupApks.java")

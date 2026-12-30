@@ -103,7 +103,8 @@ the same network. Note the build in the report's first line.
 - **S-16d Held OK and the room's reset.** OK held on an app in a row under the bar: its menu, which stays after letting go. «شكل الشاشة»: the glass changed, «رجّع الأصل»: the cards are as before.
   Rows: R-1729, R-1730.
 - **S-16e The Quran's letters.** «كمّل الآية», with one remote and with a phone: «الله» has one shadda, no mark or dot is cut in a row, the surah's name under the card is plain. «حديث اليوم» on the home and the screensaver: the same word once.
-- **S-16f The beta by its link (R-1734).** On a TV (or an emulator) with the official release and «النسخ التجريبية» off: install only the beta's home over the old one. The home says «باقي ما تحدّث», «كمّل» brings the screensaver and the add-on of the same build, no question twice. On a clean one: the setup brings the screensaver of the home's own build.
+- **S-16k The beta by its link (R-1734).** On a TV (or an emulator) with the official release and «النسخ التجريبية» off: install only the beta's home over the old one. The home says «باقي ما تحدّث», «كمّل» brings the screensaver and the add-on of the same build, no question twice. On a clean one: the setup brings the screensaver of the home's own build.
+- **S-16l A new version says so (R-1735).** On a TV one build behind its own release: within a minute of the home's start (or half an hour without a network then) the home shows «تحديث جديد», with nobody opening the update page.
   Rows: R-1731, R-1732.
 - **S-16f The settings' search.** «بحث في الإعدادات», type «urtv»: every found row can be read while the keyboard is up.
   Then a word nothing answers to, and the keyboard's tick: the keyboard goes, the focus stays in the field.
