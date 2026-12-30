@@ -43,12 +43,15 @@ check("a recovery with no cover is logged once a run (build 620: a line every fe
 told = (H / "ScreenTold.java").read_text(encoding="utf-8")
 check("R-1725: the home knows what its window believes: a view of no size in the window's own frame, told by Android, and at a new window the display's state of now",
       "extends View" in told and "@Override public void onScreenStateChanged(int state)" in told and "off = state == SCREEN_STATE_OFF;" in told and "off = displayOff();" in told.split("onAttachedToWindow() {")[1][:80]
-      and "getDecorView()).addView(v, new ViewGroup.LayoutParams(0, 0))" in told and main.index("setContentView(buildUi());") < main.index("screenTold = ScreenTold.in(this);"))
+      and "decor.addView(v, new ViewGroup.LayoutParams(0, 0));" in told and "instanceof ScreenTold) return (ScreenTold)" in told and "new ScreenTold(a.getApplicationContext())" in told and main.index("setContentView(buildUi());") < main.index("screenTold = ScreenTold.in(this);"))
 res, pau = main.split("    protected void onResume() {")[1].split("\n    }\n")[0], main.split("    protected void onPause() {")[1].split("\n    }\n")[0]
 check("R-1725: looked at after every return and at a key; two looks agree, then the home is made new; nothing of it waits behind another app",
       "lookBlind();" in res and "if (!blindLooks && screenTold != null && screenTold.blind()) lookBlind();" in main.split("private void watchKey() {")[1].split("\n    }\n")[0]
-      and "recreate();" in main.split("private final Runnable blindSure")[1].split("\n    };\n")[0] and "BlindRule.anew(blindFirst, screenTold != null && screenTold.blind()" in main
+      and "ScreenTold.anew(this);" in main.split("private final Runnable blindSure")[1].split("\n    };\n")[0] and "BlindRule.anew(blindFirst, screenTold != null && screenTold.blind()" in main
       and "handler.removeCallbacks(blindLook); handler.removeCallbacks(blindSure); blindLooks = false;" in pau)
+new = told.split("static void anew(Activity a) {")[1].split("\n    }\n")[0] if "static void anew(Activity a) {" in told else ""
+check("R-1725: recreate() alone keeps the window that believes in a dark screen: the window is taken out and put in again first",
+      0 <= new.find("wm.removeViewImmediate(decor);") < new.find("wm.addView(decor, a.getWindow().getAttributes());") < new.find("a.recreate();"))
 if shutil.which("javac") and shutil.which("java"):
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(H / "BlindRule.java"), str(Path(__file__).resolve().parent / "BlindRun.java")], check=True)

@@ -28,8 +28,8 @@ check("a sound paused by a focus loss while the dream shows is marked, with its 
 check("the dream's end asks FocusRule.afterDream with what the person wants, and the mark is cleared either way",
       "FocusRule.afterDream(lostInDream, resumeOnFocus, wish.wants() && player != null && prepared && !playing, SystemClock.elapsedRealtime() - lostInDreamAt)" in rc
       and rc.index("lostInDream = false;") < rc.index("if (!back) return;"))
-check("taken back only with the focus granted, and then it plays as after any focus gain", "if (!requestFocus())" in rc and "player.start();" in rc and "playing = true;" in rc
-      and "resumeOnFocus = false;" in rc and "playbackStarted();" in rc and rc.index("if (!requestFocus())") < rc.index("player.start();"))
+check("taken back only with the focus granted, and then it plays as after any focus gain", "if (!requestFocus())" in rc and "if (!startAtLevel(player)) return;" in rc and "playing = true;" in rc
+      and "resumeOnFocus = false;" in rc and "playbackStarted();" in rc and rc.index("if (!requestFocus())") < rc.index("if (!startAtLevel(player)) return;"))
 
 if not shutil.which("javac"):
     print("SKIP dream back: no javac here")

@@ -13,7 +13,7 @@ def check(name, ok, detail=""):
     failed += not ok
 svc, store, act = ((T / f).read_text(encoding="utf-8") for f in ("MusicService.java", "DuaStore.java", "DuaActivity.java"))
 check("only a dua with the setting rises: an adhan starts as before", "boolean rise = source == Prefs.SOURCE_ADHAN && duaNow != null && duaFade;" in svc
-      and svc.index("boolean rise") < svc.index("mp.start();", svc.index("boolean rise")))
+      and svc.index("boolean rise") < svc.index("startAtLevel(mp)", svc.index("boolean rise")))
 check("it starts from silence and steps every 100 ms until full", "mp.setVolume(0f, 0f);" in svc and "if (g < 1f) handler.postDelayed(this, FadeIn.STEP_MS);" in svc)
 check("on for a new dua (and for one kept before this setting)", "boolean fade = true;" in store and 'o.optBoolean("fade", true)' in store)
 check("a row on the dua's page", 'S.t("يبدأ بهدوء")' in act and "edit.fade = !edit.fade;" in act)

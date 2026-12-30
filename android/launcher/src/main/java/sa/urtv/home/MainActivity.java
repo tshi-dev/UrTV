@@ -794,7 +794,7 @@ public class MainActivity extends Activity {
         redrawHome();
         handler.postDelayed(frozenSure, FROZEN_ASK_MS);
     };
-    // R-1725: a window that believes in a dark screen while the TV is on draws nothing, whatever is asked of it (ScreenTold). Two looks, then the home is made again: a new window asks the display itself
+    // R-1725: a window that believes in a dark screen while the TV is on draws nothing, whatever is asked of it (ScreenTold). Two looks, then a new window and the home built again in it (ScreenTold.anew)
     private ScreenTold screenTold;
     private static long blindAt;
     private boolean blindFirst, blindLooks;   // blindLooks: a look is running, the next key does not put it off
@@ -803,7 +803,7 @@ public class MainActivity extends Activity {
         if (!BlindRule.anew(blindFirst, screenTold != null && screenTold.blind(), this.resumed && !isFinishing() && !isDestroyed(), SystemClock.elapsedRealtime(), blindAt)) return;
         blindAt = SystemClock.elapsedRealtime();
         android.util.Log.w("UrTVHome", "frozen-screen recovered (Android held this window's screen for off: made new)");
-        recreate();
+        ScreenTold.anew(this);
     };
     private final Runnable blindLook = () -> {
         blindFirst = screenTold != null && screenTold.blind();

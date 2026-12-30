@@ -37,8 +37,10 @@ started, paused = (service.split(h)[1].split("\n    }\n")[0] for h in ("private 
 check("#80 the adhan's level is for its sound only: back with every pause of it (another app's sound, the pause key), up again when it goes on",
       "if (source == Prefs.SOURCE_ADHAN) adhanVolumeBack();" in paused and "levelFirst();" in started
       and "private void levelFirst() { if (source == Prefs.SOURCE_ADHAN && savedVolume < 0) adhanVolumeUp(); }" in service)
-starts = [i for i, l in enumerate(service.split("\n")) if "player.start();" in l]
-check("R-1726: every way a paused sound goes on sets the adhan's level before the sound", len(starts) == 4 and all(service.split("\n")[i - 1].strip() == "levelFirst();" for i in starts), starts)
+at = service.split("private boolean startAtLevel(Playback mp) {")[1].split("\n    }\n")[0]
+check("R-1726: a sound starts in one place alone: the adhan's level first, and the TV's own put back when the player refuses",
+      len(re.findall(r"\b(?:mp|player)\.start\(\);", service)) == 1 and at.index("levelFirst();") < at.index("mp.start(); return true;") < at.index("adhanVolumeBack(); return false;")
+      and len(re.findall(r"if \(!startAtLevel\((?:mp|player)\)\)", service)) == 5)
 vback = service.split("private void adhanVolumeBack() {")[1].split("\n    }\n")[0]
 check("#80 the mute is read before a level is set (a level set can end it)", vback.index("boolean mutedNow = audio.isStreamMute(") < vback.index("audio.setStreamVolume("))
 check("the volume goes back through one function that leaves a changed volume alone", "AdhanVolume.restore(" in service and service.count("private void adhanVolumeBack()") == 1)
