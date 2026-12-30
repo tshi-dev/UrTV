@@ -36,6 +36,16 @@ public class EmojiGameTest {
         }
         check("R-1820 a mixed round of 10 has 2 easy, 4 medium and 4 hard", ten); check("R-1820 it climbs: never an easier one after a harder one", up);
         check("R-1820 with one remote every side gets the same steps and a hard one at the least; a draw is decided by hard ones", fair); check("nothing comes twice in a round", !twice);
+        boolean level = true, again = false; String where = "";   // a level nearly used up: `left` fresh ones of it, everything else fresh
+        for (int sides = 2; sides <= 6; sides++) for (int count : EmojiGame.QUESTIONS) for (int low = 1; low <= 3; low++) for (int left = 0; left <= sides * 4; left++) for (int s = 0; s < 3; s++) {
+            Set<String> asked = new HashSet<>(); int keep = left; for (Puzzle p : all) if (p.diff == low && keep-- <= 0) asked.add(p.id);
+            int each = QuizTeams.each(count, sides); List<Puzzle> w = EmojiGame.ladder(all, each, sides, sides * 3, false, asked, new Random(s)); int[] first = null;
+            boolean ok = w.size() == QuizTeams.wanted(count, sides) && ids(w).size() == w.size(); for (Puzzle p : w) again |= asked.contains(p.id);
+            for (int side = 0; side < sides; side++) { List<Puzzle> own = new ArrayList<>(); for (int i = side; i < each * sides; i += sides) own.add(w.get(i)); int[] m = steps(own); if (first == null) first = m; ok &= Arrays.equals(first, m) && climbs(own); }
+            for (Puzzle p : w.subList(each * sides, w.size())) ok &= p.diff == w.get(each * sides).diff;
+            if (!ok && level) where = " (" + sides + " sides, " + count + " puzzles, " + left + " fresh of level " + low + ")"; level &= ok;
+        }
+        check("R-1820 a level nearly used up: every side still has the same steps as the others, 2 to 6 sides" + where, level); check("R-1821 and nothing asked before comes again for that", !again);
         for (int kind = 0; kind < 2; kind++) {   // an evening: rounds of 10 with four sides (24 puzzles) one after the other
             List<Puzzle> from = kind == 0 ? ar : en; Set<String> seen = new LinkedHashSet<>(); boolean fresh = true; int rounds = kind == 0 ? 12 : 10;
             for (int r = 0; r < rounds; r++) for (Puzzle p : EmojiGame.ladder(from, 3, 4, 12, false, seen, new Random(r))) fresh &= seen.add(p.id);

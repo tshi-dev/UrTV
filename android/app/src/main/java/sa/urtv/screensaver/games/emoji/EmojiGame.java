@@ -104,19 +104,34 @@ public final class EmojiGame implements AskRound {
 
     /**
      * A mixed round climbs: a fifth easy, two fifths medium, two fifths hard (10: 2, 4, 4), the easy ones first. Question i belongs to side i % `sides`, so each side gets `each` with the same steps;
-     * `extras` more for a draw, all hard. A level that has no fresh puzzle left gives way to a fresh one of another level: nothing comes twice in an evening because it is hard.
+     * `extras` more for a draw, all hard. A level fills only in whole groups of `sides`; a group it has no fresh puzzles for comes, whole, from one other level: no side gets an easier step than another,
+     * and nothing comes twice in an evening because it is hard.
      */
     public static List<Puzzle> ladder(List<Puzzle> all, int each, int sides, int extras, boolean kids, Set<String> recent, Random rnd) {
         int easy = each < 3 ? 0 : Math.max(1, Math.round(each * .2f)), medium = Math.max(0, each - easy - Math.round(each * .4f)), n = each * sides;
+        int[] need = {0, easy, medium, each - easy - medium};
         List<Puzzle> v = new ArrayList<>(), more = new ArrayList<>(), order = pick(all, all.size(), kids, recent, rnd);   // the fresh ones first
-        take(v, order, 1, easy * sides, recent); take(v, order, 2, medium * sides, recent); take(v, order, 3, n - (easy + medium) * sides, recent);
-        for (Puzzle p : order) { if (v.size() >= n) break; if (!v.contains(p)) v.add(p); }
+        for (int pass = 0; pass < 3; pass++) for (int l = 1; l <= 3; l++) while (need[l] > 0 && group(v, order, l, sides, recent, pass)) need[l]--;
+        rest(v, order, n);
         Collections.sort(v, (a, b) -> Integer.compare(a.diff, b.diff));
-        order.removeAll(v); take(more, order, 3, extras, recent);
-        for (Puzzle p : order) { if (more.size() >= extras) break; if (!more.contains(p)) more.add(p); }
+        for (int pass = 0; pass < 3 && more.isEmpty() && extras > 0; pass++) group(more, order, 3, extras, recent, pass);   // one level for the whole draw
+        rest(more, order, extras);
         v.addAll(more); return v;
     }
-    private static void take(List<Puzzle> v, List<Puzzle> from, int level, int n, Set<String> recent) { for (Puzzle p : from) { if (n <= 0) return; if (p.diff == level && !recent.contains(p.id)) { v.add(p); n--; } } }
+    /** the level a step asks for, then the others, the nearest first */
+    private static final int[][] NEAR = {{}, {1, 2, 3}, {2, 3, 1}, {3, 2, 1}};
+    /** moves `n` puzzles of ONE level from `from` to `v`, or none (false). Pass 0: fresh ones of `level`; 1: fresh ones of another level too; 2: any, asked before or not */
+    private static boolean group(List<Puzzle> v, List<Puzzle> from, int level, int n, Set<String> recent, int pass) {
+        for (int l : NEAR[level]) {
+            if (pass == 0 && l != level) break;
+            List<Puzzle> g = new ArrayList<>();
+            for (Puzzle p : from) { if (g.size() == n) break; if (p.diff == l && (pass == 2 || !recent.contains(p.id))) g.add(p); }
+            if (g.size() == n) { v.addAll(g); from.removeAll(g); return true; }
+        }
+        return false;
+    }
+    /** a kind too small for whole groups: what there is */
+    private static void rest(List<Puzzle> v, List<Puzzle> from, int n) { while (v.size() < n && !from.isEmpty()) v.add(from.remove(0)); }
 
     // ---------------------------------------------------------------- the game
 
