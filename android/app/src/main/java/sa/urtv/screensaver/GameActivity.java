@@ -21,6 +21,7 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import sa.urtv.screensaver.games.quran.QuranItems;
 import java.util.Map;
 
 /**
@@ -478,7 +479,7 @@ public abstract class GameActivity extends Activity {
     protected final int px(float v) { return Math.round(v * scale); }
     protected final Typeface font(String n) {
         Typeface t = fonts.get(n);
-        if (t == null) { try { t = Typeface.createFromAsset(getAssets(), "fonts/" + n + ".otf"); } catch (RuntimeException e) { t = Typeface.DEFAULT; } fonts.put(n, t); }
+        if (t == null) { try { t = Typeface.createFromAsset(getAssets(), "fonts/" + n + (n.startsWith("Uthmanic") ? ".ttf" : ".otf")); } catch (RuntimeException e) { t = Typeface.DEFAULT; } fonts.put(n, t); }
         return t;
     }
     protected final Typeface display() { return font("ThmanyahDisplay-Bold"); }
@@ -1496,9 +1497,12 @@ public abstract class GameActivity extends Activity {
     protected final String team(String name, boolean teams) { return !teams || name.startsWith("فريق ") ? name : S.t("فريق %s", name); }
     /** words on a card of paper (or another fill), as big as the card allows on `lines` lines */
     protected final TextView card(CharSequence words, float size, int fill, float w, float hgt, int lines) {
+        if (QuranItems.isVerse(words)) { TextView q = mushaf(words, size, GameLook.WORD, lines, true); q.setPadding(px(48), px(16), px(48), px(16)); q.setBackground(scene.on() ? raised(fill, 36, 10) : round(fill, 36)); return q; }
         TextView v = centered(words, fitSize(words, size, w - 90, hgt - 50, lines), GameLook.WORD, true); v.setMaxLines(lines); v.setPadding(px(40), 0, px(40), px(12)); v.setLineSpacing(0, .98f);
         v.setBackground(scene.on() ? raised(fill, 36, 10) : round(fill, 36)); return v;
     }
+    /** R-1731: words of the Quran, in the mushaf's own letters, whole; `size` is what our letters would have (the mushaf's are smaller in the same size) */
+    private TextView mushaf(CharSequence words, float size, int color, int lines, boolean middle) { return new MushafText(this, words, font("UthmanicHafs-v30"), size * 1.45f * scale, color, lines, middle); }
     /** one square of a board or a keyboard: rounded, with the focus's white ring; its neighbours stand right beside it (the room between them is inside) */
     protected final FrameLayout cell(int fill, boolean focus, float radius) { FrameLayout f = new FrameLayout(this); f.setBackground(focus ? ringed(fill, radius) : new android.graphics.drawable.InsetDrawable(round(fill, radius), px(6))); return f; }
     /** the states of `choice` besides the four of a stamp: marked, waiting for the second OK */
@@ -1517,8 +1521,9 @@ public abstract class GameActivity extends Activity {
         FrameLayout t = new FrameLayout(this); t.setBackground(round(paper ? GameLook.WORD : GameLook.soft(GameLook.WHITE, 0x26), 20)); boolean sign = state == STAMP_RIGHT || state == MARKED;
         t.addView(sign ? new Mark(this, true) : new QuizActivity.InkLetter(this, tab, tabW * .56f * scale, GameLook.WHITE, display()), new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(px(tabW), px(tabW), Gravity.START | Gravity.CENTER_VERTICAL); tp.setMarginStart(px(in)); f.addView(t, tp);
-        TextView a = text(words, fitSize(words, most, w - tabW - 2 * in - 36 - keep, hgt <= 130 ? hgt - 28 : hgt - 44, hgt <= 130 ? 1 : hgt < 180 ? 2 : 3, 32), ink, true); a.setMaxLines(3); a.setLineSpacing(0, .98f); a.setEllipsize(android.text.TextUtils.TruncateAt.END); a.setGravity(Gravity.CENTER_VERTICAL);
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1); p.setMarginStart(px(tabW + in + 20)); p.setMarginEnd(px(in + keep)); p.bottomMargin = px(6); f.addView(a, p);
+        boolean verse = QuranItems.isVerse(words);
+        TextView a = verse ? mushaf(words, most, ink, hgt < 180 ? 1 : 2, false) : text(words, fitSize(words, most, w - tabW - 2 * in - 36 - keep, hgt <= 130 ? hgt - 28 : hgt - 44, hgt <= 130 ? 1 : hgt < 180 ? 2 : 3, 32), ink, true); if (!verse) { a.setMaxLines(3); a.setLineSpacing(0, .98f); a.setEllipsize(android.text.TextUtils.TruncateAt.END); a.setGravity(Gravity.CENTER_VERTICAL); }
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1); p.setMarginStart(px(tabW + in + 20)); p.setMarginEnd(px(in + keep)); if (verse) a.setPadding(0, px(17), 0, px(17)); else p.bottomMargin = px(6); f.addView(a, p);
         if (off) f.setAlpha(.6f); f.setContentDescription(tab + ". " + words); return f;
     }
     /** a check or a cross */

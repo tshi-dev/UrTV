@@ -242,6 +242,7 @@ python3 tests/adhkar_tool_test.py
 python3 tests/saver_tasks_test.py
 python3 tests/saver_quote_test.py
 python3 tests/quote_every_test.py
+python3 tests/quran_letters_test.py   # R-1731, R-1732: the Quran in the games in the mushaf's letters; «الله» with one shadda in the hadith and the adhkar
 python3 tests/user_options_test.py   # «الآية والحديث», «إظهار الثواني», «الخروج من تلفزيونك»: off by default
 python3 tests/photo_interval_test.py
 python3 tests/photo_packs_test.py   # photo packs: sha256 before use, safe names, the index, the picker
@@ -667,6 +668,7 @@ node tests/clear_first.test.mjs   # R-1030: a card of the home is clear from the
 node tests/screen_fit_page.test.mjs   # 4.4 the page of a TV that says twice its density: every box where the usual TV has it
 node tests/lone_card_fit.test.mjs   # 4.4 the owner: a lone card on the launcher is fitted to its box, never a row cut at the bottom
 node tests/saver_depth.test.mjs   # 4.4 «نظيفة» with depth on the screensaver: the photo's own cut-out, never off its pixels, never over unreadable digits
+node tests/quran_letters.test.mjs   # R-1731, R-1732: the same in a real browser, on the phone's page and the TV's
 node tests/verse_hadith.test.mjs   # 4.4 «آية» and «حديث» at once: the hadith card beside the verse card, each its own
 node tests/strip_steady.test.mjs   # 4.4 the screensaver's bottom strip stays put as the slot turns (games, scores, weather, markets)
 node tests/sources_rule.test.mjs   # 4.4 the owner's rule: a source on a card is a tiny dim line at most (60%, half the light), never a provider named elsewhere
