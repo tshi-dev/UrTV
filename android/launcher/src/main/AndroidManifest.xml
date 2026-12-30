@@ -461,6 +461,16 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- 4.6 «تنظيف التلفزيون»: opened by the screensaver's settings row, behind the same signature permission; nothing on it is done before a press and the family's code -->
+        <activity
+            android:name=".TvCleanActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="تنظيف التلفزيون"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- 4.5 «رمضان في البيت»: the iftar's countdown; exported only for the screensaver's settings, behind the same signature permission -->
         <activity
             android:name=".RamadanActivity"

@@ -84,7 +84,7 @@ final class GuestsRule {
         {"page:WhatsNewActivity", STAYS, "news of an update"}, {"page:ExtrasActivity", STAYS, "settings"}, {"page:SuggestedAppsActivity", STAYS, "apps"},
         {"page:InstallPlayerActivity", STAYS, "apps"}, {"page:InstallSaverActivity", STAYS, "apps"}, {"page:IconEditorActivity", STAYS, "settings"}, {"page:DockActivity", STAYS, "settings"},
         {"page:InputNamesActivity", STAYS, "settings"}, {"page:TeachKeyActivity", STAYS, "settings"}, {"page:FamilyDnsActivity", STAYS, "settings"}, {"page:PhoneActivity", STAYS, "settings; from the guests' screen only their own photos (guestDoor)"},
-        {"page:BackupActivity", STAYS, "settings"}, {"page:CleanActivity", STAYS, "settings"}, {"page:LayoutsActivity", STAYS, "settings"}, {"page:CountdownActivity", STAYS, "settings"}, {"page:EidActivity", STAYS, "settings"}, {"page:EidGiftsActivity", HIDDEN, "what the family wrote for its children"}, {"page:KidsTimeActivity", STAYS, "the parents' page, behind its PIN"}, {"page:WatchTimeActivity", STAYS, "how long the TV stays on (the family PIN for the children's)"},
+        {"page:BackupActivity", STAYS, "settings"}, {"page:CleanActivity", STAYS, "settings"}, {"page:TvCleanActivity", STAYS, "settings"}, {"page:LayoutsActivity", STAYS, "settings"}, {"page:CountdownActivity", STAYS, "settings"}, {"page:EidActivity", STAYS, "settings"}, {"page:EidGiftsActivity", HIDDEN, "what the family wrote for its children"}, {"page:KidsTimeActivity", STAYS, "the parents' page, behind its PIN"}, {"page:WatchTimeActivity", STAYS, "how long the TV stays on (the family PIN for the children's)"},
         {"page:CardsActivity", STAYS, "settings"}, {"page:ParentalActivity", STAYS, "settings"}, {"page:setup.SetupActivity", STAYS, "settings"}, {"page:setup.TrialActivity", STAYS, "settings"},
         {"page:setup.DoorActivity", STAYS, "the TV's own home"}, {"page:setup.RescueActivity", STAYS, "the TV's own home"}, {"page:setup.FallbackHomeActivity", STAYS, "the TV's own home"},
         {"page:setup.FactoryActivity", STAYS, "settings"},
@@ -101,7 +101,7 @@ final class GuestsRule {
         {"page:WhoSaidActivity", PARTLY, "a game"}, {"page:MathActivity", PARTLY, "a game"}, {"page:LogicActivity", PARTLY, "a game"}, {"page:OddOneActivity", PARTLY, "a game"},
         {"page:CharadesActivity", PARTLY, "a game"}, {"page:LetterHiveActivity", PARTLY, "a game"}, {"page:Word5Activity", PARTLY, "a game"}, {"page:DominoActivity", PARTLY, "a game"},
         // ---- the home's top row
-        {"pill:inputs", STAYS, "the TV's inputs"}, {"pill:tasks", HIDDEN, "tasks"}, {"pill:tilawah", STAYS, "Quran and adhan"}, {"pill:center", STAYS, "the control centre"},
+        {"pill:inputs", STAYS, "the TV's inputs"}, {"pill:tasks", HIDDEN, "tasks"}, {"pill:tilawah", STAYS, "Quran and adhan"}, {"pill:center", STAYS, "the control centre"}, {"pill:clean", HIDDEN, "for the owner"},
         {"pill:kidsExit", STAYS, "the way out of kids mode"}, {"pill:markets", HIDDEN, "their shares and what they hold of them"}, {"pill:matches", STAYS, "matches"},
         {"pill:phone", HIDDEN, "the phones' names"}, {"pill:search", STAYS, "search"}, {"pill:update", HIDDEN, "for the owner"}, {"pill:bell", HIDDEN, "for the owner"},
         // ---- under and beside the favourites

@@ -140,6 +140,14 @@ public class ConfigProvider extends ContentProvider {
             out.putString("copy", SettingsCopy.export(c));
             return out;
         }
+        if ("clear_cache".equals(method)) {   // 4.6 «تنظيف التلفزيون» in the home while debugging is off: this app's temporary files, the same ones as «مسح الملفات المؤقتة»
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            Bundle out = new Bundle();
+            out.putLong("bytes", CacheSweep.clear(SettingsActivity.ownCaches(c)));
+            return out;
+        }
         if ("clean_mask".equals(method)) {   // 4.4 «الوضع البسيط» was pressed in the home: our copy of it now, not at the next open (CleanMask)
             Context c = getContext();
             if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)

@@ -86,7 +86,7 @@ final class SetupTweaks {
             for (String l : r.split("\n")) { if (l.equals("Success")) ok = true; if (l.equals("Still")) still = true; }
             if (ok || still) jset("compiled_" + p, whole ? "speed" : "speed-profile");   // «Still» too: it ends later, and the undo must know
             if (!ok && still) out.line("التلفزيون يخلّص تجهيز " + named(p) + " بنفسه.");
-            else if (ok) out.line("جهّزنا " + named(p) + " عشان الفتح يصير أسرع.");
+            else if (ok) out.line("جهّزنا " + named(p) + " مسبقاً.");
             else out.line("ما قدرنا نجهّز " + named(p) + " الحين، والتلفزيون يكمّل التجهيز بنفسه بعدين.");
         }
     }
@@ -244,8 +244,8 @@ final class SetupTweaks {
         for (String c : cmds) tv.run(c);
         boolean bad = readBack(want, psWant);
         compileOurs(room);
-        if (bad) return new SetupEngine.Result(SetupEngine.Status.FAILED, "سرّعنا التلفزيون، لكنه لم يقبل بعض القيم. زر التراجع يرجع ما تغيّر.");
-        return new SetupEngine.Result(SetupEngine.Status.DONE, "سرّعنا التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية. زر التراجع يرجعها كما كانت.");
+        if (bad) return new SetupEngine.Result(SetupEngine.Status.FAILED, "ضبطنا الحركات ومتجر Play، لكن التلفزيون لم يقبل بعض القيم. زر التراجع يرجع ما تغيّر.");
+        return new SetupEngine.Result(SetupEngine.Status.DONE, "خلّينا الحركات أقصر، ومتجر Play لا يعمل في الخلفية. زر التراجع يرجعها كما كانت.");
     }
 
     private void change(String k, String v, List<String> cmds, List<String> want) throws IOException {

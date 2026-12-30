@@ -88,7 +88,7 @@ final class PairRoute {
             in.putLong(ExtrasWords.PAIR_AT, android.os.SystemClock.elapsedRealtime());   // the add-on takes no command older than RUN_MS: nobody waits for it any more
             Bundle r = TimeLimit.call(() -> call(c, ExtrasWords.PAIR_RUN, null, in), RUN_MS);   // HomeSwitch holds the lock of Home meanwhile: an add-on that hangs must not keep a rescue out
             String text = r == null ? null : r.getString(ExtrasWords.RESULT);
-            if (text == null) throw new IOException("the paired connection failed");
+            if (text == null) throw new IOException(r != null && "not_allowed".equals(r.getString(ExtrasWords.ERROR)) ? "not_allowed" : "the paired connection failed");   // R-1543: an add-on older than this home
             return AdbClient.withCode(text);
         };
         SetupSession.Exec exec = (command, data, size) -> {
