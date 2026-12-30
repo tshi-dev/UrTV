@@ -17,7 +17,7 @@ public final class UpdateFinish {
     private static final String STOP = "finish_stop", QUIET = "finish_quiet";
     private static final long SEEN_MS = 3000;   // less on the screen than this was not seen (the update's own result opens over a home that just started)
     private static long seenDay;
-    private static final HomeNudgeRule.Read READ = new HomeNudgeRule.Read();   // R-1804: only the time the bar is really on the screen
+    private static final HomeNudgeRule.Read READ = new HomeNudgeRule.Read();   // R-1807: only the time the bar is really on the screen
     private static boolean told;
     private static boolean asked;
 
@@ -49,7 +49,7 @@ public final class UpdateFinish {
     /** the ordinary card is quiet as well: the finish failed for this very build */
     static boolean hushed(Context c) { return UpdateNoticeRule.hushed(half(c), UpdateNotice.release(c), sp(c).getInt(STOP, 0)); }
 
-    /** R-1804: the bar with «كمّل» came on the screen or went off it (the page scrolled, a page over the home), as often as one likes */
+    /** R-1807: the bar with «كمّل» came on the screen or went off it (the page scrolled, a page over the home), as often as one likes */
     static void onScreen(Context c, boolean on, long upMs) {
         READ.look(on, upMs);
         if (!on || told) return;
