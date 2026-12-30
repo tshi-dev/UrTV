@@ -12,6 +12,39 @@ jwrite() {   # nonce state stock role_holder_before wizard_before stock_before
   printf '{\n  "nonce": "%s",\n  "state": "%s",\n  "stock": "%s",\n  "role_holder_before": "%s",\n  "wizard_before": "%s",\n  "stock_before": "%s",\n  "safety_switch": "armed",\n  "written": "%s",\n  "step": "armed"\n}\n' \
     "$1" "$2" "$3" "$4" "$5" "$6" "$(date '+%Y-%m-%d %H:%M:%S')" > "$f.tmp" && mv "$f.tmp" "$f"
 }
+
+# #90: two TVs set up from one folder. The run folder's record (what was turned off, the backup, the journals) is another TV's when both ids are known and differ; an
+# address or a placeholder says nothing about which TV it is. Read-only on the TV, and nothing is asked when the folder has no id.
+other_tv() {   # prints this TV's id when the record in the run folder is another TV's
+  local saved now
+  saved=$(cat "${URTV_RUN_DIR:-optimize/run}/.tv" 2> /dev/null | tr -d '\r\n ' || true)
+  [ -n "$saved" ] || return 1
+  now=$("$PY" -I optimize/tv.py --id 2> /dev/null | tr -d '\r\n ' || true)
+  [ -n "$now" ] && [ "$now" != "$saved" ] || return 1
+  local id
+  for id in "$saved" "$now"; do
+    ! [[ "$id" =~ ^[0-9]+(\.[0-9]+){3}(:[0-9]+)?$ || "$id" =~ ^[A-Za-z0-9.-]+:[0-9]+$ && "$id" != aid:* ]] || return 1
+    ! "$PY" -I optimize/tv.py --is-placeholder "$id" 2> /dev/null || return 1
+  done
+  echo "$now"
+}
+# The record to undo from: the run folder's when it is this TV's (or nobody can tell), else the newest one set aside for this TV. 1: the folder is another TV's and this TV has none here.
+# Only a record that was not undone yet (.aside: run.sh sets it, a finished reset.sh takes it away). A folder with no id (another TV was reset since) says nothing: this TV's own is looked for first
+own_record() {
+  local now d mine="" free=""
+  if [ -s "${URTV_RUN_DIR:-optimize/run}/.tv" ]; then now=$(other_tv) || return 0
+  else
+    free=1; compgen -G "${URTV_RUN_DIR:-optimize/run}-*/.aside" > /dev/null || return 0
+    now=$("$PY" -I optimize/tv.py --id 2> /dev/null | tr -d '\r\n ' || true); [ -n "$now" ] || return 0
+  fi
+  for d in "${URTV_RUN_DIR:-optimize/run}"-*/; do   # their names end with the date: the last is the newest
+    if [ -f "$d.aside" ] && [ "$(cat "$d.tv" 2> /dev/null | tr -d '\r\n ' || true)" = "$now" ]; then mine=${d%/}; fi
+  done
+  if [ -z "$mine" ]; then [ -n "$free" ]; return; fi
+  export URTV_RUN_DIR=$mine
+  echo "Note: this TV's own record is $mine, and that one is used."
+}
+
 jstate() {   # new state, if there is a journal
   local f; f=$(jfile); [ -f "$f" ] || return 0
   sed "s/^  \"state\": \".*\",/  \"state\": \"$1\",/" "$f" > "$f.tmp" && mv "$f.tmp" "$f"

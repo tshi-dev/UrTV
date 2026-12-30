@@ -344,6 +344,7 @@ python3 tests/loudness_test.py   # the recitation and the adhan lifted inside th
 python3 tests/seek_burst_test.py
 python3 tests/pill_text_test.py
 python3 tests/control_center_test.py
+python3 tests/sound_rule_test.py   # #81: a quick return from the TV's sound screen is not always its crash
 python3 tests/control_center_token_test.py   # 4.4 beta 3, GitHub #67: «مركز التحكم» opens only over a live window (one retry once attached; never BadTokenException)
 python3 tests/back_twice_test.py   # 4.4 beta 3: «رجوع مرتين يفتح شاشة التوقف» (on by default, never a single Back, never in kids mode); the cards keep their last frame on the way back
 python3 tests/frozen_screen_test.py   # 4.4 beta 3: every cover over the home ends by a deadline; the key watchdog «frozen-screen recovered»
@@ -827,3 +828,4 @@ python3 tests/card_glass_test.py   # R-1387 R-1388: the glass reads its photo on
 python3 tests/tv_clean_test.py   # R-1540..R-1549 R-1680..R-1683 «تنظيف التلفزيون»: only what was read is said, what is never closed, off until chosen, no promise of speed
 python3 tests/slow_net_test.py   # R-1650 R-1653..R-1656: ten minutes of a station and a surah over 26 kinds of line, by the app's own rules: wait and fill first, then steady
 python3 tests/radio_join_test.py   # R-1651 R-1652: a station's cut connection made again under the player, against a real slow server on this machine, no frame lost or doubled
+python3 tests/last_faults_test.py   # R-1703 R-1704 R-1706 R-1707 R-1708: a second reading on 30 Dec: the waiting reminder, a missing file, an unanswered question about the home, two small lines

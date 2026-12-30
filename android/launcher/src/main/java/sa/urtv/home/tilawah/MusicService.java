@@ -203,7 +203,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             if (!requestFocus()) { Log.i(TAG, "focus: after the screensaver, asked back, refused"); return; }
             Log.i(TAG, "focus: the screensaver ended, the sound taken back");
             endFocusWatch();
-            try { player.setVolume(1f, 1f); player.start(); } catch (IllegalStateException e) { return; }
+            try { player.setVolume(1f, 1f); } catch (IllegalStateException ignored) { }
+            if (!startAtLevel(player)) return;
             playing = true;
             resumeOnFocus = false;
             waitingFocus = false;
@@ -271,6 +272,16 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (!foregroundStarted) foreground();   // Android refused it at the start (a command from the background): asked again while it plays
         acquireWifi();
         startTick();
+        levelFirst();   // #80: it went back while the adhan was paused (playbackPaused)
+    }
+
+    /** R-1726: a paused adhan that goes on: its own level before its sound, never an instant of it at the TV's */
+    private void levelFirst() { if (source == Prefs.SOURCE_ADHAN && savedVolume < 0) adhanVolumeUp(); }
+
+    /** every start of a sound: the level first; a player that refuses is an error like any other (the TV's level back in playbackPaused, tried again, another voice, or said) */
+    private boolean startAtLevel(Playback mp) {
+        levelFirst();
+        try { mp.start(); return true; } catch (IllegalStateException e) { Log.w(TAG, "the player refused to start"); onPlaybackError(MediaPlayer.MEDIA_ERROR_UNKNOWN, 0); return false; }
     }
 
     /** Playing stopped for now (a pause, another app's sound, an error): the tick and the lock off, the pause timer on. */
@@ -280,11 +291,14 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         releaseWifi();
         handler.removeCallbacks(pausedStop);
         handler.postDelayed(pausedStop, PAUSED_STOP_MS);
+        if (source == Prefs.SOURCE_ADHAN) adhanVolumeBack();   // #80: the adhan's level is for its sound only: before, a video played on at it until pausedStop, half an hour later
     }
 
     // ---- state for the screens and optimize/music.sh ----
     /** for UpdateCarry: is the adhan sounding or loading, and is anything of ours playing (a pause key must not stop it) */
     public static boolean carryAdhanActive() { return source == Prefs.SOURCE_ADHAN && (playing || buffering); }
+    /** the TV was muted before the adhan that sounds now, which unmuted it for its own time */
+    public static boolean carryMutedBefore(Context c) { return new Prefs(c).savedTvMuted(); }
     public static boolean carryOurPlaying() { return playing || buffering; }
 
     static int currentSource() { return source; }
@@ -399,8 +413,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     public static void keepForeground(Context c) {
         if (FocusRule.promote(playing || buffering || waitingFocus, inForeground)) start(c, intent(c, ACTION_KEEP));
     }
-    /** For the TV's sleep timer (outside this package): stops whatever is playing; does nothing when nothing is. */
-    public static void stopIfPlaying(Context c) { if (playing || buffering) stopAction(c); }
+    /** For the TV's sleep timer (outside this package): stops whatever is playing or waits to come back by itself (#83); does nothing when nothing is. */
+    public static void stopIfPlaying(Context c) { if (NetReconnect.mayComeBack(source, playing, buffering, waitingFocus, error != null)) stopAction(c); }
     static void sleep(Context c, int minutes) { start(c, intent(c, ACTION_SLEEP).putExtra(EXTRA_MINUTES, minutes)); }
     static void seekBy(Context c, int delta) { start(c, intent(c, ACTION_SEEK_BY).putExtra(EXTRA_DELTA, delta)); }
 
@@ -736,6 +750,12 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         }
         handler.removeCallbacks(previewStop);
         handler.removeCallbacks(shortTick);
+        if (fadeStep > 0) {   // R-1700: the sleep timer was fading the recitation: the fade ran on over the adhan and stopped it. It waits, and what the adhan brings back fades after it
+            handler.removeCallbacks(fade);
+            fadeStep = 0;
+            handler.removeCallbacks(sleepStart);
+            handler.postDelayed(sleepStart, 5_000);
+        }
         cannon.drop();   // what was to start after an earlier one does not
         final boolean gone = OwnAdhan.isOwn(wanted) && !OwnAdhan.existsOf(this, wanted);   // the recording was removed: a numbered voice
         final int voice = gone ? prefs.voice() : wanted;
@@ -981,15 +1001,17 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         prefs.setAdhanLevel(adhanLevel);
     }
 
-    /** The one way back for the TV's volume: any end of an adhan (over, replaced, failed, stopped, the service gone) comes here. */
+    /** The one way back for the TV's volume: any end of an adhan (over, replaced, failed, stopped, the service gone) comes here, and a pause of it (#80). */
     private void adhanVolumeBack() {
         if (savedVolume < 0) return;
         if (audio != null) {
             int level = adhanLevel >= 0 ? adhanLevel : prefs.adhanLevel();
-            int to = AdhanVolume.restore(savedVolume, level, audio.getStreamVolume(AudioManager.STREAM_MUSIC));
+            boolean mutedNow = audio.isStreamMute(AudioManager.STREAM_MUSIC);   // #80: read before anything is set
+            int to = AdhanVolume.restore(savedVolume, level, audio.getStreamVolume(AudioManager.STREAM_MUSIC), mutedNow);
             if (to >= 0) { audio.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
             boolean wasMuted = prefs.savedTvMuted();
-            if (AdhanVolume.muteAgain(wasMuted, to)) {
+            if (AdhanVolume.muteAgain(wasMuted || mutedNow, to)) {
+                sa.urtv.home.MuteKeep.ourMute();
                 audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
                 sa.urtv.home.MuteKeep.ours(this, "adhan_remute");
                 Log.i("UrTVAdhan", "adhan end: re-mute " + (audio.isStreamMute(AudioManager.STREAM_MUSIC) ? "done" : "FAILED (still unmuted)") + ", volume back to " + to);
@@ -1006,6 +1028,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     private void startUrl(String url) {
         releasePlayer();
+        rebufferStart = 0;   // R-1701: the last player's dry spell is not this one's (a healthy new station was started again for it)
         final int gen = wish.newPlayer();
         currentUrl = url;
         error = null;
@@ -1041,7 +1064,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             } else if (requestFocus()) {
                 boolean rise = source == Prefs.SOURCE_ADHAN && duaNow != null && duaFade;   // 4.4 «يبدأ بهدوء»: from silence
                 if (rise) { try { mp.setVolume(0f, 0f); } catch (IllegalStateException ignored) { } fadeInStart = SystemClock.elapsedRealtime(); handler.post(fadeIn); }
-                mp.start();
+                if (!startAtLevel(mp)) return;
                 playing = true;
                 resumeOnFocus = false;
                 waitingFocus = false;
@@ -1479,6 +1502,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             resumeOnFocus = false;
             waitingFocus = false;
             endFocusWatch();
+            if (source == Prefs.SOURCE_ADHAN) adhanVolumeBack();   // R-1711: the adhan's level waits with it (playbackStarted sets it again)
             updateSession();
             updateNotification();
             return;
@@ -1508,7 +1532,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         }
         if (requestFocus()) {
             wish.ask();
-            player.start();
+            if (!startAtLevel(player)) return;
             playing = true;
             error = null;
             resumeOnFocus = false;   // the person's play: no other sound is waited for any more
@@ -1717,7 +1741,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
                 if (player != null && fadeStep == 0) { try { player.setVolume(1f, 1f); } catch (IllegalStateException ignored) { } }
                 endFocusWatch();
                 if (resumeOnFocus && player != null && prepared && !playing && wish.wants()) {
-                    player.start();
+                    if (!startAtLevel(player)) return;
                     playing = true;
                     resumeOnFocus = false;
                     waitingFocus = false;
@@ -1758,7 +1782,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (look == FocusRule.Look.GIVE_UP) { Log.i(TAG, "focus: another player kept the sound; paused until the person plays it"); return; }
         if (!requestFocus()) { Log.i(TAG, "focus: asked back, refused"); return; }
         Log.i(TAG, "focus: the other sound ended, taken back");
-        try { player.setVolume(1f, 1f); player.start(); } catch (IllegalStateException e) { return; }
+        try { player.setVolume(1f, 1f); } catch (IllegalStateException ignored) { }
+        if (!startAtLevel(player)) return;
         playing = true;
         resumeOnFocus = false;
         waitingFocus = false;

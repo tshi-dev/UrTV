@@ -7,7 +7,7 @@ package sa.urtv.home;
  * the app in front does; this says what it does with it:
  *
  * - any other key: PASS, at once, before anything is looked at or remembered (the service logs nothing about it);
- * - our home is in front: PASS, the home's own key path (RemoteKeys) answers it (a short press the TV's settings, a long one OUR settings);
+ * - our home's own screen is in front ({@link #homeScreen}: not another page of ours): PASS, the home's own key path (RemoteKeys) answers it (a short press the TV's settings, a long one OUR settings);
  * - the TV's stock home is enabled (a TV that kept it, or a later «receiver mode»): PASS, the stock receiver answers the key as the TV meant;
  * - otherwise the press (DOWN, first, not a repeat) opens the TV's settings ({@link #TV_SETTINGS_ACTIONS}); its repeats and release are
  *   consumed, so the app in front never gets half a key.
@@ -50,6 +50,21 @@ final class SettingsKey {
         "android.settings.SETTINGS",
     };
 
+    /**
+     * TCL's own quick settings (energy saving and picture, sound preset, light sensor, Wi-Fi, and the way to all the settings), drawn by its settings app
+     * over whatever is in front: the film goes on playing and the app stays in front, where TV_SETTINGS_ACTIONS leaves it (HDR ends, issue #37). It is the
+     * settings app's exported service, started with TCL_PANEL_EXTRA = TCL_PANEL_TYPE. Seen on a TCL Smart TV Pro (G08), Android 14, over a playing app.
+     */
+    static final String TCL_PANEL_ACTION = "com.tcl.settings.SHOW_WINDOW", TCL_PANEL_PACKAGE = "com.android.tv.settings";
+    static final String TCL_PANEL_EXTRA = "Type", TCL_PANEL_TYPE = "quicksettings";
+    /** the oldest Android it was seen on: an older TCL may have the service and not know this type, and then the key would do nothing */
+    static final int TCL_PANEL_SDK = 34;
+
+    /** Whether the key opens TCL's quick settings and not the TV's settings page. {@code open}: the service is there and any app may start it. */
+    static boolean tclPanel(String manufacturer, int sdk, boolean open) {
+        return open && sdk >= TCL_PANEL_SDK && "tcl".equalsIgnoreCase(manufacturer == null ? "" : manufacturer.trim());
+    }
+
     /** HOME answerers that are not a stock home: the setup wizard (left on when it owns the Wi-Fi), the settings apps' fallback home */
     static final String[] NOT_A_STOCK_HOME = {
         "com.google.android.tungsten.setupwraith", "com.android.tv.settings", "com.android.settings", "com.android.provision", "com.android.sdksetup",   // the last two: Android's first-run helpers (R-764)
@@ -58,6 +73,18 @@ final class SettingsKey {
     /** a Settings press that opened the TV's settings, until its release */
     private boolean holding;
     private int heldCode;
+
+    /**
+     * #87: whether the window in front is the home's own screen (MainActivity), the only one of ours that answers the remote's buttons. «كل التطبيقات», the matches, the markets
+     * or the player have nothing for them, so there a button is ours to answer as over any other app. {@code ours}: a window of our home's package; {@code cls}: its class;
+     * {@code oursBefore}, {@code screenBefore}: the answers for the window before it (a dialog or a menu is as the page under it).
+     */
+    static boolean homeScreen(boolean ours, String cls, String home, boolean oursBefore, boolean screenBefore) {
+        if (!ours) return false;
+        if (cls != null && cls.equals(home + ".MainActivity")) return true;
+        if (cls != null && cls.endsWith("Activity")) return false;
+        return !oursBefore || screenBefore;
+    }
 
     static boolean isSettingsKey(int keyCode) {
         return keyCode == KEYCODE_SETTINGS || keyCode == KEYCODE_NOTIFICATION || keyCode == KEYCODE_TCL_SETTINGS;

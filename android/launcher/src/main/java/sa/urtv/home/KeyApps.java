@@ -75,6 +75,18 @@ final class KeyApps {
         return b == null ? null : b.own;
     }
 
+    /** android.view.KeyEvent.KEYCODE_BUTTON_3 */
+    private static final int BUTTON_3 = 190;
+
+    /**
+     * #86: this key reaches no window at all, our home's included, so the add-on answers it over our home too, for the app the owner chose as for its own. Seen on a
+     * TCL 65Q6C (G08, Android 14, Google TV's home off): two presses of YouTube (BUTTON_3) on our home left no UrTVKeys line, the Prime Video key (4099) left one.
+     * TCL's own codes (4062, 4065, 4099) do come to our home, which answers a chosen one itself.
+     */
+    static boolean globalKey(int tv, int keyCode, boolean oursHome) {
+        return oursHome && tv == RemoteButtons.TCL && keyCode == BUTTON_3;
+    }
+
     /**
      * 4.4 (R-406): a Xiaomi Google TV of RemoteButtons.XIAOMI_GTV_HOME_CATCH, where the Home catch keeps a key filter on (R-405): its remote's buttons with an
      * app of their own (YouTube) open it from the add-on while our home is the person's. Owner choices stay off on every Xiaomi (R-310). null: not here.

@@ -16,6 +16,10 @@ def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + ("" if ok else f"  -> {detail}"))
     failed += not ok
 read = lambda n: (H / n).read_text(encoding="utf-8")
+home = read("MainActivity.java")
+kind = home.split("private View kindCard(App app, String kind) {")[1].split("\n    }\n")[0]
+check("R-1729: an app in the rows under the bar has the same menu at a held OK, and at the Menu key",
+      "card.setOnLongClickListener(v -> { optionsHintUsed(); showAppMenu(v, pkg, dockPackages().contains(pkg)); return true; });" in kind and "if (f.getTag() == KIND_TAG) return f.performLongClick();" in home)
 cut = lambda s, a, b="\n    }\n": s[s.index(a):s.index(b, s.index(a))] if a in s else ""
 
 window, main, box = read("AllAppsActivity.java"), read("MainActivity.java"), read("AppOptions.java")

@@ -60,6 +60,7 @@ public class ExtrasA11yService extends AccessibilityService {
     private boolean broughtAgain;
     /** our home is in front (from the windows that come to the front) */
     private volatile boolean homeFront;
+    private volatile boolean homeKeys;   // #87: ... and its own screen, which answers the remote's buttons itself (SettingsKey.homeScreen); false on every other page of ours
     /** a stock home answers HOME (it then answers the Settings key itself) */
     private volatile boolean stockHome;
     private volatile Boolean homeKeyLost;
@@ -525,11 +526,17 @@ public class ExtrasA11yService extends AccessibilityService {
                 if (front) pinWatch.home();
                 else if (!keyboard && pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);
             }
+            boolean keys = SettingsKey.homeScreen(front, cls, HOME_PKG, homeFront, homeKeys), turned = keys != homeKeys && front == homeFront;   // #87
+            homeKeys = keys;
             if (front != homeFront) {
                 homeFront = front;
                 came = front;
                 if (android.os.SystemClock.uptimeMillis() - trustAt > TRUST_OLD_MS) askTrust(0);
                 if (!front) keyApps.leftHome(android.os.SystemClock.uptimeMillis(), KeyButton.burstMs());   // Xiaomi: the rest of the press our home answered
+                filterKeys();
+            }
+            if (turned) {   // from the home's screen to another page of ours, or back
+                if (!keys) keyApps.leftHome(android.os.SystemClock.uptimeMillis(), KeyButton.burstMs());
                 filterKeys();
             }
             boolean screen = (HOME_PKG + ".MainActivity").equals(cls);   // R-731: the home's screen closes what a PIN had opened as it comes back, from another app or from another page of ours
@@ -538,6 +545,7 @@ public class ExtrasA11yService extends AccessibilityService {
             if (!stockPackages.contains(pkg)) return;   // any other app's window: nothing read further, nothing logged
             if (!homeKeyFiltering() && homeKeyActive()) filterKeys();   // beta 2: the catch went off while ours was being installed; on again for the next press
             if (android.os.SystemClock.uptimeMillis() - roleAskedAt > ROLE_REASK_MS) refreshRole();   // beta 2: the role asked again (a thread), for the next press
+            if (HomeWatch.answer(pkg, cls)) { watch.answering(System.currentTimeMillis()); Log.i("UrTVWatch", "a voice answer left"); return; }   // #92: ours over it would hide what the person asked for
             // 4.4 (step 86 B): every decision on a stock home's window is logged (the stock home's own class only), so a tester sees why. The watch
             // brings ours while the person's home is ours: Android's default (the role), or the setup's word (WANTED) when the TV took the role back
             boolean on = watchOn(this) && mayTake(), chosen = oursChosen(), wantedNow = wanted(this), homeScreen = HomeWatch.homeScreen(pkg, cls, stockHomes);
@@ -931,7 +939,7 @@ public class ExtrasA11yService extends AccessibilityService {
 
     private void filterKeys() {
         try {
-            boolean front = homeFront, lowRam = Ram.memory(this) == Ram.LOW;
+            boolean front = homeKeys, lowRam = Ram.memory(this) == Ram.LOW;   // #87: another page of ours is as any other app here
             if (!front && !lowRam) stockHome = stockHomeOn(this);   // one package query, only when the home leaves (none on a weak TV: no filter there)
             if (!front && lowRam) { stockHome = stockHomeOn(this); stockOff = stockHomeOff(this); }   // R-407: a weak TV: one query when the home leaves, for the Settings key
             if (homeKeyLost == null) homeKeyLost = homeKeyLost(this);
@@ -940,7 +948,7 @@ public class ExtrasA11yService extends AccessibilityService {
                 || KeyApps.filterWanted(front, KeyApps.anyChosen(keyChoices), KeyButton.filterSafe())   // «أزرار الريموت»: only for a button given an app
                 || KeyApps.globalWanted(KeyButton.TV, wanted(this) || oursChosen(), KeyButton.filterSafe())   // beta 3: a TCL's YouTube, Netflix, Prime buttons (R-406)
                 || KeyApps.xiaomiGtvWanted(KeyButton.xiaomiGtv(), wanted(this) || oursChosen())   // R-406: a Xiaomi Google TV's YouTube button
-                || TaughtKeys.filterWanted(KeyButton.taughtAllowed(), lowRam, front, !taught.isEmpty(), teaching())   // 4.4 «علّم زر»: only for a taught button, or while one is being taught
+                || TaughtKeys.filterWanted(KeyButton.taughtAllowed(), lowRam, homeFront, !taught.isEmpty(), teaching())   // 4.4 «علّم زر»: only for a taught button, or while one is being taught
                 || SettingsKey.lowRamCatch(front, stockHome, lowRam, stockOff, Build.VERSION.SDK_INT)   // R-407: a weak TV whose stock home is off: its Settings key opens Android's settings
                 || homeKeyActive());   // 4.4 R3: the Home key caught here (on by default on a Google TV, only while the person's home is ours; never on Xiaomi: homeKeyActive)
             want = want && KeyButton.mayFilter();   // 4.4: never, for any of these, on a TV that is not on the list (KeyFilterRule: cheap boxes whose remote died under a filter)
@@ -1004,7 +1012,7 @@ public class ExtrasA11yService extends AccessibilityService {
         if (appKey(e)) return true;   // «أزرار الريموت»: a button the owner gave an app; every other key goes on below, untouched
         if (taughtKey(e)) return true;   // 4.4 «علّم زر»: before the Settings key, which a person may teach too
         Boolean lost = homeKeyLost;
-        int d = settingsKey.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), homeFront, stockHome, lost != null && lost);
+        int d = settingsKey.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), homeKeys, stockHome, lost != null && lost);
         if (d == SettingsKey.PASS) return false;
         if (d == SettingsKey.TO_HOME) {   // the home's own key path (a short press the TV's settings, a long one ours)
             final Bundle b = new Bundle();
@@ -1030,16 +1038,18 @@ public class ExtrasA11yService extends AccessibilityService {
         String id = KeyButton.of(e);
         if (id == null) return false;   // every other key: untouched, nothing read or kept
         String choice = keyChoices.get(id);
-        boolean global = false;
+        boolean press = e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0;
+        if (press && KeyApps.chosen(choice) && launchIntent(this, choice) == null) choice = "";   // #86: its app was removed: the button's own again, looked up below (asked once a press)
+        boolean global = KeyApps.globalKey(KeyButton.TV, e.getKeyCode(), wanted(this) || oursChosen());   // #86: a chosen app too: our home never sees this key
         if (!KeyApps.chosen(choice)) {   // beta 3: a TCL's YouTube button is a global key no window gets while our home is the home: its own app from here (R-406: Netflix, Prime too)
             String own = KeyApps.globalOwn(KeyButton.TV, id, wanted(this) || oursChosen());
             if (own != null) { choice = own; global = true; }
         }
-        if (KeyApps.chosen(choice) && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && launchIntent(this, choice) == null) {
-            if (global) log("key app=noyoutube");   // the word kept (R-306): any button's own app missing   // said, never a silent nothing: the key goes on to the TV as before
-            choice = "";   // its app was removed: the button's own again (asked once a press)
+        if (press && KeyApps.chosen(choice) && launchIntent(this, choice) == null) {
+            log("key app=noyoutube");   // the word kept (R-306): any button's own app missing   // said, never a silent nothing: the key goes on to the TV as before
+            choice = "";
         }
-        int k = keyApps.decide(id, e.getKeyCode(), e.getAction(), e.getRepeatCount(), e.getEventTime(), global ? false : homeFront, choice, KeyButton.burstMs());   // global: our screen never sees it either
+        int k = keyApps.decide(id, e.getKeyCode(), e.getAction(), e.getRepeatCount(), e.getEventTime(), global ? false : homeKeys, choice, KeyButton.burstMs());   // global: our screen never sees it either
         if (k == KeyApps.OPEN) {
             final String pkg = keyApps.pkg;
             new Thread(() -> openKeyApp(pkg), "extras-key-app").start();
@@ -1283,10 +1293,24 @@ public class ExtrasA11yService extends AccessibilityService {
                 log("settings key=pin");
                 return;
             }
+            if (openTclPanel()) { log("settings key=panel"); return; }
             startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             log("settings key=open");
         } catch (RuntimeException e) {
             log("settings key=failed");
+        }
+    }
+
+    /** TCL's quick settings over the app in front ({@link SettingsKey#tclPanel}); false: not this TV, or it refused, and the TV's settings page opens as before */
+    private boolean openTclPanel() {
+        Intent panel = new Intent(SettingsKey.TCL_PANEL_ACTION).setPackage(SettingsKey.TCL_PANEL_PACKAGE);
+        try {
+            ResolveInfo r = getPackageManager().resolveService(panel, 0);
+            boolean open = r != null && r.serviceInfo != null && r.serviceInfo.exported && r.serviceInfo.permission == null;
+            return SettingsKey.tclPanel(Build.MANUFACTURER, Build.VERSION.SDK_INT, open)
+                && startService(panel.putExtra(SettingsKey.TCL_PANEL_EXTRA, SettingsKey.TCL_PANEL_TYPE)) != null;
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 

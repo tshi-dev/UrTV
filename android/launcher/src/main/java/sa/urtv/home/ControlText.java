@@ -122,6 +122,9 @@ final class ControlText {
         return iqama == null || iqama.isEmpty() ? prayer + " " + adhan : S.t("%s %s، الإقامة %s", prayer, adhan, iqama);
     }
 
+    /** R-1707: «١١:٥٦ ص» as «١١:٥٦»: two times in one small line, the last letter fell to a line of its own */
+    static String bareTime(String t) { return t.replaceAll("[\\s\\u00a0\\u202f]+\\D+$", ""); }
+
     /** The action the tile opens: the first of BLUETOOTH_ACTIONS this TV can open, or null (then there is no tile). */
     static String bluetoothAction(Opens tv) {
         for (String a : BLUETOOTH_ACTIONS) if (tv.opens(a)) return a;

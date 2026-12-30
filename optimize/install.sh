@@ -1167,3 +1167,8 @@ if [ "$what" != extras ] && [ -f "${URTV_RUN_DIR:-optimize/run}/report.md" ]; th
     fi
   fi
 fi
+
+# #85: an app an older setup turned off, that keep.txt names since, stays off until something turns it on again: an update from the computer does (a full setup always did)
+if [ "$what" = launcher ] || [ "$what" = all ]; then
+  optimize/keep.sh || echo "!! install: the apps are updated, but the check of the protected features did not finish: run optimize/keep.sh again."
+fi

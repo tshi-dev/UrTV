@@ -52,7 +52,7 @@ public final class UpdateCarry {
         try {
             AudioManager audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             boolean muted = audio != null && audio.isStreamMute(AudioManager.STREAM_MUSIC);
-            int vol = audio == null ? -1 : audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+            int vol = audio == null ? -1 : MuteKeep.realLevel(c, muted);   // a muted stream reads as 0 (#79)
             String list = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
             long gen = System.currentTimeMillis();
             boolean ours = A11yList.has(list, A11yHeal.TYPE) || A11yList.has(list, A11yHeal.SLEEP);
@@ -108,6 +108,7 @@ public final class UpdateCarry {
             @Override public String bringFront(int attempt) { return UpdateCarry.bringFront(c, attempt); }
             @Override public boolean mute() {
                 try {
+                    MuteKeep.ourMute();
                     audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
                     return audio.isStreamMute(AudioManager.STREAM_MUSIC);
                 } catch (RuntimeException e) {
@@ -120,7 +121,10 @@ public final class UpdateCarry {
                     audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE));
                 } catch (RuntimeException ignored) { }
             }
-            @Override public String list() { return safe(c, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES); }
+            @Override public String list() {
+                try { String l = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES); return l == null ? "" : l; }   // never set: none is on
+                catch (RuntimeException e) { return null; }
+            }
             @Override public boolean switchOn() { return "1".equals(safe(c, Settings.Secure.ACCESSIBILITY_ENABLED)); }
             @Override public boolean bound() { return A11yHeal.listedAndBound(c); }
             @Override public boolean canWrite() { return c.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED; }

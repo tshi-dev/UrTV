@@ -7,6 +7,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PY:-optimize/venv/bin/python}"
 . optimize/home-journal.sh
+if ! own_record; then   # #90: the home still comes back; another TV's record says nothing about this one
+  echo "Note: ${URTV_RUN_DIR:-optimize/run} is the record of another TV and is not used; there is none of this TV on this computer."
+  export URTV_RUN_DIR=optimize/run-none
+fi
 # The stock home that is really on this TV: the one asked for, else the one the home switch journal recorded (found when the switch was made,
 # from a good package list), else a known launcher found in the package list now. A package that is not installed is never named.
 STOCK_LAUNCHER="${STOCK_LAUNCHER:-$(jget stock)}"

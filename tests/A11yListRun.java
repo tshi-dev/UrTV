@@ -49,7 +49,7 @@ public final class A11yListRun {
         int mutes, pauses, toasts;
         final java.util.List<String> logs = new java.util.ArrayList<>(), alarms = new java.util.ArrayList<>();
         public int versionCode() { return version; }
-        public int volume() { return vol; }
+        public int volume() { return muted ? 0 : vol; }   // as Android: a muted stream reads as 0 (#79)
         public boolean muted() { return muted; }
         public boolean adhanActive() { return adhan; }
         public boolean ourPlaying() { return ours; }
@@ -178,6 +178,13 @@ public final class A11yListRun {
         tv = new FakeTv(); c = rec(false, saved, true); tv.list = km; tv.writeWorks = false;
         for (int i = 0; i < 9; i++) A11yList.carryStep(c, tv, "alarm", 1000, t0 + i * 10_000, fresh);
         check("carry: a write that never works ends after the bounded number of tries", c.a11yDone && c.a11yTries <= A11yList.MAX_A11Y_TRIES && tv.said("a11y=gave_up"));
+        // R-1705: a list that could not be read is not an empty one
+        tv = new FakeTv(); c = rec(false, saved, true); tv.list = null;
+        A11yList.carryStep(c, tv, "replaced", 0, t0, fresh);
+        check("carry: the list could not be read: nothing is written (the other apps' services would be gone), asked again later", tv.list == null && !c.a11yDone && tv.said("a11y=list_unread") && tv.alarms.size() >= 3);
+        tv.list = km;
+        A11yList.carryStep(c, tv, "alarm", 1000, t0 + 10_000, fresh);
+        check("carry: and once it answers ours is put back beside the others", tv.list.startsWith(km) && tv.said("a11y=written"));
         tv = new FakeTv(); c = rec(false, "", false);
         A11yList.carryStep(c, tv, "replaced", 0, t0, fresh);
         check("carry: no entry of ours before the update: nothing to put back, and the operation finishes", c.finished && tv.said("a11y=no_a11y_entry"));

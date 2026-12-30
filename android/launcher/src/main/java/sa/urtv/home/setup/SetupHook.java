@@ -61,6 +61,7 @@ public final class SetupHook {
                 noJournal(app, store);   // 4.4 (R7): a TV switched the old way from the PC
                 return;
             }
+            tellVoice(app, store);
             // with Google's home the Home key and the TV's start go to it as soon as that is on, whatever the role says: it stays as 4.3.8 left it until the add-on that
             // brings Home back to ours is running (the next starts look again). R-1036: Android TV's home (tvlauncher) too, not Google TV's alone
             if (googleHome(app) && !extrasBound(app)) return;
@@ -86,6 +87,16 @@ public final class SetupHook {
         for (String p : new String[] {SetupEngine.LAUNCHERX, SetupEngine.TVLAUNCHER})
             try { c.getPackageManager().getPackageInfo(p, 0); return true; } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
         return false;
+    }
+
+    /** Google TV's home stays off for want of the add-on: Google's voice opens nothing meanwhile (StockMigration.VOICE_OFF), said once */
+    private static void tellVoice(final Context app, FileStore store) {
+        boolean off;
+        try { off = !app.getPackageManager().getApplicationInfo(SetupEngine.LAUNCHERX, 0).enabled; }
+        catch (android.content.pm.PackageManager.NameNotFoundException e) { return; }
+        if (!StockMigration.voiceDue(off, extrasBound(app), store.get(SetupEngine.FACTORY), store.get(StockMigration.VOICE_MARK))) return;
+        try { store.put(StockMigration.VOICE_MARK, "told\n"); } catch (java.io.IOException e) { return; }
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { Toast.makeText(app, S.tv(StockMigration.VOICE_OFF), Toast.LENGTH_LONG).show(); } });
     }
 
     /** «إضافات تلفزيونك» is running now: Android's list of running accessibility services has it (read only) */
@@ -119,6 +130,7 @@ public final class SetupHook {
             new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() { Toast.makeText(app, words, Toast.LENGTH_LONG).show(); } });
             return;
         }
+        tellVoice(app, store);
         if (googleHome(app) && !extrasBound(app)) return;   // the same rule as in migrate
         new Thread(new Runnable() {
             @Override public void run() {
@@ -358,7 +370,7 @@ public final class SetupHook {
                             store.put(SetupEngine.HOME_REAPPLIED, once);
                         }
                         if (ok && sa.urtv.home.RoleBootRule.PENDING.equals(trim(store.get(ROLE_NOTICE)))) store.put(ROLE_NOTICE, "");
-                        if (!ok && crash && "1".equals(trim(store.get(SetupEngine.HOME_WANTED)))) homeLost(app);
+                        if (!ok && !unanswered() && crash && "1".equals(trim(store.get(SetupEngine.HOME_WANTED)))) homeLost(app);
                     } catch (Exception e) {
                         android.util.Log.i(TAG, "home role: the TV took it back; re-apply waits (adb did not answer)");
                         if (crash) homeLost(app);
@@ -484,13 +496,18 @@ public final class SetupHook {
             if (who == sa.urtv.home.RoleBootRule.TV) PROOF.found(in);   // adb may answer only later: it counts until our home is left
             return who;
         } catch (RuntimeException e) {
-            return sa.urtv.home.RoleBootRule.DOUBT;
+            return sa.urtv.home.RoleBootRule.UNASKED;
         }
     }
 
     /** true: Home is not to be taken back: the person's own choice, or nobody knows. Then our wish for it ends here; in doubt our app says so in one line */
+    /** on this thread, so on this give-back alone: the last leftToThem had no answer from Android: a give-back that stopped for it is no loss, and nothing is said (R-1706) */
+    private static final ThreadLocal<Boolean> UNANSWERED = new ThreadLocal<>();
+    private static boolean unanswered() { return Boolean.TRUE.equals(UNANSWERED.get()); }
     private static boolean leftToThem(Context app) {
         int who = took(app);
+        UNANSWERED.set(who == sa.urtv.home.RoleBootRule.UNASKED);
+        if (who == sa.urtv.home.RoleBootRule.UNASKED) return true;   // one failed question ended the wish for Home for good
         if (who != sa.urtv.home.RoleBootRule.PERSON && who != sa.urtv.home.RoleBootRule.DOUBT) return false;
         personTookHome(app);
         if (who == sa.urtv.home.RoleBootRule.DOUBT) homeLost(app);
@@ -693,7 +710,8 @@ public final class SetupHook {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
                         boolean ok = s.engine.reapplyHomeRole(() -> !leftToThem(app));
                         android.util.Log.i(TAG, "home role at boot: given back once: " + (ok ? "ours again" : "not ours"));
-                        if (!ok && "1".equals(trim(store.get(SetupEngine.HOME_WANTED)))) store.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING);
+                        if (!ok && unanswered()) reapplyTried = 0;   // as with no adb: the home's start looks again
+                        else if (!ok && "1".equals(trim(store.get(SetupEngine.HOME_WANTED)))) store.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING);
                     } catch (Exception e) {
                         reapplyTried = 0;   // adb not up yet: the home's start tries again (reapplyIfLost)
                         android.util.Log.i(TAG, "home role at boot: not ours; adb did not answer yet");
@@ -759,6 +777,19 @@ public final class SetupHook {
 
     public static boolean stockBackOffered(Context c) {
         try { String f = new FileStore(c).get(STOCK_OFFER); return f != null && f.startsWith("1"); } catch (RuntimeException e) { return false; }
+    }
+
+    /**
+     * #85: an app an older setup turned off, that is on the never-turn-off list since (SetupEngine.HEAL), is off on this TV. The record may be on a computer, so the app's state is
+     * all there is to go by: «turned off for this person» (pm disable-user, or the TV's settings), never one the maker ships off. Only read; blocking.
+     */
+    public static boolean neededOff(Context c) {
+        android.content.pm.PackageManager pm = c.getPackageManager();
+        for (String p : SetupEngine.HEAL) {
+            try { if (pm.getApplicationEnabledSetting(p) == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER) return true; }
+            catch (RuntimeException notHere) { }
+        }
+        return false;
     }
 
     /** the person answered the offer (or «لاحقاً»): it goes, and the count starts again */

@@ -295,7 +295,7 @@ check("the alarm says when exact alarms are refused", "exactAllowed" in schedule
 check("no comment claims the adhan is never late", "never late" not in scheduler.lower() and "never be late" not in scheduler.lower())
 check("the chosen recording is fetched when the alarm is set", "Adhan.prefetchChosen" in scheduler)
 check("the duplicate guard is the alarm's prayer time, not when something last played",
-      "lastDue() == due" in adhan_receiver_src and "setLastDue(due)" in adhan_receiver_src and "lastAdhan()" not in adhan_receiver_src)
+      "AdhanLate.samePrayer(prefs.lastDue(), prefs.lastDuePrayer(), due, prayer, AdhanLate.moved(prefs.lastDueWhere(), here.lat, here.lng))" in adhan_receiver_src and "setLastDue(due, intent.getIntExtra(AdhanScheduler.EXTRA_PRAYER, -1), where)" in adhan_receiver_src and "lastAdhan()" not in adhan_receiver_src)
 check("a preview does not set the guard", "setLastDue" not in service_src and "setLastAlarmAt" not in service_src)
 check("Aladhan's times put the alarm back", "AdhanScheduler.schedule(c)" in prayers and "refreshNow" in prayers)
 check("the receiver asks Aladhan too, not only the screen", "PrayerTimes.refresh(context" in adhan_receiver_src)

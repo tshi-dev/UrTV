@@ -260,8 +260,26 @@ if [ -n "$tv_id" ] && [ "$saved_id" != "$tv_id" ]; then
     [ -z "$saved_id" ] || echo "Another address than the last run (no serial to tell if it is the same TV): the steps start again, the backup and journals are kept."
   else
     [ -z "$saved_id" ] || echo "A different TV than the last run: starting from the first step."
-    # what the last TV had is not this TV's (its backup, tweaks and home switch journals)
-    rm -f "$RUN/backup.txt" "$RUN/tweaks-journal.txt" "$RUN/family-dns-journal.txt" "$RUN/family-dns-journal.done" "$RUN/grants-journal.txt" "$RUN/disabled-by-us.txt" "$RUN/.package-change" "$RUN/community-applied.txt" "$RUN/community-ask.txt" "$RUN/tweaks-journal.done" "$RUN/home-switch.json" "$RUN/wifi-ask.txt" "$RUN/accessibility-before.txt" "$RUN/.screen-off-timeout"
+    # what the last TV had is not this TV's (its backup, tweaks and home switch journals), but it is the only record of what was turned off there:
+    # set aside, never deleted (#90). optimize/reset.sh and restore.sh find it again by the TV's id (home-journal.sh, own_record)
+    aside="$RUN-$(date +%Y%m%d-%H%M%S)"
+    record="backup.txt tweaks-journal.txt family-dns-journal.txt family-dns-journal.done grants-journal.txt disabled-by-us.txt install-appop.txt .package-change community-applied.txt community-ask.txt tweaks-journal.done home-switch.json wifi-ask.txt accessibility-before.txt .screen-off-timeout restore-scripts"
+    for f in $record; do
+      [ -e "$RUN/$f" ] || continue
+      mkdir -p "$aside"; mv "$RUN/$f" "$aside/"
+    done
+    if [ -d "$aside" ] && [ -n "$saved_id" ]; then
+      echo "$saved_id" > "$aside/.tv"; touch "$aside/.aside"
+      echo "What was changed on the last TV is kept in $aside (optimize/reset.sh uses it when that TV is connected again)."
+    fi
+    # this TV was here before the last one: its own record comes back, so what an earlier run turned off on it is still known. Only one set aside here (.aside): a reset's folder was undone
+    back=""
+    for d in "$RUN"-*/; do if [ -f "$d.aside" ] && [ "$(cat "$d.tv" 2> /dev/null | tr -d '\r\n ' || true)" = "$tv_id" ]; then back=${d%/}; fi; done
+    if [ -n "$back" ]; then
+      for f in $record; do if [ -e "$back/$f" ]; then mv "$back/$f" "$RUN/"; fi; done
+      rm -f "$back/.tv" "$back/.aside"; rmdir "$back" 2> /dev/null || true
+      echo "This TV was set up from here before: its own record is back."
+    fi
   fi
   echo "$tv_id" > "$RUN/.tv"
 fi

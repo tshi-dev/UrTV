@@ -23,6 +23,25 @@ final class MuteKeepRule {
     /** the window of a wake that began at wakeAt (uptime): the boot's runs to BOOT_UNTIL_MS of uptime, any other wake WINDOW_MS */
     static long windowFor(boolean boot, long wakeAt) { return boot ? Math.max(WINDOW_MS, BOOT_UNTIL_MS - wakeAt) : WINDOW_MS; }
 
+    /**
+     * R-1727: our process ended while the TV slept and starts again after the wake, so nobody told it of the wake (the disk still says asleep). It is taken for the wake, except when
+     * something sounds already: then somebody is watching with sound, and the mute is not ours to bring back.
+     */
+    static boolean missedWake(boolean asleepOnDisk, boolean displayOn, boolean soundNow) { return asleepOnDisk && displayOn && !soundNow; }
+
+    /**
+     * R-1728: a TV that mutes itself on its way to sleep (the owner's TCL: 10 to 520 ms before «the screen is off» reaches us). That mute is the TV's, not the family's: remembered as
+     * theirs it silenced a TV with sound at every wake. A person's own mute comes earlier: they still have to press the power key after it, and the TV takes half a second from there. Time alone cannot tell every case: a mute and the power key
+     * within half a second of each other count as the TV's, and it wakes with sound, as any TV does without us. Near the screen's end, before or after it.
+     */
+    static final long SLEEP_MUTE_MS = 1_000;
+
+    /** mutedAt: when the stream was last muted by somebody other than us, 0: not since this process started, or unmuted since */
+    static boolean sleepMute(long mutedAt, long offAt) { return mutedAt > 0 && offAt > 0 && Math.abs(offAt - mutedAt) <= SLEEP_MUTE_MS; }
+
+    /** the TV went to sleep again before the first check of its wake could mute it: the mute of the sleep before is still owed */
+    static boolean owed(long wakeAt, long now, boolean rememberedMuted, boolean done) { return wakeAt > 0 && now >= wakeAt && now - wakeAt < CHECKS_MS[0] + 500 && rememberedMuted && !done; }
+
     static final String MUTE = "mute", STILL_MUTED = "still_muted";
 
     /**
@@ -41,7 +60,8 @@ final class MuteKeepRule {
         if (doneThisWake) return "already_done";
         if (now < wakeAt || now - wakeAt > windowMs) return "window_over";
         if (adhan) return "adhan";
+        if (mutedNow) return STILL_MUTED;   // before the level: a muted stream reads as 0 (#79)
         if (rememberedVol >= 0 && volNow >= 0 && volNow != rememberedVol) return "volume_changed";
-        return mutedNow ? STILL_MUTED : MUTE;
+        return MUTE;
     }
 }

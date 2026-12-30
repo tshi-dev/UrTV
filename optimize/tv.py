@@ -737,9 +737,14 @@ def wakefulness(dev):
 
 def wake_up(dev):
     """4.4 (reports: the setup gave up on a TV that came back from its restart in standby): WAKEUP while it sleeps; True once it is
-    awake (or does not say), False while it still sleeps."""
+    awake (or does not say), False while it still sleeps. The key goes only to the TV the setup started on (F143): while it was down the
+    router may have given its address to another device. One that does not say who it is yet gets no key; the wait asks again."""
     if wakefulness(dev) not in ASLEEP:
         return True
+    ident = dev.shell(IDENT_CMD, read_timeout_s=15) or ""
+    if unreadable(parse_identity(ident)):
+        return False
+    check_identity(ident)   # another device: stops here with the !! line that names both, and nothing was sent
     dev.shell("input keyevent KEYCODE_WAKEUP", read_timeout_s=15)
     time.sleep(3)
     return wakefulness(dev) not in ASLEEP
@@ -789,7 +794,7 @@ def wait_for_tv(limit_s=WAIT_S, before=None, restart=False):
                 print(hint, file=sys.stderr)
         time.sleep(10)
     if asleep:
-        sys.exit("!! The TV came back from its restart but its screen stayed in standby for 10 minutes, even after WAKEUP. Ask the person "
+        sys.exit("!! The TV " + ("came back from its restart but" if restart else "answers, but") + " its screen stayed in standby for 10 minutes, even after WAKEUP. Ask the person "
                  "to press Power on the remote (in Arabic: «اضغط زر التشغيل في الريموت»), then run the same command again (it goes on from its step).")
     if restart and not down:
         sys.exit("!! The TV kept answering but never restarted: it may have ignored the reboot. Restart it from its "

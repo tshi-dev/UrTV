@@ -747,7 +747,9 @@ final class Prefs {
             SharedPreferences.Editor e = sp.edit();
             if (back) e.remove(OneLook.CLOCK).remove(OneLook.BAR).remove(OneLook.ICONS).remove(OneLook.GLASS);
             else if (!"cards".equals(row)) e.putString("clock".equals(row) ? OneLook.CLOCK : "bar".equals(row) ? OneLook.BAR : OneLook.ICONS, v);
+            if (back && sp.contains(OneLook.GLASS)) e.remove("cardGlass");   // R-1730: the cards' glass chosen here goes back too; one chosen in another look before stays
             e.apply();
+            if (back) GlassStyle.setTweaks(tweaks());
             if ("hidden".equals(v)) setCardsPlace("none");
             else if (back || "shown".equals(v)) {
                 if ("none".equals(cardsPlace())) cardsBack();

@@ -30,7 +30,8 @@ def method(name):
     return src[m.start():end] if src[m.end():end].rstrip().endswith("}") else src[m.start():src.index("\n    }\n", m.start()) + 6]
 
 
-NAMES = ["playItem", "nextLater", "playOwn", "playSurahById", "playSurah", "playSurahAgain", "playAdhan", "prepareAdhanPause", "leaveAdhan", "finishAdhan", "onNetworkBack", "playbackStarted", "next"]
+check("R-1701: a new player starts with no dry spell of the last one", "rebufferStart = 0;" in src.split("private void startUrl(String url) {")[1].split("wish.newPlayer()")[0])
+NAMES = ["playItem", "nextLater", "playOwn", "playSurahById", "playSurah", "playSurahAgain", "playAdhan", "prepareAdhanPause", "leaveAdhan", "finishAdhan", "onNetworkBack", "playbackStarted", "next", "setSleep", "fadeOut", "startAtLevel", "levelFirst", "resume"]
 NAMES += [n for n in ("again",) if re.search(r"\n    private \w+ " + n + r"\(", src)]
 check("the person's own press on the list starts with nothing held against an item", re.search(r"case ACTION_PLAY_ITEM: laterTried\.clear\(\); playItem\(", src))
 check("a stop forgets what was on its way from the list", "laterItem = null;" in src.split("void stopPlayback() {")[1].split("\n    }\n")[0])
@@ -39,7 +40,7 @@ if not shutil.which("javac"):
     sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
     run, guests = Path(tmp, "MusicServiceRun.java"), Path(tmp, "GuestsNow.java")
-    run.write_text((ROOT / "tests/MusicServiceRun.txt").read_text(encoding="utf-8").replace("    // CUT\n", "\n".join(method(n) for n in NAMES) + "\n"), encoding="utf-8")
+    run.write_text((ROOT / "tests/MusicServiceRun.txt").read_text(encoding="utf-8").replace("    // SLEEP\n", src[src.index("    private final Runnable sleepStart ="):src.index("    private void startTick()")]).replace("    // CUT\n", "\n".join(method(n) for n in NAMES) + "\n"), encoding="utf-8")
     guests.write_text("package sa.urtv.home;\npublic final class GuestsNow { public static boolean on; public static boolean on(Object c) { return on; } }\n")
     real = [T / (n + ".java") for n in ("LaterList", "PlayIntent", "SurahRecover", "SurahSet", "FocusRule", "AdhanVoices", "IftarCannon")]
     # NetReconnect asks Prefs for its three numbers: the pretend one is inside the run, so it gets a small one of its own
@@ -53,6 +54,6 @@ with tempfile.TemporaryDirectory() as tmp:
         rows = [x.split("\t") for x in p.stdout.splitlines()]
         for name, res, seen in rows:
             check(name, res == "ok", seen)
-        check("every case ran", len(rows) == 31, (len(rows), p.stderr[-800:]))
+        check("every case ran", len(rows) == 36, (len(rows), p.stderr[-800:]))
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

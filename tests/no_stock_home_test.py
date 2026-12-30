@@ -40,7 +40,7 @@ check("nothing of ours can remove the TV's own home: our undo takes the known ho
       "ours.removeAll(java.util.Arrays.asList(sa.urtv.home.StockHome.known()));" in read(SETUP / "SetupInstall.java") and {n for n, _ in bad} <= {"SetupInstall.java", "PairCommandShapes.java", "MainActivity.java"}, bad)
 reset, restore = read(ROOT / "optimize/reset.sh"), read(ROOT / "optimize/restore.sh")
 check("the computer's reset names what it removes, never a home of the TV, and stops before it while that home is not on the screen",
-      0 < reset.find('if [ "$stock" = no ]; then') < reset.find("exit 1") < reset.find("pm uninstall") and not re.search(r"^for p in .*(launcher|google)", reset, re.M))
+      0 < reset.find('if [ "$stock" = no ]; then') < reset.find("exit 1", reset.find('if [ "$stock" = no ]; then')) < reset.find("\nfi\n", reset.find('if [ "$stock" = no ]; then')) < reset.find("pm uninstall") and not re.search(r"^for p in .*(launcher|google)", reset, re.M))
 check("the computer's restore brings a removed Google home back before it gives it Home", 0 < restore.find("cmd package install-existing --user 0 ${STOCK_LAUNCHER%%/*}") < restore.find("cmd role add-role-holder"))
 
 with tempfile.TemporaryDirectory() as tmp:   # the computer's way, on a small fake TV

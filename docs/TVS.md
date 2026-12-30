@@ -86,6 +86,13 @@ answer: its Home watch brings UrTV forward after each Home press («the person's
 `optimize/dock.sh home-watch on`). The in-TV setup's report says `Google TV: Home works through the add-on's watch…` (or that the
 watch is NOT bound). Never turn `launcherx` off (some Google TVs then cannot start). On Xiaomi the add-on's Home key catch is off (R-310: its remote's app buttons and volume), except on the Xiaomi Google TVs listed in `RemoteButtons.XIAOMI_GTV_HOME_CATCH` (MiTV-AFMU0/1, MiTV-AXTU0, MiTV-MZTU0, MiTV-AXFU0; R-405, R-566): add a model there only from a report of that TV.
 
+**With Google TV's home off, Google's voice commands open nothing.** Seen on a TCL 65Q6C (Smart TV Pro G08, Android 14, build AU02, 2.4 GB, remote BT_RC813A, Google app
+7.55.87, UrTV 4.3.8, an old setup's `launcherx` off, 28 Dec 2026): the remote's microphone hears «افتح يوتيوب» and «ابحث في أفلام كوميدية» right, Google sends its `provider.OPEN`
+answer and marks it done, and no activity starts: our home stays in front, with no message. With `launcherx` turned on for three minutes and nothing else changed, the same
+commands started `launcherx/.gateway.LauncherDeepLink` in half a second and Google TV's screen came up. The answer names `launcherx`, so no other home can take it. An old setup's
+TV gets that home back once «إضافات تلفزيونك» runs (`SetupHook.migrate`); until then the home says so once (`StockMigration.VOICE_OFF`). With the add-on running, its Home watch
+leaves that screen alone when it comes through Google's `GatewayActivity`, the voice's way in (`HomeWatch.answer`); before, it would have put UrTV over the answer.
+
 ## When the setup wizard owns the Wi-Fi (TCL G08/G10/G14, Google TV sets)
 
 On many TCL sets (G08, G10, G14; Android 12–14) and other Google TV sets (a G7max), the Wi-Fi network was saved during the
@@ -142,7 +149,10 @@ only with a report that names it.
 Honest notes:
 - We do **not** register a receiver for the global-button action: the system sends it as an explicit broadcast to the component named
   in the framework's `global_keys` list, so a third-party receiver for the action is never called.
-- Unverified, and possibly against us: AOSP's `PhoneWindowManager.interceptKeyBeforeDispatching` calls `GlobalKeyManager.handleGlobalKey`
+- Seen on a real TV (TCL 65Q6C, Smart TV Pro G08, Android 14, remote BT_RC813A, UrTV 4.3.8, `launcherx` off, 28 Dec 2026): `dumpsys window policy` lists
+  `KEYCODE_BUTTON_3` for `launcherx`'s `GlobalKeyListener_Receiver`, and two presses of YouTube on our home went to no window (no `UrTVKeys` line, nothing opened). Prime
+  Video (4099) on the same screen left `UrTVKeys: key=4099` and opened. So there a `KEYCODE_BUTTON_3` YouTube button works only through «إضافات تلفزيونك», on our home too.
+- On other TVs still unverified, and possibly against us: AOSP's `PhoneWindowManager.interceptKeyBeforeDispatching` calls `GlobalKeyManager.handleGlobalKey`
   **before** the key is dispatched, and consumes the keys listed in `global_keys` even when the receiver it names is disabled. So on a TV that
   lists these keys in `global_keys` the key is probably taken **before our home sees it**, and the handling in our home does nothing there.
   The code stays (it costs nothing and acts only on these keys); **verify on the TV** whether the key reaches `dispatchKeyEvent` at all:
@@ -167,7 +177,17 @@ off. The stock launcher stays off (the owner's decision: speed); our accessibili
 How: `type_service.xml` declares `canRequestFilterKeyEvents` (the right to ask); `TypeService` sets `FLAG_REQUEST_FILTER_KEY_EVENTS` with
 `setServiceInfo` only while our home is not resumed and no stock home answers HOME, and clears it when the home comes back. While it is
 set every key passes through `onKeyEvent`, which returns at once for anything but 176/83; the TV's settings open after the key is
-answered (posted), so the TV never waits on us. Log (tag `UrTVType`): `settings key=watch|off|open|pin|failed`, fixed words only.
+answered (posted), so the TV never waits on us. Log (tag `UrTVType`): `settings key=watch|off|open|panel|pin|failed`, fixed words only.
+
+**TCL, Android 14: the key opens TCL's own quick settings** (`SettingsKey.tclPanel`). TCL's settings app has an exported service with no
+permission, `com.tcl.settings.SHOW_WINDOW` in `com.android.tv.settings`; started with `Type=quicksettings` it draws TCL's quick settings (energy
+saving and picture, sound preset, light sensor, Wi-Fi, and the way to all the settings) as a window over whatever is in front. Checked on a TCL
+Smart TV Pro (G08), Android 14, over a playing streaming app: the player stayed the focused app, its sound went on, and the focus came back to it when the
+panel closed. So the film keeps its HDR while the picture is changed, which `android.settings.SETTINGS` (another screen) cannot do (issue #37).
+The key itself arrives as 83 with a streaming app in front, and an accessibility key filter there does get it (checked on the same TV with another app's
+service). Not checked: over HDMI and Live TV, and other TCL models. To look, from the computer, with a film on:
+`am startservice -a com.tcl.settings.SHOW_WINDOW -p com.android.tv.settings --es Type quicksettings`. An older TCL, a TV without the service
+or a refusal: the TV's settings page, as before.
 
 Updating a TV where the service is already on: the enabled list (`enabled_accessibility_services`) names the component only, and Android
 re-reads the service's xml when the package is replaced, so the new capability comes with the update; **no one turns the service on

@@ -270,7 +270,9 @@ final class Prefs {
      * the alarm again). It is the alarm's own time, not the moment something played: a preview must not count.
      */
     long lastDue() { return sp.getLong("adhan_due", 0); }
-    void setLastDue(long due) { sp.edit().putLong("adhan_due", due).apply(); }
+    int lastDuePrayer() { return sp.getInt("adhan_due_prayer", -1); }
+    String lastDueWhere() { return sp.getString("adhan_due_where", ""); }
+    void setLastDue(long due, int prayer, String where) { sp.edit().putLong("adhan_due", due).putInt("adhan_due_prayer", prayer).putString("adhan_due_where", where).apply(); }
     /** 4.5: the evening the iftar cannon last sounded for (IftarPlan.key); on the disk before it sounds */
     String cannonEvening() { return sp.getString("cannon_evening", ""); }
     boolean setCannonEvening(String key) { return sp.edit().putString("cannon_evening", key).commit(); }

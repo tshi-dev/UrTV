@@ -28,4 +28,13 @@ final class NetReconnect {
         if (source == Prefs.SOURCE_SURAH && trouble) return Act.SURAH;
         return Act.NOTHING;
     }
+
+    /**
+     * #83: is something of ours playing, or silent only for now: between two tries of a station whose network is gone, or while another app has the
+     * sound. The TV's sleep timer stops those too: before, a station that was silent when the time was up came back with the network, on a sleeping TV.
+     * What the person paused is left as it is.
+     */
+    static boolean mayComeBack(int source, boolean playing, boolean buffering, boolean waitingFocus, boolean error) {
+        return playing || buffering || source != Prefs.SOURCE_NONE && (waitingFocus || error);
+    }
 }

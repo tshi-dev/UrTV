@@ -217,6 +217,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 غير معلّم	Not ticked
 وصلتنا تفاصيل آخر خلل، ورقمها %s.	The details of the last problem reached us. Its number is %s.
 الشاشة الأصلية ما رجعت، افتح إعداد تلفزيوني	The TV’s own home was not brought back, open Your TV setup
+أوامر المايك ما تفتح شي، لأن شاشة Google TV موقوفة. شغّل إضافات تلفزيونك من الإعدادات عشان ترجع.	Voice commands open nothing, because Google TV’s home is off. Turn on UrTV Extras in Settings to bring it back.
 : اضغط تراجع.	: press Undo.
 بدينا قبل نبدّل الشاشة الرئيسية وما خلصنا. نرجّع الشاشة الأصلية الحين، وإذا ما ظهرت وحدها اضغط تراجع.	We started changing the home screen before and didn’t get to the end. We’re bringing the TV’s own home back now; if it doesn’t appear by itself, press Undo.
 يعمل إعداد آخر الآن؛ انتظر حتى ينتهي.	Another setup is running now; wait until it ends.

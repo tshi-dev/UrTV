@@ -20,6 +20,11 @@ final class ContentFile {
 
     static final int MAX_BYTES = 64 * 1024;
     private static final Set<String> fetching = Collections.synchronizedSet(new HashSet<String>());
+    /** R-1704: a file that did not come is not asked for again before this (a missing one was asked for every minute, all day, by every TV) */
+    static final long AGAIN_MS = 20 * 60_000L;
+    private static final java.util.Map<String, Long> failed = new java.util.concurrent.ConcurrentHashMap<>();   // name -> the try's elapsedRealtime
+
+    static boolean tooSoon(Long failedAt, long now) { return failedAt != null && now - failedAt < AGAIN_MS; }
 
     static File kept(Context c, String name) { return new File(new File(c.getFilesDir(), "content"), name); }
 
@@ -85,20 +90,21 @@ final class ContentFile {
 
     private static void fetch(final Context c, final String name, long maxAgeMs, final Fetch how, final Runnable after) {
         final File f = kept(c, name);
-        if ((f.isFile() && Math.abs(System.currentTimeMillis() - f.lastModified()) < maxAgeMs) || !fetching.add(name)) { if (after != null) { try { after.run(); } catch (RuntimeException ignored) { } } return; }
+        if ((f.isFile() && Math.abs(System.currentTimeMillis() - f.lastModified()) < maxAgeMs) || after == null && tooSoon(failed.get(name), android.os.SystemClock.elapsedRealtime()) || !fetching.add(name)) { if (after != null) { try { after.run(); } catch (RuntimeException ignored) { } } return; }
         final Context app = c.getApplicationContext();
         new Thread(() -> {
             try {
                 Net.Reply r = how.get();
+                failed.put(name, android.os.SystemClock.elapsedRealtime());   // an answer came: waits unless it is kept below (with no network nothing is held back)
                 if (r.status != 200 || valid(MiniJson.parse(r.text())) == null) return;
                 if (DataHost.stale(r, f)) return;   // the copy at data.urtv.tv may be older than the one kept
                 File dir = f.getParentFile();
                 if (!dir.isDirectory() && !dir.mkdirs()) return;
                 File tmp = new File(dir, name + ".tmp");
                 try (FileOutputStream out = new FileOutputStream(tmp)) { out.write(r.body); }
-                if (!tmp.renameTo(f)) tmp.delete();
+                if (tmp.renameTo(f)) failed.remove(name); else tmp.delete();
             } catch (Exception ignored) {
-                // offline: the kept copy stays; tried again after maxAgeMs
+                // offline: the kept copy stays; tried again at the next ask
             } finally {
                 fetching.remove(name);
                 if (after != null) { try { after.run(); } catch (RuntimeException ignored) { } }

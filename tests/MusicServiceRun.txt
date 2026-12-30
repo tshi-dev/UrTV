@@ -55,7 +55,10 @@ public class MusicServiceRun {
             SystemClock.now = end;
         }
     }
-    static class Player { void pause() { } void setVolume(float a, float b) { } }
+    static class Playback { boolean refuses; void start() { if (refuses) throw new IllegalStateException(); STEPS.add("start"); } void pause() { } void setVolume(float a, float b) { } }
+    static class Player extends Playback { }
+    static class MediaPlayer { static final int MEDIA_ERROR_UNKNOWN = 1; }
+    static final List<String> STEPS = new ArrayList<>();
     static class Stall { void reset() { } }
     static class RadioWeek { static final int RECONNECT = 1; }
 
@@ -87,8 +90,12 @@ public class MusicServiceRun {
         if (SystemClock.elapsedRealtime() - shortStart >= adhanCutMs) { finishAdhan(); return; }
         handler.postDelayed(this, 250);
     } };
+    int fadeStep;
+    long sleepUntil;
+    // SLEEP
     void updateSession() { } void updateNotification() { } void endFocusWatch() { } void acquireWifi() { } void startTick() { } void foreground() { } void abandonFocus() { } void week(int k) { }
-    void adhanVolumeUp() { } void adhanVolumeBack() { } void playbackPaused() { } boolean tvMuted() { return false; } void playRadio(int i) { } void resumeLastInternal() { } void startRadio(String a, int n) { }
+    int savedVolume = -1; void adhanVolumeUp() { savedVolume = 7; STEPS.add("up"); } void adhanVolumeBack() { if (savedVolume >= 0) STEPS.add("back"); savedVolume = -1; } void playbackPaused() { if (source == Prefs.SOURCE_ADHAN) adhanVolumeBack(); }
+    void onPlaybackError(int what, int extra) { STEPS.add("error"); playing = prepared = false; playbackPaused(); } boolean requestFocus() { return true; } boolean tvMuted() { return false; } void playRadio(int i) { } void resumeLastInternal() { } void startRadio(String a, int n) { }
     boolean[] hiddenStations() { return null; }
     boolean fireCannon(Runnable adhan) { if (!cannonWorks) return false; wish.newPlayer(); buffering = true; return cannon.fire(new IftarCannon.Sound() { public void start() { } public void stop() { } }, adhan, 4000); }
     void startAdhan(int voice, int previewSeconds) { startUrl("adhan" + voice); if (previewSeconds > 0) handler.postDelayed(previewStop, previewSeconds * 1000L); }
@@ -141,6 +148,13 @@ public class MusicServiceRun {
         m = with(""); m.playAdhan(1, "x", 0, 2); m.sounds(); m.playing = false; m.wish.pause(); m.playAdhan(5, "y", 12, -1);
         out("an adhan the person paused does not hold a preview back", m.last().equals("adhan5"), m.played);
 
+        // ---- R-1700: the sleep timer fades the recitation when the adhan comes
+        m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.setSleep(10); m.handler.run(605_000); int step = m.fadeStep;
+        m.playAdhan(1, "x", 0, 2); m.sounds(); m.handler.run(120_000);
+        out("the adhan over a recitation that was fading out sounds to its end", step > 0 && m.source == 3 && m.playing && m.adhanLive && m.last().equals("adhan1"), step, m.source, m.played);
+        m.ends(); m.sounds(); boolean back = m.source == 1; m.handler.run(25_000);
+        out("then the recitation comes back, fades and ends: the person sleeps", back && m.source == 0 && m.sleepUntil == 0, back, m.source, m.played);
+
         AudioStore.THERE.add(5); m = with(""); m.press("a:5"); m.sounds(); m.playAdhan(1, "x", 0, 2); m.sounds(); AudioStore.THERE.remove(5); m.ends();
         boolean over = m.source == 0; m.playAdhan(1, "x", 0, 3); m.sounds();
         out("what the adhan paused is gone when it ends: the service stops, and the next adhan comes", over && m.played.equals(List.of("own5", "adhan1", "adhan1")) && m.adhanLive, m.played, over);
@@ -191,5 +205,13 @@ public class MusicServiceRun {
         out("the same with an adhan in between", m.source == 0 && m.last().equals("own8") && m.prefs.later.equals(B3), m.played, m.prefs.later);
         m = with(B3); m.playSurah(0, 7, 0); m.sounds(); m.fails(); m.onNetworkBack(); m.sounds(); m.ends();
         out("a surah of a reciter goes on to his next surah", m.last().equals("A/008.mp3") && m.prefs.later.equals(B3), m.played);
+
+        // ---- R-1726: a paused sound that goes on
+        m = with(""); m.playAdhan(1, "x", 0, 2); m.sounds(); m.playing = false; m.playbackPaused(); STEPS.clear(); m.resume();
+        out("a paused adhan goes on: its level, then its sound", STEPS.equals(List.of("up", "start")) && m.playing, STEPS);
+        m.playing = false; m.playbackPaused(); STEPS.clear(); m.player.refuses = true; m.resume();
+        out("the player refuses: the TV's own level is back, and nothing says it plays", STEPS.equals(List.of("up", "error", "back")) && m.savedVolume < 0 && !m.playing && !m.prepared, STEPS, m.savedVolume, m.playing);
+        m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.playing = false; STEPS.clear(); m.player.refuses = true; m.resume();
+        out("the same for a surah: an error, no level touched", STEPS.equals(List.of("error")) && !m.playing, STEPS);
     }
 }

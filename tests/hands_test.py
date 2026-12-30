@@ -83,6 +83,8 @@ check("digits unless the settings say hands", "if (!snap.hands()) return ClockTe
 prefs, act, hub, rec, sh = read(APP / "Prefs.java"), read(APP / "SettingsActivity.java"), read(APP / "SettingsHub.java"), read(APP / "SaverReceiver.java"), read(ROOT / "optimize/saver.sh")
 check("off by default, and the link says it only when chosen", 'sp.getString("clockFace", "digits")' in prefs and '("hands".equals(clockFace()) ? "&clockface=hands" : "")' in prefs)
 check("one row, in the look's group with the seconds, for both screens; found by «عقارب»", act.count('row("شكل الساعة"') == 1 and '{"شكل الساعة", LOOK}' in hub and '{"شكل الساعة", "both"}' in hub and '{"عقارب", "شكل الساعة"}' in hub)
+check("#98: with the hands chosen in a look that keeps its digits, the row says where the home shows them", 'prefs.clockFace()) + handsWhere(), R.drawable.ic_clock' in act
+      and '"hands".equals(prefs.clockFace()) && !"couch".equals(prefs.homeLayout()) ? "، وعلى الرئيسية في شكل رَحب" : ""' in act)
 check("the computer's command: checked twice, shown by show", "clockface) case" in sh and "digits|hands) set1 clockface" in sh and "isChoice(Prefs.CLOCK_FACES, clockFace)" in rec and '"\\nclockface: " + p.clockFace()' in rec)
 check("in the backup", "clockFace" in read(HOME / "BackupRule.java"))
 sys.exit(1 if failed else 0)

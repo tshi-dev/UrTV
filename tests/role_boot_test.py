@@ -34,7 +34,7 @@ check("the decision is RoleBootRule's, busy = an offer, a pending switch or a ru
       and "stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running()" in rb)
 check("given back over the kept key only (no approval wait: no new key offered, R-307), off the boot's thread",
       "SetupSession.openAny(app, 0, null," in rb and "s.engine.reapplyHomeRole(() -> !leftToThem(app))" in rb and 'new Thread(' in rb)
-check("a give-back that did not hold leaves the one notice, not when the person chose another home meanwhile", "if (!ok && \"1\".equals(trim(store.get(SetupEngine.HOME_WANTED)))) store.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING);" in rb)
+check("a give-back that did not hold leaves the one notice, not when the person chose another home meanwhile", "else if (!ok && \"1\".equals(trim(store.get(SetupEngine.HOME_WANTED)))) store.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING);" in rb)
 ra = hook.split("public static void reapplyIfLost(Context c) {")[1].split("\n    }\n")[0]
 check("R-592: a home the person chose is never taken back: asked before the give-back, at the start of the TV and later; our wish ends and the add-on hears it",
       ra.index("if (leftToThem(app)) return;") < ra.index("s.engine.reapplyHomeRole(() -> !leftToThem(app))") and rb.index("leftToThem(app)) return;") < rb.index("RoleBootRule.decide(") and "personTookHome(app);" in hook.split("boolean leftToThem(")[1][:400]
@@ -48,7 +48,7 @@ check("R-737: Android itself took it only where its own list has no other choice
       and "if (system && crashTook(app)) return sa.urtv.home.RoleBootRule.TV;" in hook.split("private static int took(Context app) {")[1][:1200])
 check("R-737: the crash's own time is written with our version and leaves the one of the person's switch as it was; a give-back that did not work is said once by the home (RoleNotice)",
       ra.index("if (leftToThem(app)) return;") < ra.index("RoleBootRule.crashBack(crash, trim(store.get(CRASH_BACK))") < ra.index("if (!once.isEmpty() && !more) {") < ra.index("s.engine.reapplyHomeRole(")
-      < ra.index('store.put(CRASH_BACK, sa.urtv.home.BuildConfig.VERSION_CODE') < ra.index("store.put(SetupEngine.HOME_REAPPLIED, once);") and ra.count("if (crash) homeLost(app);") == 2 and "if (!ok && crash && " in ra)
+      < ra.index('store.put(CRASH_BACK, sa.urtv.home.BuildConfig.VERSION_CODE') < ra.index("store.put(SetupEngine.HOME_REAPPLIED, once);") and ra.count("if (crash) homeLost(app);") == 2 and "if (!ok && !unanswered() && crash && " in ra)
 check("R-609: what Android named when the trial passed is written down, and asked before anybody is said to have taken Home", ra.index("if (neverOurs(app)) return;") < ra.index("if (leftToThem(app)) return;") and rb.index("neverOurs(app)) return;") < rb.index("leftToThem(app)) return;")
       and "SetupHook.passed(app);" in read(HOME / "setup/SetupHost.java").split("boolean trialPass(")[1][:200] and 'oursIsDefault(app) ? "" : opens(app)' in hook)
 check("in doubt it is left as it is, and our app says one line", "if (who == sa.urtv.home.RoleBootRule.DOUBT) homeLost(app);" in hook and "RoleBootRule.PENDING" in hook.split("static void homeLost(")[1][:300])
