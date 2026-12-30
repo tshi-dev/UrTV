@@ -71,9 +71,9 @@ public final class TvCleaner {
     /** the names in use that no list of ours knows: the keyboard, the services of the accessibility list (a key mapper is a remote too), the homes */
     static Collection<String> inUse(Context c) {
         Set<String> p = new LinkedHashSet<>();
-        for (String k : new String[] {Settings.Secure.DEFAULT_INPUT_METHOD, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES}) {
+        for (int i = 0; i < 2; i++) {
             try {
-                String v = Settings.Secure.getString(c.getContentResolver(), k);
+                String v = i == 0 ? Settings.Secure.getString(c.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD) : sa.urtv.home.A11yHeal.services(c);
                 if (v != null) for (String s : v.split(":")) p.add(s.indexOf('/') > 0 ? s.substring(0, s.indexOf('/')) : s);
             } catch (RuntimeException ignored) { }
         }

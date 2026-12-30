@@ -130,6 +130,9 @@ public final class A11yHeal extends BroadcastReceiver {
         }
     }
 
+    /** the services that are on, as Android writes them («package/class:…», null: none): for «تنظيف التلفزيون», which leaves them open (TvCleaner). Read only */
+    public static String services(Context c) { return read(c, LIST); }
+
     private static String read(Context c, String key) {
         try { return Settings.Secure.getString(c.getContentResolver(), key); } catch (RuntimeException e) { return null; }
     }
