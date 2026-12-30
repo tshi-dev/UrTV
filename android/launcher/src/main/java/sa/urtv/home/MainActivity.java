@@ -4354,7 +4354,8 @@ public class MainActivity extends Activity {
             String of = nudgeAsk.getText() + "|" + nudgeCard.getText() + (tv != null ? "|tv" : "");
             if (!of.equals(nudgeFitOf)) { nudgeFitOf = of; nudgeFit = NudgeFit.WHOLE; }
             nudgeFit = NudgeFit.pick(nudgeFit, NudgeFit.room(bar, words, screenW, bar(HomeGrid.EDGE), gap), buttons + Math.min(line, askMax), line, buttons, nudgeIsCity || nudgeIsUpdate || nudgeIsStock && !noticeFixed || nudgeIsResume);
-            if (nudgeFit == NudgeFit.SHORT && nudgeAsk.getText().toString().indexOf('\n') < 0) askMax = Math.min(askMax, Math.round(line * NudgeFit.HALF));
+            if (nudgeFit == NudgeFit.SHORT && nudgeAsk.getText().toString().indexOf('\n') >= 0) nudgeFit = NudgeFit.UNDER;   // its two lines are both needed: a line of its own under the row, never half as wide
+            if (nudgeFit == NudgeFit.SHORT) askMax = Math.min(askMax, Math.round(line * NudgeFit.HALF));
             int seen = nudgeFit == NudgeFit.BUTTONS ? View.GONE : View.VISIBLE;
             if (nudgeAsk.getVisibility() != seen) { nudgeAsk.setVisibility(seen); return; }   // laid out again, then placed
         }

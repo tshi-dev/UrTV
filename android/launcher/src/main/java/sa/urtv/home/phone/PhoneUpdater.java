@@ -914,7 +914,7 @@ public final class PhoneUpdater {
     public static boolean saidYes(Context c) {
         int id;
         float at;
-        synchronized (PhoneUpdater.class) { if (openedInFront == 0) return false; id = sessionId; at = askedProgress; }
+        synchronized (PhoneUpdater.class) { id = sessionId; at = askedProgress; }
         float now = progress(c, id);
         return at >= 0 && now > at + UpdateAsk.MOVED;
     }
