@@ -10,8 +10,8 @@ import android.view.WindowManager;
 /**
  * R-1725, the picture that stood still (the owner's TV, 21 Nov and 30 Dec 2026, Android 14): the TV slept while an app was in front, our home's process was asleep behind it, and Android's «the screen
  * is on again» never reached the home's window. That window then believes the screen is off and draws nothing at all: the keys work, the picture is the first frame of the return, without end
- * (dumpsys: mLastPerformDrawFailedReason=screen_off). No redraw helps, for Android refuses each one, and recreate() alone does not either: Android keeps the window of a screen in front
- * for the new one (ActivityThread, preserveWindow), and its belief with it. So anew() takes the window out and puts it in again first: a window put in asks the display itself.
+ * (dumpsys: mLastPerformDrawFailedReason=screen_off). No redraw helps, for Android refuses each one, and recreate() alone does not either: on Android 8 and 10 to 14 the window of a screen in
+ * front is kept for the new one (ActivityThread, preserveWindow), and its belief with it. So anew() takes the window out and puts it in again first: a window put in asks the display itself.
  *
  * What the window believes is told to every view of it (View.onScreenStateChanged), so this view of no size knows it. Believed off, while the TV is on, twice in a row: BlindRule says make it new.
  */
@@ -28,7 +28,7 @@ final class ScreenTold extends View {
     /** into the window's own frame, so that a page set anew does not take it away */
     static ScreenTold in(Activity a) {
         ViewGroup decor = (ViewGroup) a.getWindow().getDecorView();
-        for (int i = 0; i < decor.getChildCount(); i++) if (decor.getChildAt(i) instanceof ScreenTold) return (ScreenTold) decor.getChildAt(i);   // a home built again in the same window: what it was told still holds
+        for (int i = 0; i < decor.getChildCount(); i++) if (decor.getChildAt(i) instanceof ScreenTold) return (ScreenTold) decor.getChildAt(i);   // one that Android left in a window it kept: what it was told still holds
         ScreenTold v = new ScreenTold(a.getApplicationContext());   // it outlives the home it was made for
         decor.addView(v, new ViewGroup.LayoutParams(0, 0));
         return v;
@@ -52,13 +52,14 @@ final class ScreenTold extends View {
     static void anew(Activity a) {
         WindowManager wm = a.getWindowManager();
         View decor = a.getWindow().getDecorView();
+        boolean out = false;
         try {
             wm.removeViewImmediate(decor);
+            out = true;
             wm.addView(decor, a.getWindow().getAttributes());
         } catch (RuntimeException e) {
-            android.util.Log.w("UrTVHome", "the window was not put in again: the home is started new", e);
-            a.finish();   // the home closed in front: Android starts it again itself
-            return;
+            android.util.Log.w("UrTVHome", "the window was not put in again", e);
+            if (out) { android.os.Process.killProcess(android.os.Process.myPid()); return; }   // out and not in: Android still counts on it, so finish() would crash; a home that ends in front is started again by Android, in a new window
         }
         a.recreate();
     }

@@ -51,7 +51,7 @@ check("R-1725: looked at after every return and at a key; two looks agree, then 
       and "handler.removeCallbacks(blindLook); handler.removeCallbacks(blindSure); blindLooks = false;" in pau)
 new = told.split("static void anew(Activity a) {")[1].split("\n    }\n")[0] if "static void anew(Activity a) {" in told else ""
 check("R-1725: recreate() alone keeps the window that believes in a dark screen: the window is taken out and put in again first",
-      0 <= new.find("wm.removeViewImmediate(decor);") < new.find("wm.addView(decor, a.getWindow().getAttributes());") < new.find("a.recreate();"))
+      0 <= new.find("wm.removeViewImmediate(decor);") < new.find("wm.addView(decor, a.getWindow().getAttributes());") < new.find("killProcess(") < new.find("a.recreate();") and "if (out) {" in new and "finish()" not in new.split("//")[0])
 if shutil.which("javac") and shutil.which("java"):
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(H / "BlindRule.java"), str(Path(__file__).resolve().parent / "BlindRun.java")], check=True)
