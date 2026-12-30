@@ -24,8 +24,8 @@
   <img src="https://img.shields.io/badge/Android_TV-8%2B-3ddc84?logo=android&logoColor=white" alt="Android TV 8 and newer">
 </p>
 
-<p align="center"><img src=".github/screens/before-after-home.jpg" alt="Before: Google TV home. After: the تلفزيونك home screen" width="100%"></p>
-<p align="center"><img src=".github/screens/before-after-screensaver.jpg" alt="Before: the Google screensaver. After: شاشة تلفزيونك" width="100%"></p>
+<p align="center"><img src=".github/screens/before-after-home.jpg" alt="قبل: واجهة Google TV. بعد: واجهة تلفزيونك بالساعة والتاريخ الهجري والصلاة القادمة ومباراة فريقك وتطبيقاتك المفضلة. Before: the Google TV home. After: the UrTV home with the clock, the Hijri date, the next prayer, your team's next match and your favourite apps." width="100%"></p>
+<p align="center"><img src=".github/screens/before-after-screensaver.jpg" alt="قبل: شاشة توقف Google. بعد: شاشة توقف تلفزيونك بالساعة ومواقيت الصلاة والمباراة القادمة والطقس. Before: the Google screensaver. After: the UrTV screensaver with the clock, the prayer times, the next match and the weather." width="100%"></p>
 
 <div dir="rtl">
 
