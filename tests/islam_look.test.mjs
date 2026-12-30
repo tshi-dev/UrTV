@@ -31,8 +31,10 @@ async function open(at, { en = 0, scale = 1, hash = CITY + KHATMA } = {}) {
   await p.clock.setFixedTime(new Date(at));
   await p.goto(`http://tv.test/tv${en ? '-en' : ''}.html#${hash}${en ? 'lang=en&' : ''}${LOOK}`);
   await p.waitForFunction(() => document.documentElement.classList.contains('ready') && VERSES.length > 100, null, { timeout: 8000 }).catch(() => errors.push('never ready'));
-  await p.waitForTimeout(400);
-  const o = await p.evaluate(read); o.errors = errors; await ctx.close(); return o;
+  // the page as it stands in the end: read until two looks half a second apart are the same (a busy machine lays it out late); one that never settles is read as it is
+  await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400);
+  let o = await p.evaluate(read); for (let i = 0; i < 12; i++) { await p.waitForTimeout(i ? 500 : 250); const n = await p.evaluate(read), same = JSON.stringify(n) === JSON.stringify(o); o = n; if (same && (i || good({ ...n, errors: [] }))) break; }
+  o.errors = errors; await ctx.close(); return o;
 }
 const good = (o, h) => o.isl && o.whole && o.many > 100 && o.lines === 1 && o.inside && o.page && o.names && !o.errors.length && o.heights[1] === o.heights[2] && (!h || Math.abs(o.heights[1] - h) <= 8);
 for (const [name, opt, days] of [['Arabic', { scale: 2 }, 24], ['English', { en: 1, scale: 2 }, 12], ['Arabic 720p', { scale: 4 / 3 }, 12]]) {

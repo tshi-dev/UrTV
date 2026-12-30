@@ -91,6 +91,7 @@ try {
     if (w === 320) { await shot(cap, 'key-320'); await shot(two, 'point-320'); }
   }
   for (const p of [cap, one, two]) await p.pg.setViewportSize({ width: 390, height: 780 });
+  await cap.pg.waitForFunction(() => innerHeight === 780 && document.documentElement.scrollHeight <= innerHeight, null, { timeout: 5000 }).catch(() => {});   // laid out in its new size; if it never fits, the look below says so
   const edge = await cap.pg.evaluate(() => { const h = getComputedStyle(document.documentElement).backgroundColor, b = getComputedStyle(document.body).backgroundColor; return { h, b, t: document.querySelector('meta[name=theme-color]').content, tall: document.documentElement.scrollHeight - innerHeight }; });
   check('one brown to the very edges: html, body and the browser\'s own bars (R-1296), and no scrolling where it fits', edge.h === 'rgb(84, 53, 33)' && edge.b === edge.h && edge.t.toLowerCase() === '#543521' && edge.tall <= 0, JSON.stringify(edge));
   send('simple 1'); await one.pg.waitForFunction(() => document.documentElement.classList.contains('sm'), null, { timeout: 5000 }); await one.pg.waitForTimeout(300);
