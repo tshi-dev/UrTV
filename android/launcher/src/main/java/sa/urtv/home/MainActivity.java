@@ -1364,6 +1364,7 @@ public class MainActivity extends Activity {
         tray.addView(dockRow, new FrameLayout.LayoutParams(-2, -1));
         dockRow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (!trayFitQueued) { trayFitQueued = true; handler.post(this::fitTray); } });   // the bar follows its tiles
         tray.setOnScrollChangeListener((v, x, y, ox, oy) -> placeName());
+        tray.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (l != ol || r != or) placeName(); });   // R-1708: apps came or went
         tray.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> tray.wholeOnly());   // the focused tile is the one that may stand partly out
         bottom.addView(tray, new LinearLayout.LayoutParams(-1, bar(FavBar.TRAY_H)));
 
@@ -5881,7 +5882,9 @@ public class MainActivity extends Activity {
             nameRow.animate().alpha(inBar ? 1f : 0f).setDuration(FavBar.MS).withEndAction(() -> nameHiding = false).start();
         }
         if (!inBar || nameCard == null) return;
-        nameRow.setTranslationX(0);   // the name has ONE place: above the tray at its start edge (right in Arabic, left in English), never following a tile (build 180)
+        // the name has ONE place: above the tray at its start edge (right in Arabic, left in English), never following a tile (build 180). R-1708: the tray's edge, not the
+        // screen's: a dock of two or three apps is narrower and stands in the middle, and the name was far off at the side
+        nameRow.setTranslationX(tray.getParent() instanceof View && tray.getWidth() > 0 ? FavBar.nameShift(Dir.rtl(), tray.getLeft(), tray.getRight(), ((View) tray.getParent()).getPaddingLeft(), ((View) tray.getParent()).getWidth() - ((View) tray.getParent()).getPaddingRight()) : 0);
     }
 
     /** 4.4 «شكل التطبيقات: تكبير وظل»: the focused app's name under the tray, centred on its tile (null: hidden); made the first time it is needed */

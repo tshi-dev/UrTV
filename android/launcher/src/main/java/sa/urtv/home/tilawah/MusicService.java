@@ -736,6 +736,12 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         }
         handler.removeCallbacks(previewStop);
         handler.removeCallbacks(shortTick);
+        if (fadeStep > 0) {   // R-1700: the sleep timer was fading the recitation: the fade ran on over the adhan and stopped it. It waits, and what the adhan brings back fades after it
+            handler.removeCallbacks(fade);
+            fadeStep = 0;
+            handler.removeCallbacks(sleepStart);
+            handler.postDelayed(sleepStart, 5_000);
+        }
         cannon.drop();   // what was to start after an earlier one does not
         final boolean gone = OwnAdhan.isOwn(wanted) && !OwnAdhan.existsOf(this, wanted);   // the recording was removed: a numbered voice
         final int voice = gone ? prefs.voice() : wanted;
@@ -1006,6 +1012,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     private void startUrl(String url) {
         releasePlayer();
+        rebufferStart = 0;   // R-1701: the last player's dry spell is not this one's (a healthy new station was started again for it)
         final int gen = wish.newPlayer();
         currentUrl = url;
         error = null;

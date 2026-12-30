@@ -34,33 +34,34 @@ public class ReminderReceiver extends BroadcastReceiver {
         }
         if (PartsHome.off(c, "tasks")) { ReminderScheduler.schedule(c); return; }   // 4.4 «أجزاء UrTV»: «المهام والتذكيرات» off, no card; the next is still set
         long now = System.currentTimeMillis();
-        deliver(c, now);
-        ReminderScheduler.schedule(c);
+        ReminderScheduler.schedule(c, deliver(c, now));   // R-1703: the minute's wait for the adhan was set, and the next reminder's alarm took its place at once
     }
 
     /**
      * The cards that came due and were not delivered yet (ReminderPlan.fresh: each its own, by its key), each once: two reminders inside
      * one grace both come, an older unanswered one is not repeated, and an alarm delivered twice delivers nothing twice.
+     * @return when to come again for them (the adhan is on), or 0: nothing waits
      */
-    private static void deliver(Context c, long now) {
+    private static long deliver(Context c, long now) {
         List<ReminderPlan.Row> showing = ReminderPlan.showing(ReminderStore.read(c), now);
         java.util.Set<String> delivered = ReminderStore.delivered(c);
         List<ReminderPlan.Row> fresh = ReminderPlan.fresh(showing, delivered);
         if (fresh.isEmpty() || !screenOn(c)) {
             ReminderStore.setDelivered(c, ReminderPlan.remember(delivered, showing, new java.util.ArrayList<>()));   // old keys go
-            return;
+            return 0;
         }
-        if (NowPlaying.adhanLive()) { ReminderScheduler.schedule(c, now + ADHAN_WAIT); return; }   // the card waits for the adhan to end
+        if (NowPlaying.adhanLive()) return now + ADHAN_WAIT;   // the card waits for the adhan to end
         int front = AdhanFront.whereNow(c);
         if (Guests.on(c)) {   // «وضع الضيوف»: that there is one, never its words; it counts as not shown, so its card comes when the guests have left (if its time is not long over)
             S.init(c);
             if (front == AdhanFront.AT_HOME || front == AdhanFront.AT_OTHER) Toast.makeText(c.getApplicationContext(), S.t("عندك تذكير، يطلع بعد وضع الضيوف"), Toast.LENGTH_LONG).show();
-            return;
+            return 0;
         }
         if (front == AdhanFront.AT_HOME) c.sendBroadcast(new Intent(SHOW).setPackage(c.getPackageName()));
         else if (front == AdhanFront.AT_OTHER) notice(c, fresh, now);   // one notice, a line for each
-        else return;   // the screensaver (DREAM) draws its own card from its page's clock; nothing delivered here
+        else return 0;   // the screensaver (DREAM) draws its own card from its page's clock; nothing delivered here
         ReminderStore.setDelivered(c, ReminderPlan.remember(delivered, showing, fresh));
+        return 0;
     }
 
     private static boolean screenOn(Context c) {

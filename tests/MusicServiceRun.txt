@@ -87,6 +87,9 @@ public class MusicServiceRun {
         if (SystemClock.elapsedRealtime() - shortStart >= adhanCutMs) { finishAdhan(); return; }
         handler.postDelayed(this, 250);
     } };
+    int fadeStep;
+    long sleepUntil;
+    // SLEEP
     void updateSession() { } void updateNotification() { } void endFocusWatch() { } void acquireWifi() { } void startTick() { } void foreground() { } void abandonFocus() { } void week(int k) { }
     void adhanVolumeUp() { } void adhanVolumeBack() { } void playbackPaused() { } boolean tvMuted() { return false; } void playRadio(int i) { } void resumeLastInternal() { } void startRadio(String a, int n) { }
     boolean[] hiddenStations() { return null; }
@@ -140,6 +143,13 @@ public class MusicServiceRun {
         out("what the adhan paused comes back after it", m.last().equals("A/007.mp3") && m.source == 1, m.played);
         m = with(""); m.playAdhan(1, "x", 0, 2); m.sounds(); m.playing = false; m.wish.pause(); m.playAdhan(5, "y", 12, -1);
         out("an adhan the person paused does not hold a preview back", m.last().equals("adhan5"), m.played);
+
+        // ---- R-1700: the sleep timer fades the recitation when the adhan comes
+        m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.setSleep(10); m.handler.run(605_000); int step = m.fadeStep;
+        m.playAdhan(1, "x", 0, 2); m.sounds(); m.handler.run(120_000);
+        out("the adhan over a recitation that was fading out sounds to its end", step > 0 && m.source == 3 && m.playing && m.adhanLive && m.last().equals("adhan1"), step, m.source, m.played);
+        m.ends(); m.sounds(); boolean back = m.source == 1; m.handler.run(25_000);
+        out("then the recitation comes back, fades and ends: the person sleeps", back && m.source == 0 && m.sleepUntil == 0, back, m.source, m.played);
 
         AudioStore.THERE.add(5); m = with(""); m.press("a:5"); m.sounds(); m.playAdhan(1, "x", 0, 2); m.sounds(); AudioStore.THERE.remove(5); m.ends();
         boolean over = m.source == 0; m.playAdhan(1, "x", 0, 3); m.sounds();

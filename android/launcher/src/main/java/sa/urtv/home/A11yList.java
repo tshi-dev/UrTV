@@ -98,7 +98,7 @@ public final class A11yList {
         String bringFront(int attempt);       // 0: the HOME intent, 1: HOME through the accessibility service, 2: a full-screen notification; answers a fixed word
         boolean mute();                       // asks for the mute, answers whether the TV is muted after it
         void pauseKey();
-        String list();                        // enabled_accessibility_services now
+        String list();                        // enabled_accessibility_services now ("" when none is on); null: it could not be read
         boolean switchOn();
         boolean bound();                      // our service is listed and Android runs it
         boolean canWrite();
@@ -156,12 +156,15 @@ public final class A11yList {
         if (!c.a11yDone) {
             String now_ = tv.list();
             List<String> lost = ownLost(c.saved, now_, ExtrasWords.SERVICE);
-            String r = a11yStep(c.hadOurs, lost, tv.switchOn(), tv.bound());
+            String r = now_ == null && c.hadOurs ? "unread" : a11yStep(c.hadOurs, lost, tv.switchOn(), tv.bound());
             if (r.equals("write")) {
                 c.a11yTries++;
                 boolean can = tv.canWrite(), wrote = can && tv.write(with(now_, lost));
                 if (!can && !c.toasted) { c.toasted = true; tv.toast(); }
                 tv.log("a11y", wrote ? "written" : can ? "write_failed" : "no_permission", "why=" + why + " tries=" + c.a11yTries);   // failed: the saved entries stay
+            } else if (r.equals("unread")) {   // R-1705: not «no service is on»: written from nothing, the other apps' services would be gone
+                c.a11yTries++;
+                tv.log("a11y", "list_unread", "why=" + why + " tries=" + c.a11yTries);
             } else if (r.equals("verify")) {
                 c.a11yTries++;
                 tv.log("a11y", "listed_not_bound", "why=" + why + " tries=" + c.a11yTries);

@@ -54,6 +54,8 @@ public final class RoleBootRule {
 
     /** who took Home from ours: nobody real holds it (the chooser, the setup wizard, a settings stand-in), the person, the TV, or it is not known */
     public static final int NOBODY = 0, PERSON = 1, TV = 2, DOUBT = 3;
+    /** R-1706: Android did not answer who the home is: nothing is taken back and nothing is ended; the next look asks again */
+    public static final int UNASKED = 4;
 
     /**
      * 4.4 (R-592): a home the person chose always wins, however short the TV is on, so Home is taken back only with a proof that the TV took it. The proof is that the person had no way

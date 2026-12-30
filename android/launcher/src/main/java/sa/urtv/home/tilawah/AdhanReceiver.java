@@ -40,9 +40,9 @@ public class AdhanReceiver extends BroadcastReceiver {
         if (late != null) {
             Log.i("UrTVAdhan", "adhan skipped: " + late);
             prefs.setLastAlarmNote("skipped: " + late, now);
-        } else if (prefs.alarmWanted() && screenOn(context) && !alreadyPlayed(prefs, due, now)) {
+        } else if (prefs.alarmWanted() && screenOn(context) && !alreadyPlayed(prefs, intent.getIntExtra(AdhanScheduler.EXTRA_PRAYER, -1), due, now)) {
             Log.i("UrTVAdhan", "adhan start: prayer=" + intent.getIntExtra(AdhanScheduler.EXTRA_PRAYER, -1) + " due=" + due + " late=" + Math.max(0, (now - due) / 1000) + " s, reason=alarm");
-            if (due > 0) prefs.setLastDue(due); else prefs.setLastAlarmAt(now);
+            if (due > 0) prefs.setLastDue(due, intent.getIntExtra(AdhanScheduler.EXTRA_PRAYER, -1)); else prefs.setLastAlarmAt(now);
             int prayer = intent.getIntExtra(AdhanScheduler.EXTRA_PRAYER, -1);   // an alarm of an older version has none: the usual voice
             int front = AdhanFront.now(context);
             int voice = prayer < 0 ? prefs.playVoiceFor(context, false) : prefs.playFor(context, prayer);   // 4.4 «أذان كل صلاة»
@@ -79,8 +79,8 @@ public class AdhanReceiver extends BroadcastReceiver {
      * The alarm for this prayer time already played. Judged by the prayer's own time, not by when something last
      * played: a preview of the muezzin (a tap on a prayer in «تلاوة») five minutes before must not silence the real adhan.
      */
-    private static boolean alreadyPlayed(Prefs prefs, long due, long now) {
-        return due > 0 ? prefs.lastDue() == due : now - prefs.lastAlarmAt() <= DUPLICATE;
+    private static boolean alreadyPlayed(Prefs prefs, int prayer, long due, long now) {
+        return due > 0 ? AdhanLate.samePrayer(prefs.lastDue(), prefs.lastDuePrayer(), due, prayer) : now - prefs.lastAlarmAt() <= DUPLICATE;
     }
 
     /** Standby is off: the adhan is never played to a dark screen, and never made up later. */

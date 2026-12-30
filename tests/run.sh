@@ -824,3 +824,4 @@ python3 tests/liquid_glass_test.py   # R-1420..R-1423 «زجاج البطاقا�
 python3 tests/card_glass_test.py   # R-1387 R-1388: the glass reads its photo once, on its own worker, and trimming lets the picture go
 python3 tests/slow_net_test.py   # R-1650 R-1653..R-1656: ten minutes of a station and a surah over 26 kinds of line, by the app's own rules: wait and fill first, then steady
 python3 tests/radio_join_test.py   # R-1651 R-1652: a station's cut connection made again under the player, against a real slow server on this machine, no frame lost or doubled
+python3 tests/last_faults_test.py   # R-1703 R-1704 R-1706 R-1707 R-1708: a second reading on 30 Dec: the waiting reminder, a missing file, an unanswered question about the home, two small lines

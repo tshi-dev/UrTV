@@ -24,7 +24,7 @@ manifest = text(ROOT / "android/launcher/src/main/AndroidManifest.xml")
 check("saver-only is off until it is turned on", 'getBoolean("adhan_saver_only", false)' in prefs)
 check("saver-only: the alarm asks AdhanFront and AdhanPlan before it plays", "AdhanPlan.mayPlay(prefs.adhanSaverOnly(), front)" in receiver and "AdhanFront.now(context)" in receiver)
 check("saver-only: a skipped adhan is still the alarm's own (it is marked played, never made up) and logs why",
-      receiver.index("prefs.setLastDue(due)") < receiver.index("AdhanPlan.mayPlay") and "adhan skipped" in receiver)
+      receiver.index("prefs.setLastDue(due, ") < receiver.index("AdhanPlan.mayPlay") and "adhan skipped" in receiver)
 front = text(T / "AdhanFront.java")
 check("our home tells AdhanFront when it is in front and when it leaves", "AdhanFront.home(true)" in text(HOME / "MainActivity.java") and "AdhanFront.home(false)" in text(HOME / "MainActivity.java"))
 check("the screensaver app is asked through its provider, the answer's column checked (an older app answers any path with its settings)",
