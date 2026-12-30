@@ -4509,7 +4509,6 @@ public class MainActivity extends Activity {
     /** R-1807: the card «فيه تحديث لـ …» and «كمّل» stand only from then on; whether the card was seen is another matter (R-1826, cardLook) */
     private void updateSeen() {
         boolean on = updateStripOn();
-        UpdateFinish.onScreen(this, on && nudgeIsFinish, SystemClock.elapsedRealtime());
         if (on && !nudgeIsFinish && updateCardOnScreen != updateCardDue) {
             updateCardOnScreen = updateCardDue;
             cardRead.end(SystemClock.elapsedRealtime());
@@ -4528,7 +4527,8 @@ public class MainActivity extends Activity {
 
     private void cardLook() {
         final long now = SystemClock.elapsedRealtime();
-        final boolean seen = hasWindowFocus() && updateStripOn() && !nudgeIsFinish;
+        final boolean there = hasWindowFocus() && updateStripOn(), seen = there && !nudgeIsFinish;
+        UpdateFinish.onScreen(this, there && nudgeIsFinish, now);   // R-1828: under a dialog «كمّل» is not seen either
         cardRead.look(seen, now);
         handler.removeCallbacks(cardLater);
         if (!seen) return;
@@ -5100,6 +5100,7 @@ public class MainActivity extends Activity {
         show |= notice != null;
         nudgeIsCity = askCity;
         boolean was = nudge.getVisibility() == View.VISIBLE;
+        final String asked = String.valueOf(nudgeCard.getText());
         nudgeIsUpdate = askUpdate;
         nudgeIsExtras = askExtras;
         nudgeIsOverlay = askOverlay;
@@ -5144,6 +5145,7 @@ public class MainActivity extends Activity {
             nudgeLater.setTextColor(GlassPaint.focusColors(l.text, l.onFocus));
         }
         nudge.setVisibility(!show ? View.GONE : nudgeBelow(scroll == null ? 0 : scroll.getScrollY()) ? View.INVISIBLE : View.VISIBLE);
+        if (was && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && !asked.contentEquals(nudgeCard.getText())) nudgeFreshAt = SystemClock.uptimeMillis();   // R-1829: another question under the same hand: an OK meant for the one before is no answer to it
         lostSeen();
         updateSeen();
         if (couch != null) { couch.row(); wireFocus(); }

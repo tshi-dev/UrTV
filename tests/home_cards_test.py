@@ -24,7 +24,7 @@ main, ask, notes, notice = read("MainActivity.java"), read("Ask.java"), read("Be
 count, look = cut(main, "private void cardCount()"), cut(main, "private void cardLook()")
 check("R-1826 the 3 days start at one place, and only an answer or the long look goes there", main.count("UpdateNotice.shown(") == 1 and "UpdateNotice.shown(" in count and main.count("cardCount();") == 3
       and "if (nudgeIsUpdate) cardCount();" in cut(main, "nudgeCard.setOnClickListener(", "launchGuarded(") and "if (nudgeIsUpdate) cardCount();" in cut(main, "private void snoozeNudge()"))
-check("R-1826 the long look: the home in front with the window's focus, the bar on the screen, SEEN_MS of it", "hasWindowFocus() && updateStripOn() && !nudgeIsFinish" in look and "return resumed && nudge != null && nudgeIsUpdate && nudge.getVisibility() == View.VISIBLE && (scroll == null || scroll.getScrollY() <= dp(60));" in main
+check("R-1826 the long look: the home in front with the window's focus, the bar on the screen, SEEN_MS of it", "there = hasWindowFocus() && updateStripOn(), seen = there && !nudgeIsFinish;" in look and "UpdateFinish.onScreen(this, there && nudgeIsFinish, now);" in look and "return resumed && nudge != null && nudgeIsUpdate && nudge.getVisibility() == View.VISIBLE && (scroll == null || scroll.getScrollY() <= dp(60));" in main
       and "UpdateNoticeRule.SEEN_MS - cardRead.soFar(now)" in look and look.index("if (left > 0)") < look.index("cardCount();"))
 check("R-1826 Home on the home only pauses it: the card stays; another screen over it (a stop) is «passed by»", "if (nudgeIsFinish || cardCounted) updateCardOnScreen = -1;" in cut(main, "protected void onPause()")
       and "if (!isChangingConfigurations()) updateCardOnScreen = -1;" in cut(main, "protected void onStop()") and "UpdateNotice.stood(this, updateCardDue, System.currentTimeMillis())" in main and "UpdateNoticeRule.mayStand(" in notice)
@@ -36,6 +36,8 @@ check("R-1827 the beta's note and the crash's question start on «تمام» / �
 alone = {"BetaNotes.java": 1, "EidHome.java": 2, "SchoolHome.java": 1, "MainActivity.java": 1}
 check("R-1827 every question that comes over the home by itself says so, and starts on its quiet answer", all(read(f).count(".byItself()") == n for f, n in alone.items()) and all(len(re.findall(r"\.safe\(\)", read(f))) >= n for f, n in alone.items()), {f: read(f).count(".byItself()") for f in alone})
 others = [str(p.relative_to(H)) for p in H.rglob("*.java") if ".byItself()" in p.read_text(encoding="utf-8") and str(p.relative_to(H)) not in alone]
+nudge = main.split("        final String asked = String.valueOf(nudgeCard.getText());")[1]
+check("R-1829 another question under the same hand is fresh again: compared after its words are set, before the focus may be asked", 0 < nudge.find("nudgeCard.setText(notice") < nudge.find("if (was && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && !asked.contentEquals(nudgeCard.getText())) nudgeFreshAt = SystemClock.uptimeMillis();") < nudge.find("nudgeFocused = true; nudgeCard.requestFocus();"))
 check("R-1827 a question that a person opened is not slowed", others == [] and "if (alone) dialog.setOnKeyListener(" in ask, others)
 
 if not shutil.which("javac"):

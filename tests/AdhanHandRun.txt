@@ -107,6 +107,18 @@ public class AdhanHandRun {
         m = tv(10, false); m.audio.stock = true; m.begins(0); silent = m.audio.muted; m.cut(); between = m.audio.level; still_ = m.audio.muted; m.goesOn(); m.ends();
         out("an adhan or a preview at 0%: silent, and the TV sounds at its own 10 while it is cut and after it", silent && between == 10 && !still_ && m.audio.level == 10 && !m.audio.muted, silent, between, still_, m.audio.level, m.audio.muted);
 
+        // ---- R-1738: the level of a preview that sounds is changed to «مثل صوت التلفزيون»; R-1739: whose mute it is
+        for (boolean old : new boolean[] {false, true}) {
+            m = tv(10, false); m.audio.stock = !old; m.audio.eight = old; m.begins(0); boolean zero = ourZero; m.begins(-1); heard = m.audio.muted ? 0 : m.audio.level; boolean after = ourZero; m.ends();
+            out((old ? "Android 8, " : "") + "a preview at 0%, then as the TV: heard at the TV's 10, and 10 after it", heard == 10 && zero && !after && m.audio.level == 10 && !m.audio.muted, heard, zero, after, m.audio.level, m.audio.muted);
+        }
+        m = tv(10, false); m.begins(30); m.begins(-1); heard = m.audio.level; m.ends();
+        out("a preview at 30, then as the TV: the TV's 10", heard == 10 && m.audio.level == 10, heard, m.audio.level);
+        m = tv(10, false); m.audio.stock = true; m.begins(-1); heard = m.audio.level; m.ends();
+        out("an adhan as the TV from the start: nothing is set", heard == 10 && m.audio.level == 10 && !m.audio.muted, heard, m.audio.level);
+        m = tv(10, false); m.audio.stock = true; m.begins(30); m.audio.muted = true; boolean theirs = !ourZero; m.ends();
+        out("a mute of theirs in an adhan of 30 is theirs, and stays", theirs && m.audio.muted && !ourZero, theirs, m.audio.muted);
+
         // ---- R-1736: Android 8, which refuses a level of 0, and a level where it stands at 0
         m = tv(10, false); m.audio.eight = true; m.begins(0); silent = m.audio.muted; m.cut(); between = m.audio.level; still_ = m.audio.muted; m.goesOn(); again = m.audio.muted ? 0 : m.audio.level; m.ends();
         out("Android 8, 0%: silent, nothing ends the home, and the TV sounds at its own 10 while it is cut and after it", silent && between == 10 && !still_ && again == 0 && m.audio.level == 10 && !m.audio.muted, silent, between, still_, again, m.audio.level, m.audio.muted);

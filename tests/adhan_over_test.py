@@ -32,11 +32,13 @@ play = src.split("    private void playAdhan(int wanted")[1].split("\n    }\n")[
 over = "if (wasAdhan) overOurs();"
 check("a new sound of ours closes the one it takes the place of first, after the mute was read for the log and before its own level",
       play.count(over) == 1 and play.index("mutedBefore = tvMuted();") < play.index('" tv_muted_before="') < play.index(over) < play.rindex("forgetHand();") < play.rindex("adhanVolumeUp();"))
+ends = [src.split(a)[1].split("\n    }\n")[0] for a in ("private void leaveAdhan() {", "private void finishAdhan() {", "void stopPlayback() {", "public void onDestroy() {")]
+check("R-1737: at every end the sound of ours is silent before the TV's own level comes back", all(0 <= e.find("hushOurs();") < e.find("adhanVolumeBack();") for e in ends) and src.count("hushOurs();") == 4)
 check("the iqama and a dua come by the same way", "playAdhan(prefs.voice(), name, 0, -1);" in method("playDua") and "MusicService.dua(app, path, S.n(" in (T / "IqamaReceiver.java").read_text(encoding="utf-8"))
 if not shutil.which("javac"):
     print("SKIP the run: no javac")
     sys.exit(1 if failed else 0)
-fields = "\n".join(re.findall(r"\n(    private (?:int handLevel|boolean handMuted)[^\n]*)", src))
+fields = "\n".join(re.findall(r"\n(    private (?:int handLevel|boolean handMuted|static volatile boolean ourZero)[^\n]*)", src))
 cut = fields + "".join(method(n) for n in ("levelFirst", "forgetHand", "tvLevel", "tvMute", "tvUnmute", "overOurs", "adhanVolumeUp", "adhanVolumeBack") if "void " + n + "(" in src)
 with tempfile.TemporaryDirectory() as tmp:
     run = Path(tmp, "AdhanOverRun.java")
