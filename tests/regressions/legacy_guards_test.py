@@ -45,7 +45,7 @@ old_form = ("AUDIOFOCUS_LOSS" in fc and "AUDIOFOCUS_GAIN" in fc and "AUDIOFOCUS_
 new_form = ("FocusRule.on(change" in fc and "case PAUSE_UNTIL_GAIN" in fc and "case DUCK" in fc and "case GAIN" in fc
             and (ROOT / "tests/focus_rule_test.py").is_file())
 check("#35 a loss pauses (and remembers to resume), a gain resumes, a duck lowers the volume",
-      (old_form or new_form) and "player.pause()" in fc and "resumeOnFocus = true" in fc and "player.start()" in fc and "setVolume(" in fc)
+      (old_form or new_form) and "player.pause()" in fc and "resumeOnFocus = true" in fc and ("player.start()" in fc or "startAtLevel(player)" in fc and "mp.start(); return true;" in ms) and "setVolume(" in fc)
 
 # GitHub #4 (4.0): the setup stopped at a package the TV itself ships off (com.tcl.smartalexa) with «!! still off»
 with tempfile.TemporaryDirectory() as tmp:

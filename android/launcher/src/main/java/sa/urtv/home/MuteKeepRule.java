@@ -23,6 +23,12 @@ final class MuteKeepRule {
     /** the window of a wake that began at wakeAt (uptime): the boot's runs to BOOT_UNTIL_MS of uptime, any other wake WINDOW_MS */
     static long windowFor(boolean boot, long wakeAt) { return boot ? Math.max(WINDOW_MS, BOOT_UNTIL_MS - wakeAt) : WINDOW_MS; }
 
+    /**
+     * R-1727: our process ended while the TV slept and starts again after the wake, so nobody told it of the wake (the disk still says asleep). It is taken for the wake, except when
+     * something sounds already: then somebody is watching with sound, and the mute is not ours to bring back.
+     */
+    static boolean missedWake(boolean asleepOnDisk, boolean displayOn, boolean soundNow) { return asleepOnDisk && displayOn && !soundNow; }
+
     static final String MUTE = "mute", STILL_MUTED = "still_muted";
 
     /**
