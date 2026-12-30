@@ -93,7 +93,7 @@ check("no line round a box", "setStroke" not in page)
 low = code(page)
 check("the page is ours alone, and guests may play", re.search(r'android:name="\.PlayPickActivity"\s+android:exported="false"', (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")) is not None
       and all('{"page:PlayPickActivity", STAYS, "games"}' in p.read_text(encoding="utf-8") for p in (APP / "GuestsRule.java", ROOT / "android/launcher/src/main/java/sa/urtv/home/GuestsRule.java")))
-check("only what the row would open: ready, not held back, and «من القارئ؟» only with its clips here", "g.ready && GameRegistry.minutes(g.id) > 0 && (!GameRegistry.held(g.id) || GameReleaseStore.nativeOn(g.id)) && (!g.id.equals(\"reciter\") || ReciterStore.of(this).pack.complete())" in low)
+check("only what the row would open: ready, not held back, and «من القارئ؟» only with its clips here", "g.ready && GameRegistry.minutes(g.id) > 0 && (!GameRegistry.held(g.id) || GameReleaseStore.nativeOn(g.id)) && (!g.id.equals(\"reciter\") || clips != null && clips.pack.complete())" in low)
 check("files and the network are looked at away from the keys", "painter.execute(() -> {" in body(low, "protected void onCreate(") and low.count("here()") == 2 and low.count("lanAddress()") == 1 and "lanAddress" in body(low, "protected void onCreate("))
 check("no network: nobody is offered a game that needs phones", "return phonesCan ? PlayRule.way(last, GamePrefs.chips(this, last)) : PlayRule.REMOTE;" in low)
 check("two questions and no third: how many, and whether small ones are with them", low.count('S.t("كم أنتم؟")') == 1 and low.count('S.t("معكم صغار؟")') == 1 and len(re.findall(r'S\.t\("[^"]*؟"\)', low)) == 4)

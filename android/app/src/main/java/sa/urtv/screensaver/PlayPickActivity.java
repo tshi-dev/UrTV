@@ -82,9 +82,9 @@ public class PlayPickActivity extends Activity {
     }
     /** the games that can be opened here now, as the row of games has them; «من القارئ؟» only once its clips are on this TV */
     private List<String> here() {
-        List<String> v = new ArrayList<>();
+        List<String> v = new ArrayList<>(); ReciterStore clips = ReciterStore.of(this);
         for (GameRegistry.Game g : GameRegistry.ALL)
-            if (g.ready && GameRegistry.minutes(g.id) > 0 && (!GameRegistry.held(g.id) || GameReleaseStore.nativeOn(g.id)) && (!g.id.equals("reciter") || ReciterStore.of(this).pack.complete())) v.add(g.id);
+            if (g.ready && GameRegistry.minutes(g.id) > 0 && (!GameRegistry.held(g.id) || GameReleaseStore.nativeOn(g.id)) && (!g.id.equals("reciter") || clips != null && clips.pack.complete())) v.add(g.id);
         return v;
     }
 
@@ -199,6 +199,7 @@ public class PlayPickActivity extends Activity {
     /** R-1577: the wider cut of a character (people.json, h: .92 of the picture, b: .77), so a raised fist is whole; the people are as large as before, and what is lower than the card's edge stays under it */
     private static final float WIDER = .92f / .77f, ROOM = 30;   // of the crowd's own place, on both sides, for the first's elbow and the last's shoulder
     private void crowd(int n, boolean small) {
+        if (drawn < 0) return;   // the page is gone
         crowd.removeAllViews(); int now = drawn;
         if (simple) {
             if (step == OFFER) return;

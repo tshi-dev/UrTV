@@ -216,7 +216,8 @@ public class UpdateActivity extends Activity {
     private void openQuestion() {
         col.removeCallbacks(opener);
         long in = PhoneUpdater.confirmIn();
-        if (in == 0) PhoneUpdater.showConfirm(this);
+        if (in == 0 && PhoneUpdater.saidYes(this)) col.postDelayed(opener, 2000);   // R-1686: a slow TV is still putting the app in: not asked again
+        else if (in == 0) PhoneUpdater.showConfirm(this);
         else if (in > 0) col.postDelayed(opener, in);
     }
 

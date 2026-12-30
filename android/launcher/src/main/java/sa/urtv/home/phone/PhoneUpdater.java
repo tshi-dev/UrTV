@@ -769,7 +769,9 @@ public final class PhoneUpdater {
             Intent screen = intent.getParcelableExtra(Intent.EXTRA_INTENT);
             if (screen == null) { fail(c, "failed", pkg == null ? "" : pkg, "installer"); return; }
             boolean front;
+            float asked = progress(c, intent.getIntExtra("session", -1));
             synchronized (PhoneUpdater.class) {
+                askedProgress = asked;
                 confirm = screen;
                 confirmShown = false;
                 front = visible;
@@ -837,6 +839,8 @@ public final class PhoneUpdater {
     static final String COVER_PKG = "sa.urtv.screensaver", COVER = "sa.urtv.screensaver.UpdateCover", COVER_CLOSE = "sa.urtv.screensaver.UPDATE_COVER_CLOSE",
         COVER_PERMISSION = "sa.urtv.screensaver.PHONE_SETTINGS";   // held already (same key): the cover asks for it
     private static boolean coverShown;
+    /** how far the session was when Android asked (saidYes) */
+    private static float askedProgress = -1;
 
     private static Intent cover() {
         return new Intent().setClassName(COVER_PKG, COVER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -868,10 +872,12 @@ public final class PhoneUpdater {
         closeCover(c);
         for (int i = 0; i < 5; i++) {
             SystemClock.sleep(1000);
-            synchronized (PhoneUpdater.class) { if (visible) break; }
-            try { c.sendBroadcast(new Intent(COVER_CLOSE).setPackage(COVER_PKG)); } catch (RuntimeException ignored) { }
+            synchronized (PhoneUpdater.class) {
+                if (visible || confirmShown || confirm == null) return true;   // R-1687: the page has opened the question already, with a cover of its own under it: that one stays
+                try { c.sendBroadcast(new Intent(COVER_CLOSE).setPackage(COVER_PKG)); } catch (RuntimeException ignored) { }
+            }
         }
-        return true;
+        return false;   // the page did not come back (Home was pressed): the question is opened from here, where Android allows it
     }
 
     /** the install of our own build was declined or failed: the cover closes, and the update screen under it says why */
@@ -902,6 +908,23 @@ public final class PhoneUpdater {
     public static synchronized long confirmIn() {
         long now = SystemClock.elapsedRealtime();
         return UpdateAsk.openIn(confirm != null, confirmShown, openedInFront, backAt > openedAt, now - askedAt, now - backAt);
+    }
+
+    /** R-1686: the question was answered with yes and Android is putting the app in (some seconds on a slow TV, and its answer comes only at the end): the session has moved on since it asked. Not known: no */
+    public static boolean saidYes(Context c) {
+        int id;
+        float at;
+        synchronized (PhoneUpdater.class) { if (openedInFront == 0) return false; id = sessionId; at = askedProgress; }
+        float now = progress(c, id);
+        return at >= 0 && now > at + UpdateAsk.MOVED;
+    }
+
+    /** how far Android says a session is, -1: it does not say */
+    private static float progress(Context c, int id) {
+        try {
+            PackageInstaller.SessionInfo i = c.getPackageManager().getPackageInstaller().getSessionInfo(id);
+            return i == null ? -1 : i.getProgress();
+        } catch (RuntimeException e) { return -1; }
     }
 
     /** True when there is a confirm screen to open again (the owner left it, or Android didn't show it). */

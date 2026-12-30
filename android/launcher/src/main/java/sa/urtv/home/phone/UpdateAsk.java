@@ -18,6 +18,8 @@ public final class UpdateAsk {
     static final long ANSWER_MS = 1500;
     /** how often a question is opened by itself; after that the button does */
     static final int TIMES = 2;
+    /** a session that moved on by more than this since it asked is being installed (Android: 0.8 when all is handed over, 0.9 once it may) */
+    static final float MOVED = .05f;
     static final long ADHAN_MS = 6 * 60_000L;
 
     /** SessionParams.setRequireUserAction exists */
