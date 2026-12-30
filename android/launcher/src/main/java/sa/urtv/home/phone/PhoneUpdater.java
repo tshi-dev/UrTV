@@ -181,19 +181,18 @@ public final class PhoneUpdater {
     private static void prepare(Context c, boolean download) throws Exception {
         final boolean goOn = goingOn;
         clearReady();
-        String channel = UpdateChannel.read(c);
-        String base = UpdateRules.baseFor(channel);
-        Version ver = readVersion(base + "version.txt");
-        if ("latest".equals(channel) && UpdateChannel.byLink(c, builtOf(ver))) {   // R-1734: the home came by the beta's link: the rest from there
-            channel = "beta";
-            base = UpdateRules.baseFor(channel);
-            ver = readVersion(base + "version.txt");
-        }
-        if ("beta".equals(channel)) {   // 4.3.4: the newer of apk-beta and apk-latest (a 404 on beta, or an older beta: the latest release)
-            Version latest = readVersion(UpdateRules.BASE + "version.txt");
-            UpdateChannel.official(builtOf(latest));
-            if (!UpdateRules.betaOffered(builtOf(ver), builtOf(latest), betaDeclined(c))) { ver = latest; base = UpdateRules.BASE; }
-        }
+        // 4.3.4: on the beta the newer of apk-beta and apk-latest (a 404 on beta, or an older beta: the latest release); R-1734, R-1800: UpdateSource
+        final Map<String, Version> read = new LinkedHashMap<>();
+        UpdateSource source = UpdateChannel.look(c, UpdateChannel.wordNow(c), new UpdateSource.Read() {
+            @Override public int build(String release) {
+                Version v = readVersion(UpdateRules.baseFor(release) + "version.txt");
+                read.put(release, v);
+                return v.reached && UpdateRules.assetMissing(v.code) ? UpdateSource.NONE : builtOf(v);
+            }
+            @Override public Set<String> missing(String release) { return missingOptional(c, UpdateRules.baseFor(release)); }
+        });
+        String base = UpdateRules.baseFor(source.from);
+        Version ver = read.get(source.from);
         releaseBase = base;
         int newest = UpdateRules.buildOf(ver.text);
         synchronized (PhoneUpdater.class) { if (newest > 0) build = newest; }
@@ -363,6 +362,13 @@ public final class PhoneUpdater {
 
     private static final String BETA_PREFS = "beta_update";
     private static volatile int betaAgreed = -1;   // the beta build «حمّل» was answered for (this process)
+
+    /** R-1801: the «لاحقاً» goes once one of our apps on this TV is of that build (the beta's link or the setup brought it). Asks the TV for our apps: off the UI thread; betaDeclined() reads the kept number only. */
+    static void declineOver(Context c) {
+        android.content.SharedPreferences sp = c.getSharedPreferences(BETA_PREFS, Context.MODE_PRIVATE);
+        int no = sp.getInt("declined", -1);
+        if (no > 0 && UpdateSource.declined(no, installedCode(c, UpdateOrder.LAUNCHER), installedCode(c, UpdateOrder.SAVER), installedCode(c, UpdateOrder.EXTRAS), installedCode(c, UpdateOrder.RESCUE)) < 0) sp.edit().remove("declined").apply();
+    }
 
     /** the beta build the person answered «لاحقاً» to: not offered again; a newer beta, or any official build, is */
     public static int betaDeclined(Context c) {

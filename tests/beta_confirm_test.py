@@ -25,7 +25,8 @@ ask = ua.split("private void askBeta() {")[1].split("\n    }\n")[0]
 check("the TV's check stops at «found» for a beta build not answered yet: nothing downloaded",
       'if (UpdateRules.betaAsks(fromBeta(), newest, betaAgreed)) { set("found", "", ""); return; }' in prep
       and prep.index("betaAsks") < prep.index("downloadAndVerify(c, false);"))
-check("a declined beta build is not chosen again (the latest release is read instead)", "betaDeclined(c)" in prep and "UpdateRules.betaOffered(" in prep)
+check("a declined beta build is not chosen again (the latest release is read instead)", "UpdateChannel.look(" in prep and "PhoneUpdater.betaDeclined(c), read);" in (HOME / "phone/UpdateChannel.java").read_text(encoding="utf-8")
+      and "UpdateRules.betaOffered(beta, known, declined)" in (HOME / "phone/UpdateSource.java").read_text(encoding="utf-8"))
 check("install() of an unanswered beta build downloads nothing; from the phone it opens the TV's screen with the question",
       "if (found && UpdateRules.betaAsks(fromBeta(), build, betaAgreed)) {" in inst and 'putExtra("ask_beta", true)' in inst
       and inst.index("betaAsks") < inst.index("downloadAndVerify"))
