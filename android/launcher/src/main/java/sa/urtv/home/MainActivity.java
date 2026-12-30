@@ -9145,9 +9145,13 @@ public class MainActivity extends Activity {
             }
         }
         @Override protected void onScrollChanged(int l, int t, int ol, int ot) { super.onScrollChanged(l, t, ol, ot); wholeOnly(); }
+        private boolean stood;   // it had its first place once
         @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
             boolean first = !isLaidOut();
+            int at0 = getScrollX();
             super.onLayout(changed, l, t, r, b);
+            if (first && stood && Dir.rtl()) scrollTo(at0, 0);   // R-1781: our window went out and in (CalmWindow): Android takes the next layout for the first one and turns the place round in Arabic. The row stays where it stood
+            stood = true;
             // R-1071: Android turns the first place round in Arabic even after it went to the focused tile (HorizontalScrollView.onLayout): with more tiles than
             // the tray shows, a home whose apps came before its first layout opened at the row's end, its first app out of view under the focus
             View f = first && Dir.rtl() ? findFocus() : null;

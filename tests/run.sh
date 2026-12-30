@@ -242,6 +242,7 @@ python3 tests/adhkar_tool_test.py
 python3 tests/saver_tasks_test.py
 python3 tests/saver_quote_test.py
 python3 tests/quote_every_test.py
+python3 tests/quran_letters_test.py   # R-1731, R-1732: the Quran in the games in the mushaf's letters; «الله» with one shadda in the hadith and the adhkar
 python3 tests/user_options_test.py   # «الآية والحديث», «إظهار الثواني», «الخروج من تلفزيونك»: off by default
 python3 tests/photo_interval_test.py
 python3 tests/photo_packs_test.py   # photo packs: sha256 before use, safe names, the index, the picker
@@ -311,6 +312,8 @@ python3 tests/station_status_test.py    # 4.4 radio: a station dead three checks
 python3 tests/radio_week_test.py        # 4.4 radio: the stations' troubles of the last 7 days, kept and reported
 python3 tests/surah_recover_test.py      # 4.4: a surah through ExoPlayer (file buffer, Range resume), on from its place, no loop of prepares
 python3 tests/surah_buffer_test.py   # 4.4 beta 4: a surah's buffer (two hours over a weak link) and its MP3 decoder
+python3 tests/adhan_hand_test.py   # R-1776: an adhan the person turned down or muted goes on so after a cut; the next one is always heard at its level
+python3 tests/adhan_over_test.py   # R-1782: an adhan, an iqama or a dua that takes the place of a sound the person had muted is heard, at its own or the TV's level
 python3 tests/adhan_level_test.py        # 4.4 «مستوى صوت الأذان»: 0-100 or like the TV, per prayer; «كل الصلوات بصوت عدا الفجر»
 python3 tests/iqama_test.py             # 4.4 «الإقامة»: a sound and a notice at the iqama (off by default; never in kids mode over other apps)
 python3 tests/audio_upload_test.py      # 4.4 «صوتياتي»: one upload at a time, no lock held over a copy, the iqama on delete, the page's words
@@ -347,6 +350,8 @@ python3 tests/control_center_token_test.py   # 4.4 beta 3, GitHub #67: «مرك�
 python3 tests/back_twice_test.py   # 4.4 beta 3: «رجوع مرتين يفتح شاشة التوقف» (on by default, never a single Back, never in kids mode); the cards keep their last frame on the way back
 python3 tests/frozen_screen_test.py   # 4.4 beta 3: every cover over the home ends by a deadline; the key watchdog «frozen-screen recovered»
 python3 tests/calm_window_test.py   # R-1770: a window made new behind the picture that stands on the TV, the old way when it is not proven; the judge of the films of scenario 37
+python3 tests/calm_row_test.py   # R-1781: the apps row stands where it stood when it is built again after the calm cure
+python3 tests/tv770_small_test.py   # R-1772 to R-1775: the settings' search, the line under «من القارئ», the names on the control centre's second page
 python3 tests/config_change_test.py   # 4.4 beta 4: a change of the screen's size or density makes the home again; a focus move is a frame
 python3 tests/tv_round3_test.py   # R-1044, 1046, 1047: what the round on the owner's TV found in build 741
 python3 tests/market_room_test.py   # R-1100 to R-1106: the stocks page as one room: its rules on a JVM, and the remote walked over every button of the wallet and the currencies
@@ -668,6 +673,7 @@ node tests/clear_first.test.mjs   # R-1030: a card of the home is clear from the
 node tests/screen_fit_page.test.mjs   # 4.4 the page of a TV that says twice its density: every box where the usual TV has it
 node tests/lone_card_fit.test.mjs   # 4.4 the owner: a lone card on the launcher is fitted to its box, never a row cut at the bottom
 node tests/saver_depth.test.mjs   # 4.4 «نظيفة» with depth on the screensaver: the photo's own cut-out, never off its pixels, never over unreadable digits
+node tests/quran_letters.test.mjs   # R-1731, R-1732: the same in a real browser, on the phone's page and the TV's
 node tests/verse_hadith.test.mjs   # 4.4 «آية» and «حديث» at once: the hadith card beside the verse card, each its own
 node tests/strip_steady.test.mjs   # 4.4 the screensaver's bottom strip stays put as the slot turns (games, scores, weather, markets)
 node tests/sources_rule.test.mjs   # 4.4 the owner's rule: a source on a card is a tiny dim line at most (60%, half the light), never a provider named elsewhere

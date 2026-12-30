@@ -83,6 +83,7 @@ jobs:
           python3 tester/auto/ci/matrix/slow_net.py
           python3 tester/auto/ci/matrix/slow_watch.py
           python3 tester/auto/ci/matrix/blind_door.py
+          python3 tester/auto/ci/matrix/sound_door.py
           m=android/launcher/src/main/AndroidManifest.xml
           sed -i '/android:permission="sa.urtv.home.OPEN_UPDATE"/d' $m
           ! grep -q 'android:permission="sa.urtv.home.OPEN_UPDATE"' $m
@@ -140,13 +141,13 @@ jobs:
       max-parallel: 9   # the live feeds use the same runners
       matrix:
         include:
-          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 33, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 31, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 30, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 29, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 28, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
-          - {api: 26, target: android-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '1,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,38,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 33, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,38,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 31, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,38,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 30, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,38,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 29, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,38,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 28, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,38,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 26, target: android-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '1,38,36,37', app: new, gpu: swiftshader_indirect, factory: ''}
     env:
       CELL: api${{ matrix.api }}-${{ matrix.target }}-${{ matrix.ram }}-${{ matrix.screen }}-${{ matrix.lang }}-font${{ matrix.font }}-${{ matrix.cores }}c-${{ matrix.app }}-${{ matrix.gpu }}-${{ matrix.only }}${{ matrix.factory && '-factory-' }}${{ matrix.factory }}
       CELL_LANG: ${{ matrix.lang }}

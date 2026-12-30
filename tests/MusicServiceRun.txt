@@ -92,8 +92,11 @@ public class MusicServiceRun {
     } };
     int fadeStep;
     long sleepUntil;
+    boolean sleepDue;
     // SLEEP
     void updateSession() { } void updateNotification() { } void endFocusWatch() { } void acquireWifi() { } void startTick() { } void foreground() { } void abandonFocus() { } void week(int k) { }
+    void forgetHand() { }
+    void overOurs() { }
     int savedVolume = -1; void adhanVolumeUp() { savedVolume = 7; STEPS.add("up"); } void adhanVolumeBack() { if (savedVolume >= 0) STEPS.add("back"); savedVolume = -1; } void playbackPaused() { if (source == Prefs.SOURCE_ADHAN) adhanVolumeBack(); }
     void onPlaybackError(int what, int extra) { STEPS.add("error"); playing = prepared = false; playbackPaused(); } boolean requestFocus() { return true; } boolean tvMuted() { return false; } void playRadio(int i) { } void resumeLastInternal() { } void startRadio(String a, int n) { }
     boolean[] hiddenStations() { return null; }
@@ -101,7 +104,7 @@ public class MusicServiceRun {
     void startAdhan(int voice, int previewSeconds) { startUrl("adhan" + voice); if (previewSeconds > 0) handler.postDelayed(previewStop, previewSeconds * 1000L); }
     void startUrl(String url) { player = new Player(); wish.newPlayer(); currentUrl = url; error = null; buffering = true; playing = prepared = false; position = 0; played.add(url); }
     void stopPlayback() { wish.stop(); cannon.drop(); handler.removeCallbacks(previewStop); handler.removeCallbacks(shortTick); adhanCutMs = 0; player = null; playing = buffering = prepared = false; error = null;
-        source = Prefs.SOURCE_NONE; ownTrack = 0; fromLater = false; laterItem = null; adhanLive = false; duaNow = null; }
+        source = Prefs.SOURCE_NONE; ownTrack = 0; fromLater = false; laterItem = null; adhanLive = false; duaNow = null; sleepUntil = 0; sleepDue = false; fadeStep = 0; handler.removeCallbacks(sleepStart); handler.removeCallbacks(fade); }
 
     // CUT
 
@@ -154,6 +157,21 @@ public class MusicServiceRun {
         out("the adhan over a recitation that was fading out sounds to its end", step > 0 && m.source == 3 && m.playing && m.adhanLive && m.last().equals("adhan1"), step, m.source, m.played);
         m.ends(); m.sounds(); boolean back = m.source == 1; m.handler.run(25_000);
         out("then the recitation comes back, fades and ends: the person sleeps", back && m.source == 0 && m.sleepUntil == 0, back, m.source, m.played);
+
+        // ---- R-1777: the sleep timer's time comes during an adhan, and the person picks something in it: they are awake
+        m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.setSleep(10); m.handler.run(590_000); m.playAdhan(1, "x", 0, 2); m.sounds(); m.handler.run(60_000);
+        m.playSurah(1, 9, 0); m.handler.run(7_000); boolean kept = m.source == 1 && m.last().equals("B/009.mp3"); m.sounds(); m.handler.run(120_000);
+        out("the timer ran out during the adhan, a surah picked in it plays on", kept && m.source == 1 && m.playing && m.fadeStep == 0 && m.sleepUntil == 0, kept, m.source, m.playing, m.fadeStep);
+        m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.setSleep(10); m.handler.run(605_000); m.playAdhan(1, "x", 0, 2); m.sounds(); m.handler.run(2_000); m.playSurah(1, 9, 0); m.sounds(); m.handler.run(120_000);
+        out("the same when the recitation was fading as the adhan came", m.source == 1 && m.playing && m.fadeStep == 0 && m.sleepUntil == 0, m.source, m.playing, m.fadeStep);
+        m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.setSleep(30); m.handler.run(60_000); m.playAdhan(1, "x", 0, 2); m.sounds(); m.handler.run(60_000); m.playSurah(1, 9, 0); m.sounds(); m.handler.run(60_000);
+        boolean plays = m.source == 1 && m.playing; m.handler.run(1_800_000);
+        out("a timer with time left goes on over the pick, and ends it when it is due", plays && m.source == 0, plays, m.source);
+        m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.setSleep(10); m.handler.run(590_000); m.playAdhan(1, "x", 0, 2); m.sounds(); m.handler.run(60_000); m.ends(); m.sounds(); m.handler.run(30_000);
+        out("nobody picks anything: what the adhan brings back fades and ends, as asked", m.source == 0, m.source, m.played);
+        m = with(""); m.playSurah(0, 7, 0); m.sounds(); m.setSleep(10); m.handler.run(590_000); m.playAdhan(1, "x", 0, 2); m.sounds(); m.handler.run(60_000); m.setSleep(20); m.playSurah(1, 9, 0); m.sounds(); m.handler.run(60_000);
+        plays = m.source == 1 && m.playing; m.handler.run(1_200_000);
+        out("a new timer set during the adhan is the one that counts", plays && m.source == 0, plays, m.source);
 
         AudioStore.THERE.add(5); m = with(""); m.press("a:5"); m.sounds(); m.playAdhan(1, "x", 0, 2); m.sounds(); AudioStore.THERE.remove(5); m.ends();
         boolean over = m.source == 0; m.playAdhan(1, "x", 0, 3); m.sounds();
