@@ -54,7 +54,7 @@ check("the flag follows SettingsKey.filterWanted, set and cleared with setServic
 check("the filter is set when the service connects", "filterKeys();" in ts.split("protected void onServiceConnected() {")[1].split("\n    }\n")[0])
 ok = ts.split("private boolean keyEvent(KeyEvent e) {")[1].split("\n    }\n")[0]   # (4.3.6: onKeyEvent wraps it in a catch-all)
 check("onKeyEvent: SettingsKey decides; PASS returns false at once; nothing is logged or kept there",
-      "settingsKey.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), homeFront, stockHome, lost != null && lost)" in ok and "if (d == SettingsKey.PASS) return false;" in ok
+      "settingsKey.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), homeKeys, stockHome, lost != null && lost)" in ok and "if (d == SettingsKey.PASS) return false;" in ok
       and "log(" not in ok and "Log." not in ok and "getScanCode" not in ok and "getMetaState" not in ok and ok.index("return false") < ok.index("new Thread"), ok)
 check("the TV's settings open after the key is answered (another thread), never inside onKeyEvent", 'new Thread(this::openTvSettings, "extras-settings").start();' in ok)
 check("Haier MatrixTV (4.1 reports): where the SystemUI action resolves to nothing, the key is handed to the home's own path (posted, a copy of the event); "
@@ -68,6 +68,12 @@ check("the TV's settings go through the family lock: the home says whether the P
       "askHome(this, ExtrasWords.SETTINGS_PIN," in op and 'r == null || r.getBoolean(ExtrasWords.NEEDS_PIN, true)' in op and '"sa.urtv.home.SETTINGS_KEY"' in op
       and 'EXTRA_SETTINGS_KEY = "sa.urtv.home.SETTINGS_KEY"' in main and "Parental.needsPin(c, ParentalPolicy.targets(ParentalPolicy.REMOTE_SETTINGS, arg))" in bridge
       and op.index("NEEDS_PIN") < op.index("startActivity(i."))
+tp = ts.split("private boolean openTclPanel() {")[1].split("\n    }\n")[0]
+check("TCL's quick settings come after the family lock and before the TV's settings page, which stays the answer wherever they cannot open",
+      op.index("NEEDS_PIN") < op.index("if (openTclPanel())") < op.index("startActivity(i."))
+check("TCL's quick settings: only its settings app's service, only when any app may start it, never a throw; the add-on may see that service",
+      "setPackage(SettingsKey.TCL_PANEL_PACKAGE)" in tp and "r.serviceInfo.exported && r.serviceInfo.permission == null" in tp and "catch (RuntimeException e)" in tp
+      and 'TCL_PANEL_ACTION = "com.tcl.settings.SHOW_WINDOW"' in sk and '<action android:name="com.tcl.settings.SHOW_WINDOW" />' in xman)
 skr = main.split("private void settingsKeyRequested(Intent i) {")[1].split("\n    }\n")[0]
 check("the home answers EXTRA_SETTINGS_KEY once, through launchGuarded(REMOTE_SETTINGS)",
       "i.removeExtra(EXTRA_SETTINGS_KEY);" in skr and "launchGuarded(ParentalPolicy.REMOTE_SETTINGS, tv," in skr
@@ -77,6 +83,11 @@ check("the Settings key's, the remote buttons' («أزرار الريموت») a
 ev = ts.split("public void onAccessibilityEvent(AccessibilityEvent e) {")[1].split("\n    }\n")[0]
 check("the service tells from the window that comes to the front whether our home is in front (its package only), and sets the filter again when it changes",
       "boolean front = pkg.equals(HOME_PKG);" in ev and "if (front != homeFront) {" in ev and "homeFront = front;" in ev and ev.index("homeFront = front;") < ev.index("filterKeys();"))
+check("#87: only the home's own screen answers the buttons: on another page of ours the filter, the Settings key and a chosen button are as over any other app; a taught button stays as it was",
+      "SettingsKey.homeScreen(front, cls, HOME_PKG, homeFront, homeKeys)" in ev and ev.index("homeKeys = keys;") < ev.index("homeFront = front;") and "turned = keys != homeKeys && front == homeFront;" in ev and "if (turned) {" in ev
+      and "boolean front = homeKeys, lowRam" in fk and "TaughtKeys.filterWanted(KeyButton.taughtAllowed(), lowRam, homeFront," in fk)
+acts = re.findall(r'<activity\s[^>]*?android:name="([^"]+)"', text("android/launcher/src/main/AndroidManifest.xml"))
+check("#87: every page of the home's app is a class named …Activity (SettingsKey.homeScreen tells a page from a dialog by it)", len(acts) > 5 and all(a.endswith("Activity") for a in acts), [a for a in acts if not a.endswith("Activity")])
 check("a stock home is found by an ordinary HOME query (enabled packages only)", "queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)" in ts
       and "SettingsKey.stockHomeOn(java.util.Collections.singletonList(ri.activityInfo.packageName), HOME_PKG)" in ts)
 check("our home's own Settings key path stays the home's (RemoteKeys: a long press OUR settings, a short one the TV's)", "case RemoteKeys.OPEN_OUR_SETTINGS:" in main and "case RemoteKeys.OPEN_SETTINGS:" in main)

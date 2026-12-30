@@ -36,6 +36,18 @@ final class StockMigration {
     /** the same on a TV with Google's or Android TV's home and no add-on running (R-1036) */
     static final String TOLD_FIRST = "الشاشة الأصلية لتلفزيونك موقوفة من إعداد قديم. لو حذفت UrTV تصير الشاشة سوداء. شغّلها: الإعدادات ← التطبيقات ← كل التطبيقات ← الشاشة الأصلية ← تفعيل (قبلها شغّل إضافات تلفزيونك من الإعدادات، عشان تبقى UrTV الشاشة الرئيسية).";
 
+    /**
+     * Google's voice hands its answers («افتح يوتيوب», a search) by name to Google TV's home: with that home off it hears the person and nothing opens (seen on a TCL
+     * 65Q6C, G08, Android 14). That home waits for the add-on (SetupHook), so the person is told once what to turn on.
+     */
+    static final String VOICE_MARK = "voice-off-told.txt";
+    static final String VOICE_OFF = "أوامر المايك ما تفتح شي، لأن شاشة Google TV موقوفة. شغّل إضافات تلفزيونك من الإعدادات عشان ترجع.";
+
+    /** say it: Google TV's home is on this TV and off, the add-on that lets it come back is not running, not the person's own choice (factory-off.txt), not said before */
+    static boolean voiceDue(boolean googleTvHomeOff, boolean extrasOn, String factoryMark, String told) {
+        return googleTvHomeOff && !extrasOn && (factoryMark == null || !factoryMark.startsWith("on")) && (told == null || told.trim().isEmpty());
+    }
+
     /** The packages to turn on: each one the journal says was on before and the TV says is off now (a package the TV had off itself is never touched). */
     static java.util.List<String> toEnable(String stockBefore, String stockPkg, String wizardBefore, String wizardPkg, java.util.Set<String> off, java.util.List<String> helpers, java.util.Set<String> installed) {
         java.util.List<String> out = new java.util.ArrayList<>();

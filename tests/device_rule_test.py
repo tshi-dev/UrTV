@@ -24,8 +24,8 @@ main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
 cc = (HOME / "ControlCenter.java").read_text(encoding="utf-8")
 check("applied once at the home's start, before the screen is built", "DeviceDefaults.apply(app)" in main
       and main.index("DeviceDefaults.apply(") < main.index("setContentView(buildUi());"))
-check("only where nothing is set: the sound row's mark is written only when absent, in ControlCenter's own file, and ControlCenter reads it",
-      'if (!sp.contains("sound_bad")) sp.edit().putBoolean("sound_bad", true).apply();' in dd and 'getSharedPreferences("control", Context.MODE_PRIVATE)' in dd
+check("the sound row's mark is written only where none stands (#81: none, or one of an older build), in ControlCenter's own file, and ControlCenter reads it",
+      'if (!SoundRule.stands(sp.getBoolean("sound_bad", false), sp.getString("sound_bad_by", null), now)) sp.edit().putBoolean("sound_bad", true).putString("sound_bad_by", now).apply();' in dd and 'getSharedPreferences("control", Context.MODE_PRIVATE)' in dd
       and 'act.getSharedPreferences("control", Context.MODE_PRIVATE)' in cc and 'prefs().getBoolean("sound_bad", false)' in cc)
 check("a failure never stops the home; the kept copy only, the network in the background once a day",
       "catch (RuntimeException ignored)" in dd and "ContentFile.refresh(c, DeviceRule.PATH, DeviceRule.NAME, 24 * 3600_000L)" in dd

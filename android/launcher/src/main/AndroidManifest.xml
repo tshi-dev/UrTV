@@ -191,6 +191,10 @@
         <package android:name="com.google.android.tv" />
         <package android:name="sa.urtv.screensaver" />
         <package android:name="sa.urtv.rescue" />
+        <!-- «الصوت» in «مركز التحكم» on a TCL: its own sound panel (SoundRule.TCL_PANEL), found only where the TV has it -->
+        <intent>
+            <action android:name="com.android.tv.action.VIEW_SOUND_SETTINGS" />
+        </intent>
         <!-- «انعكاس الشاشة» in «مركز التحكم»: the TVs' mirroring apps (ControlText.MIRROR_APPS), seen even when one has no launcher entry -->
         <package android:name="com.tcl.miracast" />
         <package android:name="com.softwinner.miracastReceiver" />
@@ -201,6 +205,25 @@
         <package android:name="com.google.android.apps.tv.launcherx" />
         <package android:name="com.google.android.tvlauncher" />
         <package android:name="com.google.android.leanbacklauncher" />
+        <!-- #85: the apps an older setup turned off and the TV needs (SetupEngine.HEAL): whether one is off now (SetupHook.neededOff) -->
+        <package android:name="com.tcl.partnercustomizer" />
+        <package android:name="com.google.android.partnersetup" />
+        <package android:name="com.google.android.syncadapters.calendar" />
+        <package android:name="com.google.android.syncadapters.contacts" />
+        <package android:name="com.google.android.sss.authbridge" />
+        <package android:name="com.google.android.backuptransport" />
+        <package android:name="com.tcl.usercenter" />
+        <package android:name="com.tcl.assistant" />
+        <package android:name="com.google.android.tvrecommendations" />
+        <package android:name="com.google.android.apps.tv.dreamx" />
+        <package android:name="com.mitv.overseaservice" />
+        <package android:name="com.xiaomi.tvqs.overseas.y24" />
+        <package android:name="com.xiaomi.mitv.smartpanel" />
+        <package android:name="com.tianci.user" />
+        <package android:name="com.tianci.ipc" />
+        <package android:name="com.sony.dtv.sensingfusionservice" />
+        <package android:name="com.sony.dtv.customersupport" />
+        <package android:name="com.mediatek.backgrounddetection" />
     </queries>
 
     <!-- 4.3: lets our other app (UrTV Player, signed with another key) read «اللغة», ar or en, and nothing else (LangProvider). Normal level:

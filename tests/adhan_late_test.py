@@ -39,7 +39,7 @@ if shutil.which("javac") and shutil.which("java"):
             lines = [l.split("\t") for l in out.splitlines() if "\t" in l]
             for n, v in lines:
                 check(n, v == "ok")
-            check("every case ran", len(lines) == 17, out)
+            check("every case ran", len(lines) == 19, out)
 else:
     check("java is installed", False)
 sys.exit(1 if failed else 0)

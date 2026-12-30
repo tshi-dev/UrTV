@@ -261,8 +261,8 @@ final class FavBar {
         return 0x11;                                     // Gravity.CENTER
     }
 
-    /** R-1708: how far the name's row goes in with a bar narrower than its room (few apps): to the bar's start edge, right in Arabic, left in English; 0 with a bar as wide as the room */
-    static float nameShift(boolean rtl, int barLeft, int barRight, int roomLeft, int roomRight) { return rtl ? barRight - roomRight : barLeft - roomLeft; }
+    /** R-1708: how far the name's row goes in with a bar narrower than its room (few apps): to the bar's start edge, right in Arabic, left in English; 0 with a bar as wide as the room. {@code free}: the room the name and its hint leave: never further than that, so they stay on the screen */
+    static float nameShift(boolean rtl, int barLeft, int barRight, int roomLeft, int roomRight, int free) { int most = Math.max(0, free); return rtl ? Math.max(-most, barRight - roomRight) : Math.min(most, barLeft - roomLeft); }
 
     /** a length of the 1080p spec on a screen this many pixels high */
     static int px(float spec, int screenH) { return Math.round(spec * screenH / 1080f); }

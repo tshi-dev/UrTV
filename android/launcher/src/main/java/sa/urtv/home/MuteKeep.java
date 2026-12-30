@@ -21,7 +21,9 @@ public final class MuteKeep {
     static final String TAG = "UrTVMute", PREFS = "mute_keep";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static boolean registered;
-    private static int wake;   // the number of this wake: a check of an older wake does nothing
+    private static volatile int wake;   // the number of this wake: a check of an older wake does nothing
+    /** a check and a «remember» one after the other, never at once: the TV going to sleep in the middle of a check must not remember the mute the check is about to put back */
+    private static final Object STATE = new Object();
 
     /** From Application.onCreate: the screen and shutdown broadcasts (they cannot be declared in the manifest), and the boot's own wake. */
     static synchronized void start(final Context app) {
@@ -46,9 +48,18 @@ public final class MuteKeep {
                 @Override public void onReceive(Context c, Intent i) {
                     if (i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) != AudioManager.STREAM_MUSIC) return;
                     boolean m = i.getBooleanExtra("android.media.EXTRA_STREAM_VOLUME_MUTED", false);
+                    if (!m) off(() -> realLevel(app, muted(app)));
                     Log.i(TAG, "mute changed: muted=" + m + " uptime_ms=" + SystemClock.elapsedRealtime() + " by=" + (SystemClock.elapsedRealtime() - oursAt < 3000 ? "us" : "not us (the system, the TV or another app)"));
                 }
             }, new IntentFilter("android.media.STREAM_MUTE_CHANGED_ACTION"));
+            app.registerReceiver(new BroadcastReceiver() {   // the level as it changes, so it is known when the TV is muted later
+                @Override public void onReceive(Context c, Intent i) {
+                    if (i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) != AudioManager.STREAM_MUSIC) return;
+                    int v = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", 0);
+                    if (v > 0) level = v;   // 0: silent, or only muted
+                }
+            }, new IntentFilter("android.media.VOLUME_CHANGED_ACTION"));
+            off(() -> realLevel(app, muted(app)));
         } catch (RuntimeException ignored) { }
         if (!app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("has", false)) remember(app, "first_start");   // a fresh install has no record yet (the mute was set before it): the first start writes one, or a restart soon after would find none (step 28)
         if (SystemClock.elapsedRealtime() < 120_000) woke(app, "boot");   // this process started with the TV: the wake is the boot
@@ -71,12 +82,28 @@ public final class MuteKeep {
 
     private static int volume(Context c) { AudioManager a = audio(c); return a == null ? -1 : a.getStreamVolume(AudioManager.STREAM_MUSIC); }
 
+    /** the music stream's last level while it was not muted; -1: not seen since this process started */
+    private static volatile int level = -1;
+
+    /**
+     * The level behind a mute (#79). Android says 0 for a muted stream, so a 0 was remembered, the real level after the TV's own unmute never matched it, and the
+     * mute was never put back. -1: not known; the rules then leave the level out.
+     */
+    static int realLevel(Context c, boolean muted) {
+        if (muted) return level;
+        int v = volume(c);
+        if (v >= 0) level = v;
+        return v;
+    }
+
     /** the screen went off, or the TV shuts down: the mute and the volume as the owner left them */
     static void remember(Context c, String why) {
         try {
-            boolean m = muted(c);
-            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("muted", m).putInt("vol", volume(c)).putBoolean("has", true).putBoolean("done", false).commit();
-            Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m);
+            synchronized (STATE) {
+                boolean m = muted(c);
+                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("muted", m).putInt("vol", realLevel(c, m)).putBoolean("has", true).putBoolean("done", false).commit();
+                Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m);
+            }
         } catch (RuntimeException e) {
             Log.w(TAG, "mute keep stage=remember result=error " + e.getClass().getSimpleName());
         }
@@ -88,20 +115,32 @@ public final class MuteKeep {
         final long at = SystemClock.elapsedRealtime();
         final boolean boot = "boot".equals(why);
         final long window = MuteKeepRule.windowFor(boot, at);
-        SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        sp.edit().putBoolean("done", false).apply();   // a new wake: at most once for it
         // uptime in the log: the boot's guard started this long after the TV did, and the checks run this long (step 39: was the unmute before the guard or after its window?)
-        Log.i(TAG, "mute keep stage=wake why=" + why + " uptime_ms=" + at + " window_ms=" + window + " muted_now=" + muted(app));
+        off(() -> {
+            synchronized (STATE) {   // after a check of the older wake that still runs: its «done» must not stand for this one
+                app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("done", false).apply();   // a new wake: at most once for it
+                Log.i(TAG, "mute keep stage=wake why=" + why + " uptime_ms=" + at + " window_ms=" + window + " muted_now=" + muted(app));
+            }
+        });
         for (final long delay : boot ? MuteKeepRule.BOOT_CHECKS_MS : MuteKeepRule.CHECKS_MS) {
             if (delay > window) continue;
-            MAIN.postDelayed(new Runnable() {
-                @Override public void run() { check(app, why, mine, at, window); }
-            }, delay);
+            MAIN.postDelayed(() -> off(() -> check(app, why, mine, at, window)), delay);
         }
     }
 
+    /**
+     * Off the UI thread: right after the wake the TV's audio service is busy and answers late, and a check on the UI thread held the home and the remote for as long
+     * (a TCL G08, Android 14: «Slow dispatch took 780ms main … MuteKeep»). The main thread only keeps the time.
+     */
+    private static void off(Runnable r) {
+        new Thread(() -> {
+            try { r.run(); }
+            catch (RuntimeException e) { Log.w(TAG, "mute keep stage=check result=error " + e.getClass().getSimpleName()); }
+        }, "mute-keep").start();
+    }
+
     private static void check(Context app, String why, int mine, long wakeAt, long window) {
-        synchronized (MuteKeep.class) {
+        synchronized (STATE) {
             if (mine != wake) return;   // a newer wake took over
             SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             long now = SystemClock.elapsedRealtime();

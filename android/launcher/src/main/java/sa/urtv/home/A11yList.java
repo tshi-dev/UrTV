@@ -52,8 +52,8 @@ public final class A11yList {
         if (!live || sinceReplaceMs > AUDIO_LIFETIME_MS) return "expired";
         if (!wasMuted) return "not_muted_before";
         if (adhanActive) return "adhan";   // the adhan unmutes the music stream on purpose, and puts the mute back itself
+        if (nowMuted) return "already";   // before the level: a muted stream reads as 0 (#79)
         if (snapVol >= 0 && nowVol != snapVol) return "owner_volume";   // the owner turned the volume since: theirs
-        if (nowMuted) return "already";
         if (sinceReplaceMs > OEM_WINDOW_MS) return "owner_unmute";   // past the window an unmute is not the OEM's
         if (mutesDone >= MAX_MUTES) return "enough";
         return "mute";

@@ -21,6 +21,11 @@ public final class MuteKeepRun {
         check("nothing remembered: nothing done", d(false, true, 7, false, w, w + 2_000, false, 7, false).equals("no_record"));
         check("at most once per wake: after one mute no more", d(true, true, 7, true, w, w + 9_000, false, 7, false).equals("already_done"));
         check("never during the adhan", d(true, true, 7, false, w, w + 2_000, false, 7, true).equals("adhan"));
+        // #79: what Android really says: 0 while the stream is muted, the real level once it is not
+        check("muted at 18, still muted after the wake (reads 0): wait, not «volume_changed»", d(true, true, 18, false, w, w + 2_000, true, 0, false).equals("still_muted"));
+        check("muted at 18, the TV unmuted it by itself (reads 18): mute again", d(true, true, 18, false, w, w + 2_000, false, 18, false).equals("mute"));
+        check("muted at 18, unmuted and turned to 25 by the owner: theirs", d(true, true, 18, false, w, w + 2_000, false, 25, false).equals("volume_changed"));
+        check("the level behind the mute not known (-1): mute again, whatever it reads now", d(true, true, -1, false, w, w + 2_000, false, 18, false).equals("mute"));
         check("never after the owner moved the volume since", d(true, true, 7, false, w, w + 2_000, false, 9, false).equals("volume_changed"));
         check("inside 30 s only: at 28 s yes, after 30 s no (an unmute later is the owner's)", d(true, true, 7, false, w, w + 28_000, false, 7, false).equals("mute") && d(true, true, 7, false, w, w + 30_001, false, 7, false).equals("window_over"));
         check("a clock gone back is no window", d(true, true, 7, false, w, w - 1, false, 7, false).equals("window_over"));

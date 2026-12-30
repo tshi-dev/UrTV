@@ -31,10 +31,13 @@ public final class AdhanLateRun {
         check("no list of times (not known): only the lateness rules apply", AdhanLate.skipReason(dhuhr, dhuhr, null) == null && AdhanLate.skipReason(dhuhr, dhuhr + H, null) != null);
         check("the zone's offset is in minutes (the identity carries it)", SchedIdentity.offsetMinutes(3 * H) == 180 && SchedIdentity.offsetMinutes(-5 * H - 30 * M) == -330 && SchedIdentity.offsetMinutes(0) == 0);
         // R-1702: the day's times came from the network just after the adhan, a few minutes later than the ones it was set from
-        check("the same prayer, its time corrected 4 minutes after it sounded: it has sounded", AdhanLate.samePrayer(dhuhr, 1, dhuhr + 4 * M, 1) && AdhanLate.samePrayer(dhuhr, 1, dhuhr - 4 * M, 1));
-        check("the same alarm again: it has sounded", AdhanLate.samePrayer(dhuhr, -1, dhuhr, -1) && AdhanLate.samePrayer(dhuhr, 1, dhuhr, 1));
-        check("the next prayer, however near, and tomorrow's same prayer: they sound", !AdhanLate.samePrayer(dhuhr, 3, dhuhr + 30 * M, 4) && !AdhanLate.samePrayer(dhuhr, 1, dhuhr + 24 * H, 1));
-        check("a TV just updated (no number written yet), or never an adhan: it sounds", !AdhanLate.samePrayer(dhuhr, -1, dhuhr + 4 * M, 1) && !AdhanLate.samePrayer(0, -1, dhuhr, 1));
+        check("the same prayer, its time corrected 4 minutes after it sounded: it has sounded", AdhanLate.samePrayer(dhuhr, 1, dhuhr + 4 * M, 1, false) && AdhanLate.samePrayer(dhuhr, 1, dhuhr - 4 * M, 1, false));
+        check("the same alarm again: it has sounded", AdhanLate.samePrayer(dhuhr, -1, dhuhr, -1, false) && AdhanLate.samePrayer(dhuhr, 1, dhuhr, 1, false));
+        check("the next prayer, however near, and tomorrow's same prayer: they sound", !AdhanLate.samePrayer(dhuhr, 3, dhuhr + 30 * M, 4, false) && !AdhanLate.samePrayer(dhuhr, 1, dhuhr + 24 * H, 1, false));
+        String abha = AdhanLate.where(18.22, 42.5);
+        check("R-1702 a city changed after the adhan: the new city's own prayer sounds; the same alarm twice still does not", !AdhanLate.samePrayer(dhuhr, 1, dhuhr + 30 * M, 1, AdhanLate.moved(abha, 21.42, 39.83)) && AdhanLate.samePrayer(dhuhr, 1, dhuhr, 1, true));
+        check("... the same city read a little better, or a place not known: the same prayer", !AdhanLate.moved(abha, 18.3, 42.45) && !AdhanLate.moved("", 21.42, 39.83) && !AdhanLate.moved("x,y", 21.42, 39.83) && !AdhanLate.moved(null, 0, 0));
+        check("a TV just updated (no number written yet), or never an adhan: it sounds", !AdhanLate.samePrayer(dhuhr, -1, dhuhr + 4 * M, 1, false) && !AdhanLate.samePrayer(0, -1, dhuhr, 1, false));
         System.exit(0);
     }
 }

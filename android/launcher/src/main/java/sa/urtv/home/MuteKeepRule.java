@@ -41,7 +41,8 @@ final class MuteKeepRule {
         if (doneThisWake) return "already_done";
         if (now < wakeAt || now - wakeAt > windowMs) return "window_over";
         if (adhan) return "adhan";
+        if (mutedNow) return STILL_MUTED;   // before the level: a muted stream reads as 0 (#79)
         if (rememberedVol >= 0 && volNow >= 0 && volNow != rememberedVol) return "volume_changed";
-        return mutedNow ? STILL_MUTED : MUTE;
+        return MUTE;
     }
 }

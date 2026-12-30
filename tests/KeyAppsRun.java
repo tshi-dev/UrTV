@@ -100,6 +100,17 @@ public final class KeyAppsRun {
         say("global wanted not ours", KeyApps.globalWanted(RemoteButtons.TCL, false, true));
         KeyApps.Outside g = new KeyApps.Outside();
         say("global over our home opens", g.decide("youtube", 190, 0, 0, 20000, false, KeyApps.globalOwn(RemoteButtons.TCL, "youtube", true), 0) + ":" + g.pkg);
+        // #86: a TCL's YouTube button as BUTTON_3 reaches no window, our home's included: the owner's choice opens over our home too; TCL's own codes stay our home's
+        say("global key TCL 190", KeyApps.globalKey(RemoteButtons.TCL, 190, true));
+        say("global key TCL 190 not ours", KeyApps.globalKey(RemoteButtons.TCL, 190, false));
+        say("global key TCL 4065", KeyApps.globalKey(RemoteButtons.TCL, 4065, true));
+        say("global key TCL 4099", KeyApps.globalKey(RemoteButtons.TCL, 4099, true));
+        say("global key Sony 190", KeyApps.globalKey(RemoteButtons.SONY, 190, true));
+        KeyApps.Outside c = new KeyApps.Outside();
+        say("chosen over our home opens", c.decide("youtube", 190, 0, 0, 0, !KeyApps.globalKey(RemoteButtons.TCL, 190, true), st, 0) + ":" + c.pkg);
+        say("chosen over our home release eaten", c.decide("youtube", 190, 1, 0, 20, !KeyApps.globalKey(RemoteButtons.TCL, 190, true), st, 0));
+        KeyApps.Outside d = new KeyApps.Outside();
+        say("chosen 4099 left to our home", d.decide("prime", 4099, 0, 0, 0, !KeyApps.globalKey(RemoteButtons.TCL, 4099, true), st, 0));
         System.out.print(out);
     }
 }

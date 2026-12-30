@@ -30,6 +30,9 @@ check("1. R2g: a press over another app always brought (even paused); over ours 
 check("1. R2g: the app Home was pressed over, back within 1.5 s of our bring, gets ours once more (once); the app is kept in memory only, never logged",
       "COME_BACK_MS = 1_500" in watch and "HomeWatch.bringAgain(pkg, pressedOver, broughtAt, broughtAgain, t)" in ev and "if (!homeScreen && on && (chosen || wantedNow) && !watch.paused(now) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {" in ev and "broughtAgain = true;" in ev
       and 'Log.i("UrTVWatch", "the app came back after our bring brought again")' in svc)
+check("#92: a voice answer's window (Google TV's gateway) is met before any bring, and nothing is brought over it",
+      "if (HomeWatch.answer(pkg, cls)) { watch.answering(System.currentTimeMillis());" in ev
+      and ev.index("if (!stockPackages.contains(pkg)) return;") < ev.index("HomeWatch.answer(pkg, cls)") < ev.index("HomeWatch.bringAgain(pkg, pkg") < ev.index("if (bring && bringOurs(21))"))
 check("1. not shipped from the tester's build: the forced key filter (R3 is a switch: on by default on a Google TV from build 413, tests/build413_test.py)",
       "want = true;" not in svc and "UrTVKey" not in svc and "if (e.getKeyCode() == KeyEvent.KEYCODE_HOME && homeKeyActive()) return homeKeyCaught(e);" in svc
       and 'getBoolean(ExtrasWords.HOME_KEY, false)' in svc)

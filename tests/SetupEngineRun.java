@@ -564,6 +564,17 @@ public class SetupEngineRun {
         FakeTv tk39 = tv(); tk39.refuseSwitch = true; tk39.roleStays = true; tk39.roleHolder = "sa.urtv.home"; Mem mk39 = new Mem();
         FakeTv tk40 = tv(); tk40.oldRoleCmd = true; tk40.roleHolder = ""; tk40.rolesTail = "      }\n      {\n        name=android.app.role.HOME\n        holders=sa.urtv.home\n";
         line("O8 " + engine(tk39, mk39, new Dead(), new ArrayList<>()).undo().status + " role=" + tk39.roleHolder + " noHolder=[" + engine(tk40, new Mem(), new Dead(), new ArrayList<>()).roleNow() + "]");
+        // O8c (#89): set up from a computer: no list and no backup here, and an app of our list is off: «تراجع» gives the home back and never says the TV is as it was
+        String o8c = "";
+        for (String has : new String[] {"nothing", "backup", "ledger", "allOn"}) {
+            FakeTv tk8 = tv(); tk8.roleHolder = "sa.urtv.home"; Mem mk8 = new Mem(); tk8.installed.add(SetupLists.SAFE[0]);
+            if (!has.equals("allOn")) tk8.off.add(SetupLists.SAFE[0]); else tk8.off.removeAll(java.util.Arrays.asList(SetupLists.SAFE));
+            if (has.equals("backup")) mk8.put(SetupPrep.BACKUP, "== disabled packages\n" + SetupLists.SAFE[0] + "\n");
+            if (has.equals("ledger")) mk8.put("disabled-by-us.txt", SetupLists.SAFE[0] + "\n");
+            SetupEngine.Result rk8 = engine(tk8, mk8, new Dead(), new ArrayList<>()).undo();
+            o8c += " " + has + "=" + rk8.status + "," + rk8.message.contains(RescuePlan.NO_RECORD) + "," + rk8.message.contains("كما كان") + "," + tk8.off.contains(SetupLists.SAFE[0]);
+        }
+        line("O8c" + o8c);
         // O9 (R-622): a TV whose maker turned Google's home off, set up by 4.3.8 (its journal, word for word): the rescue, a cut switch, «تراجع» and «رجّع واجهة المصنع» give the maker's home back, Google's stays off
         String o9 = "";
         for (String way : new String[] {"rescue", "cut", "undo", "factory", "holder"}) {

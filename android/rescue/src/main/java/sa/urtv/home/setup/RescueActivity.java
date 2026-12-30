@@ -217,6 +217,7 @@ public class RescueActivity extends Activity {
             }
             if (fromCopy) said.append("(استخدمنا النسخة المحفوظة من قائمة ما أوقفه الإعداد، لأن تطبيق تلفزيونك ما ردّ.)\n");
             if (ledger == null) said.append("(ما ردّ تطبيق تلفزيونك، فشغّلنا ما نعرفه من تطبيقات التلفزيون الأساسية. لو بقي تطبيق موقوفاً شغّله من إعدادات التلفزيون ← التطبيقات.)\n");
+            if (RescuePlan.unknownOff(ledger, after) > 0) said.append('(').append(RescuePlan.NO_RECORD).append(")\n");   // #89
             if (p.home.isEmpty() || opened) said.append("اضغط زر الرئيسية في الريموت.");
             say(said.toString());
         } catch (IOException e) {

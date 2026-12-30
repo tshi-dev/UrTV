@@ -1482,6 +1482,8 @@ final class SetupEngine {
         // the tweaks last, as optimize/reset.sh does: exactly what the TV had (tweaks-journal.txt); nothing when the app never changed one
         if (new SetupTweaks(sh, store, out).restore().status != Status.DONE) problems.add("لم يقبل التلفزيون إرجاع بعض إعدادات السرعة؛ اضغط تراجع مرة ثانية.");
         if (!problems.isEmpty()) return failed(String.join(" ", problems));
+        // #89: no record of ours at all (no list, no backup): it was set up from a computer, and what that turned off is not ours to name. Never «as it was» then
+        if ((backup == null || backup.isEmpty()) && RescuePlan.unknownOff(ledger, off) > 0) return done("رجّعنا الشاشة الأصلية. " + RescuePlan.NO_RECORD);
         return done("رجّعنا تلفزيونك كما كان. تطبيق تلفزيونك يبقى مثبتاً؛ تقدر تحذفه من إعدادات التلفزيون (التطبيقات).");
     }
     // ---- «تخلّص من واجهة المصنع» (asked for from the settings): turning the stock interface off from the TV, and giving it back --------------------------
