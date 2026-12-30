@@ -22,7 +22,6 @@ public class PenaltyActivity extends PartyActivity {
     private enum Screen { SETUP, LOBBY, CHOOSE, MOMENT, RESULT, END }
     /** «جاهزين؟» and the ball's way: two seconds together at most; the result; how long a phone may think; a remote's key held down is one choice */
     static final long MOMENT_MS = 900, FLY_MS = 420, RESULT_MS = 3_200, CHOOSE_MS = 60_000, PRESS_MS = 400;
-    static final int MIN = 2, MAX = 12;
     private Screen screen = Screen.SETUP; private PenaltyGame game;
     /** the people on the phones, seat by seat (null: the remote plays), and whether they are two teams; `names` and `who` are the two sides */
     private String[] seats; private int[][] faces; private boolean teams;
@@ -54,7 +53,7 @@ public class PenaltyActivity extends PartyActivity {
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
-    private void startWithPhones() { String[] in = takeSeats(MIN, MAX, S.t("اللعبة تاخذ لين %s لاعب", num(MAX))); if (in != null) withPhones(in); }
+    private void startWithPhones() { String[] in = takeSeats(PenaltyGame.MIN, PenaltyGame.MAX, S.t("اللعبة تاخذ لين %s لاعب", num(PenaltyGame.MAX))); if (in != null) withPhones(in); }
     private void withPhones(String[] in) { sit(in); begin(); }
     private void startRemote() { closePhones(); remote(); begin(); }
     private void begin() { game = new PenaltyGame(); score = new GameScore(PenaltyGame.SIDES); kick(); }
@@ -67,7 +66,7 @@ public class PenaltyActivity extends PartyActivity {
     }
 
     // ---- the switch: the same score; the kick that was being chosen is chosen again
-    @Override protected int[] goesOnWith(boolean toPhones) { return game == null ? null : new int[] {MIN, MAX}; }
+    @Override protected int[] goesOnWith(boolean toPhones) { return game == null ? null : new int[] {PenaltyGame.MIN, PenaltyGame.MAX}; }
     @Override protected String placeFor(int i) { return names[PenaltyGame.side(i)]; }
     @Override protected void onSwitched(String[] in) {
         String[] was = names; int[][] looks = who; boolean team = teams;
@@ -169,9 +168,9 @@ public class PenaltyActivity extends PartyActivity {
 
     /** the stadium: one bitmap, made once and kept while the game is open */
     private void stadium(float lampX) {
-        root.setBackgroundColor(GameLook.KICK_SKY[1]); String key = scene.on() + " " + lampX;
+        String key = scene.on() + " " + lampX;
         if (place == null || !key.equals(placeKey)) { place = null; place = PenaltyArt.place(px(1920), px(1080), scene.on(), lampX); placeKey = key; }
-        if (place != null) root.addView(picture(place), new FrameLayout.LayoutParams(-1, -1));
+        if (place == null) gameGround(); else root.addView(picture(place), new FrameLayout.LayoutParams(-1, -1));   // no memory for it: the game's own plain ground
         View sadu = scene.ground("sadu", 40); if (sadu != null) root.addView(sadu, at(-1, 40, 0, 0));
     }
     /** the net is hundreds of lines: while the ball flies it is one picture for the TV's graphics, not lines again and again */
@@ -188,7 +187,7 @@ public class PenaltyActivity extends PartyActivity {
     private ImageView keeper(int part, char look, boolean caught) {
         int s = game.keeper(), k = caught ? 1 : 0, man = scene.on() ? face(s) : -1, size = px(MAN); String key = man + " " + look + " " + size;
         ImageView v = picture(null); if (key.equals(figureKey[k]) && figure[k] != null) v.setImageBitmap(figure[k]);
-        else { GameArt art = scene.on() ? scene.art() : null; scene.later(v, () -> { Bitmap b = PenaltyArt.keeper(art, man, look, caught, size); figure[k] = b; figureKey[k] = key; return b; }); }
+        else { GameArt art = scene.figures(); scene.later(v, () -> { Bitmap b = PenaltyArt.keeper(art, man, look, caught, size); figure[k] = b; figureKey[k] = key; return b; }); }
         float w = MAN * PenaltyArt.BOX; root.addView(v, from(w, MAN, PenaltyArt.mid(part) - w / 2, keeperTop())); return v;
     }
     private static float keeperTop() { return PenaltyArt.PLATES + 6 - MAN * PenaltyArt.FOOT; }
@@ -238,7 +237,7 @@ public class PenaltyActivity extends PartyActivity {
         bar = null; ballView = keeperView = null;
         switch (screen) {
             case SETUP: setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); return;
-            case LOBBY: drawPhoneLobby(MIN, MAX); return;
+            case LOBBY: drawPhoneLobby(PenaltyGame.MIN, PenaltyGame.MAX); return;
             case CHOOSE: choosing(); return;
             case MOMENT:
                 stadium(500); goal(-1, null); keeperView = keeper(1, GamePeople.CALM, false); plates(-1); root.addView(still(1, PenaltyArt.DARK), new FrameLayout.LayoutParams(-1, -1));

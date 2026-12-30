@@ -232,7 +232,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الغلط ما يخصم شي. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
-## 22. ركلات الترجيح (Penalty Shootout)
+## 22. ركلات الترجيح (Penalty Kicks)
 **الهدف** واحد يشوت وواحد يحرس: ادخلوا أهداف أكثر من الثاني. / One shoots, one keeps: score more goals than the other.
 **كيف تلعب**
 1. المرمى ثلاثة أماكن: 1 و2 و3. واللي عليه الكرة يختار وين تروح، والحارس يختار وين يوقف. / The goal has three places: 1, 2 and 3. The shooter picks where the ball goes, the keeper picks where to stand.

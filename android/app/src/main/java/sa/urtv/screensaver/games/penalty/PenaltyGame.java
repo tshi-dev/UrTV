@@ -7,6 +7,8 @@ package sa.urtv.screensaver.games.penalty;
  */
 public final class PenaltyGame {
     public static final int KICKS = 5, PARTS = 3, SIDES = 2;
+    /** how many can play: with two phones each is a side, with more they are two teams */
+    public static final int MIN = 2, MAX = 12;
     public enum Phase { CHOOSE, SHOWN, END }
 
     private Phase phase = Phase.CHOOSE;

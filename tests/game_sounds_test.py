@@ -39,8 +39,8 @@ check("the four tones too (the clock's tick, a right answer, the end), in every 
 OLDER = ("KhanatActivity.java", "MissingWordActivity.java", "CharadesActivity.java", "LetterHiveActivity.java", "Word5Activity.java")
 users = {f.name for f in APP.glob("*Activity.java") if "effects()" in f.read_text(encoding="utf-8")} - {"GameActivity.java"}
 QURAN = ("QuranVerseActivity.java", "QuranReciterActivity.java")
-check("who uses them: dominoes, «واحد مو معنا», «الذيب بيننا», «الأسرع», «من قالها؟», the party games, the question games (one place each) and the five older games (R-928); no other game names an effect",
-      users == {"DominoActivity.java", "OddOneActivity.java", "NightActivity.java", "QuizActivity.java", "PartyActivity.java", "AskActivity.java", "WhoSaidActivity.java"} | set(OLDER), users)
+check("who uses them: dominoes, «واحد مو معنا», «الذيب بيننا», «الأسرع», «من قالها؟», the party games, the question games (one place each), the penalty kicks and the five older games (R-928); no other game names an effect",
+      users == {"DominoActivity.java", "OddOneActivity.java", "NightActivity.java", "QuizActivity.java", "PartyActivity.java", "AskActivity.java", "WhoSaidActivity.java", "PenaltyActivity.java"} | set(OLDER), users)
 named = {n: set(re.findall(r"GameSounds\.([A-Z]+)", src(n).split("effects() { return")[1].split(";")[0])) if "effects() { return" in src(n) else set() for n in OLDER}
 used = {n: set(re.findall(r"effect\(GameSounds\.([A-Z]+)", src(n))) for n in OLDER}
 check("R-928: the five older games have a real sound for a clear event, not only tones: a card is put down for what is new, a knock for a phone; each names what it uses and uses what it names",

@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as tmp:
 act = {m[0]: m[1] for m in re.findall(r'new Game\("([^"]+)", "[^"]+", "[^"]+", "(\w+)"', reg)}
 sources = {i: src(f"{a}.java") + (src("PickActivity.java") if "extends PickActivity" in src(f"{a}.java") else "") for i, a in act.items() if i != "packs"}
 for_kids = {i for i, s in sources.items() if re.search(r'\.add\("(kids|age)"', s)}
-extra = {"maths": "the easy sums", "domino": "no words at all"}   # a level row, or nothing to read
+extra = {"maths": "the easy sums", "domino": "no words at all", "penalty": "three numbers, nothing to read"}   # a level row, or nothing to read
 apart = {"author": "everyone types", "liar": "a secret read alone, and lying well", "draw": "phones only, and words read alone"}   # they have the row, for older children
 small = {i for i, f in facts.items() if f[1]}
 check("small ones are offered a game only where it has something for them", small <= for_kids | set(extra) and (lambda ask: "extends AskActivity" in sources["maths"] and 'add("level", S.t("المستوى"), l, usual())' in ask and "levels()" not in sources["maths"] and 'LEVELS = {"سهل",' in src("QuizPick.java"))(src("AskActivity.java")), small - for_kids - set(extra))
@@ -59,6 +59,7 @@ check("a game with a row for small ones that is not offered to them has its reas
 
 
 def first(cls, name, at):   # the number a game starts with: NAME = {a, b, c} of its rules, at the row's first choice
+    if at is None: return int(re.search(r"\b" + name + r" = (\d+)", (APP / f"games/penalty/{cls}.java").read_text(encoding="utf-8")).group(1))   # one number, not a row to choose from
     f = next(p for p in (APP / f"{cls}.java", *APP.glob(f"games/*/{cls}.java")) if p.exists()).read_text(encoding="utf-8")
     return [int(x) for x in re.search(r"\b" + name + r" = \{([^}]*)\}", f).group(1).split(",")][at]
 
@@ -68,7 +69,7 @@ TIMES = {"quiz": (first("QuizPick", "COUNTS", 1), 30), "missing-word": (first("M
          "maths": (first("MathGame", "QUESTIONS", 0), 30), "who-said": (first("WhoSaidGame", "QUESTIONS", 1), 30), "closest": (first("ClosestGame", "QUESTIONS", 0), 45), "logic": (first("EmojiGame", "QUESTIONS", 0), 60),
          "reciter": (first("ReciterGame", "QUESTIONS", 1), 60), "odd-one": (first("OddOneGame", "ROUNDS", 0), 200), "khanat": (first("KhanatActivity", "ROUNDS", 1), first("KhanatActivity", "SECONDS", 1) + 90),
          "author": (first("AuthorGame", "QUESTIONS", 0), first("AuthorGame", "WRITE_SECONDS", 1) + 140), "liar": (first("LiarGame", "ROUNDS", 1), first("LiarGame", "TELL_SECONDS", 1) + 90),
-         "draw": (first("DrawGame", "TURNS", 0) * 4, first("DrawGame", "SECONDS", 1) + 60), "forehead": (first("ForeheadGame", "TURNS", 1) * 2, first("ForeheadGame", "SECONDS", 1) + 40), "charades": (6, first("CharadesGame", "SECONDS", 1) + 40)}
+         "draw": (first("DrawGame", "TURNS", 0) * 4, first("DrawGame", "SECONDS", 1) + 60), "forehead": (first("ForeheadGame", "TURNS", 1) * 2, first("ForeheadGame", "SECONDS", 1) + 40), "penalty": (first("PenaltyGame", "KICKS", None) * 2, 30), "charades": (6, first("CharadesGame", "SECONDS", 1) + 40)}
 NO_COUNT = {"word5", "letter-hive", "domino", "link", "night"}   # they end by what happens: a word found, a line joined, a hand played out, the last wolf
 wrong = {i: (n * s / 60, facts[i][0]) for i, (n, s) in TIMES.items() if round(n * s / 60 / 5) * 5 != facts[i][0]}
 check("the minutes are what the game's own numbers at the start come to, to the nearest five", not wrong and set(TIMES) | NO_COUNT == set(facts), wrong or set(facts) ^ (set(TIMES) | NO_COUNT))
