@@ -121,7 +121,7 @@ final class UpdateNotice {
         final String ch = channel(app);
         if (sa.urtv.home.tilawah.MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive()) return;   // never during playback or the adhan: the next start asks. Before readNow(), which answers yes only once (R-1588)
         if (!UpdateNoticeRule.due(sp.getLong("at_" + ch, 0), System.currentTimeMillis()) && !UpdateFinish.readNow(app)) return;   // per channel: switching to the beta asks at once, not in 6 hours
-        sp.edit().putLong("at_" + ch, System.currentTimeMillis()).apply();   // asked: the next try is in 6 hours, a failure included
+        sp.edit().putLong("at_" + ch, System.currentTimeMillis()).apply();   // asked: the next try is in 6 hours; no answer: in half an hour (below)
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
@@ -132,6 +132,7 @@ final class UpdateNotice {
                         if (latest > 0) sp.edit().putInt("official_beta", latest).apply();
                         if (!UpdateRules.betaOffered(build, latest, PhoneUpdater.betaDeclined(app))) { build = latest; base = UpdateRules.BASE; }
                     }
+                    if (build <= 0) sp.edit().putLong("at_" + ch, UpdateNoticeRule.failedAt(System.currentTimeMillis())).apply();   // R-1690: no line at that moment
                     if (build > 0) {
                         Boolean absent = PhoneUpdater.installedCode(app, ExtrasWords.PACKAGE) >= 0 ? absentAt(base, "urtv-extras.apk") : Boolean.FALSE;   // R-288: only where the add-on is installed
                         Boolean noRescue = UpdateFinish.hasRescue(app) ? absentAt(base, "urtv-rescue.apk") : Boolean.FALSE;   // R-1554: the same for the rescue
@@ -143,7 +144,7 @@ final class UpdateNotice {
                         if (done != null) done.run();
                     }
                 } catch (RuntimeException ignored) {   // newestAt answers its own IOException (-1)
-                    // offline or the release did not answer: quietly, the next try in 6 hours
+                    // offline or the release did not answer: quietly, the next try in half an hour
                 }
             }
         }, "update-notice").start();

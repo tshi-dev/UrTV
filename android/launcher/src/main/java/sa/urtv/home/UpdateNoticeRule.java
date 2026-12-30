@@ -24,6 +24,10 @@ final class UpdateNoticeRule {
     /** a read of the release is due: never made, or older than EVERY_MS (a clock gone back counts as due) */
     static boolean due(long lastAt, long now) { return lastAt <= 0 || now < lastAt || now - lastAt >= EVERY_MS; }
 
+    /** R-1690: the time kept for a read that got no answer: due again in half an hour, not in 6 (one start without Wi-Fi hid half an update until the evening) */
+    static final long RETRY_MS = 30 * 60_000L;
+    static long failedAt(long now) { return now - EVERY_MS + RETRY_MS; }
+
     /** the build every app should be at: the highest of the installed ones and the release's newest (0 when nothing is known) */
     static long target(long home, long saver, long extras, int newest) { return Math.max(Math.max(home, saver), Math.max(extras, (long) newest)); }
 
