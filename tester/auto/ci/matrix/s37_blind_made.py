@@ -34,15 +34,15 @@ def film(i):
     return p
 
 
-def look_film(p, i, near, calm, built):
+def look_film(p, at, near, calm, built, again, rows):
     """every picture of the film; the film stays beside the shots"""
     try:
         p.wait(30)
     except subprocess.TimeoutExpired:
         p.kill()
-    f = f"{OUT}/shots/37-cure-{i + 1}.mp4"
+    f = f"{OUT}/shots/37-cure-{at}.mp4"
     adb("pull", "/sdcard/cure.mp4", f)
-    name = f"37 calm, cure {i + 1}"
+    name = f"37 calm, cure {at[0]}{again}"
     if not frames.tool():
         return result(name, "FAIL", "no ffmpeg on this machine: the film was not looked at")
     try:
@@ -52,7 +52,41 @@ def look_film(p, i, near, calm, built):
         return result(name, "FAIL", f"the film could not be read: {e}")
     calm, built = lines("calm window: live after") - calm, lines("calm window: not proven") - built
     result(name, "PASS" if good and len(seen) > 1 and calm == 1 and not built else "FAIL",
-           f"{len(seen)} pictures; something else stood there for {ms} ms, the farthest {worst} of 255 at {when} s (allowed {frames.LIMIT}); calm {calm} times, built again {built} times; no picture to hold {lines('calm window: no picture to hold')} times in all")
+           f"{len(seen)} pictures; something else stood there for {ms} ms, the farthest {worst} of 255 at {when} s (allowed {frames.LIMIT}); calm {calm} times, built again {built} times; no picture to hold {lines('calm window: no picture to hold')} times in all; the apps row was built again {lines('building the row again') - rows} times meanwhile")
+
+
+def control(again):
+    """the fault by force, with the home built again in the same window alone, as the first cure did; our cure is held back for 25 s"""
+    ok = blind("--es plain 1")
+    time.sleep(5)
+    result("37 the fault can be made" + again, "PASS" if ok else "FAIL", f"the door answered: {ok}; {lines('BLINDDOOR failed')} failures")
+    still = not follows()
+    result("37 control: recreate() alone" + again, "INFO", f"the picture stands still: {still}; Android says {facts()}")
+    shot("37-control" + again.replace(" ", "-").strip("-()"))
+    time.sleep(22)
+    return still
+
+
+def cure(i, there, again, at):
+    """there: the fault is there (Android 9: the control healed itself, there is nothing to film)"""
+    n, calm, built, rows = cured(), lines("calm window: live after"), lines("calm window: not proven"), lines("building the row again")
+    if i:   # the first time the fault of the control is still there
+        blind()
+    if i == 2:
+        out("am start -W -a android.settings.SETTINGS")
+        time.sleep(4)
+    rec = film(i) if there else None
+    go_home() if i == 2 else key("DPAD_DOWN")
+    time.sleep(FILM_S - 1)
+    if rec:
+        look_film(rec, at, i == 2, calm, built, again, rows)
+    a = follows()
+    time.sleep(12)
+    b = follows()
+    shot(f"37-cured-{at}")
+    result(f"37 cured, {('the control left as it was, a key', 'a key', 'a return')[i]}{again}", "PASS" if a and b and cured() == n + (1 if there else 0) else "FAIL",
+           f"follows at once {a}, later {b}; made new {cured() - n}; {facts()}; {front()}")
+    time.sleep(62)
 
 
 def run():
@@ -62,32 +96,13 @@ def run():
     go_home()
     time.sleep(15)
     result("37 before it", "PASS" if follows() else "FAIL", "the picture follows the remote")
-    ok = blind("--es plain 1")   # our cure is held back for 25 s
-    time.sleep(5)
-    result("37 the fault can be made", "PASS" if ok else "FAIL", f"the door answered: {ok}; {lines('BLINDDOOR failed')} failures")
-    still = not follows()
-    result("37 control: recreate() alone", "INFO", f"the picture stands still: {still}; Android says {facts()}")
-    shot("37-control")
-    time.sleep(22)
-    for i in range(3):
-        n, calm, built = cured(), lines("calm window: live after"), lines("calm window: not proven")
-        if i:   # the first time the fault of the control is still there
-            blind()
-        if i == 2:
-            out("am start -W -a android.settings.SETTINGS")
-            time.sleep(4)
-        rec = film(i) if i or still else None   # Android 9: the control healed itself, there is nothing to film
-        go_home() if i == 2 else key("DPAD_DOWN")
-        time.sleep(FILM_S - 1)
-        if rec:
-            look_film(rec, i, i == 2, calm, built)
-        a = follows()
-        time.sleep(12)
-        b = follows()
-        shot(f"37-cured-{i + 1}")
-        result(f"37 cured, {('the control left as it was, a key', 'a key', 'a return')[i]}", "PASS" if a and b and cured() == n + (1 if i or still else 0) else "FAIL",   # Android 9: recreate() alone had already healed the control
-               f"follows at once {a}, later {b}; made new {cured() - n}; {facts()}; {front()}")
-        time.sleep(62)
+    repeats = 3 if out("getprop ro.build.version.sdk").strip() == "34" else 1   # Android 14: cure 1 went red once (R-1781, the apps row built again 3 s after the cure): looked at three times
+    for r in range(repeats):
+        again = f" ({r + 1} of {repeats})" if repeats > 1 else ""
+        still = control(again)
+        cure(0, still, again, f"1{'abc'[r]}" if repeats > 1 else "1")
+    for i in (1, 2):
+        cure(i, True, "", str(i + 1))
     n = cured()
     time.sleep(5)
     for k in ("DPAD_DOWN", "DPAD_UP", "DPAD_LEFT", "DPAD_RIGHT"):
