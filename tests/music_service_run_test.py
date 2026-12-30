@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The recitation service run for real, without Android: its own methods are cut out of MusicService.java as they stand and run over a pretend player and clock (tests/MusicServiceRun.txt).
 R-1620 a preview of a muezzin never touches the adhan of a prayer; R-1621 an item leaves «لوقت لاحق» when it is heard; R-1622 the list survives a lost network; R-1623 a recording played on its
-own does not start the list.   python3 tests/music_service_run_test.py"""
+own does not start the list; R-1777 a surah picked during an adhan is not ended by a sleep timer that ran out in it.   python3 tests/music_service_run_test.py"""
 import re
 import shutil
 import subprocess
@@ -54,6 +54,6 @@ with tempfile.TemporaryDirectory() as tmp:
         rows = [x.split("\t") for x in p.stdout.splitlines()]
         for name, res, seen in rows:
             check(name, res == "ok", seen)
-        check("every case ran", len(rows) == 36, (len(rows), p.stderr[-800:]))
+        check("every case ran", len(rows) == 41, (len(rows), p.stderr[-800:]))
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

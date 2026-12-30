@@ -142,6 +142,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     private long shortStart;
     private int pendingSeek;
     private int fadeStep;
+    /** R-1777: the sleep timer ran out, and waits only for the adhan to end */
+    private boolean sleepDue;
     /** the 1-second position tick runs only while something plays */
     private boolean ticking;
     private String currentUrl;
@@ -245,7 +247,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     private final Runnable sleepStart = new Runnable() {
         @Override public void run() {
-            if (source == Prefs.SOURCE_ADHAN) { handler.postDelayed(this, 5_000); return; }   // 4.4: never cut an adhan: the recitation it brings back fades after it
+            if (source == Prefs.SOURCE_ADHAN) { sleepDue = true; handler.postDelayed(this, 5_000); return; }   // 4.4: never cut an adhan: the recitation it brings back fades after it
+            sleepDue = false;
             fadeStep = 0;
             fadeOut();
         }
@@ -757,6 +760,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (fadeStep > 0) {   // R-1700: the sleep timer was fading the recitation: the fade ran on over the adhan and stopped it. It waits, and what the adhan brings back fades after it
             handler.removeCallbacks(fade);
             fadeStep = 0;
+            sleepDue = true;
             handler.removeCallbacks(sleepStart);
             handler.postDelayed(sleepStart, 5_000);
         }
@@ -940,6 +944,11 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     private void leaveAdhan() {
         if (source != Prefs.SOURCE_ADHAN) return;
         cannon.drop();
+        if (sleepDue) {   // R-1777: a timer that ran out in the adhan ended the new pick within 5 s: who picks something is awake
+            sleepDue = false;
+            sleepUntil = 0;
+            handler.removeCallbacks(sleepStart);
+        }
         handler.removeCallbacks(previewStop);
         handler.removeCallbacks(shortTick);
         adhanCutMs = 0;
@@ -961,6 +970,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         adhanCutMs = 0;
         adhanVolumeBack();
         boolean resume = resumeAfterAdhan && !staysQuiet;
+        sleepDue = false;   // what comes back by itself is nobody's pick: it fades as asked
         resumeAfterAdhan = false;
         adhanName = null; adhanLive = false; adhanPrayer = -1; duaNow = null;
         if (resume && pausedSource == Prefs.SOURCE_SURAH) {
@@ -1602,6 +1612,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         fromLater = false;
         laterItem = null;
         adhanName = null; adhanLive = false; adhanPrayer = -1; duaNow = null;
+        sleepDue = false;
         handler.removeCallbacks(sleepStart);
         handler.removeCallbacks(fade);
         fadeStep = 0;
@@ -1677,6 +1688,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     // ---- sleep timer: a 15-second gentle fade, then stop ----
 
     void setSleep(int minutes) {
+        sleepDue = false;
         handler.removeCallbacks(sleepStart);
         if (fadeStep > 0) {   // cancelled (or set again) in the middle of the fade: it stops, and the sound is back to full
             handler.removeCallbacks(fade);
