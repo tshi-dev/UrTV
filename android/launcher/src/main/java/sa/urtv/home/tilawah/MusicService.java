@@ -306,6 +306,9 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     // ---- state for the screens and optimize/music.sh ----
     /** for UpdateCarry: is the adhan sounding or loading, and is anything of ours playing (a pause key must not stop it) */
     public static boolean carryAdhanActive() { return source == Prefs.SOURCE_ADHAN && (playing || buffering); }
+    /** R-1739: the TV is muted now only because our own sound is set to 0%: nobody's mute, and never kept as the family's (MuteKeep) */
+    public static boolean carryOurZero() { return ourZero; }
+    private static volatile boolean ourZero;
     /** the TV was muted before the adhan that sounds now, which unmuted it for its own time */
     public static boolean carryMutedBefore(Context c) { return new Prefs(c).savedTvMuted(); }
     public static boolean carryOurPlaying() { return playing || buffering; }
@@ -519,6 +522,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             netBack = null;
         }
         cannon.drop();
+        hushOurs();
         adhanVolumeBack();
         releasePlayer();
         abandonFocus();
@@ -957,6 +961,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         handler.removeCallbacks(previewStop);
         handler.removeCallbacks(shortTick);
         adhanCutMs = 0;
+        hushOurs();
         adhanVolumeBack();
         resumeAfterAdhan = false;
         adhanName = null; adhanLive = false; adhanPrayer = -1; duaNow = null;
@@ -976,6 +981,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         handler.removeCallbacks(previewStop);
         handler.removeCallbacks(shortTick);
         adhanCutMs = 0;
+        hushOurs();
         adhanVolumeBack();
         boolean resume = resumeAfterAdhan && !staysQuiet;
         boolean late = sleepDue;
@@ -1000,6 +1006,12 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
      */
     /** the level the adhan (or the dua) plays at, in percent of the TV's maximum: set by playAdhan before adhanVolumeUp */
     private int volumePercent = 30;
+
+    /** R-1737: the sound of ours that ends here says no more, before the TV's own level comes back: a preview at 0% on a loud TV was heard loud for a moment, until its player was let go */
+    private void hushOurs() {
+        if (source != Prefs.SOURCE_ADHAN || player == null || savedVolume < 0) return;
+        try { player.setVolume(0f, 0f); } catch (IllegalStateException ignored) { }
+    }
 
     /** R-1776: the person's hand on the volume counts for the adhan it was in, never for the next */
     private void forgetHand() { handLevel = handFrom = -1; handMuted = false; }
@@ -1075,8 +1087,11 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (soft) want = sa.urtv.home.AsleepNow.softStep(want, savedVolume, max);   // «هادي وقصير»: never louder than the family's own level
         if (AdhanVolume.passing(handLevel, handFrom, savedVolume)) handLevel = handFrom = -1;   // R-1784: taken back once, it does not come again at the next cut
         want = AdhanVolume.goesOnAt(handLevel, handFrom, savedVolume, want);
+        boolean zero = adhanLevel >= 0 && !theirs && audio.isStreamMute(AudioManager.STREAM_MUSIC) && !AdhanVolume.theirMute(true, adhanLevel, adhanOpen);
+        if (want < 0 && adhanLevel >= 0) want = savedVolume;   // R-1738: a preview that sounds already at a level of ours, and now «مثل صوت التلفزيون»: that is the TV's own again, not what we set
         if (want >= 0) {
             tvLevel(want);
+            if (zero && want > 0 && audio.isStreamMute(AudioManager.STREAM_MUSIC)) tvUnmute();   // the mute that our 0% made
             sa.urtv.home.MuteKeep.ours(this, "adhan_volume_set");   // a volume set can end a mute by itself on some TVs: the state after it is in the log
         }
         adhanLevel = audio.getStreamVolume(AudioManager.STREAM_MUSIC);   // what it took, which can differ from what was asked
@@ -1085,11 +1100,13 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             sa.urtv.home.MuteKeep.ours(this, "adhan_goes_on_muted");
         }
         adhanOpen = theirs || !audio.isStreamMute(AudioManager.STREAM_MUSIC);   // a TV that would not unmute: that mute is nobody's answer to this adhan
+        ourZero = !adhanOpen && adhanLevel == 0;
         prefs.setAdhanLevel(adhanLevel);
     }
 
     /** The one way back for the TV's volume: any end of an adhan (over, replaced, failed, stopped, the service gone) comes here, and a pause of it (#80). */
     private void adhanVolumeBack() {
+        ourZero = false;
         if (savedVolume < 0) return;
         if (audio != null) {
             int level = adhanLevel >= 0 ? adhanLevel : prefs.adhanLevel();
@@ -1660,6 +1677,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         prefs.setPlayingAt(0);
         resetSeekBurst();
         if (source != Prefs.SOURCE_ADHAN) save();
+        hushOurs();
         adhanVolumeBack();
         resumeAfterAdhan = false;
         wish.stop();
