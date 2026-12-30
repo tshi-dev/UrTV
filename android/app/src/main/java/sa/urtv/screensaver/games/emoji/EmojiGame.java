@@ -2,7 +2,9 @@ package sa.urtv.screensaver.games.emoji;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -12,15 +14,16 @@ import sa.urtv.screensaver.games.AskRound;
 
 /**
  * «اقرأ الإيموجي»: the puzzles and the rules (no Android, tests/NewGamesTest.java). A line of emoji stands for a word; everyone picks the right one of four on their
- * phone; the first right answer scores 3, the second 2, every other right answer 1 (someone alone: 1 for each). The wrong options are other answers of the same category. The file:
- * {"v":1,"items":[{"i","e":"🍚🍗","a":["ar","en"],"c":"food","d":1,"k":1}]}; an unusable item is skipped, not the file. docs/GAMES-NEW.md.
+ * phone; the first right answer scores 3, the second 2, every other right answer 1 (someone alone: 1 for each). The wrong options are the three
+ * a puzzle brings itself ("w", chosen by hand), else other answers of the same category. "l":"ar": it plays with Arabic words and is asked in Arabic only. The file:
+ * {"v":1,"items":[{"i","e":"🍚🍗","a":["ar","en"],"c":"food","d":1,"k":1,"w":[["ar","en"],...],"l":"ar"}]}; an unusable item is skipped, not the file. docs/GAMES-NEW.md.
  */
 public final class EmojiGame implements AskRound {
     public static final int MIN_PLAYERS = 1, MAX_PLAYERS = 10, ITEMS_MIN = 60, OPTIONS = 4;
     public static final int[] QUESTIONS = {10, 15, 20}, SECONDS = {10, 15, 20};
 
     public static final class Puzzle {
-        public final String id, emoji, cat; public final String[] a; public final int diff; public final boolean kids; public List<String> fixed;   // fixed: the options in order, the right one among them (a puzzle made in code names its own wrong options)
+        public final String id, emoji, cat; public final String[] a; public final int diff; public final boolean kids; public List<String> fixed, fixedEn; public boolean arOnly;   // fixed: the options in order, the right one among them (a puzzle made in code names its own wrong options)
         Puzzle(String id, String emoji, String ar, String en, String cat, int diff, boolean kids) { this.id = id; this.emoji = emoji; a = new String[] {ar, en}; this.cat = cat; this.diff = diff; this.kids = kids; }
         public String answer(boolean en) { return en && !a[1].isEmpty() ? a[1] : a[0]; }
     }
@@ -42,9 +45,46 @@ public final class EmojiGame implements AskRound {
             if (!(id instanceof String) || !ids.add((String) id) || !(e instanceof String) || ((String) e).isEmpty() || ((String) e).length() > 40 || !(a instanceof List) || ((List<?>) a).size() < 1 || !(((List<?>) a).get(0) instanceof String) || !(c instanceof String)) continue;
             List<?> al = (List<?>) a; String ar = ((String) al.get(0)).trim(), en = al.size() > 1 && al.get(1) instanceof String ? ((String) al.get(1)).trim() : "";
             if (ar.isEmpty() || ar.length() > 80 || en.length() > 100 || (ar + en).indexOf('·') >= 0) continue;
-            out.add(new Puzzle((String) id, (String) e, ar, en, (String) c, d instanceof Number ? ((Number) d).intValue() : 1, k instanceof Number && ((Number) k).intValue() == 1));
+            Puzzle made = new Puzzle((String) id, (String) e, ar, en, (String) c, d instanceof Number ? ((Number) d).intValue() : 1, k instanceof Number && ((Number) k).intValue() == 1);
+            made.fixed = own(p.get("w"), 0, ar); made.fixedEn = own(p.get("w"), 1, en); made.arOnly = "ar".equals(p.get("l")); out.add(made);
         }
         return out.size() >= ITEMS_MIN ? out : null;
+    }
+
+    /** a puzzle's own three wrong answers in a language, with its right one; null: not four different ones, they come from the category */
+    private static List<String> own(Object w, int lang, String answer) {
+        if (!(w instanceof List)) return null;
+        Set<String> v = new LinkedHashSet<>(); v.add(answer);
+        for (Object o : (List<?>) w) if (o instanceof List && ((List<?>) o).size() > lang && ((List<?>) o).get(lang) instanceof String) v.add(((String) ((List<?>) o).get(lang)).trim());
+        return v.size() == OPTIONS && !v.contains("") ? new ArrayList<>(v) : null;
+    }
+
+    /** can this TV draw it? One picture at a time */
+    public interface Drawer { boolean draws(String picture); }
+    /** the pictures of a line that an old TV may lack: joined ones stay together, a skin colour with its picture; signs older than Android are left out */
+    public static List<String> pictures(String line) {
+        List<String> v = new ArrayList<>(); StringBuilder b = new StringBuilder(); boolean joined = false;
+        for (int i = 0, c; i < line.length(); i += Character.charCount(c)) {
+            c = line.codePointAt(i);
+            if (c == 0xFE0F) continue;
+            boolean on = joined || c == 0x200D || c == 0x20E3 || c >= 0x1F3FB && c <= 0x1F3FF;
+            if (!on && b.length() > 0) { v.add(b.toString()); b.setLength(0); }
+            b.appendCodePoint(c); joined = c == 0x200D;
+        }
+        if (b.length() > 0) v.add(b.toString());
+        for (int i = v.size() - 1; i >= 0; i--) if (!wide(v.get(i))) v.remove(i);
+        return v;
+    }
+    private static boolean wide(String s) { for (int i = 0; i < s.length(); i++) if (Character.isSurrogate(s.charAt(i))) return true; return false; }
+    /** the puzzles for this room: only what works in its language and what this TV can draw */
+    public static List<Puzzle> playable(List<Puzzle> all, boolean en, Drawer d) {
+        List<Puzzle> v = new ArrayList<>(); Map<String, Boolean> known = new HashMap<>();
+        for (Puzzle p : all) {
+            boolean ok = !en || !p.arOnly;
+            if (ok) for (String s : pictures(p.emoji)) { Boolean k = known.get(s); if (k == null) known.put(s, k = d.draws(s)); ok &= k; }
+            if (ok) v.add(p);
+        }
+        return v;
     }
 
     /** the puzzles of a category (null: every one) and a level (1 to 3; 0: any) */
@@ -62,16 +102,32 @@ public final class EmojiGame implements AskRound {
         return new ArrayList<>(fresh.subList(0, Math.min(n, fresh.size())));
     }
 
+    /**
+     * A mixed round climbs: a fifth easy, two fifths medium, two fifths hard (10: 2, 4, 4), the easy ones first. Question i belongs to side i % `sides`, so each side gets `each` with the same steps;
+     * `extras` more for a draw, all hard. A level that has no fresh puzzle left gives way to a fresh one of another level: nothing comes twice in an evening because it is hard.
+     */
+    public static List<Puzzle> ladder(List<Puzzle> all, int each, int sides, int extras, boolean kids, Set<String> recent, Random rnd) {
+        int easy = each < 3 ? 0 : Math.max(1, Math.round(each * .2f)), medium = Math.max(0, each - easy - Math.round(each * .4f)), n = each * sides;
+        List<Puzzle> v = new ArrayList<>(), more = new ArrayList<>(), order = pick(all, all.size(), kids, recent, rnd);   // the fresh ones first
+        take(v, order, 1, easy * sides, recent); take(v, order, 2, medium * sides, recent); take(v, order, 3, n - (easy + medium) * sides, recent);
+        for (Puzzle p : order) { if (v.size() >= n) break; if (!v.contains(p)) v.add(p); }
+        Collections.sort(v, (a, b) -> Integer.compare(a.diff, b.diff));
+        order.removeAll(v); take(more, order, 3, extras, recent);
+        for (Puzzle p : order) { if (more.size() >= extras) break; if (!more.contains(p)) more.add(p); }
+        v.addAll(more); return v;
+    }
+    private static void take(List<Puzzle> v, List<Puzzle> from, int level, int n, Set<String> recent) { for (Puzzle p : from) { if (n <= 0) return; if (p.diff == level && !recent.contains(p.id)) { v.add(p); n--; } } }
+
     // ---------------------------------------------------------------- the game
 
     public enum Phase { ASK, REVEAL, END }
     public final int players, total; public final List<Puzzle> puzzles; public final int[] score, gained; public final boolean en;
     public Phase phase; public int index;
-    private final List<Puzzle> pool; private final Random rnd; private final int[] choice; private final long[] at; private List<String> options = new ArrayList<>(); private int right;
+    private final List<Puzzle> pool; private final long seed; private final int[] choice; private final long[] at; private List<String> options = new ArrayList<>(); private int right;
 
     public EmojiGame(int players, List<Puzzle> puzzles, List<Puzzle> pool, boolean en, Random rnd) {
         if (players < MIN_PLAYERS || players > MAX_PLAYERS) throw new IllegalArgumentException("players");
-        this.players = players; this.puzzles = puzzles; this.pool = pool; this.en = en; this.rnd = rnd; total = puzzles.size();
+        this.players = players; this.puzzles = puzzles; this.pool = pool; this.en = en; seed = rnd.nextLong(); total = puzzles.size();
         score = new int[players]; gained = new int[players]; choice = new int[players]; at = new long[players];
         phase = total == 0 ? Phase.END : Phase.ASK;
         if (total > 0) deal();
@@ -82,10 +138,11 @@ public final class EmojiGame implements AskRound {
     public int rightIndex() { return right; }
 
     private void deal() {
-        Puzzle p = puzzles.get(index);
-        if (p.fixed != null && p.fixed.contains(p.answer(en))) { options = new ArrayList<>(p.fixed); Collections.shuffle(options, rnd); right = options.indexOf(p.answer(en)); java.util.Arrays.fill(choice, -1); java.util.Arrays.fill(gained, 0); return; }
+        Puzzle p = puzzles.get(index); Random rnd = new Random(seed ^ p.id.hashCode() * 0x9E3779B97F4A7C15L);   // its own dice: the same puzzle has the same choices in the same places when a round goes from the phones to the remote and back
+        List<String> mine = en && p.fixedEn != null ? p.fixedEn : p.fixed;
+        if (mine != null && mine.contains(p.answer(en))) { options = new ArrayList<>(mine); Collections.shuffle(options, rnd); right = options.indexOf(p.answer(en)); java.util.Arrays.fill(choice, -1); java.util.Arrays.fill(gained, 0); return; }
         List<String> wrong = new ArrayList<>(); List<Puzzle> same = new ArrayList<>(), other = new ArrayList<>();
-        for (Puzzle q : pool) if (!q.id.equals(p.id) && !q.answer(en).equals(p.answer(en))) (q.cat.equals(p.cat) ? same : other).add(q);
+        for (Puzzle q : pool) if (!q.id.equals(p.id) && !q.answer(en).equals(p.answer(en))) (q.fixed == null && q.cat.equals(p.cat) ? same : other).add(q);
         Collections.shuffle(same, rnd); Collections.shuffle(other, rnd); same.addAll(other);
         for (Puzzle q : same) { if (wrong.size() == OPTIONS - 1) break; if (!wrong.contains(q.answer(en))) wrong.add(q.answer(en)); }
         options = new ArrayList<>(wrong); options.add(p.answer(en)); Collections.shuffle(options, rnd);
