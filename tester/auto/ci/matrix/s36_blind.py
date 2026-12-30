@@ -39,7 +39,7 @@ def answered(a, b, c, step=16):
     far = lambda x, y, p: max(abs(x[p + i] - y[p + i]) for i in range(3)) > 24
     spots = [head + (y * w + x) * 4 for y in range(0, h, step) for x in range(0, w, step)]
     went = [p for p in spots if far(a, b, p)]
-    return len(went) * 250 >= len(spots) and sum(not far(a, c, p) for p in went) * 10 >= len(went) * 8
+    return len(went) >= max(12, len(spots) / 250) and sum(not far(a, c, p) for p in went) * 10 >= len(went) * 8
 
 
 def follows(waits=(1.2, 2.5), pairs=4):
