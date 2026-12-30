@@ -33,7 +33,7 @@ Package `sa.urtv.home` · classes `sa.urtv.home.tilawah` · label «تلاوة �
   screen; Down (or OK on the tab) enters the list and
   Up from the first row goes back to the tabs, and Up from the tabs reaches the ad in the corner
   (Down comes back). «القرّاء» holds «متابعة التلاوة» when a surah is
-  paused, then the forty-three reciters; «الإذاعات» holds the eleven live stations (and the resume row when
+  paused, then the forty-three reciters; «الإذاعات» holds the thirteen live stations (and the resume row when
   a station was playing); «الأذان» holds today's five times (the next one with the time left,
   OK plays that adhan now), «الأذان التلقائي» (OK switches it on or off), «المؤذن» (OK opens the 21
   recordings) and «صوت الأذان» (Left/Right set it in steps of 10, 10 % to 100 %, thirty by default, with a bar
