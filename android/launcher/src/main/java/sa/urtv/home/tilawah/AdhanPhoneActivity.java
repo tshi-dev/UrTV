@@ -35,6 +35,7 @@ public class AdhanPhoneActivity extends RowScreen implements sa.urtv.home.phone.
         final String who = AdhanPhone.asking();
         if (!getIntent().getBooleanExtra(EXTRA_ASK, false)) return;
         if (who == null) { finish(); return; }   // too late: there is no question any more
+        askedAt = hasWindowFocus() ? android.os.SystemClock.uptimeMillis() : 0;
         ask(S.t("%s يضبط الأذان؟", AdhanPhone.askingName()), S.t("الأوقات والإقامة والصوت وأذان من ملف. ترجّع أي تغيير بضغطة."), false, new String[] {S.t("نعم"), S.t("لا")},
                 new Runnable[] {() -> LinkedNames.grown(this, S.n("الجوال والأذان"), () -> { answer(who, true); }, this::later), () -> answer(who, false)});
     }
@@ -47,6 +48,20 @@ public class AdhanPhoneActivity extends RowScreen implements sa.urtv.home.phone.
 
     /** no PIN given: no answer, and the page of the phones is not left open behind it */
     private void later() { AdhanPhone.askLater(); finish(); }
+
+    private long askedAt;   // uptimeMillis: since when the question is in front (0: not yet)
+
+    @Override public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        if (has && askedAt == 0) askedAt = android.os.SystemClock.uptimeMillis();
+    }
+
+    /** R-1827: it opens over the home by itself, on «نعم»: a key pressed before it was there for half a second is not an answer */
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        if (getIntent().getBooleanExtra(EXTRA_ASK, false) && (sa.urtv.home.FreshAsk.ok(e.getKeyCode()) || e.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK)
+            && sa.urtv.home.FreshAsk.early(e.getDownTime(), android.os.SystemClock.uptimeMillis(), askedAt)) return true;
+        return super.dispatchKeyEvent(e);
+    }
 
     /** Back on the question is no answer: it goes away, and the phone may ask another time */
     @Override public boolean onKeyDown(int code, android.view.KeyEvent e) {

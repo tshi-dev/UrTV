@@ -1,0 +1,96 @@
+package sa.urtv.home;
+import org.junit.*; import org.junit.runner.RunWith; import org.robolectric.*; import org.robolectric.annotation.*; import org.robolectric.android.controller.ActivityController; import org.robolectric.shadows.*;
+import android.app.*; import android.content.*; import android.view.*; import android.widget.*; import java.util.*; import java.util.concurrent.TimeUnit;
+/** R-1826 and R-1827 on the real home with the remote's own keys (Robolectric): tests/home_cards_test.py compiles and runs it. An hour passes at once (later). It is run without a network */
+@RunWith(RobolectricTestRunner.class) @Config(sdk = 34, qualifiers = "ar-rSA-w960dp-h540dp-land-xhdpi", shadows = HomeCardsKeys.RealFocus.class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @LooperMode(LooperMode.Mode.PAUSED)
+public class HomeCardsKeys {
+  /** the window's real focus (Robolectric's Activity answers with a field nobody sets) */
+  @Implements(Activity.class) public static class RealFocus extends ShadowActivity { @org.robolectric.annotation.RealObject Activity me;
+    @Implementation protected View getCurrentFocus() { return me.getWindow() == null || me.getWindow().peekDecorView() == null ? null : me.getWindow().getDecorView().findFocus(); } }
+
+  static final int OK = KeyEvent.KEYCODE_DPAD_CENTER, UP = KeyEvent.KEYCODE_DPAD_UP, DOWN = KeyEvent.KEYCODE_DPAD_DOWN, LEFT = KeyEvent.KEYCODE_DPAD_LEFT, RIGHT = KeyEvent.KEYCODE_DPAD_RIGHT, BACK = KeyEvent.KEYCODE_BACK;
+  static final long MIN = 60_000L, HOUR = 60 * MIN, DAY = 24 * HOUR;
+  static void say(String k, Object v) { System.out.println("\nSAY\t" + k + "\t" + v); }
+  static Context app() { return RuntimeEnvironment.getApplication(); }
+  static java.lang.reflect.Field field(Class<?> c, String f) throws Exception { java.lang.reflect.Field x = c.getDeclaredField(f); x.setAccessible(true); return x; }
+  static Object get(Object o, String f) { try { return field(o.getClass(), f).get(o); } catch (Exception e) { return null; } }
+  static void still(Class<?> c, String f, Object v) throws Exception { java.lang.reflect.Field x = field(c, f); if (java.lang.reflect.Modifier.isStatic(x.getModifiers())) x.set(null, v); }
+  static void tick(long ms) { for (long i = 0; i < ms; i += 20) { if (i % 200 == 0) try { Thread.sleep(2); } catch (InterruptedException e) { } ShadowLooper.idleMainLooper(20, TimeUnit.MILLISECONDS); } }
+  /** time goes by while the home is not in front: the TV's own clock is the computer's here, so what was written down gets that much older instead */
+  static void later(long ms) { SharedPreferences sp = app().getSharedPreferences("update_notice", 0); SharedPreferences.Editor e = sp.edit(); for (String f : new String[] {"card_at", "pass_at"}) if (sp.getLong(f, 0) > 0) e.putLong(f, sp.getLong(f, 0) - ms); e.commit(); ShadowSystemClock.advanceBy(ms, TimeUnit.MILLISECONDS); }
+
+  // ---- the remote, as the system gives it: to the window in front, and an arrow nobody took moves the focus
+  static void send(View root, int action, int code, long down) {
+    KeyEvent e = new KeyEvent(down, android.os.SystemClock.uptimeMillis(), action, code, 0);
+    if (root.dispatchKeyEvent(e) || action != KeyEvent.ACTION_DOWN) return;
+    int d = code == UP ? View.FOCUS_UP : code == DOWN ? View.FOCUS_DOWN : code == LEFT ? View.FOCUS_LEFT : code == RIGHT ? View.FOCUS_RIGHT : 0; View f = root.findFocus();
+    if (d == 0 || f == null) return; View n = f.focusSearch(d); if (n != null && n != f) n.requestFocus(d); }
+  static void press(View root, int code) { long t = android.os.SystemClock.uptimeMillis(); send(root, 0, code, t); tick(60); send(root, 1, code, t); tick(40); }
+  static View root(Activity a) { return a.getWindow().getDecorView(); }
+
+  /** the scenes named, so that several can run beside each other */
+  public static void main(String[] scenes) { boolean ok = true; for (String m : scenes) { org.junit.runner.Result r = new org.junit.runner.JUnitCore().run(org.junit.runner.Request.method(HomeCardsKeys.class, m)); ok &= r.wasSuccessful(); for (org.junit.runner.notification.Failure f : r.getFailures()) say("threw " + m, f.getTrace().replace('\n', ' ').replace('\t', ' ')); } System.exit(ok ? 0 : 1); }
+
+  static ActivityController<MainActivity> k; static MainActivity home;
+  /** the home in front, both apps at 900 and the release at 905: the card is due */
+  static void start(boolean due) throws Exception {
+    java.lang.reflect.Method tm = ShadowWindowManagerGlobal.class.getDeclaredMethod("setInTouchMode", boolean.class); tm.setAccessible(true); tm.invoke(null, false);
+    still(MainActivity.class, "updateCardOnScreen", -1L); still(OneAsk.class, "last", -1L); still(MainActivity.class, "whatsNewPage", null); still(MainActivity.class, "whatsNewChecked", true); still(MainActivity.class, "whatsNewDue", false);
+    AskOnce.PACKAGES.forget();
+    ShadowPackageManager pm = Shadows.shadowOf(app().getPackageManager()); StringBuilder dock = new StringBuilder();
+    for (int i = 0; i < 6; i++) { ComponentName n = new ComponentName("tv.example.app" + i, "tv.example.app" + i + ".Main"); android.content.pm.ActivityInfo ai = pm.addActivityIfNotPresent(n); ai.nonLocalizedLabel = "App " + i; pm.addOrUpdateActivity(ai);
+      IntentFilter f = new IntentFilter(Intent.ACTION_MAIN); f.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER); f.addCategory(Intent.CATEGORY_LAUNCHER); pm.addIntentFilterForActivity(n, f); dock.append(i == 0 ? "" : ",").append(n.getPackageName()); }
+    app().getSharedPreferences("MainActivity", 0).edit().putString("dock", dock.toString()).commit();
+    pm.getInternalMutablePackageInfo(app().getPackageName()).setLongVersionCode(900);
+    app().getSharedPreferences("update_notice", 0).edit().clear().putInt("newest_latest", due ? 905 : 900).putLong("at_latest", System.currentTimeMillis()).commit();
+    k = Robolectric.buildActivity(MainActivity.class).setup(); k.windowFocusChanged(true); home = k.get(); }
+  static void front() { for (int i = 0; i < 100 && ((List<?>) get(home, "dockCards")).isEmpty(); i++) tick(100); tick(200); }
+  static boolean card() { View n = (View) get(home, "nudge"); return n != null && n.getVisibility() == View.VISIBLE && Boolean.TRUE.equals(get(home, "nudgeIsUpdate")); }
+  static long used() { return app().getSharedPreferences("update_notice", 0).getLong("card_at", 0); }
+  static TextView btn(String f) { return (TextView) get(home, f); }
+  static String started() { Intent i = Shadows.shadowOf(home).getNextStartedActivity(); return i == null ? "nothing" : i.getComponent() == null ? String.valueOf(i.getAction()) : i.getComponent().getClassName().replaceAll(".*\\.", ""); }
+  static void forgetStarted() { while (Shadows.shadowOf(home).getNextStartedActivity() != null) { } }
+  /** Home pressed on the home: Android pauses it, gives it the press and brings it back; it is never stopped */
+  static void homeKey() { k.pause(); k.newIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)); k.resume(); k.windowFocusChanged(true); tick(300); }
+  static void away() { k.windowFocusChanged(false); k.pause(); k.stop(); }
+  static void back() { k.restart(); k.start(); k.newIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)); k.resume(); k.windowFocusChanged(true); tick(500); }
+
+  @After public void end() { try { if (up() != null) up().dismiss(); k.pause(); } catch (Throwable t) { } try { k.stop(); } catch (Throwable t) { } try { k.destroy(); } catch (Throwable t) { } }
+
+  @Test public void homePressed() throws Exception { start(true); front(); say("stands", card() + " " + used()); homeKey(); say("home1", card() + " " + used()); homeKey(); say("home2", card() + " " + used());
+    for (int i = 0; i < 4 && !btn("nudgeCard").hasFocus() && !btn("nudgeLater").hasFocus(); i++) press(root(home), UP);
+    say("home-reach", btn("nudgeCard").hasFocus() || btn("nudgeLater").hasFocus()); }
+  @Test public void appOpened() throws Exception { start(true); front(); for (int i = 0; i < 4 && !((List<?>) get(home, "dockCards")).contains(root(home).findFocus()); i++) press(root(home), DOWN); forgetStarted(); tick(600); press(root(home), OK); tick(300); say("app-opens", started().equals("nothing") ? "nothing" : "app"); away(); later(5 * MIN); back(); say("app-5min", card()); away(); later(40 * MIN); back(); say("app-45min", card()); away(); later(20 * MIN); back(); say("app-65min", card() + " " + used()); }
+  void answer(String name, Runnable press) throws Exception { start(true); front(); tick(700); forgetStarted(); press.run(); tick(100); String s = started(); say(name, card() && !name.equals("now") ? "still there" : "answered " + s + " " + (used() > 0)); homeKey(); say(name + "-home", card()); away(); later(2 * HOUR); back(); say(name + "-2h", card()); away(); later(3 * DAY); back(); say(name + "-3d", card()); }
+  @Test public void laterPressed() throws Exception { answer("later", () -> { press(root(home), LEFT); if (!btn("nudgeLater").hasFocus()) press(root(home), RIGHT); say("later-focus", btn("nudgeLater").hasFocus()); press(root(home), OK); }); }
+  @Test public void backPressed() throws Exception { answer("back", () -> { say("back-focus", btn("nudgeCard").hasFocus()); press(root(home), BACK); }); }
+  @Test public void nowPressed() throws Exception { answer("now", () -> press(root(home), OK)); }
+  @Test public void inView() throws Exception { start(true); front(); k.windowFocusChanged(false); tick(20_000); say("dialog-over", card() + " " + used()); k.windowFocusChanged(true); tick(5000); say("view-5s", card() + " " + used()); tick(6000); say("view-11s", card() + " " + (used() > 0)); homeKey(); say("view-home", card()); away(); later(2 * HOUR); back(); say("view-2h", card()); }
+  @Test public void whatsNew() throws Exception { start(true); front(); field(MainActivity.class, "whatsNewPage").set(null, WhatsNewTiles.VERSION); forgetStarted(); tick(4000); say("new-4s", card() + " " + started()); tick(30_000); say("new-34s", card() + " " + started()); }
+  /** OK as the bar takes the focus by itself (the release's answer came a moment after the home): it was for the app under the hand */
+  @Test public void quickOkOnTheBar() throws Exception { start(false); front(); tick(800); say("bar-before", card()); app().getSharedPreferences("update_notice", 0).edit().putInt("newest_latest", 905).commit(); field(MainActivity.class, "nudgeFocused").set(home, false);
+    java.lang.reflect.Method m = MainActivity.class.getDeclaredMethod("updateHomeNudge", boolean.class); m.setAccessible(true); m.invoke(home, true); long t0 = android.os.SystemClock.uptimeMillis(); ShadowLooper.idleMainLooper();
+    say("bar-focus", btn("nudgeCard").hasFocus()); forgetStarted(); long t = android.os.SystemClock.uptimeMillis(); send(root(home), 0, OK, t); ShadowLooper.idleMainLooper(); send(root(home), 1, OK, t); ShadowLooper.idleMainLooper(); System.out.println("pressed " + (t - t0) + " ms after the bar came"); say("bar-quick", started() + " " + card() + " " + used()); tick(600); press(root(home), OK); tick(100); say("bar-slow", started()); }
+
+  /** the person walks to the bar and presses at once: that is an answer */
+  @Test public void walkedToTheBar() throws Exception { start(true); front(); tick(800); press(root(home), DOWN); boolean left = !btn("nudgeCard").hasFocus(); tick(600); for (int i = 0; i < 4 && !btn("nudgeCard").hasFocus() && !btn("nudgeLater").hasFocus(); i++) press(root(home), UP); forgetStarted(); boolean on = btn("nudgeCard").hasFocus(); press(root(home), OK); tick(60); say("walked", left + " " + (on ? started() : !card())); }
+
+  // ---- R-1827: the questions
+  static Dialog up() { Dialog d = ShadowDialog.getLatestDialog(); return d != null && d.isShowing() ? d : null; }
+  static String focus(Dialog d) { View f = d.getWindow().getDecorView().findFocus(); return f instanceof TextView ? ((TextView) f).getText().toString() : String.valueOf(f); }
+  void note(String name, String crash) throws Exception { start(false); front(); if (up() != null) up().dismiss(); still(OneAsk.class, "last", -1L); still(sa.urtv.home.phone.UpdateChannel.class, "known", "beta");
+    SharedPreferences.Editor e = app().getSharedPreferences(BetaNotes.PREFS, 0).edit().clear().putLong("seen", 1); if (crash != null) e.putString("crash", crash); e.commit(); forgetStarted();
+    BetaNotes.maybeAsk(home); Dialog d = up(); if (d == null) { say(name, "no question"); return; } View r = d.getWindow().getDecorView();
+    long before = android.os.SystemClock.uptimeMillis() - 30; tick(100); say(name, focus(d)); send(r, 0, OK, before); tick(40); send(r, 1, OK, before); tick(40); press(r, OK); tick(40); say(name + "-quick", (up() == d) + " " + started());
+    if (up() != d) return; tick(700); press(r, OK); tick(60); say(name + "-ok", (up() == d) + " " + started()); still(sa.urtv.home.phone.UpdateChannel.class, "known", null); }
+  @Test public void betaNote() throws Exception { note("note", null); }
+  @Test public void crashNote() throws Exception { note("crash", "NullPointerException"); }
+  @Test public void reportStillOpens() throws Exception { start(false); front(); still(OneAsk.class, "last", -1L); still(sa.urtv.home.phone.UpdateChannel.class, "known", "beta"); app().getSharedPreferences(BetaNotes.PREFS, 0).edit().clear().putLong("seen", 1).commit(); forgetStarted(); BetaNotes.maybeAsk(home); Dialog d = up(); View r = d.getWindow().getDecorView(); tick(900);
+    press(r, UP); String f = focus(d); press(r, OK); tick(60); say("report", f + " " + started()); still(sa.urtv.home.phone.UpdateChannel.class, "known", null); }
+  /** a phone asks for the adhan: its page opens over the home by itself, on «نعم» */
+  @Test public void phoneQuestion() throws Exception { start(false); front(); Class<?> p = sa.urtv.home.tilawah.AdhanPhone.class; still(p, "askWho", "home"); still(p, "askAt", System.currentTimeMillis()); java.lang.reflect.Method may = p.getDeclaredMethod("may", Context.class, String.class); may.setAccessible(true);
+    ActivityController<sa.urtv.home.tilawah.AdhanPhoneActivity> c = Robolectric.buildActivity(sa.urtv.home.tilawah.AdhanPhoneActivity.class, new Intent().putExtra("ask", true)).setup(); c.windowFocusChanged(true); ShadowLooper.idleMainLooper(); Activity a = c.get(); View r = root(a); long t = android.os.SystemClock.uptimeMillis() - 30;
+    send(r, 0, OK, t); ShadowLooper.idleMainLooper(); send(r, 1, OK, t); ShadowLooper.idleMainLooper(); say("phone-quick", may.invoke(null, a, "home") + " " + a.isFinishing()); tick(700); press(r, OK); tick(60); say("phone-ok", may.invoke(null, a, "home") + " " + a.isFinishing()); still(p, "askWho", null); }
+  /** a question a person opened is not slowed: OK at once is its answer */
+  @Test public void ownQuestion() throws Exception { start(false); front(); if (up() != null) up().dismiss(); boolean[] did = {false}; Dialog d = new Ask(home, R.drawable.ic_info, "?", null).answer("yes", () -> { did[0] = true; return true; }).answer("no", null).show(); tick(60); press(d.getWindow().getDecorView(), OK); say("own", did[0] + " " + d.isShowing()); }
+}

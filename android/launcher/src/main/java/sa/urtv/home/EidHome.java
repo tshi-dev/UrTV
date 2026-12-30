@@ -219,7 +219,7 @@ final class EidHome {
         fresh = false;
         Eid.asked(a, day);
         OneAsk.asked();
-        ask = new Ask(a, R.drawable.ic_eid, S.t("العيد بكرة؟"), S.t("مثل ما أعلنوا الليلة"))
+        ask = new Ask(a, R.drawable.ic_eid, S.t("العيد بكرة؟"), S.t("مثل ما أعلنوا الليلة")).byItself()
                 .answer(S.t("نعم"), () -> { Eid.say(a, EidRule.said(day, true)); offer(); return true; })
                 .answer(S.t("لا، نكمل الثلاثين"), () -> { Eid.say(a, EidRule.said(day, false)); return true; })
                 .answer(S.t("ما أدري"), null).safe().show();
@@ -228,7 +228,7 @@ final class EidHome {
     /** «تكبير العيد» once, small, after their yes: the greeting's yes does not turn it on by itself. The focus is on لا */
     private void offer() {
         if (a.isFinishing() || !Takbeer.offer(a)) return;
-        ask = new Ask(a, R.drawable.ic_eid, S.t("نذكّركم بتكبير العيد؟"), S.t("بطاقة هادية بعد الصلاة، بدون صوت"))
+        ask = new Ask(a, R.drawable.ic_eid, S.t("نذكّركم بتكبير العيد؟"), S.t("بطاقة هادية بعد الصلاة، بدون صوت")).byItself()
                 .answer(S.t("نعم"), () -> { Takbeer.set(a, true); return true; })
                 .answer(S.t("لا"), null).safe().show();
     }

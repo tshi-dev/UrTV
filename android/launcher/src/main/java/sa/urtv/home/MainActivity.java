@@ -320,6 +320,7 @@ public class MainActivity extends Activity {
             while (v != null && v != pillBar && v.getParent() instanceof View) v = (View) v.getParent();
             pillBar.focusInside(v == pillBar);
         });
+        getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> { if (now != null && (now == nudgeCard || now == nudgeLater)) nudgeFreshAt = keyAt > 0 && SystemClock.uptimeMillis() - keyAt < 300 ? 0 : SystemClock.uptimeMillis(); });   // R-1827
         // started by the screensaver's «الأذان» row; not again after a restore (the system hands back the same intent)
         if (b == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
             openRequested(getIntent());
@@ -510,6 +511,7 @@ public class MainActivity extends Activity {
         if (backLayer != null) backLayer.left();
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
         away = true;
+        if (!isChangingConfigurations()) updateCardOnScreen = -1;   // R-1826: another screen is over the home: the card «فيه تحديث لـ …» was passed by
         if (guests != null && guestsAside) guestsFront(true);   // back from an app: the guests' screen again
         watchAside = false;   // and the moon's page (its look is at the return)
         if (watch != null || guests != null) settle();
@@ -519,6 +521,7 @@ public class MainActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean has) {
         super.onWindowFocusChanged(has);
         sa.urtv.home.setup.TrialActivity.homeInFront(this, has);   // 4.4: Home brought our home during the remote's trial
+        handler.post(cardLater);   // R-1826: a dialog over the card: its time does not run
     }
 
     @Override
@@ -638,7 +641,8 @@ public class MainActivity extends Activity {
         if (tv != null) tv.stop();
         if (sceneHome != null) sceneHome.stop();   // no timer and no fade while another screen is in front
         if (sceneHome != null) sceneHome.keepForSettings();   // R-1127
-        updateCardOnScreen = -1;   // 4.4: the same for the card «فيه تحديث لـ …»
+        cardLook();   // R-1826: its time stops here
+        if (nudgeIsFinish || cardCounted) updateCardOnScreen = -1;   // 4.4: the same for the card «فيه تحديث لـ …», once it was read; before that Home (a pause and back) leaves it standing (R-1826)
         UpdateFinish.left();
         UpdateCarry.homeShown = false;   // a slow photo check that answers now must not start the 10-minute rotation again
         sa.urtv.home.tilawah.AdhanFront.home(false);
@@ -1743,7 +1747,7 @@ public class MainActivity extends Activity {
         if (guests == null || !resumed || !OverHome.quiet(overHome(), true) || WatchTime.over(this) || guestsAsk != null || NowPlaying.adhanLive() || KickoffOverlay.showing() || !OneAsk.may() || !Guests.asksNow(this, city)) return;
         Guests.asked(this);
         OneAsk.asked();
-        guestsAsk = new Ask(this, R.drawable.ic_guests, S.t("الضيوف راحوا؟"), S.t("وضع الضيوف شغّال من أمس"))
+        guestsAsk = new Ask(this, R.drawable.ic_guests, S.t("الضيوف راحوا؟"), S.t("وضع الضيوف شغّال من أمس")).byItself()
                 .answer(S.t("إيه، راحوا"), () -> { guestsGone(); return true; })
                 .answer(S.t("باقي عندنا ضيوف"), null).safe().show();
     }
@@ -4279,6 +4283,7 @@ public class MainActivity extends Activity {
             if (nudgeIsLite) { liteAnswer(true); return; }   // 4.4: «الوضع الخفيف»
             if (nudgeIsDoctor) { doctorCodeShown = true; updateHomeNudge(false); return; }   // 4.3.7: «ثبّته» says Downloader's code on the same bar (nothing is installed by us)
             if (nudgeIsResume) { guarded(ParentalPolicy.PILL_LISTEN, null, "تلاوة وأذان", () -> { sa.urtv.home.tilawah.MusicService.resumeCutOff(this); updateHomeNudge(false); }); return; }   // goes on only when the person pressed it
+            if (nudgeIsUpdate) cardCount();
             if (nudgeIsUpdate) { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(this, UpdateActivity.class).putExtra("finish", nudgeIsFinish), "تحديث تلفزيوني"); return; }
             if (nudgeIsCity) { openCity(); return; }   // 4.3.1: the same bar asks for the city while it is due
             if (nudgeIsRemote) { SetupGate.guard(this, () -> sa.urtv.home.setup.RescueActivity.open(this), () -> { }); return; }   // 4.4 (R-594): its page asks first
@@ -4431,7 +4436,8 @@ public class MainActivity extends Activity {
         if (nudgeIsRemote) { sp.edit().putBoolean("remote_no", true).apply(); remoteAsk = false; updateHomeNudge(false); return; }
         if (nudgeIsStock) { sa.urtv.home.setup.SetupHook.clearStockBackOffer(this); updateHomeNudge(false); return; }   // 4.4: «لاحقاً»: not asked again until two more bad boots
         if (nudgeIsFinish) { UpdateFinish.quiet(this); updateCardOnScreen = -1; updateHomeNudge(false); return; }   // R-1552: tomorrow again
-        if (nudgeIsUpdate) { updateCardOnScreen = -1; updateHomeNudge(false); return; }   // 4.4: the card was shown once; «لاحقاً» hides it (it comes back for a newer build or after 3 days)
+        if (nudgeIsUpdate) cardCount();   // R-1826: answered
+        if (nudgeIsUpdate) { updateCardOnScreen = -1; updateHomeNudge(false); return; }   // 4.4: «لاحقاً» (and Back) hides it (it comes back for a newer build or after 3 days)
         String k = nudgeIsCity ? "city_" : nudgeIsExtras ? "extras_" : "";   // the city question and the add-on's fix wait on their own counts
         int presses = sp.getInt(k + "later_count", 0);
         sp.edit().putLong(k + "later_until", HomeNudgeRule.laterUntil(System.currentTimeMillis(), presses)).putInt(k + "later_count", presses + 1).apply();
@@ -4469,6 +4475,33 @@ public class MainActivity extends Activity {
     private void lostSeen() { lostRead.look(nudgeIsLost && nudge.getVisibility() == View.VISIBLE, SystemClock.elapsedRealtime()); }
 
     private void lostSaid(boolean no) { lost = 0; sa.urtv.home.setup.SetupHook.lostTold(this, no); }
+
+    // R-1826: the card «فيه تحديث لـ …» is used up (3 days) by an answer or by SEEN_MS in view, not by having appeared
+    private final HomeNudgeRule.Read cardRead = new HomeNudgeRule.Read();
+    private boolean cardCounted;
+    private final Runnable cardLater = this::cardLook;
+
+    private void cardLook() {
+        final long now = SystemClock.elapsedRealtime();
+        final boolean seen = resumed && hasWindowFocus() && nudge != null && nudge.getVisibility() == View.VISIBLE && nudgeIsUpdate && !nudgeIsFinish;
+        cardRead.look(seen, now);
+        handler.removeCallbacks(cardLater);
+        if (!seen) return;
+        final long left = UpdateNoticeRule.SEEN_MS - cardRead.soFar(now);
+        if (left > 0) { handler.postDelayed(cardLater, left); return; }
+        cardCount();
+        if (whatsNewPage == null) return;
+        final long moving = 3000 - (SystemClock.uptimeMillis() - keyAt);   // «وش الجديد» waits behind it: read now, it makes room, but not under a walking hand
+        if (moving > 0) { handler.postDelayed(cardLater, moving); return; }
+        updateCardOnScreen = -1;
+        updateHomeNudge(false);
+    }
+
+    private void cardCount() {
+        if (nudgeIsFinish || cardCounted || updateCardOnScreen <= 0) return;   // «كمّل» has its own days (UpdateFinish)
+        cardCounted = true;
+        UpdateNotice.shown(this, updateCardOnScreen, System.currentTimeMillis());
+    }
 
     /** «رجّع تلفزيونك» */
     private void homeBack() {
@@ -4797,7 +4830,7 @@ public class MainActivity extends Activity {
         return says;
     }
     private boolean nudgeIsExtras;    // 4.4: the bar says «إضافات تلفزيونك» is on but not running (A11yHeal.stuck), OK fixes it
-    private long updateCardOnScreen = -1;   // 4.4: the build the card asks for while this visit shows it (-1: none); it stays up for the visit, then it was seen
+    private static long updateCardOnScreen = -1;   // 4.4: the build the card asks for while this visit shows it (-1: none); it stays up for the visit, and over a home built anew in it (static, R-1826)
     private boolean nudgeIsNotice, noticeFixed;   // 4.3.3: the bar shows a published notice (NoticeRule); fixed: one that is not dismissible (no button)
     private String noticeOnScreen;   // the notice's id while this visit shows it; null once the home goes behind (it was seen) or «تم»
 
@@ -4842,6 +4875,12 @@ public class MainActivity extends Activity {
     }
     private boolean cityChosenNow = true;   // from the screensaver's last answer: true when it said nothing, so nobody is asked
     private boolean nudgeFocused;   // the bar took the focus once in this run of the home
+    private long nudgeFreshAt;   // R-1827: when the focus came to it by itself (uptimeMillis; 0: a key brought it, the person is there)
+
+    /** R-1827: OK pressed before the bar had the focus for half a second was for the app under the hand: not an answer */
+    private boolean nudgeTooFresh(KeyEvent e) {
+        return nudgeFreshAt > 0 && FreshAsk.ok(e.getKeyCode()) && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && FreshAsk.early(e.getDownTime(), SystemClock.uptimeMillis(), nudgeFreshAt);
+    }
 
     /**
      * the remote's way to the bar: UP from every top-row button reaches «خلّ تلفزيونك…», DOWN from the bar goes back to the first button, and the bar's own two buttons are side by side (the order
@@ -4946,6 +4985,7 @@ public class MainActivity extends Activity {
         if (nudge.getVisibility() == want) return;
         nudge.setVisibility(want);
         lostSeen();
+        cardLook();
         java.util.Arrays.fill(nudgeBeside, -1);   // R-971 back on the screen it is placed again, whatever moved while it was away
         wireNudge();   // hidden: the top row's UP leads nowhere; back: to the strip
     }
@@ -4962,6 +5002,7 @@ public class MainActivity extends Activity {
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
         lostRead.look(false, SystemClock.elapsedRealtime());
+        cardRead.look(false, SystemClock.elapsedRealtime());
         if (overHome() != OverHome.HOME) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // 4.5: a full page is over the home: said when it has gone
         if (cleanShown || guests != null) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «الوضع البسيط»: no notices; «وضع الضيوف»: they are for the owner, and are said when the guests have left
         if (edit != null) { nudge.setVisibility(View.GONE); return; }   // the favourites are being arranged
@@ -4985,7 +5026,7 @@ public class MainActivity extends Activity {
         UpdateNotice.Card card = kids || quiet || askStock || KickoffOverlay.showing() || sa.urtv.home.setup.SetupHold.on() ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
         card = finishCard(card, kids || quiet || askStock, nowMs);
         boolean askUpdate = card != null;
-        if (card != null && updateCardOnScreen != card.target) { updateCardOnScreen = card.target; UpdateNotice.shown(this, card.target, nowMs); }
+        if (card != null && updateCardOnScreen != card.target) { updateCardOnScreen = card.target; cardRead.end(upMs); cardCounted = false; UpdateNotice.stood(this, card.target, nowMs); }   // R-1826: it stands; seen is another matter (cardLook)
         // 4.4: «إضافات تلفزيونك» turned on but Android does not run it (a TCL refused the bind; a force-stop): the one-line fix, once the TV has been up a while
         boolean askExtras = stuckStill(kids, upMs) && !askStock && !askUpdate && HomeNudgeRule.show(false, false, np.getLong("extras_later_until", 0), nowMs);
         // 4.4: «فوق تطبيق آخر» moved to the add-on: offered once to whoever used it (checkOverlayOffer), after the problems above, before the city
@@ -5056,6 +5097,7 @@ public class MainActivity extends Activity {
         }
         nudge.setVisibility(!show ? View.GONE : nudgeBelow(scroll == null ? 0 : scroll.getScrollY()) ? View.INVISIBLE : View.VISIBLE);
         lostSeen();
+        cardLook();
         if (couch != null) { couch.row(); wireFocus(); }
         else if (upPill() == nudgeCard || upPill() == pillRow) wireFocus();   // R-1246: no button on the top row: the cards' and the apps' ▲ is the message, or nothing again
         else wireNudge();
@@ -8765,6 +8807,7 @@ public class MainActivity extends Activity {
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's
         if (takbeer != null && takbeer.key(e)) return true;   // «تكبير العيد»: any key puts it away until the next prayer
         if (iftar != null && iftar.key(e)) return true;   // 4.5: the iftar's screen has the arrows, OK and Back while it is up
+        if (nudgeTooFresh(e)) return true;
         if (cardKey(e)) return true;   // «كنبة»: a card is in the hand
         if (upEarly(e)) return true;   // «كنبة»: ▲ before the cards are there
         if (earlyKey(e)) return true;   // R-769: the arrows and OK before the favourites are there
