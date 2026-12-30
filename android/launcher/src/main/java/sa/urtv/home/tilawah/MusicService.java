@@ -203,8 +203,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             if (!requestFocus()) { Log.i(TAG, "focus: after the screensaver, asked back, refused"); return; }
             Log.i(TAG, "focus: the screensaver ended, the sound taken back");
             endFocusWatch();
-            levelFirst();
-            try { player.setVolume(1f, 1f); player.start(); } catch (IllegalStateException e) { return; }
+            try { player.setVolume(1f, 1f); } catch (IllegalStateException ignored) { }
+            if (!startAtLevel(player)) return;
             playing = true;
             resumeOnFocus = false;
             waitingFocus = false;
@@ -277,6 +277,12 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     /** R-1726: a paused adhan that goes on: its own level before its sound, never an instant of it at the TV's */
     private void levelFirst() { if (source == Prefs.SOURCE_ADHAN && savedVolume < 0) adhanVolumeUp(); }
+
+    /** every start of a sound: the level first, and when the player refuses, the TV's own level is put back at once */
+    private boolean startAtLevel(Playback mp) {
+        levelFirst();
+        try { mp.start(); return true; } catch (IllegalStateException e) { Log.w(TAG, "the player refused to start"); adhanVolumeBack(); return false; }
+    }
 
     /** Playing stopped for now (a pause, another app's sound, an error): the tick and the lock off, the pause timer on. */
     private void playbackPaused() {
@@ -1055,7 +1061,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             } else if (requestFocus()) {
                 boolean rise = source == Prefs.SOURCE_ADHAN && duaNow != null && duaFade;   // 4.4 «يبدأ بهدوء»: from silence
                 if (rise) { try { mp.setVolume(0f, 0f); } catch (IllegalStateException ignored) { } fadeInStart = SystemClock.elapsedRealtime(); handler.post(fadeIn); }
-                mp.start();
+                if (!startAtLevel(mp)) { if (source == Prefs.SOURCE_ADHAN) finishAdhan(); return; }
                 playing = true;
                 resumeOnFocus = false;
                 waitingFocus = false;
@@ -1523,8 +1529,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         }
         if (requestFocus()) {
             wish.ask();
-            levelFirst();
-            player.start();
+            if (!startAtLevel(player)) return;
             playing = true;
             error = null;
             resumeOnFocus = false;   // the person's play: no other sound is waited for any more
@@ -1733,8 +1738,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
                 if (player != null && fadeStep == 0) { try { player.setVolume(1f, 1f); } catch (IllegalStateException ignored) { } }
                 endFocusWatch();
                 if (resumeOnFocus && player != null && prepared && !playing && wish.wants()) {
-                    levelFirst();
-                    player.start();
+                    if (!startAtLevel(player)) return;
                     playing = true;
                     resumeOnFocus = false;
                     waitingFocus = false;
@@ -1775,8 +1779,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (look == FocusRule.Look.GIVE_UP) { Log.i(TAG, "focus: another player kept the sound; paused until the person plays it"); return; }
         if (!requestFocus()) { Log.i(TAG, "focus: asked back, refused"); return; }
         Log.i(TAG, "focus: the other sound ended, taken back");
-        levelFirst();
-        try { player.setVolume(1f, 1f); player.start(); } catch (IllegalStateException e) { return; }
+        try { player.setVolume(1f, 1f); } catch (IllegalStateException ignored) { }
+        if (!startAtLevel(player)) return;
         playing = true;
         resumeOnFocus = false;
         waitingFocus = false;

@@ -52,7 +52,7 @@ public final class CannonKeysRun {
     void abandonFocus() { }
     void playbackPaused() { }
     void playbackStarted() { }
-    void adhanVolumeBack() { } void levelFirst() { }
+    void adhanVolumeBack() { } void levelFirst() { } boolean startAtLevel(Player p) { p.start(); return true; }
     void save() { }
     void resetSeekBurst() { }
     void releaseWifi() { }

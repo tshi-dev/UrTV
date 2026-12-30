@@ -29,7 +29,7 @@ check("a loss for good starts the watch", "if (change == FocusRule.LOSS && resum
 look = svc[svc.index("private void lookForFocus()"):]
 look = look[:look.index("\n    }\n")]
 check("the look reads the other players and the call mode", "audio.isMusicActive()" in look and "audio.getMode()" in look and "FocusRule.look(" in look)
-check("taking back asks Android for the focus first", look.index("requestFocus()") < look.index("player.start()"))
+check("taking back asks Android for the focus first", look.index("requestFocus()") < look.index("startAtLevel(player)"))
 check("a person's pause, stop or new play ends the watch",
       all(n in svc for n in ("endFocusWatch();\n        if (!foregroundStarted) foreground();",)) and svc.count("endFocusWatch();") >= 5)
 check("the adhan counts a surah waiting for the focus", "FocusRule.onBeforeAdhan(playing, buffering && wish.wants(), resumeOnFocus && wish.wants())" in svc)
