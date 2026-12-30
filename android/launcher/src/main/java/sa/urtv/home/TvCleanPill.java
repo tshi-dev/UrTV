@@ -84,7 +84,7 @@ final class TvCleanPill {
     private static final int LETTERS = 12;   // R-1546: as in the page
 
     private TextView text(String s, float size, String face, int color) {
-        TextView t = new TextView(home);
+        TextView t = new WordsText(home);
         t.setText(s);
         t.setTypeface(OurFace.of(home, face));
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(size) * Math.max(1f, Math.min(1.15f, home.getResources().getConfiguration().fontScale)));
