@@ -37,7 +37,7 @@ alone = {"BetaNotes.java": 1, "EidHome.java": 2, "SchoolHome.java": 1, "MainActi
 check("R-1827 every question that comes over the home by itself says so, and starts on its quiet answer", all(read(f).count(".byItself()") == n for f, n in alone.items()) and all(len(re.findall(r"\.safe\(\)", read(f))) >= n for f, n in alone.items()), {f: read(f).count(".byItself()") for f in alone})
 others = [str(p.relative_to(H)) for p in H.rglob("*.java") if ".byItself()" in p.read_text(encoding="utf-8") and str(p.relative_to(H)) not in alone]
 nudge = main.split("        final String asked = String.valueOf(nudgeCard.getText());")[1]
-check("R-1829 another question under the same hand is fresh again: compared after its words are set, before the focus may be asked", 0 < nudge.find("nudgeCard.setText(notice") < nudge.find("if (was && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && !asked.contentEquals(nudgeCard.getText())) nudgeFreshAt = SystemClock.uptimeMillis();") < nudge.find("nudgeFocused = true; nudgeCard.requestFocus();"))
+check("R-1829 another question under the same hand is fresh again: compared after its words are set, before the focus may be asked", 0 < nudge.find("nudgeCard.setText(notice") < nudge.find("if (was && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && (lostWas != nudgeIsLost || !asked.contentEquals(nudgeCard.getText()))) nudgeFreshAt = SystemClock.uptimeMillis();") < nudge.find("nudgeFocused = true; nudgeCard.requestFocus();"))
 check("R-1827 a question that a person opened is not slowed", others == [] and "if (alone) dialog.setOnKeyListener(" in ask, others)
 
 if not shutil.which("javac"):

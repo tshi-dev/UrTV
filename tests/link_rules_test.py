@@ -51,4 +51,6 @@ def to(name):
     return s
 check("«لـ» is joined to a name as people write it (R-1297), and the winner's line has none: it reads right with a man, a woman and a team (R-1432)", [to(n) for n in ("الصقور", "النجوم", "الليث", "فريق النخيل", "خالد")] == ["السؤال للصقور", "السؤال للنجوم", "السؤال لليث", "السؤال لفريق النخيل", "السؤال لـ خالد"]
       and lk.count('TeamTurnView.to(S.n("الفوز من نصيب %s")') == 2 and not [f.name for f in APP.glob("*.java") if "الفوز لـ" in f.read_text(encoding="utf-8")], steps)
+check("two phones never stand in a lobby that asks for four: the room starts from two, and what was picked is not touched (R-1840)", "drawPhoneLobby(LinkGame.MIN_TOGETHER, LinkGame.MAX_PLAYERS)" in draw and "takeSeats(LinkGame.MIN_TOGETHER, LinkGame.MAX_PLAYERS" in lk
+      and 'few = LinkGame.tooFew(chips.picked("kind") == 0, phones.room.count());' in lk and "few && screen != Screen.SETUP" in lk and "few &= screen == Screen.END;" in lk)
 print("OK" if not failed else f"{failed} failed"); sys.exit(1 if failed else 0)

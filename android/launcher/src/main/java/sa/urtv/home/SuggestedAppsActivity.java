@@ -182,7 +182,7 @@ public class SuggestedAppsActivity extends Activity {
             String url = json == null ? null : SuggestedApps.pickAsset(a.file, String.join(",", Build.SUPPORTED_ABIS), json);
             if (url == null || !SuggestedApps.githubOk(a, url)) return S.t("ما لقينا نسخة تناسب هذا التلفزيون");
             String sha = MirrorInstall.download(url, f);
-            if (sha == null) return S.t("ما قدرنا ننزّله. جرّب مرة ثانية");
+            if (sha == null) return S.t("ما قدرنا ننزّله. تأكد من الإنترنت وجرّب مرة ثانية");
             PackageInfo info = getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), 0);
             if (info == null || !a.pkg.equals(info.packageName)) return S.t("الملف مو لهذا التطبيق، فما ثبّتناه");
             MirrorInstall.commit(this, f, a.pkg, RESULT);

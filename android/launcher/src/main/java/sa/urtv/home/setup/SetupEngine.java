@@ -398,7 +398,7 @@ final class SetupEngine {
     Result screensaver() throws IOException {
         Set<String> pk = packages("pm list packages");
         if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فما غيّرنا شاشة التوقف.");
-        if (!pk.contains(SAVER)) return skipped("شاشة التوقف غير مثبّتة بعد: ثبّتها من تحديث تلفزيوني ثم أعد الإعداد. ما غيّرنا شيئاً.");
+        if (!pk.contains(SAVER)) return skipped("شاشة التوقف غير مثبّتة بعد: تأكد أن التلفزيون متصل بالإنترنت ثم أعد الإعداد. ما غيّرنا شيئاً.");
         int web = webviewMajor(text("dumpsys webviewupdate"));
         if (web < 0) return skipped("لم يقل التلفزيون نسخة WebView، فتركنا شاشة التوقف كما هي (النسخة القديمة لا تشغّلها). جرّب مرة ثانية.");
         if (web < MIN_WEBVIEW) return skipped("نسخة WebView في التلفزيون قديمة (" + web + ") وشاشة التوقف تحتاج " + MIN_WEBVIEW + " أو أحدث. حدّث Android System WebView من متجر Play ثم أعد الإعداد.");

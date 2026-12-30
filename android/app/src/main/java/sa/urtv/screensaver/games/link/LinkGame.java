@@ -18,6 +18,8 @@ import java.util.Set;
 public final class LinkGame {
     /** two captains and at least one who guesses for each; together: one captain and one who guesses */
     public static final int MIN_PLAYERS = 4, MIN_TOGETHER = 2, MAX_PLAYERS = 10;
+    /** two teams were picked (`teams`), but `phones` are too few for a captain and somebody who guesses in each: everybody plays together */
+    public static boolean tooFew(boolean teams, int phones) { return teams && phones < MIN_PLAYERS; }
     public static final int CELLS = 25, WORDS_MIN = 120;
     public static final int NONE = 0, TEAM1 = 1, TEAM2 = 2, END = 3;
     /** a clue without a number: the team opens as many as it likes */
