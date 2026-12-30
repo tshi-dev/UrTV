@@ -751,6 +751,7 @@ python3 tests/dead_remote_test.py   # 4.4: the remote must never stay dead
 python3 tests/home_storm_test.py
 python3 tests/home_trial_test.py
 python3 tests/home_trust_test.py
+python3 tests/volume_hold_test.py
 python3 tests/install_trust_test.py
 python3 tests/tv_time_limit_test.py
 python3 tests/diag_remote_test.py        # R-560 diag-remote.sh reads only (Home switched and given back), previews one problem report
