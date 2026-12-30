@@ -85,14 +85,8 @@ disk:stream | saver:SettingsActivity.onResume | PhotoCache.readAll | over-reach:
 disk:stream | saver:SettingsActivity.onResume | PhotoCache.serve | over-reach: PhotoCache.serve is the WebView's shouldInterceptRequest, which runs on the WebView's own IO thread, not the UI thread
 ipc:ContentResolver.call | launcher:PhoneActivity.onClick | PhoneActions.saver | over-reach: PhoneActions.lang runs in the phone page server's own request thread (PhoneHost's Page.html), never in onCreate, onResume or a click
 ipc:ContentResolver.call | launcher:PhoneActivity.onResume | PhoneActions.saver | over-reach: PhoneActions.lang runs in the phone page server's own request thread (PhoneHost's Page.html), never in onCreate, onResume or a click
-ipc:ContentResolver.query | launcher:MainActivity.dispatchKeyEvent | HomeCard.ownPhoto | over-reach: inside the card WebView's shouldInterceptRequest (WebView's own IO thread), not the UI thread
-ipc:ContentResolver.query | launcher:MainActivity.onReceive | HomeCard.ownPhoto | over-reach: inside the card WebView's shouldInterceptRequest (WebView's own IO thread), not the UI thread
-ipc:ContentResolver.query | launcher:MainActivity.onResume | HomeCard.ownPhoto | over-reach: inside the card WebView's shouldInterceptRequest (WebView's own IO thread), not the UI thread
 ipc:ContentResolver.query | launcher:UpdateActivity.onClick | UpdateChannel.ask | over-reach: UpdateChannel.read here is inside PhoneUpdater.prepare, which runs in PhoneUpdater.guarded(...), a thread of its own
 ipc:ContentResolver.query | launcher:UpdateActivity.onResume | UpdateChannel.ask | over-reach: UpdateChannel.read here is inside PhoneUpdater.prepare, which runs in PhoneUpdater.guarded(...), a thread of its own
-ipc:ContentResolver.write | launcher:MainActivity.dispatchKeyEvent | HomeCard.ownPhoto | over-reach: inside the card WebView's shouldInterceptRequest (WebView's own IO thread), not the UI thread
-ipc:ContentResolver.write | launcher:MainActivity.onReceive | HomeCard.ownPhoto | over-reach: inside the card WebView's shouldInterceptRequest (WebView's own IO thread), not the UI thread
-ipc:ContentResolver.write | launcher:MainActivity.onResume | HomeCard.ownPhoto | over-reach: inside the card WebView's shouldInterceptRequest (WebView's own IO thread), not the UI thread
 ipc:UpdateChannel.read | launcher:UpdateActivity.onClick | PhoneUpdater.prepare | over-reach: the check, download and install run inside PhoneUpdater.guarded(...), a thread of their own (tv-update, tv-update-check); the screen only starts it
 ipc:UpdateChannel.read | launcher:UpdateActivity.onResume | PhoneUpdater.prepare | over-reach: the check, download and install run inside PhoneUpdater.guarded(...), a thread of their own (tv-update, tv-update-check); the screen only starts it
 
@@ -132,8 +126,6 @@ disk:stream | saver:SettingsActivity.onCreate | PhotoCache.pack | over-reach: Ph
 disk:stream | saver:SettingsActivity.onCreate | PhotoCache.readAll | over-reach: PhotoCache.serve is the WebView's shouldInterceptRequest, which runs on the WebView's own IO thread, not the UI thread
 disk:stream | saver:SettingsActivity.onCreate | PhotoCache.serve | over-reach: PhotoCache.serve is the WebView's shouldInterceptRequest, which runs on the WebView's own IO thread, not the UI thread
 ipc:ContentResolver.call | launcher:PhoneActivity.onCreate | PhoneActions.saver | over-reach: PhoneActions.lang runs in the phone page server's own request thread (PhoneHost's Page.html), never in onCreate, onResume or a click
-ipc:ContentResolver.query | launcher:MainActivity.onCreate | HomeCard.ownPhoto | over-reach: inside the card WebView's shouldInterceptRequest (WebView's own IO thread), not the UI thread
-ipc:ContentResolver.write | launcher:MainActivity.onCreate | HomeCard.ownPhoto | over-reach: inside the card WebView's shouldInterceptRequest (WebView's own IO thread), not the UI thread
 
 # 4.4 (next 68735302 merged into the gate, 18 Nov): its new paths, each with its reason; QA-6..QA-10 (real R1 findings) were fixed on work/44-uithread and their lines removed
 disk:Files | launcher:MainActivity.onCreate | CrashLoopStore.read | 4.4 safe mode by design: the crash-loop count must be on disk before the screen builds (a few bytes, the app's own file)
@@ -205,7 +197,3 @@ disk:prefs.commit | launcher:AllAppsActivity.onCreate | Parental.pin | R-1510, t
 disk:prefs.commit | launcher:AllAppsActivity.onCreate | Parental.put | R-1510, the home's own app menu opened over «كل التطبيقات», as MainActivity.dispatchKeyEvent's: prefs written with commit() on a click (small file, the app's own)
 disk:prefs.commit | launcher:AllAppsActivity.onCreate | Parental.remove | R-1510, the home's own app menu opened over «كل التطبيقات», as MainActivity.dispatchKeyEvent's: prefs written with commit() on a click (small file, the app's own)
 disk:prefs.commit | launcher:AllAppsActivity.onCreate | Parental.toggle | R-1510, the home's own app menu opened over «كل التطبيقات», as MainActivity.dispatchKeyEvent's: prefs written with commit() on a click (small file, the app's own)
-ipc:ContentResolver.query | launcher:AllAppsActivity.dispatchKeyEvent | HomeCard.ownPhoto | R-1510, the home's own app menu opened over «كل التطبيقات», as MainActivity.dispatchKeyEvent's: over-reach: inside the card WebView's shouldInterceptRequest (WebView's own IO thread), not the UI thread
-ipc:ContentResolver.query | launcher:AllAppsActivity.onCreate | HomeCard.ownPhoto | R-1510, the home's own app menu opened over «كل التطبيقات», as MainActivity.dispatchKeyEvent's: over-reach: inside the card WebView's shouldInterceptRequest (WebView's own IO thread), not the UI thread
-ipc:ContentResolver.write | launcher:AllAppsActivity.dispatchKeyEvent | HomeCard.ownPhoto | R-1510, the home's own app menu opened over «كل التطبيقات», as MainActivity.dispatchKeyEvent's: over-reach: inside the card WebView's shouldInterceptRequest (WebView's own IO thread), not the UI thread
-ipc:ContentResolver.write | launcher:AllAppsActivity.onCreate | HomeCard.ownPhoto | R-1510, the home's own app menu opened over «كل التطبيقات», as MainActivity.dispatchKeyEvent's: over-reach: inside the card WebView's shouldInterceptRequest (WebView's own IO thread), not the UI thread

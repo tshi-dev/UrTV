@@ -71,9 +71,25 @@ _OFF = re.compile(r"\bnew\s+Thread\s*\(|(?:\b(?:[a-z_]\w*|[A-Z][A-Z0-9_]*)|\))\s
 _BACK = re.compile(r"\brunOnUiThread\s*\(|\.\s*(post|postDelayed|postAtFrontOfQueue)\s*\(")
 
 
+# WebView asks for a page's files on a thread of its own, never the UI thread (WebViewClient's documentation): the method's body is off it
+_WEB_IO = re.compile(r"\bWebResourceResponse\s+shouldInterceptRequest\s*(?=\()")
+
+
 def off_ui(text):
     """the code handed to another thread blanked, except what it posts back to the UI thread"""
     drop = bytearray(len(text))
+    for m in _WEB_IO.finditer(text):
+        k = match_paren(text, m.end())
+        while k < len(text) and text[k] in " \t\n":
+            k += 1
+        if k < len(text) and text[k] == "{":
+            end = match_paren(text, k)
+            for j in range(k + 1, end - 1):
+                drop[j] = 1
+            for b in _BACK.finditer(text, k, end):
+                bs = b.end() - 1
+                for j in range(bs, match_paren(text, bs)):
+                    drop[j] = 0
     for m in _OFF.finditer(text):
         start = m.end() - 1
         end = match_paren(text, start)

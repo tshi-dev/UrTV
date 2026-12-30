@@ -81,7 +81,16 @@ FIXTURE = """package x;
 class A extends android.app.Activity {
     private B helper;
     // a string and a comment never count: "getContentResolver().query(" // ConfigSnapshot.read(this)
-    @Override protected void onResume() { super.onResume(); helper.load(this); later(); }
+    @Override protected void onResume() { super.onResume(); helper.load(this); later(); web(); }
+    private void web() {
+        w.setWebViewClient(new WebViewClient() {   // the page's files are asked for on WebView's own thread; onPageFinished is the UI thread's
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { runOnUiThread(() -> told()); return photo(); }
+            @Override public void onPageFinished(WebView v, String u) { done(); }
+        });
+    }
+    private WebResourceResponse photo() { getContentResolver().openInputStream(null); return null; }
+    private void told() { ConfigSnapshot.read(this); }
+    private void done() { UpdateChannel.read(this); }
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) { return UpdateChannel.read(this) != null; }
     private void later() {
         new Thread(() -> { ConfigSnapshot.read(this); runOnUiThread(() -> shown()); }).start();
@@ -109,8 +118,11 @@ def selftest():
         got = {(k, e.key, r.split(" -> ")[-1]) for e, k, r in javagraph.reach(javagraph.load(("launcher",), tmp))}
     want = {("ipc:ContentResolver.query", "A.onResume", "B.load"),           # through a field of our own type
             ("ipc:UpdateChannel.read", "A.dispatchKeyEvent", "A.dispatchKeyEvent"),
+            ("ipc:ConfigSnapshot.read", "A.onResume", "A.told"),              # posted back from WebView's thread
+            ("ipc:UpdateChannel.read", "A.onResume", "A.done"),
             ("disk:prefs.commit", "A.onResume", "A.shown")}                    # posted back to the UI thread from a worker
     must_not = {("ipc:ConfigSnapshot.read", "A.onResume", "A.later"), ("ipc:ContentResolver.query", "A.onResume", "A.later"), ("ipc:UpdateChannel.read", "A.onResume", "A.later")}
+    must_not |= {t for t in got if t[2] == "A.photo"}   # asked for by shouldInterceptRequest alone
     bad = (want - got) | (got & must_not)
     print(("PASS" if not bad else "FAIL") + " self-test on a made-up screen" + ("" if not bad else f"  -> missing {want - got}, wrong {got & must_not}"))
     return 1 if bad else 0
