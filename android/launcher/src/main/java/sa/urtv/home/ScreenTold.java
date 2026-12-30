@@ -17,6 +17,9 @@ import android.view.WindowManager;
  */
 final class ScreenTold extends View {
     private boolean off;
+    /** what the home's last window was told: a home built again in a window that Android kept (recreate()) is told nothing anew */
+    private static boolean last;
+    private boolean kept;
 
     private ScreenTold(Context c) {
         super(c);
@@ -30,19 +33,23 @@ final class ScreenTold extends View {
         ViewGroup decor = (ViewGroup) a.getWindow().getDecorView();
         for (int i = 0; i < decor.getChildCount(); i++) if (decor.getChildAt(i) instanceof ScreenTold) return (ScreenTold) decor.getChildAt(i);   // one that Android left in a window it kept: what it was told still holds
         ScreenTold v = new ScreenTold(a.getApplicationContext());   // it outlives the home it was made for
+        v.kept = decor.isAttachedToWindow();   // before the home's first frame only a window that was kept is there already
         decor.addView(v, new ViewGroup.LayoutParams(0, 0));
         return v;
     }
 
-    /** a window made now takes the display's state of now; Android tells only what changes after that */
+    /** a window made now takes the display's state of now, a kept one still believes what it was told; Android tells only what changes after that */
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        off = displayOff();
+        tell(kept ? last : displayOff());
+        kept = false;
     }
+
+    private void tell(boolean dark) { off = last = dark; }
 
     @Override public void onScreenStateChanged(int state) {
         super.onScreenStateChanged(state);
-        off = state == SCREEN_STATE_OFF;
+        tell(state == SCREEN_STATE_OFF);
     }
 
     /** the window believes in a dark screen while the TV is on */
