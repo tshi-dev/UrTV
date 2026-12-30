@@ -5959,10 +5959,10 @@ public class MainActivity extends Activity {
         }
         if (couch != null && dockRow.getChildCount() > 0) {
             want = bar(couchBar()[1]);
-            {   // as wide as its apps on this very screen, whatever was chosen (a wide bar is further from the sum than this allows): at 720 each of them rounds up a little, and the sum of the numbers alone left the last one half a step out (R-1561)
+            {   // as wide as its apps on this very screen, whatever was chosen: at 720 each of them rounds up a little, and the sum of the numbers alone left the last one half a step out (R-1561)
                 int w = dockRow.getPaddingLeft() + dockRow.getPaddingRight();
                 for (int i = 0; i < dockRow.getChildCount(); i++) { ViewGroup.MarginLayoutParams m = (ViewGroup.MarginLayoutParams) dockRow.getChildAt(i).getLayoutParams(); w += m.width + m.getMarginStart() + m.getMarginEnd(); }
-                if (Math.abs(w - want) <= dockRow.getChildCount() * 2) want = w;
+                if (Math.abs(w - want) <= dockRow.getChildCount() * 2 && (w > want || want < bar(CouchPlan.WIDTH))) want = w;   // a wide bar is never made narrower
             }
             if (want >= room) want = -1;
         }
