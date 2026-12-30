@@ -509,6 +509,7 @@ public class MainActivity extends Activity {
         if (backLayer != null) backLayer.left();
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
         away = true;
+        saverPass.end();   // R-1450: the screensaver is in front: the home under it stands whole again
         if (guests != null && guestsAside) guestsFront(true);   // back from an app: the guests' screen again
         watchAside = false;   // and the moon's page (its look is at the return)
         if (watch != null || guests != null) settle();
@@ -534,6 +535,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        saverPass.end();
         visits++;
         if (eid != null) { eid.resumed(); school.resumed(); }
         if (CrashLoopStore.lightOver()) { LightStart.set(false); HomeApp.whole(this); }   // R-715: the light time is over: otherHome() below draws the full one
@@ -601,6 +603,7 @@ public class MainActivity extends Activity {
         if ("open".equals(getIntent().getStringExtra("bar")) && pillBar != null) { barHeld = true; pillBar.focusInside(true); }   // a picture of the open row (DebugBarShot); nothing else sets it
         updateHomeNudge(!kept);   // R-1168: someone who comes back to their place keeps it; the bar takes the focus only where nothing had it. The bar: an update of ours (4.4), the city, a notice (no bar asks to make UrTV the home any more)
         // Catch installs/removals that happened while another app was in front. G4: asked after the return's first frame (a package manager call), not before it
+        AfterFrame.run(getWindow().getDecorView(), () -> { if (resumed && !isDestroyed()) askPass(); });   // R-1450: what the screensaver would open with
         AfterFrame.run(getWindow().getDecorView(), () -> { if (resumed && !isDestroyed() && getPackageManager().getChangedPackages(packageSeq) != null) buildApps(); });
         if (firstShow) {   // the entrance plays once the favourites are on screen (they come from the loader thread)
             firstShow = false;
@@ -706,6 +709,7 @@ public class MainActivity extends Activity {
         if (iftarUp()) return false;   // 4.5: the next cold start does not open on yesterday's iftar
         if (watchUp()) return false;   // nor on the children's moon
         if (Asleep.on(this)) return false;   // 4.4 «البيت نايم»: nor on a darker one
+        if (saverPass.running()) return false;   // R-1450: nor on its last moment before the screensaver
         if (takbeer != null && takbeer.up()) return false;
         if (scrollGliding || scroll != null && scroll.getScrollY() > 0) return false;   // R-1492: nor on the list of all apps (the look page shows this picture as the person's own look)
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
@@ -7720,18 +7724,21 @@ public class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- 4.4 «صور ليلية» (NightPics): dark photos and soft words from Isha to Fajr
 
+    private long nightFajr, nightIsha;   // the times nightOn was worked out by (0: none), for the screensaver's own sum (SaverPass.name)
     private boolean nightOn;   // it is night now and the setting is on; false for everyone who never turned it on
     private int nightGen = -1;   // the night came or went and its photo is still to be asked for: wallGen as it was then
 
     /** is it night by this settings fragment? {@code place}, {@code ticket}: as for the prayer times (ConfigSnapshot.placeFragment); off: nothing is worked out */
     private boolean nightNow(String fragment, String place, long ticket) {
         String said = NightPics.said(fragment);
+        nightFajr = nightIsha = 0;
         if (said == null) return false;
         long now = System.currentTimeMillis(), fajr = 0, isha = 0;
         if (NightPics.TIMES.equals(said)) try {
             sa.urtv.home.tilawah.DayParts d = sa.urtv.home.tilawah.DayParts.now(this, place, ticket);
             fajr = d.fajr;
             isha = d.isha;
+            nightFajr = fajr; nightIsha = isha;
         } catch (RuntimeException ignored) { }   // its times are not known: by the clock
         String[] zone = ClockZone.parse(fragment);
         Calendar c = ClockZone.at(now, zone == null ? java.util.TimeZone.getDefault().getID() : zone[1]);
@@ -8133,6 +8140,7 @@ public class MainActivity extends Activity {
         if (bm == null || isDestroyed()) return;
         wallShownKey = key;
         wallShownRev = prefs().getString("homePacksRev", "");   // a pack's photo keeps its number when the pack changes
+        if (resumed) askPass();
         wallKept = bm; wallKeptKey = key;   // 4.4 beta 4: kept for the return after a light trim (WallKeep)
         // Swap roles: the old front becomes the back, the new photo fades in on top.
         final ImageView old = wallFront;
@@ -8398,10 +8406,12 @@ public class MainActivity extends Activity {
         return ri == null || ri.activityInfo == null ? null : ri.activityInfo.packageName;
     }
 
-    private boolean launch(Intent i) {
+    private boolean launch(Intent i) { return launch(i, null); }
+
+    private boolean launch(Intent i, Bundle how) {
         try {
             if (!i.hasCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
+            startActivity(i, how);
             return true;
         } catch (RuntimeException e) {
             return false;
@@ -8483,10 +8493,58 @@ public class MainActivity extends Activity {
 
     /** The screensaver now: its full-screen preview (the same page; Home or Back leaves it). An older app without it opens its settings. */
     private void startSaver() {
+        if (saverPass.running()) return;   // a second OK while the first start is on its way (R-1450; 2.5 s at the most)
         Intent i = new Intent().setComponent(new ComponentName(SAVER_PKG, SAVER_PKG + ".MainActivity"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);   // fresh each time, with today's settings
         if (Guests.on(this)) i.putExtra("guests", true);   // its first page knows, whatever became of the telling
+        if (passToSaver()) return;
         Guests.whenTold(() -> { if (getPackageManager().resolveActivity(i, 0) != null) launch(i); else openPackage(SAVER_PKG); });
+    }
+
+    // ---- R-1450 the home and the screensaver as one screen (SaverPass)
+    private final SaverPass saverPass = new SaverPass();
+
+    /** asked on a thread at every return and for every new photo: nothing is asked at the press */
+    private void askPass() {
+        saverPass.ask(this, animationsOn && Motion.move(this) > 0 && guests == null && !cleanShown && !scenesOn && homeRoot != null ? SaverPass.name(wallShownKey, nightOn, nightFajr, nightIsha) : null, homeRoot == null ? 0 : homeRoot.getWidth(), homeRoot == null ? 0 : homeRoot.getHeight());
+    }
+
+    /** the home as it stands, when the screensaver can go on from it; null: any doubt */
+    private SaverPass.Now passNow() {
+        if (!resumed || !hasWindowFocus() || lastCfg == null || !lastCfg.real() || !animationsOn || Motion.move(this) == 0 || guests != null || Guests.on(this) || cleanShown || scenesOn || sport != null && !clock.isShown()) return null;
+        if (overHome() != OverHome.HOME || asideGround != null || nightVeil != null || Asleep.on(this) || NowPlaying.adhanLive() || edit != null || appsEdit != null || Parental.state(this).kids || WatchTime.over(this)) return null;
+        if (stage() != null && stage().covers() || wallFront.getAlpha() < 1f || wallFront.getScaleX() != 1f || wallFront.getTranslationX() != 0 || wallFront.getTranslationY() != 0 || !wallFront.isShown()) return null;   // a photo on its way, or laid otherwise (PhotoGlass)
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        if (homeRoot.getWidth() != dm.widthPixels || homeRoot.getHeight() != dm.heightPixels || !(wallFront.getDrawable() instanceof BitmapDrawable) || clockNow == null) return null;
+        SaverPass.Now n = new SaverPass.Now();
+        n.photo = ((BitmapDrawable) wallFront.getDrawable()).getBitmap();
+        n.key = SaverPass.name(wallShownKey, nightOn, nightFajr, nightIsha);
+        if (n.key == null || n.photo == null || n.photo.isRecycled() || !saverPass.ready(n.key, dm.widthPixels, dm.heightPixels)) return null;
+        int h = clockNow.get(Calendar.HOUR_OF_DAY), at = String.valueOf(clock.getText()).indexOf(':');
+        if (at < 1) return null;   // hands
+        n.hour = clock.getText().toString().substring(0, at);
+        n.minute = clock.getText().toString().substring(at + 1);
+        n.word = ClockText.suffix(h, lastCfg.clock24());
+        n.minutes = h * 60 + clockNow.get(Calendar.MINUTE);
+        n.url = "#" + lastCfg.fragment;
+        boolean header = stage() == null && !bigClockOn && clock.isShown();
+        n.clock = header ? clock : null;
+        n.small = header ? ampm : null;
+        n.page = scroll;
+        n.root = homeRoot;
+        return n;
+    }
+
+    /** the same start as startSaver's, the home's last moment played over it; false: not from here, nothing was done */
+    private boolean passToSaver() {
+        SaverPass.Now n = passNow();
+        if (n == null) return false;
+        Intent i = new Intent().setComponent(new ComponentName(SAVER_PKG, SAVER_PKG + "." + SaverPass.ACTIVITY)).putExtra(SaverPass.PHOTO, n.key)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        if (!saverPass.begin(this, n)) return false;
+        if (launch(i, android.app.ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle())) return true;   // no movement of Android's own between the two
+        saverPass.end();   // an older screensaver without it
+        return false;
     }
 
     static final int GOLD = 0xFFD6AF6B;

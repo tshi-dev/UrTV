@@ -2,6 +2,10 @@
 
 Newest first. `next` is where changes land first; a release is what was tested there.
 
+## next
+
+- **من شاشتك لشاشة التوقف بحركة وحدة:** لما تفتح شاشة التوقف من زرها، صورتك تبقى مكانها، والتطبيقات تختفي بهدوء، وساعتك تكبر لين توصل مكانها. وتشتغل إذا كانت شاشة التوقف تعرض نفس الصورة وساعتها بالأرقام، وغير كذا تفتح مثل قبل. (From your home to the screensaver in one move: when you open it from its button, your photo stays, the apps fade away and your clock grows into place. It happens when the screensaver shows the same photo and a clock of digits; otherwise it opens as before.)
+
 ## 4.4
 
 - **كيف تحدّث:** اضغط تحديث جديد في شاشتك، ثم تحقق، ثم حدّث (زر 4.3.8 يكتب 4.3.8، هذا هو). أندرويد بيسألك مرتين، مرة لكل تطبيق: اختر تحديث في الثنتين وانتظر لين ترجع الشاشة. وإذا تحدّث واحد بس: افتح تطبيق Downloader، اكتب 9378345 وثبّت. (To update: press the new update on your home, check, then update; 4.3.8 writes 4.3.8 on that button, it is the right one. Android asks twice, once for each app: choose Update both times and wait until your home comes back. If only one was updated, open Downloader, type 9378345 and install.)

@@ -52,7 +52,7 @@ reads = [p.name for p in code if re.search(r"Locale\.getDefault\(|getConfigurati
 check("no source reads the TV's system language (Arabic is the default of the installer and of the system)", not reads, reads)
 check("a fresh install: the kept language is Arabic and S reads «ar» when nothing was saved",
       'getString("lang", Tr.AR)' in text(HOME / "S.java") and 'sp.getString("lang", Tr.AR)' in text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/Prefs.java"))
-check("no values-en folder: the TV's own language never picks English strings", not [p for m in ("app", "launcher") for p in (ROOT / f"android/{m}/src/main/res").glob("values-*")])
+check("no values-en folder: the TV's own language never picks English strings", not [p for m in ("app", "launcher") for p in (ROOT / f"android/{m}/src/main/res").glob("values-*") if not re.fullmatch(r"values-v[0-9]+", p.name) or any("<string" in f.read_text(encoding="utf-8") for f in p.glob("*.xml"))])   # an Android version's own window looks (R-1450) hold no words
 check("the installer run does not set a language (the person's choice, or the default)", "setLang" not in text(HOME / "setup/SetupEngine.java") and "saver.sh lang" not in text(HOME / "setup/SetupEngine.java"))
 
 act = text(HOME / "setup/SetupActivity.java")

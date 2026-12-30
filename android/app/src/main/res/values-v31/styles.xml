@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- R-1450: see-through until its first frame (HomeSaverActivity.close), so no black window of Android stands between the home and it. Only here: on Android 8 a see-through page may not ask for landscape -->
+    <style name="FromHome" parent="android:Theme.Black.NoTitleBar.Fullscreen">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+    </style>
+</resources>

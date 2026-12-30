@@ -201,8 +201,8 @@ rf = body(gsa, "private static void refresh(Context c) {")
 check("QA-12: refresh holds the class lock for its assignments only (the UI thread's draw never waits on the home)", "synchronized (GlassSource.class)" in rf and "private static synchronized void refresh" not in gsa)
 ss = src(APP / "SaverStart.java")
 check("QA-13: the dream's last picture is decoded on a thread; its content is set (with the picture in the first frame) when it is here",
-      '"saver-picture").start();' in body(ss, "static void begin(final Host host, final String url, final Runnable afterContent) {") and "SaverSnapshot.load(" not in body(ss, "private static void show(")
-      and "host.alive()" in body(ss, "static void begin(final Host host, final String url, final Runnable afterContent) {"))
+      '"saver-picture").start();' in body(ss, "static void begin(final Host host, final String url, final String homePhoto, final Runnable afterContent) {") and "SaverSnapshot.load(" not in body(ss, "private static void show(")
+      and "host.alive()" in body(ss, "static void begin(final Host host, final String url, final String homePhoto, final Runnable afterContent) {"))
 st = src(APP / "SettingsActivity.java")
 check("QA-13: a settings row's thumbnail, a mix's picture and the stage's photo are decoded on the pictures' thread",
       st.count("pics.execute(() -> {") >= 3 and "THUMBS" in st and "th.setImageBitmap(BitmapFactory.decodeStream(in))" not in st and "\n        Bitmap photo = photo(3);" not in st
