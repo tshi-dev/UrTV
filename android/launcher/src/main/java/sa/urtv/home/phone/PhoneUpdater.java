@@ -367,7 +367,7 @@ public final class PhoneUpdater {
     static void declineOver(Context c) {
         android.content.SharedPreferences sp = c.getSharedPreferences(BETA_PREFS, Context.MODE_PRIVATE);
         int no = sp.getInt("declined", -1);
-        if (no > 0 && UpdateSource.declined(no, installedCode(c, UpdateOrder.LAUNCHER), installedCode(c, UpdateOrder.SAVER), installedCode(c, UpdateOrder.EXTRAS), installedCode(c, UpdateOrder.RESCUE)) < 0) sp.edit().remove("declined").apply();
+        if (no > 0 && UpdateSource.declined(no, installedCode(c, UpdateOrder.LAUNCHER), installedCode(c, UpdateOrder.SAVER), installedCode(c, UpdateOrder.EXTRAS), installedCode(c, UpdateOrder.RESCUE)) < 0) sp.edit().putInt("declined", -1).apply();
     }
 
     /** the beta build the person answered «لاحقاً» to: not offered again; a newer beta, or any official build, is */
