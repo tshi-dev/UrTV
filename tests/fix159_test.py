@@ -39,11 +39,11 @@ ms = text(HOME + "tilawah/MusicService.java")
 up = re.search(r"private void adhanVolumeUp\(\) \{.*?\n    \}", ms, re.S).group(0)
 back = re.search(r"private void adhanVolumeBack\(\) \{.*?\n    \}", ms, re.S).group(0)
 check("2. the adhan on a muted TV: unmuted first to read the real level (Android says 0 while muted), the mute remembered on disk",
-      "audio.isStreamMute(AudioManager.STREAM_MUSIC)" in up and "ADJUST_UNMUTE" in up and "prefs.setSavedTvMuted(muted);" in up
-      and up.index("ADJUST_UNMUTE") < up.index("savedVolume = audio.getStreamVolume"))
+      "audio.isStreamMute(AudioManager.STREAM_MUSIC)" in up and "tvUnmute();" in up and "AudioManager.ADJUST_UNMUTE" in ms.split("private void tvUnmute() {")[1].split("\n    }")[0] and "prefs.setSavedTvMuted(muted);" in up
+      and up.index("tvUnmute();") < up.index("savedVolume = audio.getStreamVolume"))
 check("2. …and muted again when the volume goes back (not when the person turned it during the adhan)",
       "boolean wasMuted = prefs.savedTvMuted();" in back and "if (AdhanVolume.muteAgain(wasMuted || mutedNow, to)) {" in back
-      and "audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);" in back and "adhan end: re-mute " in back   # step 28b: the result is logged
+      and "tvMute();" in back and "audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);" in ms.split("private void tvMute() {")[1].split("\n    }")[0] and "adhan end: re-mute " in back   # step 28b: the result is logged
       and "prefs.setSavedTvMuted(false);" in back)
 unmute = [p.name for p in (ROOT / "android").rglob("*.java") if re.search(r"ADJUST_UNMUTE|ADJUST_TOGGLE_MUTE|setStreamMute", p.read_text(encoding="utf-8"))]
 check("2. nothing else unmutes: only the adhan (MusicService) and the phone's own «كتم» key (PhoneActions)", sorted(unmute) == ["MusicService.java", "PhoneActions.java"], unmute)

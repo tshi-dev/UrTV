@@ -37,7 +37,7 @@ if not shutil.which("javac"):
     print("SKIP the run: no javac")
     sys.exit(1 if failed else 0)
 fields = "\n".join(re.findall(r"\n(    private (?:int handLevel|boolean handMuted)[^\n]*)", src))
-cut = fields + "".join(method(n) for n in ("levelFirst", "forgetHand", "overOurs", "adhanVolumeUp", "adhanVolumeBack") if "void " + n + "(" in src)
+cut = fields + "".join(method(n) for n in ("levelFirst", "forgetHand", "tvLevel", "tvMute", "tvUnmute", "overOurs", "adhanVolumeUp", "adhanVolumeBack") if "void " + n + "(" in src)
 with tempfile.TemporaryDirectory() as tmp:
     run = Path(tmp, "AdhanOverRun.java")
     run.write_text((ROOT / "tests/AdhanOverRun.txt").read_text(encoding="utf-8").replace("    // CUT\n", cut + "\n").replace("OVER;", over if over in src else ""), encoding="utf-8")

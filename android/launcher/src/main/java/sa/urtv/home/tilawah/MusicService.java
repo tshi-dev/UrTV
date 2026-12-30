@@ -1016,10 +1016,37 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         prefs.setSavedTvMuted(AdhanVolume.muteAgain(prefs.savedTvMuted() || AdhanVolume.theirMute(mutedNow, adhanLevel, adhanOpen), to));   // R-1785: not the mute that our own level 0 made
         if (to < 0) savedVolume = current;   // they turned it themselves: that is the TV's level now
         prefs.setSavedTvVolume(savedVolume);
-        if (to >= 0) audio.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0);   // the level first, then the sound: no loud moment
-        if (mutedNow) audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+        if (to >= 0) tvLevel(to);   // the level first, then the sound: no loud moment
+        if (mutedNow) tvUnmute();
         sa.urtv.home.MuteKeep.ours(this, mutedNow ? "adhan_unmute_over" : "adhan_over");
         if (mutedNow) Log.i("UrTVAdhan", "adhan volume: the sound before was muted, unmuted for this one (muted again at its end)");
+    }
+
+    /**
+     * R-1736: the three ways the adhan moves the TV's sound. Android 8 refuses a level that would make the TV silent, or end its silence (0, and from 0), to an app without the «Do Not Disturb» right, by an
+     * exception that ended the home in the middle of the adhan. For 0 the TV is muted instead (as the newer ones do with a 0 by themselves), and one step is left where not even that is allowed.
+     */
+    private void tvLevel(int level) {
+        try {
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, level, 0);
+            return;
+        } catch (RuntimeException e) { Log.i("UrTVAdhan", "adhan volume: the TV refused the level " + level); }
+        if (level != 0) return;   // it stands at 0 by its own remote: the adhan is as quiet as the TV
+        tvMute();
+        if (!audio.isStreamMute(AudioManager.STREAM_MUSIC)) try { audio.setStreamVolume(AudioManager.STREAM_MUSIC, 1, 0); } catch (RuntimeException ignored) { }
+    }
+
+    private void tvMute() {
+        try {
+            sa.urtv.home.MuteKeep.ourMute();
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+        } catch (RuntimeException e) { Log.i("UrTVAdhan", "adhan volume: the TV refused the mute"); }
+    }
+
+    private void tvUnmute() {
+        try {
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+        } catch (RuntimeException e) { Log.i("UrTVAdhan", "adhan volume: the TV refused the unmute"); }
     }
 
     private void adhanVolumeUp() {
@@ -1034,7 +1061,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             // and muted again at the end; before, the end put the level back to 0 and the TV stayed silent at 0 even after an unmute
             boolean muted = audio.isStreamMute(AudioManager.STREAM_MUSIC);
             if (muted) {
-                audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+                tvUnmute();
                 sa.urtv.home.MuteKeep.ours(this, "adhan_unmute");
                 Log.i("UrTVAdhan", "adhan volume: the TV was muted, unmuted for the adhan (it is muted again at its end)");
             }
@@ -1049,13 +1076,12 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (AdhanVolume.passing(handLevel, handFrom, savedVolume)) handLevel = handFrom = -1;   // R-1784: taken back once, it does not come again at the next cut
         want = AdhanVolume.goesOnAt(handLevel, handFrom, savedVolume, want);
         if (want >= 0) {
-            audio.setStreamVolume(AudioManager.STREAM_MUSIC, want, 0);
+            tvLevel(want);
             sa.urtv.home.MuteKeep.ours(this, "adhan_volume_set");   // a volume set can end a mute by itself on some TVs: the state after it is in the log
         }
         adhanLevel = audio.getStreamVolume(AudioManager.STREAM_MUSIC);   // what it took, which can differ from what was asked
         if (theirs) {
-            sa.urtv.home.MuteKeep.ourMute();
-            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+            tvMute();
             sa.urtv.home.MuteKeep.ours(this, "adhan_goes_on_muted");
         }
         adhanOpen = theirs || !audio.isStreamMute(AudioManager.STREAM_MUSIC);   // a TV that would not unmute: that mute is nobody's answer to this adhan
@@ -1074,15 +1100,14 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             if (!handMuted && AdhanVolume.hand(level, current, mutedNow) >= 0) { handLevel = current; handFrom = level; }
             int to = AdhanVolume.restore(savedVolume, level, current, mutedNow);
             if (zero) mutedNow = false;
-            if (to >= 0) { audio.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
+            if (to >= 0) { tvLevel(to); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
             boolean wasMuted = prefs.savedTvMuted();
             if (AdhanVolume.muteAgain(wasMuted || mutedNow, to)) {
-                sa.urtv.home.MuteKeep.ourMute();
-                audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+                tvMute();
                 sa.urtv.home.MuteKeep.ours(this, "adhan_remute");
                 Log.i("UrTVAdhan", "adhan end: re-mute " + (audio.isStreamMute(AudioManager.STREAM_MUSIC) ? "done" : "FAILED (still unmuted)") + ", volume back to " + to);
             } else if (zero) {   // ours, so ours to end (most TVs end it at the level above)
-                if (audio.isStreamMute(AudioManager.STREAM_MUSIC)) audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+                if (audio.isStreamMute(AudioManager.STREAM_MUSIC)) tvUnmute();
                 sa.urtv.home.MuteKeep.ours(this, "adhan_zero_over");
             } else if (wasMuted) {
                 Log.i("UrTVAdhan", "adhan end: re-mute not done: the volume was changed during the adhan (the person chose to hear it)");
