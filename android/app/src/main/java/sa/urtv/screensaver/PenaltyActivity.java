@@ -157,7 +157,7 @@ public class PenaltyActivity extends PartyActivity {
 
     // ---------------------------------------------------------------- the pieces, in the 1920 x 1080 of the approved picture (docs/GAMES-LOOK.md)
 
-    private Bitmap place, ball; private String placeKey = ""; private final Bitmap[] figure = new Bitmap[2]; private final String[] figureKey = new String[2];
+    private volatile Bitmap place; private Bitmap ball; private volatile String placeKey = ""; private final Bitmap[] figure = new Bitmap[2]; private final String[] figureKey = new String[2];
     private View ballView, keeperView;
     private static final float SPOT_Y = 966, NEAR_Y = 948, NEAR_R = 92, FAR_R = 64, MAN = 412, HIT_Y = PenaltyArt.GY + 215;
 
@@ -166,11 +166,17 @@ public class PenaltyActivity extends PartyActivity {
     private PenaltyArt.Still still(float unit, PenaltyArt.Step s) { return new PenaltyArt.Still(this, unit * scale, s); }
     private ImageView picture(Bitmap b) { ImageView v = new ImageView(this); v.setScaleType(ImageView.ScaleType.FIT_XY); v.setImageBitmap(b); v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); return v; }
 
-    /** the stadium: one bitmap, made once and kept while the game is open */
+    /** the stadium is painted away from the screen's thread (docs/PERF.md: 0.1 s on a computer, much more on a weak TV); one at a time is kept */
+    private void build(ImageView v, float lampX, String key) {
+        int w = px(1920), h = px(1080); boolean full = scene.on(); scene.later(v, () -> { if (key.equals(placeKey) && place != null) return place; Bitmap b = PenaltyArt.place(w, h, full, lampX); place = b; placeKey = key; return b; });
+    }
+    /** already while the people choose how to play, so that the first kick finds it */
+    private void ahead() { String key = scene.on() + " 500.0"; if (place == null) build(new ImageView(this), 500, key); }
+    /** the stadium: one bitmap, kept while the game is open */
     private void stadium(float lampX) {
         String key = scene.on() + " " + lampX;
-        if (place == null || !key.equals(placeKey)) { place = null; place = PenaltyArt.place(px(1920), px(1080), scene.on(), lampX); placeKey = key; }
-        if (place == null) gameGround(); else root.addView(picture(place), new FrameLayout.LayoutParams(-1, -1));   // no memory for it: the game's own plain ground
+        if (place != null && key.equals(placeKey)) root.addView(picture(place), new FrameLayout.LayoutParams(-1, -1));
+        else { gameGround(); ImageView v = picture(null); root.addView(v, new FrameLayout.LayoutParams(-1, -1)); build(v, lampX, key); }   // the game's own plain ground until it is there, or for good without the memory for it
         View sadu = scene.ground("sadu", 40); if (sadu != null) root.addView(sadu, at(-1, 40, 0, 0));
     }
     /** the net is hundreds of lines: while the ball flies it is one picture for the TV's graphics, not lines again and again */
@@ -193,7 +199,8 @@ public class PenaltyActivity extends PartyActivity {
     private static float keeperTop() { return PenaltyArt.PLATES + 6 - MAN * PenaltyArt.FOOT; }
 
     /** the large word over the goal, clear of the lamps */
-    private void word(String s, float size, float y) { TextView t = centered(s, fitLine(s, size, 710), GameLook.WHITE, true); t.setSingleLine(true); root.addView(t, from(1000, size * 1.7f, 460, y + 65 - size * .85f)); }
+    private void word(String s, float size, float y) { word(s, size, y, 710); }
+    private void word(String s, float size, float y, float most) { TextView t = centered(s, fitLine(s, size, most), GameLook.WHITE, true); t.setSingleLine(true); root.addView(t, from(1000, size * 1.7f, 460, y + 65 - size * .85f)); }
 
     /** a side's card: what it does now, the name of who does it, the score, the five kicks and the character. `state` 1 ready, 0 still choosing, -1 nothing is said */
     private void card(int s, int state, char look) {
@@ -236,8 +243,8 @@ public class PenaltyActivity extends PartyActivity {
     @Override protected void draw() {
         bar = null; ballView = keeperView = null;
         switch (screen) {
-            case SETUP: setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); return;
-            case LOBBY: drawPhoneLobby(PenaltyGame.MIN, PenaltyGame.MAX); return;
+            case SETUP: ahead(); setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); return;
+            case LOBBY: ahead(); drawPhoneLobby(PenaltyGame.MIN, PenaltyGame.MAX); return;
             case CHOOSE: choosing(); return;
             case MOMENT:
                 stadium(500); goal(-1, null); keeperView = keeper(1, GamePeople.CALM, false); plates(-1); root.addView(still(1, PenaltyArt.DARK), new FrameLayout.LayoutParams(-1, -1));
@@ -271,7 +278,7 @@ public class PenaltyActivity extends PartyActivity {
             f.addView(centered(num(game.score(s)), big, GameLook.WHITE, true), from(w, big * 1.3f, 0, first ? 84 : 72)); f.addView(still(.5f, PenaltyArt.marks(game.marks(s), rtl)), from(290, 52, (w - 286) / 2, high - foot - 50));
             f.setContentDescription(names[s] + ". " + num(game.score(s))); root.addView(f, scene.box(w, high, x, y));
         }
-        String t = win < 0 ? S.t("تعادل") : S.t("الفوز لـ %s", names[win]); if (line) { TextView v = centered(t, fitLine(t, 110, 760), GameLook.WHITE, true); v.setSingleLine(true); root.addView(v, scene.box(780, 190, 600, 54)); } else word(t, 120, 84);
+        String t = win < 0 ? S.t("تعادل") : TeamTurnView.to(S.n("الفوز من نصيب %s"), names[win]); if (line) { TextView v = centered(t, fitLine(t, 110, 760), GameLook.WHITE, true); v.setSingleLine(true); root.addView(v, scene.box(780, 190, 600, 54)); } else word(t, 120, 84, 900);
         String[] b = {S.t("مرة ثانية"), S.t("الألعاب")}; for (int i = 0; i < 2; i++) { TextView v = centered(b[i], fitLine(b[i], 50, 400), i == sel ? GameLook.WORD : GameLook.WHITE, true); v.setSingleLine(true); v.setBackground(round(i == sel ? GameLook.CARD : GameLook.KICK_GLASS, 36)); root.addView(v, scene.box(460, 112, i == 0 ? 980 : 480, 936)); }
     }
 

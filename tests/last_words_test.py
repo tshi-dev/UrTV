@@ -42,7 +42,7 @@ def pressed(rows):
         for m in PRESS.finditer(a):
             words = re.split(r"(\s+)", a[m.end():])
             fits = ["".join(words[:n]).strip(".،:؛()") for n in range(1, min(11, len(words)) + 1, 2)]
-            fits = [x for x in fits if x in labels and x != a and x not in ("من", "على", "مرة", "في", "أي")]
+            fits = [x for x in fits if x in labels and x != a and x not in ("من", "على", "مرة", "مرة ثانية", "في", "أي")]   # «اضغط مرة ثانية» is «press again»; the button of that name is «Play again»
             if fits:
                 out.append((a, e, fits[-1], labels[fits[-1]]))
     return out
