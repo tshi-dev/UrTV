@@ -50,20 +50,44 @@ def rounds(who, act, opens="am start -W -a android.intent.action.MAIN -c android
     result(f"35 {who}: the TV's screensaver, then OK, three times", "INFO", f"{len(got)} not responding; {front()}; {' '.join(said)} {got}")
 
 
+def once(who, start):
+    """one start, with every window step Android writes down"""
+    before = len(anrs())
+    out("input keyevent KEYCODE_WAKEUP; am start -W -a android.intent.action.MAIN -c android.intent.category.HOME")
+    time.sleep(7)
+    a = state(f"{who}-0-before")
+    out("logcat -b events,main,system -c")
+    said = out(start)
+    seen = []
+    for i in range(4):
+        time.sleep(1.5)
+        seen.append(state(f"{who}-{i + 1}"))
+    with open(f"{OUT}/35-{who}-log.txt", "w", encoding="utf-8") as f:
+        f.write(said + "\n=====\n" + out("logcat -d -v threadtime -b events,main,system | grep -vE 'StrictMode|chromium|UrTVLayout' | tail -400") + "\n=====\n" + out("dumpsys activity activities | head -150") + "\n=====\n" + out("dumpsys window | grep -iE 'transit|focus|freez|input|recents' | head -80") + "\n=====\n" + out("dumpsys input | grep -iE 'focus|anr' | head -40"))
+    key("DPAD_DOWN")
+    time.sleep(9)
+    b = state(f"{who}-9-later")
+    result(f"35 {who}", "INFO", f"{len(anrs()) - before} not responding; home {resolves()}; before {a} | {' | '.join(seen)} | after a key {b}; {said[-160:]}")
+
+
+SOMNA = "am start -n com.android.systemui/.Somnambulator"
+WAYS = (("cmd", "cmd dreams start-dreaming"), ("somna", SOMNA), ("somna-again", SOMNA))
+
+
+def all_ways(who):
+    for n, w in WAYS:
+        once(f"{who}-{n}", w)
+
+
 def run():
     make_default()
     go_home()
     time.sleep(10)
-    rounds("ours-off", HOME_ACT)
-    rounds("settings-off", "", "am start -W -a android.settings.SETTINGS")
-    out("settings put secure screensaver_enabled 1; settings put secure screensaver_components sa.urtv.screensaver/.UrTVDream; settings put secure screensaver_default_component sa.urtv.screensaver/.UrTVDream")
-    dream = re.search(r"(sa\.urtv\.screensaver/\S+)", out("cmd package query-services --brief -a android.service.dreams.DreamService"))
-    if dream:
-        out(f"settings put secure screensaver_components {dream.group(1)}")
-    result("35 the screensaver chosen", "INFO", dream.group(1) if dream else "none found")
-    rounds("ours-on", HOME_ACT)
-    rounds("settings-on", "", "am start -W -a android.settings.SETTINGS")
-    out("settings put secure screensaver_enabled 0")
-    out("pm enable com.google.android.tvlauncher")
+    all_ways("ours")
+    out("pm enable com.google.android.tvlauncher; cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.tvlauncher; cmd package set-home-activity --user 0 com.google.android.tvlauncher/.MainActivity")
     time.sleep(4)
-    rounds("google-off", "", "am start -W -n com.google.android.tvlauncher/.MainActivity")
+    all_ways("google")
+    ok, o = install("factory-0.apk", "-g")
+    out("settings put global ci_factory none; cmd role add-role-holder --user 0 android.app.role.HOME com.hisilicon.tvdesk; cmd package set-home-activity --user 0 com.hisilicon.tvdesk/ci.factory.home.Desk")
+    time.sleep(4)
+    all_ways("bare")
