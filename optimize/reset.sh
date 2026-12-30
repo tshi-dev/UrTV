@@ -7,7 +7,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PY:-optimize/venv/bin/python}"
 . optimize/home-journal.sh
-if ! own_record; then   # #90
+own=0; own_record || own=$?
+if [ "$own" = 2 ]; then   # R-1790
+  echo "!! reset: the TV did not say which TV it is, so nothing was changed. Check that it is on, then run optimize/reset.sh again."
+  exit 1
+elif [ "$own" != 0 ]; then   # #90
   echo "!! reset: ${URTV_RUN_DIR:-optimize/run} is the record of another TV, and there is none of this TV on this computer, so nothing was changed."
   echo "   To go by the lists alone (every package of them is turned on, no app but ours is removed): URTV_RUN_DIR=optimize/run-none optimize/reset.sh"
   exit 1

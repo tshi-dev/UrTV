@@ -15,24 +15,25 @@ jwrite() {   # nonce state stock role_holder_before wizard_before stock_before
 
 # #90: two TVs set up from one folder. The run folder's record (what was turned off, the backup, the journals) is another TV's when both ids are known and differ; an
 # address or a placeholder says nothing about which TV it is. Read-only on the TV, and nothing is asked when the folder has no id.
-other_tv() {   # prints this TV's id when the record in the run folder is another TV's
+other_tv() {   # prints this TV's id when the record in the run folder is another TV's. 1: it is this TV's, or nobody can tell; 2: the folder has a real id and the TV did not answer (R-1790)
   local saved now
   saved=$(cat "${URTV_RUN_DIR:-optimize/run}/.tv" 2> /dev/null | tr -d '\r\n ' || true)
   [ -n "$saved" ] || return 1
   now=$("$PY" -I optimize/tv.py --id 2> /dev/null | tr -d '\r\n ' || true)
-  [ -n "$now" ] && [ "$now" != "$saved" ] || return 1
+  [ "$now" != "$saved" ] || return 1
   local id
-  for id in "$saved" "$now"; do
+  for id in "$saved" ${now:+"$now"}; do
     ! [[ "$id" =~ ^[0-9]+(\.[0-9]+){3}(:[0-9]+)?$ || "$id" =~ ^[A-Za-z0-9.-]+:[0-9]+$ && "$id" != aid:* ]] || return 1
     ! "$PY" -I optimize/tv.py --is-placeholder "$id" 2> /dev/null || return 1
   done
+  [ -n "$now" ] || return 2
   echo "$now"
 }
-# The record to undo from: the run folder's when it is this TV's (or nobody can tell), else the newest one set aside for this TV. 1: the folder is another TV's and this TV has none here.
+# The record to undo from: the run folder's when it is this TV's (or nobody can tell), else the newest one set aside for this TV. 1: the folder is another TV's and this TV has none here. 2: the TV did not say which one it is: nothing is undone from a record that may be another TV's.
 # Only a record that was not undone yet (.aside: run.sh sets it, a finished reset.sh takes it away). A folder with no id (another TV was reset since) says nothing: this TV's own is looked for first
 own_record() {
   local now d mine="" free=""
-  if [ -s "${URTV_RUN_DIR:-optimize/run}/.tv" ]; then now=$(other_tv) || return 0
+  if [ -s "${URTV_RUN_DIR:-optimize/run}/.tv" ]; then now=$(other_tv) || { [ "$?" = 2 ] && return 2; return 0; }
   else
     free=1; compgen -G "${URTV_RUN_DIR:-optimize/run}-*/.aside" > /dev/null || return 0
     now=$("$PY" -I optimize/tv.py --id 2> /dev/null | tr -d '\r\n ' || true); [ -n "$now" ] || return 0

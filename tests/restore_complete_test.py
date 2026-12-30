@@ -64,6 +64,16 @@ check("restore with no list: every package any run turned off is turned on (we n
 check("and the stock home's helpers and the home are still put back", "pm enable com.tcl.helper" in b and "input keyevent KEYCODE_HOME" in b, str(b))
 check("restore is not harmed by a missing ledger (nothing disabled by us)", subprocess.run(["bash", str(tree / "optimize/restore.sh")], env=dict(env, URTV_RUN_DIR=str(t / "norun")), capture_output=True, text=True, cwd=tree).returncode == 0)
 
+# R-1790: the folder has a real id and the TV does not say which it is (the stub answers --id with nothing): the record is not used, nothing is sent
+run_tv = tree / "optimize/run/.tv"
+for ident, stops in (("LIVING1", True), ("192.0.2.7:5555", False)):
+    run_tv.write_text(ident + "\n"); (t / "batch").unlink(missing_ok=True)
+    env["PY"] = str(t / "py2"); (t / "py2").write_text(STUB.replace('case "$1" in\n', 'case "$1" in\n  --is-placeholder) exit 1 ;;\n', 1)); (t / "py2").chmod(0o755)
+    r = sh("restore.sh"); sent = (t / "batch").read_text() if (t / "batch").exists() else ""
+    check(f"R-1790 restore with a record of {ident} and no answer which TV it is: " + ("nothing is sent, said plainly" if stops else "an address, as before"),
+          (r.returncode == 1 and not sent and "did not say which TV it is" in r.stdout) if stops else (r.returncode == 0 and "pm enable com.a.one" in sent), f"{r.returncode} {r.stdout} {r.stderr} {sent}")
+run_tv.unlink(); env["PY"] = str(t / "py")
+
 # ---- restore.sh on its own: the home recovery never depends on the package part (RC02), and only our own packages come back (RC04)
 RSTUB = r'''#!/usr/bin/env bash
 shift 2
