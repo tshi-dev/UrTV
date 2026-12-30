@@ -48,6 +48,8 @@ act_setup = (HOME / "setup/SetupActivity.java").read_text(encoding="utf-8")
 check("the setup's rows (design/43): one per suggested app with a tick box in the accent, the look's focus fill on the row, OK ticks or unticks, one already on the TV left, the count of those chosen under them",
       "SuggestedApps.forSetup(android.os.Build.VERSION.SDK_INT)" in act_setup and "if (!picks.remove(a.id)) picks.add(a.id);" in act_setup and "new TickBox(on, look.accent" in act_setup and "final TextView row = button(" in act_setup
       and 'S.t("%s تطبيقات مختارة"' in act_setup
+      and 'n == 1 ? S.t("تطبيق واحد مختار") : n == 2 ? S.t("تطبيقين مختارين")' in act_setup   # R-1836
+      and 'stateOf(steps, "install-saver") == SetupRunner.State.FAILED ? S.t("ما تثبّتت بعد")' in act_setup
       and 'S.t("مثبّت من قبل: نتركه")' in act_setup and "☑" not in act_setup)
 rows = re.findall(r'\{"([^"]+)", (TVBRO|SMARTTUBE), "([^"]+)"\}', inst)
 check("SmartTube and TV Bro: the same repositories and file patterns as the setup's (install.sh's)",

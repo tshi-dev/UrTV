@@ -23,7 +23,7 @@ src = (T / "MusicService.java").read_text(encoding="utf-8")
 
 
 def method(name):
-    m = re.search(r"\n    private void " + name + r"\([^)]*\) \{", src)
+    m = re.search(r"\n    private (?:static )?void " + name + r"\([^)]*\) \{", src)
     end = src.index("\n", m.start() + 1)
     return src[m.start():end] if src[m.end():end].rstrip().endswith("}") else src[m.start():src.index("\n    }\n", m.start()) + 6]
 
@@ -31,11 +31,15 @@ def method(name):
 play = src.split("    private void playAdhan(int wanted")[1].split("\n    }\n")[0]
 check("every new adhan, and a preview at another level, forgets the hand before its volume is set", play.count("forgetHand();") == 2 == play.count("adhanVolumeUp();")
       and all("forgetHand();" in part[-160:] for part in play.split("adhanVolumeUp();")[:2]))
+home = (T.parent / "HomeApp.java").read_text(encoding="utf-8")
+check("R-1833: an adhan that ended with the process: the home gives the TV its volume back as it starts, before MuteKeep looks at it", 0 < home.find("MusicService.recover(app);") < home.find("MuteKeep.start(app);"))
+before = src.split("public static boolean carryMutedBefore(")[1].split("\n    }\n")[0]
+check("R-1834: the sleep's record asks as the adhan's own end does: a TV they turned up in the adhan is not muted at the next wake", "AdhanVolume.muteAgain(true, AdhanVolume.restore(p.savedTvVolume(), p.adhanLevel()," in before)
 if not shutil.which("javac"):
     print("SKIP the run: no javac")
     sys.exit(1 if failed else 0)
 fields = "\n".join(re.findall(r"\n(    private (?:int handLevel|boolean handMuted|static volatile boolean ourZero)[^\n]*)", src))
-cut = fields + "".join(method(n) for n in ("levelFirst", "forgetHand", "tvLevel", "tvMute", "tvUnmute", "adhanVolumeUp", "adhanVolumeBack") if "void " + n + "(" in src)
+cut = fields + "".join(method(n) for n in ("levelFirst", "forgetHand", "tvLevel", "tvMute", "tvUnmute", "adhanVolumeUp", "adhanVolumeBack", "recovered") if "void " + n + "(" in src)
 with tempfile.TemporaryDirectory() as tmp:
     run = Path(tmp, "AdhanHandRun.java")
     run.write_text((ROOT / "tests/AdhanHandRun.txt").read_text(encoding="utf-8").replace("    // CUT\n", cut + "\n").replace("NEW;", "forgetHand();" if "void forgetHand(" in src else ""), encoding="utf-8")
@@ -49,6 +53,6 @@ with tempfile.TemporaryDirectory() as tmp:
         rows = [x.split("\t") for x in p.stdout.splitlines()]
         for name, res, seen in rows:
             check(name, res == "ok", seen)
-        check("every case ran", len(rows) == 44, (len(rows), p.stderr[-800:]))
+        check("every case ran", len(rows) == 52, (len(rows), p.stderr[-800:]))
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

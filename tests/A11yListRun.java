@@ -102,6 +102,10 @@ public final class A11yListRun {
         tv = new FakeTv(); c = rec(true, "", false); tv.vol = 9;
         A11yList.carryStep(c, tv, "replaced", 0, t0, fresh);
         check("carry: the owner changed the volume since the snapshot: no mute", tv.mutes == 0 && tv.said("audio=owner_volume") && c.audioDone);
+        // R-1832: 4.3.8 wrote 0 for the level of a muted TV
+        tv = new FakeTv(); c = rec(true, "", false); c.vol = 0; tv.muted = false; tv.vol = 15;
+        A11yList.carryStep(c, tv, "replaced", 0, t0, fresh);
+        check("carry: from 4.3.8, whose record says 0 for a muted TV: muted again after the update", tv.mutes == 1 && !tv.said("audio=owner_volume"));
         // 4. the adhan starts in the window: never muted over it, and the stage is over (the adhan puts the mute back itself)
         tv = new FakeTv(); c = rec(true, "", false);
         A11yList.carryStep(c, tv, "replaced", 0, t0, fresh);

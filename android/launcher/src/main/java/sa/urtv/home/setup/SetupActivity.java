@@ -385,7 +385,7 @@ public class SetupActivity extends Activity {
                 row.setCompoundDrawablesRelativeWithIntrinsicBounds(new TickBox(on, look.accent, look.sub, look.light ? 0xFFFFFFFF : 0xFF14161A), null, null, null);
                 if (android.os.Build.VERSION.SDK_INT >= 30) row.setStateDescription(on ? S.t("معلّم") : S.t("غير معلّم"));
                 int n = chosenCount(picks, haveIds);
-                summary.setText(digits(S.t("%s تطبيقات مختارة", String.valueOf(n))));   // 4.4 (step 88): an app already on the TV is not «chosen» (it said 2 with both boxes empty)
+                summary.setText(n == 1 ? S.t("تطبيق واحد مختار") : n == 2 ? S.t("تطبيقين مختارين") : digits(S.t("%s تطبيقات مختارة", String.valueOf(n))));   // 4.4 (step 88): an app already on the TV is not «chosen» (it said 2 with both boxes empty)
                 summary.setVisibility(n == 0 ? View.GONE : View.VISIBLE);   // R-1005: «٠» looked like a dot; the boxes say it already
             } };
             paint.run();
@@ -986,7 +986,7 @@ public class SetupActivity extends Activity {
         SetupRunner.Step saver = null;
         for (SetupRunner.Step s : steps) if ("screensaver".equals(s.id)) saver = s;
         if (saver != null) p.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة التوقف"), saver.state == SetupRunner.State.DONE ? S.t("شغّالة")
-            : SetupEngine.asksWebView(saver.reason) ? S.t("تنتظر تحديث Android System WebView من متجر Play") : S.t("ما اشتغلت، وتقدر تختارها من إعدادات التلفزيون")), right(dp(12)));   // R-1002: one reason, the same as beside it
+            : SetupEngine.asksWebView(saver.reason) ? S.t("تنتظر تحديث Android System WebView من متجر Play") : stateOf(steps, "install-saver") == SetupRunner.State.FAILED ? S.t("ما تثبّتت بعد") : S.t("ما اشتغلت، وتقدر تختارها من إعدادات التلفزيون")), right(dp(12)));   // R-1002: one reason, the same as beside it
         p.addView(fact(sa.urtv.home.R.drawable.ln_fast, endLook.apps, endLook.appsLine), right(dp(12)));
         endLook.run();
         SideCol.fresh(page).addView(p, right(0));
