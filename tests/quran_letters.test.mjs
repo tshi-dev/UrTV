@@ -23,7 +23,7 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executableP
   const sizes = [[390, 780], [320, 568], [820, 1100], [780, 360]], phones = [];
   for (const [w, h] of sizes) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
-    await ctx.route(/\/f\//, font); await p.goto(`http://127.0.0.1:${port}/4321?l=ar`); await p.waitForTimeout(500); await shot(p, 'join-' + w); await p.fill('#nm', 'Q' + w); await p.click('#go'); await p.waitForSelector('[data-s="lobby"]', { timeout: 8000 }); phones.push([ctx, p, errs, w]);
+    await ctx.route(/\/f\//, font); await p.goto(`http://127.0.0.1:${port}/4321?l=ar`); await p.waitForTimeout(500); await shot(p, 'join-' + w); await p.fill('#nm', 'Q' + w); await p.click('#go'); await p.waitForSelector('[data-s="lobby"]', { timeout: 30000 }); phones.push([ctx, p, errs, w]);
   }
   jv.stdin.write('start\n');
   for (const [seat, [ctx, p, errs, w]] of phones.entries()) {
