@@ -30,7 +30,7 @@ final class MushafText extends WordsText {
         paint.setTextSize(size); paint.setColor(getCurrentTextColor());
         float k = size / ONE, tall = (lines.length - 1) * step + (ink[lines.length - 1].bottom - ink[0].top) * k, y = getPaddingTop() + (h - tall) / 2 - ink[0].top * k;
         for (int i = 0; i < lines.length; i++, y += step) {
-            float wide = ink[i].width() * k, x = getPaddingLeft() + (middle ? (w - wide) / 2 : w - wide) - ink[i].left * k;   // the Quran starts at the right, in an English game too
+            float wide = ink[i].width() * k, x = getPaddingLeft() + (middle ? (w - wide) / 2 : getLayoutDirection() == LAYOUT_DIRECTION_RTL ? w - wide : 0) - ink[i].left * k;   // beside its letter, in an English game too
             c.drawText(lines[i], x, y, paint);
         }
     }

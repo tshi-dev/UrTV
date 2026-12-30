@@ -2016,7 +2016,7 @@ const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 const ar = s => LATIN ? String(s) : String(s).replace(/[0-9]/g, d => AR[+d]);
 // R-1732: our letters draw «الله» with its own shadda and small alef (a ligature). Where the text brings its marks they stood on it twice: the marked word is written without that ligature,
 // and no other word (the whole text without it would break the shape of «لا»). For text already escaped.
-const lz = s => s.replace(/[\u0621-\u0652\u0670\u0671]*لل[\u064b-\u0652\u0670]*\u0651[\u064b-\u0652\u0670]*ه[\u064b-\u0652]*(?![\u0621-\u0652])/g, '<span class="lz">$&</span>');
+const lz = s => s.replace(/[\u0621-\u0652\u0670\u0671]*ل[\u064b-\u0652\u0670]*ل[\u064b-\u0652\u0670]*\u0651[\u064b-\u0652\u0670]*ه[\u064b-\u0652]*(?![\u0621-\u0671])/g, '<span class="lz">$&</span>');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2,'0');
 

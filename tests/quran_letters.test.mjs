@@ -20,7 +20,7 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executableP
   const port = await new Promise(r => jv.stdout.once('data', d => r(String(d).split('\n')[0].split(' ')[1])));
   const verse = ref => { const w = JSON.parse(readFileSync(path.join(ROOT, 'assets/shared/verses.json'), 'utf8')).find(v => v.ref === ref).uthmani.trim().split(' '), cut = Math.max(3, Math.min(8, Math.round(w.length * .45))); return [w.slice(0, cut).join(' '), w.slice(cut).join(' ')]; };
   const four = ['13:28', '39:18', '40:55', '25:74'].map(verse);
-  const sizes = [[390, 780], [320, 568], [820, 1100]], phones = [];
+  const sizes = [[390, 780], [320, 568], [820, 1100], [780, 360]], phones = [];
   for (const [w, h] of sizes) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
     await ctx.route(/\/f\//, font); await p.goto(`http://127.0.0.1:${port}/4321?l=ar`); await p.waitForTimeout(500); await shot(p, 'join-' + w); await p.fill('#nm', 'Q' + w); await p.click('#go'); await p.waitForSelector('[data-s="lobby"]', { timeout: 8000 }); phones.push([ctx, p, errs, w]);
@@ -33,7 +33,10 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executableP
       loaded: [...document.fonts].some(f => /UthmanicHafs/.test(f.family) && f.status === 'loaded'), text: all.map(e => e.textContent), wide: document.documentElement.scrollWidth - innerWidth, line: Math.min(...all.map(e => parseFloat(getComputedStyle(e).lineHeight) / parseFloat(getComputedStyle(e).fontSize))) }; });
     check(`the phone ${w} wide: the verse and its four ends stand in the mushaf's letters, as they are stored, with room for the marks, nothing wider than the screen`, r.n === 5 && r.face && r.loaded && r.text.join('|') === [four[0][0], ...four.map(v => v[1])].join('|') && r.wide <= 0 && r.line >= 1.8 && !errs.length, JSON.stringify({ ...r, text: 0 }) + errs.join());
     await shot(p, 'phone-' + w);
-    jv.stdin.write(`picks ${seat} ~سؤال~الله,لا,نعم,ربما~0,1,2,3~{}\n`); await p.waitForFunction(() => document.querySelector('.actw').textContent === 'سؤال', null, { timeout: 8000 });
+    jv.stdin.write(`say ${seat} شوف الجواب~~~~{"w":"reem","f":"n"}~${four[0][1]}\n`); await p.waitForSelector('[data-s="card-say"]', { timeout: 8000 });
+    const note = await p.evaluate(v => { const e = [...document.querySelectorAll('.sml')].find(x => x.textContent === v); return e && e.className + ' ' + getComputedStyle(e).fontFamily; }, four[0][1]);
+    check(`the phone ${w} wide: the answer after the question is in the mushaf's letters too`, /hafs.*UthmanicHafs/.test(note), note); await shot(p, 'say-' + w);
+    jv.stdin.write(`picks ${seat} ~سؤال~الله,لا,نعم,ربما~0,1,2,3~{}\n`); await p.waitForFunction(() => (document.querySelector('.actw') || {}).textContent === 'سؤال', null, { timeout: 8000 });
     check(`the phone ${w} wide: any other question stays in our letters`, !await p.$('.hafs')); await ctx.close();
   }
   jv.kill();
@@ -43,7 +46,7 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executableP
   await p.goto('file://' + path.join(ROOT, 'dist/tv.html') + '#gap=0&panel=hadith'); await p.waitForFunction(() => typeof CARDS !== 'undefined' && CARDS.length && document.querySelector('.quote'), null, { timeout: 9000 });
   const said = n => { const v = []; (function walk(o, k) { if (typeof o === 'string') { if (k !== 'uthmani') v.push(o); } else if (o && typeof o === 'object') for (const i in o) walk(o[i], Array.isArray(o) ? k : i); })(JSON.parse(readFileSync(path.join(ROOT, 'assets/shared', n), 'utf8')), ''); return v; };
   const r = await p.evaluate(([texts, adhkar]) => {
-    const marked = /لل[\u064b-\u0652\u0670]*\u0651[\u064b-\u0652\u0670]*ه[\u064b-\u0652]*(?![\u0621-\u0652])/, out = { n: 0, left: 0, same: 0, odd: [] };
+    const bare = s => s.replace(/[^\u0621-\u063a\u0641-\u064a]/g, ''), marked = { test: s => s.split(/[^\u0621-\u0671]+/).some(w => /لله$/.test(bare(w)) && /\u0651/.test(w)) }, out = { n: 0, left: 0, same: 0, odd: [] };
     for (const t of [...texts, ...adhkar]) { const d = document.createElement('div'); d.innerHTML = lz(esc(t)); if (d.textContent !== t) out.same++; d.querySelectorAll('.lz').forEach(e => { out.n++; if (!marked.test(e.textContent) || /\s/.test(e.textContent)) out.odd.push(e.textContent); e.remove(); }); if (marked.test(d.textContent)) out.left++; }
     return { ...out, texts: texts.length, adhkar: adhkar.length };
   }, [said('hadith.json'), said('adhkar.json')]);

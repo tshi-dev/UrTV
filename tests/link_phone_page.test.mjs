@@ -42,6 +42,12 @@ try {
   const cap = await phone('Sara', 'reem', 'ar'), one = await phone('Omar', 'fahd', 'ar'), two = await phone('Lama', 'lama', 'en');
   const shot = async (p, n) => { if (process.env.SHOTS) { await p.pg.evaluate(() => document.fonts.ready); await p.pg.waitForTimeout(250); await p.pg.screenshot({ path: `${process.env.SHOTS}/phone-${n}.png`, fullPage: true }); } };
   send('start'); send('ground 1');
+  // ---- R-1733: a TV of the first betas of 4.4 (public 763), whose captain's card has no `lk`: the 25 words with their marks and 1 to 9, one tap sends
+  send(`key 0 ${both('الأزرق', 'Blue')}~${KEYS}~${both('قل التلميح', 'Say the clue')}~${WORDS}~1,2,3,4,5,6,7,8,9~{}`); await cap.pg.waitForSelector('[data-s="card-key"] .nr');
+  const old = await cap.pg.evaluate(k => ({ words: document.querySelectorAll('.wc').length, marks: [...document.querySelectorAll('.wc')].every((e, i) => e.classList.contains('a' + k[i])), n: [...document.querySelectorAll('.nr button')].map(b => b.dataset.n).join(''), raw: document.body.textContent.includes(k) }), KEYS);
+  await shot(cap, 'old-tv'); const oldSize = await size(cap.pg);
+  await cap.pg.click('.nr [data-n="3"]'); await cap.pg.waitForFunction(() => document.querySelector('.nr button').disabled); const sentOld = await cap.pg.evaluate(() => +document.querySelector('.nr [aria-checked="true"]').dataset.n);
+  check('an older TV\'s captain: 25 words in their colours, the numbers 1 to 9, one tap sends (R-1733)', old.words === 25 && old.marks && old.n === '123456789' && !old.raw && !oldSize.cut && !oldSize.wide && sentOld === 3, JSON.stringify([old, oldSize, sentOld]));
   // ---- the captain
   key(0, NUM, {}); await cap.pg.waitForSelector('#lkw', { timeout: 5000 });
   check('key: 25 words, each in the colour of its kind and with that kind\'s mark', await cap.pg.$$eval('.kst .wc', (v, k) => v.length === 25 && v.every((e, i) => e.classList.contains('a' + k[i]) && e.querySelector('svg.mk') && e.getAttribute('aria-label').includes(',')), KEYS));

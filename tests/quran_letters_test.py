@@ -18,7 +18,9 @@ def check(name, ok, detail=""):
 ttf = ROOT / "android/app/src/main/assets/fonts/UthmanicHafs-v30.ttf"
 want = "5c47602425fb4190327ab9e1a2e8ed2f53dceaf595d8ccc29ac32b8b209ad398"
 check("the mushaf's font in the app is the publisher's file, unchanged (its notice names the same hash)", ttf.exists() and hashlib.sha256(ttf.read_bytes()).hexdigest() == want
-      and all(want in p.read_text(encoding="utf-8") for p in (ROOT / "assets/fonts/UthmanicHafs-NOTICE.txt", ttf.with_name("UthmanicHafs-NOTICE.txt"))))
+      and all(want in p.read_text(encoding="utf-8") for p in (ROOT / "assets/fonts/UthmanicHafs-NOTICE.txt", ttf.with_name("UthmanicHafs-ttf-NOTICE.txt"))))
+twice = [p.name for p in ttf.parent.iterdir() if (ROOT / "assets/fonts" / p.name).exists() or (ROOT / "android/launcher/src/main/assets/fonts" / p.name).exists()]
+check("no file of the app's font folder has the name of one in the folders packed beside it (the build stops on two)", not twice, twice)
 kit, items, view, verse = ((APP / n).read_text(encoding="utf-8") for n in ("GameActivity.java", "games/quran/QuranItems.java", "MushafText.java", "QuranVerseActivity.java"))
 part = lambda name: kit[kit.index(name):].split("\n    }\n")[0]
 check("a card and an answer ask first whether their words are the Quran's, and draw those in the mushaf's letters",
@@ -31,7 +33,7 @@ check("the surah's name is the plain one of the app's own list", '"quran/surahs.
 
 marks = r"[\u0670\u0671\u0653\u0656\u0657\u065e\u06d6-\u06ed\u08f0-\u08f3]"
 page = (ROOT / "assets/quiz/game.html").read_text(encoding="utf-8")
-check("the phone's page has the mushaf's font and knows a verse by its marks", "src:url(/f/UthmanicHafs-v30.woff2)" in page and "/" + marks + "/.test(c.text + c.opts.join(''))" in page)
+check("the phone's page has the mushaf's font and knows a verse by its marks", "src:url(/f/UthmanicHafs-v30.woff2)" in page and "/" + marks + "/.test(" in page and "quran(c.text + c.opts.join(''))" in page and "quran(c.note)" in page)
 cards = 0; lost = []
 for v in json.loads((ROOT / "assets/shared/verses.json").read_text(encoding="utf-8")):
     t = v["uthmani"].strip(); w = t.split(" ")
