@@ -54,7 +54,11 @@ public final class UpdateChannel {
     static String word() { return known == null ? "latest" : known; }
 
     /** the same, asked now */
-    static String wordNow(Context c) { remember(ask(c)); return word(); }
+    static String wordNow(Context c) {
+        String v = ask(c);
+        remember(v);
+        return word();
+    }
 
     /** one look for the home's notice: the word as last read */
     public static UpdateSource look(Context c, UpdateSource.Read read) { return look(c, word(), read); }

@@ -24,5 +24,5 @@ check("a phone that comes back leaves the pause alone while the rules are open",
 heal = read(H / "A11yHeal.java").split("@Override public void onReceive(")[1]
 check("R-1689: the add-on is asked when the TV starts, before the check that waits for its answer", 0 < heal.find("Extras.refresh();") < heal.find("check(app, why)"))
 rule, notice = read(H / "UpdateNoticeRule.java"), read(H / "UpdateNotice.java")
-check("R-1690: a release that gave no answer is asked again in half an hour, not in 6", "RETRY_MS = 30 * 60_000L" in rule and "return now - EVERY_MS + RETRY_MS;" in rule and 'if (build <= 0) sp.edit().putLong("at_" + ch, UpdateNoticeRule.failedAt(' in notice)
+check("R-1690: a release that gave no answer is asked again in half an hour, not in 6", "RETRY_MS = 30 * 60_000L" in rule and "return now - EVERY_MS + RETRY_MS;" in rule and 'long at = s.again ? UpdateNoticeRule.failedAt(' in notice and 'putLong("at_" + ch, at)' in notice)   # the times themselves: tests/update_source_test.py
 sys.exit(1 if failed else 0)
