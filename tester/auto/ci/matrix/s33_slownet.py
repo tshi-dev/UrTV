@@ -32,10 +32,6 @@ CASES = [
     ("an answer that ends early, surah", "surah", "kbps=1000&early=600000", (), 150, 0, 0, 15),
 ]
 
-ALL = CASES
-CASES = [c for c in CASES if "HLS" in c[0]] * 7 + [c for c in CASES if "first byte" in c[0]] * 3   # this run only
-if out("getprop ro.build.version.sdk").strip() == "31":
-    CASES = ALL
 TRAIL = []   # what each look saw: kept beside the player's own lines, so that a red case can be explained
 
 
