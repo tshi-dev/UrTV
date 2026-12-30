@@ -1040,7 +1040,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             }
             if (theirs && audio.isStreamMute(AudioManager.STREAM_MUSIC)) return;   // a TV that does not unmute: its own level cannot be read
             savedVolume = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
-            prefs.setSavedTvMuted(muted && !theirs);   // a mute of theirs in the middle ends when they end it
+            if (theirs) muted = false;   // a mute of theirs in the middle ends when they end it
+            prefs.setSavedTvMuted(muted);
             prefs.setSavedTvVolume(savedVolume);
         }
         int want = AdhanLevel.index(volumePercent, max);   // the adhan's own level, or a dua's (4.4); -1 «مثل صوت التلفزيون»: left as it is
@@ -1068,18 +1069,19 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             int level = adhanLevel >= 0 ? adhanLevel : prefs.adhanLevel();
             boolean mutedNow = audio.isStreamMute(AudioManager.STREAM_MUSIC);   // #80: read before anything is set
             int current = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
-            boolean theirMute = AdhanVolume.theirMute(mutedNow, level, adhanOpen);
+            boolean zero = mutedNow && !AdhanVolume.theirMute(mutedNow, level, adhanOpen);   // R-1785: Android mutes a stream that is set to 0: that mute is ours
             handMuted = mutedNow && adhanOpen;
             if (!handMuted && AdhanVolume.hand(level, current, mutedNow) >= 0) { handLevel = current; handFrom = level; }
             int to = AdhanVolume.restore(savedVolume, level, current, mutedNow);
+            if (zero) mutedNow = false;
             if (to >= 0) { audio.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
             boolean wasMuted = prefs.savedTvMuted();
-            if (AdhanVolume.muteAgain(wasMuted || theirMute, to)) {
+            if (AdhanVolume.muteAgain(wasMuted || mutedNow, to)) {
                 sa.urtv.home.MuteKeep.ourMute();
                 audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
                 sa.urtv.home.MuteKeep.ours(this, "adhan_remute");
                 Log.i("UrTVAdhan", "adhan end: re-mute " + (audio.isStreamMute(AudioManager.STREAM_MUSIC) ? "done" : "FAILED (still unmuted)") + ", volume back to " + to);
-            } else if (mutedNow && !theirMute) {   // R-1785: Android mutes a stream that is set to 0: ours, so ours to end (most TVs end it at the level above)
+            } else if (zero) {   // ours, so ours to end (most TVs end it at the level above)
                 if (audio.isStreamMute(AudioManager.STREAM_MUSIC)) audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
                 sa.urtv.home.MuteKeep.ours(this, "adhan_zero_over");
             } else if (wasMuted) {
