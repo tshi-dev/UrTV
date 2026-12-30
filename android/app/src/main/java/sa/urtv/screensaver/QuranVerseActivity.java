@@ -22,7 +22,7 @@ public class QuranVerseActivity extends PickActivity {
         if (all == null) return null;
         try (java.io.InputStream in = getAssets().open("quran/surahs.json")) {
             List<?> l = (List<?>) ((java.util.Map<?, ?>) MiniJson.parse(new String(Bounded.readAll(in, 200_000), java.nio.charset.StandardCharsets.UTF_8))).get("surahs"); String[] n = new String[l.size()];
-            for (int i = 0; i < n.length; i++) n[i] = String.valueOf(((java.util.Map<?, ?>) l.get(i)).get(en ? "en" : "name"));
+            for (int i = 0; i < n.length; i++) n[i] = String.valueOf(((java.util.Map<?, ?>) l.get(i)).get(S.en() ? "en" : "name"));
             surahs = n;
         } catch (Exception e) { surahs = null; }
         List<EmojiGame.Puzzle> v = new ArrayList<>(); for (EmojiGame.Puzzle p : all) if (p.answer(false).split(" ").length <= WORDS_MOST) v.add(p);

@@ -33,7 +33,7 @@ check("the surah's name is the plain one of the app's own list", '"quran/surahs.
 
 marks = r"[\u0670\u0671\u0653\u0656\u0657\u065e\u06d6-\u06ed\u08f0-\u08f3]"
 page = (ROOT / "assets/quiz/game.html").read_text(encoding="utf-8")
-check("the phone's page has the mushaf's font and knows a verse by its marks", "src:url(/f/UthmanicHafs-v30.woff2)" in page and "/" + marks + "/.test(c.text + c.opts.join(''))" in page)
+check("the phone's page has the mushaf's font and knows a verse by its marks", "src:url(/f/UthmanicHafs-v30.woff2)" in page and "/" + marks + "/.test(" in page and "quran(c.text + c.opts.join(''))" in page and "quran(c.note)" in page)
 cards = 0; lost = []
 for v in json.loads((ROOT / "assets/shared/verses.json").read_text(encoding="utf-8")):
     t = v["uthmani"].strip(); w = t.split(" ")

@@ -33,7 +33,10 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executableP
       loaded: [...document.fonts].some(f => /UthmanicHafs/.test(f.family) && f.status === 'loaded'), text: all.map(e => e.textContent), wide: document.documentElement.scrollWidth - innerWidth, line: Math.min(...all.map(e => parseFloat(getComputedStyle(e).lineHeight) / parseFloat(getComputedStyle(e).fontSize))) }; });
     check(`the phone ${w} wide: the verse and its four ends stand in the mushaf's letters, as they are stored, with room for the marks, nothing wider than the screen`, r.n === 5 && r.face && r.loaded && r.text.join('|') === [four[0][0], ...four.map(v => v[1])].join('|') && r.wide <= 0 && r.line >= 1.8 && !errs.length, JSON.stringify({ ...r, text: 0 }) + errs.join());
     await shot(p, 'phone-' + w);
-    jv.stdin.write(`picks ${seat} ~سؤال~الله,لا,نعم,ربما~0,1,2,3~{}\n`); await p.waitForFunction(() => document.querySelector('.actw').textContent === 'سؤال', null, { timeout: 8000 });
+    jv.stdin.write(`say ${seat} شوف الجواب~~~~{"w":"reem","f":"n"}~${four[0][1]}\n`); await p.waitForSelector('[data-s="card-say"]', { timeout: 8000 });
+    const note = await p.evaluate(v => { const e = [...document.querySelectorAll('.sml')].find(x => x.textContent === v); return e && e.className + ' ' + getComputedStyle(e).fontFamily; }, four[0][1]);
+    check(`the phone ${w} wide: the answer after the question is in the mushaf's letters too`, /hafs.*UthmanicHafs/.test(note), note); await shot(p, 'say-' + w);
+    jv.stdin.write(`picks ${seat} ~سؤال~الله,لا,نعم,ربما~0,1,2,3~{}\n`); await p.waitForFunction(() => (document.querySelector('.actw') || {}).textContent === 'سؤال', null, { timeout: 8000 });
     check(`the phone ${w} wide: any other question stays in our letters`, !await p.$('.hafs')); await ctx.close();
   }
   jv.kill();

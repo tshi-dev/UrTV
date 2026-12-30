@@ -1523,7 +1523,7 @@ public abstract class GameActivity extends Activity {
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(px(tabW), px(tabW), Gravity.START | Gravity.CENTER_VERTICAL); tp.setMarginStart(px(in)); f.addView(t, tp);
         boolean verse = QuranItems.isVerse(words);
         TextView a = verse ? mushaf(words, most, ink, hgt < 180 ? 1 : 2, false) : text(words, fitSize(words, most, w - tabW - 2 * in - 36 - keep, hgt <= 130 ? hgt - 28 : hgt - 44, hgt <= 130 ? 1 : hgt < 180 ? 2 : 3, 32), ink, true); if (!verse) { a.setMaxLines(3); a.setLineSpacing(0, .98f); a.setEllipsize(android.text.TextUtils.TruncateAt.END); a.setGravity(Gravity.CENTER_VERTICAL); }
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1); p.setMarginStart(px(tabW + in + 20)); p.setMarginEnd(px(in + keep)); if (verse) a.setPadding(0, px(17), 0, px(17)); else p.bottomMargin = px(6); f.addView(a, p);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1); p.setMarginStart(px(tabW + in + 20)); p.setMarginEnd(px(in + keep)); if (verse) { int in2 = px(ring ? 28 : 17), end = px(ring ? 11 : 0); a.setPaddingRelative(0, in2, end, in2); } else p.bottomMargin = px(6); f.addView(a, p);
         if (off) f.setAlpha(.6f); f.setContentDescription(tab + ". " + words); return f;
     }
     /** a check or a cross */
