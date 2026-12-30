@@ -159,7 +159,7 @@ for page, said in (("index.html", "اكتب الرسالة أولًا."), ("inde
 check("step 47: turning clean mode on or off builds the home again (recreate), once",
       re.search(r"private boolean otherHome\(String layout\) \{ return Guests\.on\(this\) != \(guests != null\) \|\| CleanMode\.shown\(this\) != cleanShown \|\|", ma) and re.search(r"if \(otherHome\(cfg == null \? null : cfg\.homeLayout\)\) \{[^\n]*\n\s*if \(!cleanAsked\) \{ cleanAsked = true; recreate\(\); \}", ma))
 check("step 47: …and the mask is decided only while a home is built: nothing lifts it from a home that is on the screen",
-      len(re.findall(r"\bcleanShown = ", ma)) == 1 and "if (!cleanShown) return;" in body(ma, "private void applyClean() {") and "lock(false)" not in ma, re.findall(r"\bcleanShown = [^;]*", ma))
+      len(re.findall(r"\bcleanShown = ", ma)) == 1 and "if (!cleanShown) return;" in body(ma, "private void applyClean() {") and ma.count("lock(false)") == ma.count("if (pillBar != null && !cleanShown) { pillBar.lock(false);"), re.findall(r"\bcleanShown = [^;]*", ma))
 lock = body(text(HOME / "PillBar.java"), "void lock(boolean on) {")
 check("step 47: …and PillBar.lock(false) shapes every button again (apply()) at the openness of now",
       re.search(r"\n\s*else apply\(\);", lock), lock)

@@ -54,6 +54,7 @@ final class RoomBox {
     private FrameLayout root;
     private int[] on;
     private boolean cards;   // the cards are on the screen: the glass is theirs too
+    private boolean bare;    // no cards were chosen at all: nothing stands over the clock for them
     private int asked;       // the press whose answer is waited for
 
     RoomBox(Activity a, Host host, ConfigSnapshot cfg) {
@@ -71,6 +72,7 @@ final class RoomBox {
     private void take(ConfigSnapshot cfg) {
         on = cfg.room().on(cfg.cardsPlace, cfg.cards().size(), GlassStyle.cardGlass());
         cards = on[0] == 0;
+        bare = !cards && !cfg.room().line;
     }
 
     boolean showing() { return pw != null && pw.isShowing(); }
@@ -135,7 +137,7 @@ final class RoomBox {
     }
 
     private TextView words(int size, int color, boolean strong) {
-        TextView t = new TextView(a);
+        TextView t = new WordsText(a);
         t.setTypeface(host.font(strong ? "sans-serif-medium" : "sans-serif"));
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * s * k);
         t.setTextColor(color);
@@ -157,7 +159,7 @@ final class RoomBox {
         else {
             int n = RoomPlan.VALUES[i].length, at = on[i] < 0 ? (by > 0 ? 0 : n - 1) : (on[i] + by + n) % n;
             on[i] = at;
-            if (i == 0) cards = at == 0;
+            if (i == 0) { cards = at == 0; bare = false; }   // hidden here: the weather and the prayer go over the clock
             key = RoomPlan.ROWS[i];
             value = RoomPlan.VALUES[i][at];
             say();
@@ -240,7 +242,7 @@ final class RoomBox {
             int at = on[i];
             name.setText(S.tv(RoomPlan.NAMES[i]));
             value.setText(S.tv(at < 0 ? RoomPlan.GLASS_NONE : RoomPlan.SAID[i][at]));
-            String what = S.tv(RoomPlan.line(i, at, weak));
+            String what = i == 0 && at == 1 && bare ? S.t("بدون بطاقات") : S.tv(RoomPlan.line(i, at, weak));
             line.setText(i == 3 && at >= 0 && cards ? S.t("%s، والبطاقات مثله", what) : what);
             dots.at(at);
             setContentDescription(name.getText() + S.sep() + value.getText() + S.sep() + line.getText());

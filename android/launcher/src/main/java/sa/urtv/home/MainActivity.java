@@ -5959,7 +5959,7 @@ public class MainActivity extends Activity {
         }
         if (couch != null && dockRow.getChildCount() > 0) {
             want = bar(couchBar()[1]);
-            if (couch.room.fit()) {   // as wide as its apps on this very screen: at 720 each of them rounds up a little, and the sum of the numbers alone left the last one half a step out (R-1561)
+            if (couch.room.fit() || couch.room.line) {   // as wide as its apps on this very screen: at 720 each of them rounds up a little, and the sum of the numbers alone left the last one half a step out (R-1561)
                 int w = dockRow.getPaddingLeft() + dockRow.getPaddingRight();
                 for (int i = 0; i < dockRow.getChildCount(); i++) { ViewGroup.MarginLayoutParams m = (ViewGroup.MarginLayoutParams) dockRow.getChildAt(i).getLayoutParams(); w += m.width + m.getMarginStart() + m.getMarginEnd(); }
                 if (Math.abs(w - want) <= dockRow.getChildCount() * 2) want = w;

@@ -22,6 +22,10 @@ def check(name, ok, detail=""):
 
 st = (APP / "SettingsActivity.java").read_text(encoding="utf-8")
 hub = (APP / "SettingsHub.java").read_text(encoding="utf-8")
+# R-1674: the other names are asked once for a question; once for every row held a weak TV's screen for two seconds and more (random keys on Android 12, 30 Dec 2026)
+found = hub[hub.index("static java.util.List<String[]> search(String query) {"):]
+found = found[found.index("for (String[] r : rows()) {"):found.index("return out;\n    }\n\n")]
+check("the settings' search asks the other names once for a question, not once for every row", "ALIASES" not in found and "OLD_ROWS" not in found and "answers(" not in found, found)
 if not shutil.which("javac"):
     print("SKIP settings sections: no javac here")
     sys.exit(0)

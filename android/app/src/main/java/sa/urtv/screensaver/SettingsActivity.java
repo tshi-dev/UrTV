@@ -1507,7 +1507,7 @@ public class SettingsActivity extends Activity {
             intro += " " + String.format(java.util.Locale.ROOT, "بطاقة %s ما تناسب %s، فبنحط مكانها %s.", Prefs.panelName(w[0]), name, Prefs.panelName(w[1]));
         final String[] labels = {"خلّ بطاقاتي داخل التصميم", String.format(java.util.Locale.ROOT, "%s بدون بطاقات", name)};
         final String[] subs = {String.format(java.util.Locale.ROOT, "%s، على %s", keptNames, name), "الساعة والتطبيقات بس. بطاقاتك محفوظة، وترجّعها من الشكل"};
-        pickOneWithLines(String.format(java.util.Locale.ROOT, "%s: وش تبي مع بطاقاتك؟", name), intro, labels, subs, i -> applyPreset(key, i == 1));
+        pickOneWithLines(String.format(java.util.Locale.ROOT, "%s: وش تبي مع بطاقاتك؟", name), intro, labels, subs, i -> { if (i == 0 && OneLook.KEY.equals(key)) prefs.keepCards(); applyPreset(key, i == 1); });
     }
 
     /** «رَحب» is the look: its own choices stand in the place of the other looks' */
@@ -1515,6 +1515,7 @@ public class SettingsActivity extends Activity {
     /** what a row of «شكل الشاشة» does now, one line */
     String roomLine(int row) {
         String line = OneLook.line(row, java.util.Arrays.asList(OneLook.VALUES[row]).indexOf(prefs.roomSeen(OneLook.ROWS[row])), Prefs.lowRam(this));
+        if (row == 0 && prefs.roomBare()) return "بدون بطاقات";
         return row == 3 && !prefs.room("glass").isEmpty() && "shown".equals(prefs.room("cards")) ? S.t("%s، والبطاقات مثله", conv(line)) : line;
     }
     /** R-1561 «شكل الشاشة»: the five rows, each with its value; OK turns a row to its next value and the list stays, Back closes it */

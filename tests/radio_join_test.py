@@ -108,4 +108,7 @@ with tempfile.TemporaryDirectory() as d:
         r = subprocess.run(["ffmpeg", "-v", "error", "-f", "mp3", "-i", str(tmp / "cuts"), "-f", "null", "-"], capture_output=True, text=True)
         bad = [x for x in r.stderr.splitlines() if "Header missing" in x or "Invalid data" in x]
         check("the joined sound decodes without a broken frame (ffmpeg); its cut last frame aside", len(bad) <= 1, r.stderr[-300:])
+join = (ROOT / "android/launcher/src/main/java/sa/urtv/home/tilawah/RadioJoin.java").read_text(encoding="utf-8")
+again = join[join.index("private void again() throws IOException {"):]
+check("R-1676: a station that opens and closes at once ends after the same number of tries", again.index("if (tries >= TRIES) throw new IOException(") < again.index("tries++;"))
 sys.exit(1 if failed else 0)

@@ -23,6 +23,13 @@ st, rooms, hub = read(A / "SettingsActivity.java"), read(A / "ScreenRooms.java")
 code = lambda s: re.sub(r"/\*.*?\*/|(?<!:)//[^\n]*", "", s, flags=re.S)
 NAME = "ر\u064eحب"
 
+# ---- R-1675, R-1677 (found by reading, 30 December 2026)
+check("R-1675: «خلّ بطاقاتي» for this look shows cards that were hidden in it", "if (i == 0 && OneLook.KEY.equals(key)) prefs.keepCards(); applyPreset(key, i == 1);" in st and 'void keepCards() { if ("none".equals(cardsPlace())) cardsBack(); }' in prefs)
+check("R-1675: with no cards chosen at all neither place says the weather is over the clock", "if (row == 0 && prefs.roomBare()) return" in st and "bare = !cards && !cfg.room().line;" in box and "i == 0 && at == 1 && bare ?" in box)
+put = prefs[prefs.index("private void lookPut(String whole) {"):][:1600]
+check("R-1675: a look kept by a version that did not know the choices comes back without them", all("OneLook." + k in put for k in ("LINE", "WERE", "CLOCK", "BAR", "ICONS", "GLASS")) and "e.remove(k);" in put)
+check("R-1677: a bar as wide as its apps is measured on this very screen, chosen or not", "if (couch.room.fit() || couch.room.line) {" in main)
+
 # ---- one name, one set of words
 def table(src, name):
     m = re.search(r"static final String\[\](?:\[\])? " + name + r" = (\{.*?\});", src, re.S)

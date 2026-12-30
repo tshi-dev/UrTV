@@ -770,6 +770,10 @@ final class Prefs {
         if (sp.contains(OneLook.GLASS)) b.append("glass=1;");
         return b.toString();
     }
+    /** no cards, and nothing in their place: the look chosen «بدون بطاقات», not hidden in «شكل الشاشة» */
+    boolean roomBare() { return "hidden".equals(room("cards")) && !roomLine().contains("line=1;"); }
+    /** R-1675: «خلّ بطاقاتي داخل التصميم» is the answer: cards that were hidden in this look before are seen again */
+    void keepCards() { if ("none".equals(cardsPlace())) cardsBack(); }
     static String cardsPlaceLabel(String v) { return CARDS_PLACE_NAMES[Math.max(0, java.util.Arrays.asList(CARDS_PLACES).indexOf(v))]; }
 
     String sideCards() { String v = sp.getString("sideCards", SIDE_CARDS_DEFAULT); return java.util.Arrays.asList(SIDE_CARDS).contains(v) ? v : "off"; }
@@ -2238,6 +2242,7 @@ final class Prefs {
                 if ("\u0000".equals(v)) e.remove(k); else e.putString(k, unesc(v));
             } else fields.append(line).append('\n');
         }
+        for (String k : new String[] {OneLook.LINE, OneLook.WERE, OneLook.CLOCK, OneLook.BAR, OneLook.ICONS, OneLook.GLASS}) if (!whole.contains("\n#" + k + "=")) e.remove(k);   // kept by a version that did not know them: none was chosen
         presetPut(fields.toString());
         e.putBoolean("couchOn", whole.contains("\n#preset=couch\n")).remove("couchBefore").apply();
         GlassStyle.setTweaks(tweaks());   // the cards' glass came back with it

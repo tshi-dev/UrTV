@@ -171,7 +171,7 @@ final class MenuBox {
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(px(SIGN * k, d), px(SIGN * k, d));
         gp.setMarginEnd(px(SIGN_GAP, d));
         r.addView(g, gp);
-        TextView t = new TextView(a);
+        TextView t = new WordsText(a);
         t.setText(S.tv(one.label));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP);
         t.setTypeface(face);
