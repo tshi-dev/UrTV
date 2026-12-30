@@ -33,13 +33,15 @@ public final class UpdateChannel {
      * R-1734: the home came alone by the beta's own link (urtv.tv/apkbeta): it is newer than the official release, and an app of ours beside it is still behind. The rest
      * comes from the beta then, whatever the switch says; all of one build: the person's word again. official: the build of apk-latest, just read (0 or less: not known).
      */
-    public static boolean byLink(Context c, int official) { return linked = UpdateRules.byLink(code(c, UpdateOrder.LAUNCHER), code(c, UpdateOrder.SAVER), code(c, UpdateOrder.EXTRAS), code(c, UpdateOrder.RESCUE), official); }
+    public static boolean byLink(Context c, int official) { return linked = UpdateChannel.official(official) > 0 && UpdateRules.byLink(code(c, UpdateOrder.LAUNCHER), code(c, UpdateOrder.SAVER), code(c, UpdateOrder.EXTRAS), code(c, UpdateOrder.RESCUE), official); }
 
-    /** ConfigSnapshot's background read: the apps may be of one build by now */
-    public static void settle(Context c) { if (linked) byLink(c, 1); }
+    /** the official release's build as just read (0 or less: no answer, the last one stays); gives the known one */
+    public static int official(int build) { return build > 0 ? official = build : official; }
 
-    /** the rest of this home's own version is being brought: the person took that version with the link */
-    static boolean linked() { return linked; }
+    private static volatile int official;
+
+    /** ConfigSnapshot's background read: the apps may be of one build by now, or the official release may have reached them */
+    public static void settle(Context c) { if (linked) byLink(c, official); }
 
     private static long code(Context c, String pkg) { return PhoneUpdater.installedCode(c, pkg); }
 

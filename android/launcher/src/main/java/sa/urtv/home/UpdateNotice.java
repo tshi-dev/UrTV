@@ -102,7 +102,7 @@ final class UpdateNotice {
     /** 404 on an optional app's file at a release: true (absent), false (there: 200 or 206), null (no answer or anything else: what was known stays) */
     private static Boolean absentAt(String base, String file) {
         try {
-            Net.Reply r = Net.get(base + file, java.util.Collections.singletonMap("Range", "bytes=0-0"), 10000, 12000, 1);   // the first byte only
+            Net.Reply r = Net.get(base + file, java.util.Collections.singletonMap("Range", "bytes=0-0"), 10000, 12000, 16384);   // the first byte only; room for the words of a 404
             if (UpdateRules.assetMissing(r.status)) return Boolean.TRUE;
             return r.status == 200 || r.status == 206 || (r.status >= 300 && r.status < 400) ? Boolean.FALSE : null;   // Net follows no redirect: a 302 to the file's host means the file is there
         } catch (java.io.IOException | RuntimeException e) {
@@ -121,19 +121,21 @@ final class UpdateNotice {
             @Override public void run() {
                 try {
                     String ch = asked;
+                    boolean missed = false;
                     int build = newestAt(UpdateRules.baseFor(ch));
                     if ("latest".equals(ch) && UpdateChannel.byLink(app, build)) {   // R-1734: the home came by the beta's link: what is behind comes from there
                         ch = "beta";
                         sp.edit().putLong("at_" + ch, System.currentTimeMillis()).apply();   // this is the beta's read as well
                         build = newestAt(UpdateRules.baseFor(ch));
+                        missed = build <= 0;
                     }
                     String base = UpdateRules.baseFor(ch);
                     // 4.3.4: on «النسخ التجريبية» the newer of apk-beta and apk-latest (a beta user is never left behind an official release)
                     if ("beta".equals(ch)) { int latest = newestAt(UpdateRules.BASE);
-                        if (latest > 0) sp.edit().putInt("official_beta", latest).apply();
+                        if (UpdateChannel.official(latest) > 0 && latest > 0) sp.edit().putInt("official_beta", latest).apply();
                         if (!UpdateRules.betaOffered(build, latest, PhoneUpdater.betaDeclined(app))) { build = latest; base = UpdateRules.BASE; }
                     }
-                    if (build <= 0) sp.edit().putLong("at_" + asked, UpdateNoticeRule.failedAt(System.currentTimeMillis())).putLong("at_" + ch, UpdateNoticeRule.failedAt(System.currentTimeMillis())).apply();   // R-1690: no line at that moment
+                    if (build <= 0 || missed) sp.edit().putLong("at_" + asked, UpdateNoticeRule.failedAt(System.currentTimeMillis())).putLong("at_" + ch, UpdateNoticeRule.failedAt(System.currentTimeMillis())).apply();   // R-1690: no line at that moment
                     if (build > 0) {
                         Boolean absent = PhoneUpdater.installedCode(app, ExtrasWords.PACKAGE) >= 0 ? absentAt(base, "urtv-extras.apk") : Boolean.FALSE;   // R-288: only where the add-on is installed
                         Boolean noRescue = UpdateFinish.hasRescue(app) ? absentAt(base, "urtv-rescue.apk") : Boolean.FALSE;   // R-1554: the same for the rescue

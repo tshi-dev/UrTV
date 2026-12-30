@@ -191,6 +191,7 @@ public final class PhoneUpdater {
         }
         if ("beta".equals(channel)) {   // 4.3.4: the newer of apk-beta and apk-latest (a 404 on beta, or an older beta: the latest release)
             Version latest = readVersion(UpdateRules.BASE + "version.txt");
+            UpdateChannel.official(builtOf(latest));
             if (!UpdateRules.betaOffered(builtOf(ver), builtOf(latest), betaDeclined(c))) { ver = latest; base = UpdateRules.BASE; }
         }
         releaseBase = base;
@@ -214,8 +215,8 @@ public final class PhoneUpdater {
             case NEED_PERMISSION: set("error", "need_permission", ""); return;
             default: break;
         }
+        if (!late.isEmpty() && (goOn && UpdateOrder.has(have(c, gone), newest) || installedCode(c, UpdateOrder.LAUNCHER) == newest)) betaAgreed = newest;   // this very build is on the TV: the question was answered then
         if (UpdateFlow.plan(v, download).result == UpdateFlow.Result.FOUND) { set("found", "", ""); return; }
-        if ((goOn || UpdateChannel.linked()) && !late.isEmpty() && UpdateOrder.has(have(c, gone), newest)) betaAgreed = newest;   // one of our apps has this very build: the question was answered then
         if (UpdateRules.betaAsks(fromBeta(), newest, betaAgreed)) { set("found", "", ""); return; }   // 4.3.4: a beta build: the TV asks before anything is downloaded
         if (!goOn) { downloadAndVerify(c, false); return; }
         sa.urtv.home.setup.SaverHold.begin(c, sa.urtv.home.setup.SaverHoldRule.UPDATE_MS, HOLD);   // as in install()
