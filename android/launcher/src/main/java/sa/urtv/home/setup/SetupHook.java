@@ -365,6 +365,7 @@ public final class SetupHook {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
                         boolean ok = s.engine.reapplyHomeRole(() -> !leftToThem(app));
                         android.util.Log.i(TAG, "home role: the TV took it back; re-applied once: " + (ok ? "ours again" : "not ours"));
+                        if (!ok && unanswered()) reapplyTried = 0;   // R-1778: Android had no answer just then and nothing was tried: the next look may, as after the boot's own
                         if (more && !once.equals(trim(store.get(SetupEngine.HOME_REAPPLIED)))) {   // the crash's own time was used, not the one of the person's switch
                             store.put(CRASH_BACK, sa.urtv.home.BuildConfig.VERSION_CODE + "\n");
                             store.put(SetupEngine.HOME_REAPPLIED, once);

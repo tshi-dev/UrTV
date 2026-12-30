@@ -42,6 +42,8 @@ check("R-1702: an adhan nobody heard or saw does not keep its corrected time sil
 hook = text(H / "setup/SetupHook.java")
 check("R-1706: a give-back that stopped because Android did not answer leaves no notice, at the boot and at the home's start",
       "if (!ok && unanswered()) reapplyTried = 0;" in hook and "if (!ok && !unanswered() && crash &&" in hook and "UNANSWERED.set(who == sa.urtv.home.RoleBootRule.UNASKED);" in hook)
+gives = [p.split("    } finally {")[0] for p in hook.split("boolean ok = s.engine.reapplyHomeRole(() -> !leftToThem(app));")[1:]]
+check("R-1778: …and holds no later look back for ten minutes, at the boot and at the home's start alike", len(gives) == 2 and all("if (!ok && unanswered()) reapplyTried = 0;" in g for g in gives), [g[:200] for g in gives])
 check("R-1706: no answer from Android is not «not known who»: the wish for Home stays, nothing is taken", "return sa.urtv.home.RoleBootRule.UNASKED;" in hook.split("private static int took(")[1].split("\n    }\n")[0].split("catch")[1]
       and hook.index("RoleBootRule.UNASKED) return true;") < hook.index("personTookHome(app);\n        if (who"))
 check("R-1706: and the home's bar says nothing for it", "RoleBootRule.UNASKED) return UNKNOWN;" in text(H / "setup/HomeLost.java"))
