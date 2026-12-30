@@ -192,7 +192,19 @@ public final class ExoPlayback extends Playback {
     @Override void setStation(String address) { station = address; }
     @Override long bufferedMs() { return Math.max(0, exo.getTotalBufferedDuration()); }
     @Override boolean slowLine() { return steady.slow(); }
-    @Override int getCurrentPosition() { return (int) Math.max(0, exo.getCurrentPosition()); }
+    /**
+     * R-1691: a live HLS station's position is counted from its window, and the window walks with the time. With more in than the window is long (twelve seconds at SBA) it
+     * stayed below zero, read as 0: «position still», and StallWatch started a station again that was being heard. So a station's is counted from its beginning (the period).
+     */
+    @Override int getCurrentPosition() {
+        long ms = exo.getCurrentPosition();
+        if (live) {
+            androidx.media3.common.Timeline t = exo.getCurrentTimeline();
+            int i = exo.getCurrentPeriodIndex();
+            if (i >= 0 && i < t.getPeriodCount()) ms -= t.getPeriod(i, new androidx.media3.common.Timeline.Period()).getPositionInWindowMs();
+        }
+        return (int) Math.max(0, ms);
+    }
     @Override int getDuration() { long d = exo.getDuration(); return d == C.TIME_UNSET ? -1 : (int) d; }
     @Override void reset() { exo.stop(); prepared = false; rebuffering = false; }
     @Override void release() { exo.release(); }

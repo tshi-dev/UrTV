@@ -46,6 +46,8 @@ check("R-1655: filled from the place it goes on from", "player.startAt(pendingSe
 check("R-1655: the Wi-Fi is awake while it fills", start.index("player.prepareAsync();") < start.find("acquireWifi();") if "acquireWifi();" in start else False)
 check("one calm line while a station that played is joined again", "why == RadioFault.Reason.RETRIES ? RECONNECTING" in svc)
 adhan = svc[svc.index("    private void startAdhan(final int voice"):svc.index("    // ---- 4.5 «مدفع الإفطار»")]
+check("R-1691: a station's position is counted from its beginning, not from a window that walks: what is heard is never «still»",
+      "getPositionInWindowMs();" in exo.split("int getCurrentPosition() {")[1].split("\n    }\n")[0] and "if (live) {" in exo.split("int getCurrentPosition() {")[1].split("\n    }\n")[0])
 check("R-1656: at a prayer a saved voice comes before the network; only a preview, or a TV with no voice at all, goes to it, for a minute at most",
       0 < adhan.find("else if (previewSeconds == 0 && (stand = standIn(voice)) > 0)") < adhan.index("startUrl(Adhan.url(voice));") and "}, ADHAN_NET_MS);" in adhan)
 
