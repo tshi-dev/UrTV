@@ -203,6 +203,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             if (!requestFocus()) { Log.i(TAG, "focus: after the screensaver, asked back, refused"); return; }
             Log.i(TAG, "focus: the screensaver ended, the sound taken back");
             endFocusWatch();
+            levelFirst();
             try { player.setVolume(1f, 1f); player.start(); } catch (IllegalStateException e) { return; }
             playing = true;
             resumeOnFocus = false;
@@ -271,8 +272,11 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (!foregroundStarted) foreground();   // Android refused it at the start (a command from the background): asked again while it plays
         acquireWifi();
         startTick();
-        if (source == Prefs.SOURCE_ADHAN && savedVolume < 0) adhanVolumeUp();   // #80: it went back while the adhan was paused (playbackPaused)
+        levelFirst();   // #80: it went back while the adhan was paused (playbackPaused)
     }
+
+    /** R-1726: a paused adhan that goes on: its own level before its sound, never an instant of it at the TV's */
+    private void levelFirst() { if (source == Prefs.SOURCE_ADHAN && savedVolume < 0) adhanVolumeUp(); }
 
     /** Playing stopped for now (a pause, another app's sound, an error): the tick and the lock off, the pause timer on. */
     private void playbackPaused() {
@@ -1519,6 +1523,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         }
         if (requestFocus()) {
             wish.ask();
+            levelFirst();
             player.start();
             playing = true;
             error = null;
@@ -1728,6 +1733,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
                 if (player != null && fadeStep == 0) { try { player.setVolume(1f, 1f); } catch (IllegalStateException ignored) { } }
                 endFocusWatch();
                 if (resumeOnFocus && player != null && prepared && !playing && wish.wants()) {
+                    levelFirst();
                     player.start();
                     playing = true;
                     resumeOnFocus = false;
@@ -1769,6 +1775,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         if (look == FocusRule.Look.GIVE_UP) { Log.i(TAG, "focus: another player kept the sound; paused until the person plays it"); return; }
         if (!requestFocus()) { Log.i(TAG, "focus: asked back, refused"); return; }
         Log.i(TAG, "focus: the other sound ended, taken back");
+        levelFirst();
         try { player.setVolume(1f, 1f); player.start(); } catch (IllegalStateException e) { return; }
         playing = true;
         resumeOnFocus = false;

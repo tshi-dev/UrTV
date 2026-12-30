@@ -35,7 +35,10 @@ check("completion and error callbacks of a replaced player do nothing", service.
 # F22: one way back for the volume; a refused focus and a failed adhan give it back
 started, paused = (service.split(h)[1].split("\n    }\n")[0] for h in ("private void playbackStarted() {", "private void playbackPaused() {"))
 check("#80 the adhan's level is for its sound only: back with every pause of it (another app's sound, the pause key), up again when it goes on",
-      "if (source == Prefs.SOURCE_ADHAN) adhanVolumeBack();" in paused and "if (source == Prefs.SOURCE_ADHAN && savedVolume < 0) adhanVolumeUp();" in started)
+      "if (source == Prefs.SOURCE_ADHAN) adhanVolumeBack();" in paused and "levelFirst();" in started
+      and "private void levelFirst() { if (source == Prefs.SOURCE_ADHAN && savedVolume < 0) adhanVolumeUp(); }" in service)
+starts = [i for i, l in enumerate(service.split("\n")) if "player.start();" in l]
+check("R-1726: every way a paused sound goes on sets the adhan's level before the sound", len(starts) == 4 and all(service.split("\n")[i - 1].strip() == "levelFirst();" for i in starts), starts)
 vback = service.split("private void adhanVolumeBack() {")[1].split("\n    }\n")[0]
 check("#80 the mute is read before a level is set (a level set can end it)", vback.index("boolean mutedNow = audio.isStreamMute(") < vback.index("audio.setStreamVolume("))
 check("the volume goes back through one function that leaves a changed volume alone", "AdhanVolume.restore(" in service and service.count("private void adhanVolumeBack()") == 1)
