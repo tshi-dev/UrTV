@@ -828,6 +828,10 @@ public abstract class GameActivity extends Activity {
         if (i.getBooleanExtra(PlayRule.ONE_REMOTE, false) && c.get("phones") != null && c.picked("phones") != 0) { c.get("phones").picked = 0; GamePrefs.saveChips(this, id(), c.save()); }
         PlayRule.suit(c, people, num(people), i.getBooleanExtra(PlayRule.LITTLE, false));
     }
+    /** how many they said they are in «وش نلعب؟»; 0: this game was opened from the list */
+    protected final int told() { return getIntent() == null ? 0 : getIntent().getIntExtra(PlayRule.PEOPLE, 0); }
+    /** the phones in the room are two people (PlayRule.pair) */
+    protected final boolean pairIn() { return phones != null && PlayRule.pair(phones.room.count(), told()); }
     /** the tag's words for `GameRegistry.way`: «ريموت», «ريموت أو جوالات», «جوالات» (one quiet outlined style on the list's tile and on the setup page) */
     static String wayWord(int way) { return way == 2 ? S.t("جوالات") : way == 1 ? S.t("ريموت أو جوالات") : S.t("ريموت"); }
     /** the first row of the older games, «كيف تلعبون؟»: one remote or the phones; kept per game like every chip (add it before `remembered`) */

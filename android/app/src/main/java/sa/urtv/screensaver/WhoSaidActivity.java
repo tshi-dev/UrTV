@@ -53,7 +53,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         modeChip(chips, 1);
         chips.add("teams", S.t("اللعب"), new String[] {S.t("كل واحد لحاله"), S.t("فريقين")}, 1).add("sides", S.t("اللعب"), new String[] {S.t("لحالي"), S.t("فريقين"), S.t("%s فرق", num(3)), S.t("%s فرق", num(4))}, 1)
             .add("count", S.t("الأسئلة"), count, 1).add("each", S.t("لكل فريق"), each, 1).add("time", S.t("وقت الجواب"), secs, 1).add("kind", S.t("وش تبون؟"), kinds, WhoSaidGame.ALL);
-        remembered(soundChip(chips));
+        remembered(soundChip(chips)); PlayRule.forTwo(chips, told(), 0);
     }
 
     // ---------------------------------------------------------------- the setup, and what is asked
@@ -90,7 +90,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         ask(null);
     }
     private void beginPhones(String[] in) {
-        boolean team = chips.picked("teams") == 1 && in.length > 1;
+        boolean team = chips.picked("teams") == 1 && in.length > 1 && !pairIn();   // two people are two names, not two teams of one (R-1843)
         if (team) sides(2); else { names = in; people = true; men = new int[in.length][]; for (int i = 0; i < in.length; i++) men[i] = new int[] {phones.room.look(i)}; }
         round(); toPhones(new PhoneChoice(in.length, team ? 2 : 0, Math.min(WhoSaidGame.QUESTIONS[chips.picked("count")], deal.left()), null, 0));
         ask(null);
@@ -233,7 +233,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         switch (screen) {
             case SETUP: rows(); setup(chips, S.t("ابدأ")); break;
             case KIND: kinds(); break;
-            case LOBBY: drawPhoneLobby(WhoSaidGame.MIN_PLAYERS, WhoSaidGame.MAX_PLAYERS); if (chips.picked("teams") == 1) legend(); break;
+            case LOBBY: drawPhoneLobby(WhoSaidGame.MIN_PLAYERS, WhoSaidGame.MAX_PLAYERS); if (chips.picked("teams") == 1 && !PlayRule.pair(phones.room.sitting().length, told())) legend(); break;
             case ASK: if (turns != null) turnsAsk(); else phonesAsk(); break;
             case ANSWER: if (turns != null) turnsAnswer(); else phonesAnswer(); break;
             default: endScreen();

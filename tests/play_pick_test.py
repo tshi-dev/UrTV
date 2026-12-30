@@ -55,6 +55,11 @@ apart = {"author": "everyone types", "liar": "a secret read alone, and lying wel
 small = {i for i, f in facts.items() if f[1]}
 check("small ones are offered a game only where it has something for them", small <= for_kids | set(extra) and (lambda ask: "extends AskActivity" in sources["maths"] and 'add("level", S.t("المستوى"), l, usual())' in ask and "levels()" not in sources["maths"] and 'LEVELS = {"سهل",' in src("QuizPick.java"))(src("AskActivity.java")), small - for_kids - set(extra))
 check("«الكلمة المخفية» is offered to two or three because they play it together against the clock, and it opens so", "MIN_PLAYERS = 4, MIN_TOGETHER = 2" in (APP / "games/link/LinkGame.java").read_text(encoding="utf-8") and 'if (people > 0 && people < LinkGame.MIN_PLAYERS) chips.get("kind").picked = 1;' in sources["link"])
+ch, fo = sources["charades"], sources["forehead"]
+check("two phones do not make two teams of one: «بدون كلام» and «على جبيني» are played together then, with the points of «كلكم سوا», and three or four teams that were picked stay (R-1841)", all('TEAMS[chips.picked("teams")] == 2 && pairIn();' in s and "PlayRule.forTwo(chips, told(), TEAMS.length - 1);" in s and "pair &= screen == Screen.END;" in s for s in (ch, fo))
+      and 'describe, teams(),' in ch and 'putExtra("teams", pair ? TEAMS.length - 1 : chips.picked("teams"))' in fo)
+rounds = {i: sources[i] for i in ("reciter", "who-said")}
+check("two phones are two names in «من القارئ؟» and «من قالها؟», in the room and in the round (R-1843)", all('chips.picked("teams") == 1 && in.length > 1 && !pairIn();' in s and '!PlayRule.pair(phones.room.sitting().length, told())) legend();' in s and "PlayRule.forTwo(chips, told(), 0);" in s for s in rounds.values()))
 check("a game with a row for small ones that is not offered to them has its reason", for_kids - small == set(apart) - (set(apart) - for_kids), for_kids - small)
 
 

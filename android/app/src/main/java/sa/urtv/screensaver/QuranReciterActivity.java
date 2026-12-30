@@ -58,7 +58,7 @@ public class QuranReciterActivity extends ChoiceActivity {
         modeChip(chips, 1);
         chips.add("teams", S.t("اللعب"), new String[] {S.t("كل واحد لحاله"), S.t("فريقين")}, 1).add("sides", S.t("اللعب"), new String[] {S.t("لحالي"), S.t("فريقين"), S.t("%s فرق", num(3)), S.t("%s فرق", num(4))}, 1)
             .add("count", S.t("المقاطع"), count, 1).add("each", S.t("لكل فريق"), each, 1).add("level", S.t("المستوى"), new String[] {S.t("سهل"), S.t("صعب")}, 0).add("time", S.t("وقت الجواب"), secs, 1);
-        remembered(chips);
+        remembered(chips); PlayRule.forTwo(chips, told(), 0);
         new Thread(() -> {   // a megabyte of names and a hundred files: never on the UI thread
             ReciterStore s = ReciterStore.of(getApplicationContext()); if (s != null) s.pack.touch(System.currentTimeMillis());
             runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return; store = s; screen = Screen.SETUP; if (s != null) { seen = s.version(); screen = !s.pack.accepted() ? Screen.OFFER : s.pack.finished() ? Screen.FINISHED : Screen.SETUP; } redraw(); });
@@ -119,7 +119,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     }
     private void round() { askMs = ReciterGame.SECONDS[chips.picked("time")] * 1000L; right = 0; sent = ""; lastReciter = ""; score = new GameScore(names.length); }
     private void beginPhones(String[] in) {
-        boolean team = chips.picked("teams") == 1 && in.length > 1;
+        boolean team = chips.picked("teams") == 1 && in.length > 1 && !pairIn();   // two people are two names, not two teams of one (R-1843)
         if (team) sides(2); else { names = in; people = true; men = new int[in.length][]; for (int i = 0; i < in.length; i++) men[i] = new int[] {phones.room.look(i)}; }
         round(); toPhones(new ReciterGame(in.length, team ? 2 : 0, Math.min(need, Math.max(1, store.pack.coming(easy()))), null, 0));
         ask(null);
@@ -311,7 +311,7 @@ public class QuranReciterActivity extends ChoiceActivity {
                 rows(); setup(chips, S.t("ابدأ"));
                 if (store != null && store.pack.accepted() && !store.pack.complete()) { String s = S.t("نزل %s من %s", num(store.pack.count()), num(store.pack.size())); TextView v = text(s, 40, GameLook.LAMP, false); v.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.END); v.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); root.addView(v, atEnd(420, 104, 96, 856)); }
                 break;
-            case LOBBY: drawPhoneLobby(ReciterGame.MIN_PLAYERS, ReciterGame.MAX_PLAYERS); if (chips.picked("teams") == 1) legend(); break;
+            case LOBBY: drawPhoneLobby(ReciterGame.MIN_PLAYERS, ReciterGame.MAX_PLAYERS); if (chips.picked("teams") == 1 && !PlayRule.pair(phones.room.sitting().length, told())) legend(); break;
             case LISTEN: if (turns != null) turnsAsk(); else phonesAsk(); break;
             case ANSWER: if (turns != null) turnsAnswer(); else phonesAnswer(); break;
             default: endScreen();

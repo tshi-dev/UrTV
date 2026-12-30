@@ -90,6 +90,13 @@ final class PlayRuleRun {
         g = new GameChips().add("who", "", new String[] {"لحالي", "فرق", "أفراد"}, 1).add("sides", "", new String[] {"2", "3", "4", "5", "6"}, 2); PlayRule.suit(g, 6, "6", false); String six = now(g); PlayRule.suit(w, 5, "5", false); w.get("sides").picked = 2; PlayRule.suit(w, 2, "2", false);
         say("never more teams than people", two.equals("who=1;sides=0") && three.equals("who=1;sides=0") && six.equals("who=1;sides=2") && w.picked("sides") == 1, two + " " + three + " " + six + " " + now(w));
 
+        // ---- two people (R-1841, R-1843)
+        String pairs = ""; for (int n = 1; n <= 12; n++) pairs += PlayRule.pair(n, 0) ? "2" : "-";
+        say("two phones are two people; one phone that goes round and three or more are as before", pairs.equals("-2----------"), pairs);
+        say("two phones for more people who said how many they are stay two teams", PlayRule.pair(2, 2) && !PlayRule.pair(2, 3) && !PlayRule.pair(2, 6), "");
+        GameChips p = new GameChips().add("teams", "", new String[] {"2", "3", "4", "كلكم سوا"}, 0); PlayRule.forTwo(p, 2, 3); String told = now(p); GameChips q = new GameChips().add("teams", "", new String[] {"2", "3", "4", "كلكم سوا"}, 0); for (int n : new int[] {0, 1, 3, 4, 8}) PlayRule.forTwo(q, n, 3);
+        say("two who said so begin on «كلكم سوا», and it is not remembered; any other number changes nothing", told.equals("teams=3") && p.save().equals("teams=0") && now(q).equals("teams=0"), told + " " + p.save() + " " + now(q));
+
         // ---- one evening
         long now = 1_800_000_000_000L; PlayRule.Evening e = new PlayRule.Evening(); e.people = 6; e.small = true; e.at = now; e.seen.addAll(Arrays.asList("quiz", "emoji"));
         PlayRule.Evening k = PlayRule.Evening.of(e.save(), now + PlayRule.EVENING - 1);

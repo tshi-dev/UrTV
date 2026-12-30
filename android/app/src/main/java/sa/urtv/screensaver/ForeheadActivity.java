@@ -24,7 +24,9 @@ public class ForeheadActivity extends PartyActivity {
 
     @Override protected String id() { return "forehead"; }
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }   // every screen of the round: with every phone gone, each one of them offers the remote
-    private int teams() { return TEAMS[chips.picked("teams")]; }
+    /** two phones where the two teams of the beginning are picked: this round they play together, and what was picked stays as it is (R-1841) */
+    private boolean pair;
+    private int teams() { return pair && screen != Screen.SETUP ? 1 : TEAMS[chips.picked("teams")]; }
     @Override protected String namesKind() { return teams() == 1 ? null : "teams"; }
     @Override protected int namesCount() { return teams(); }
 
@@ -35,8 +37,8 @@ public class ForeheadActivity extends PartyActivity {
         chips = new GameChips().add("teams", S.t("الفرق"), new String[]{num(2), num(3), num(4), S.t("كلكم سوا")}, 0).add("time", S.t("الوقت"), seconds(ForeheadGame.SECONDS), 1)
             .add("turns", S.t("أدوار كل فريق"), nums(ForeheadGame.TURNS), 1).add("kids", S.t("للأطفال"), onOff(), 0);
         modeChip(chips, 1);
-        remembered(soundChip(chips));
-        carried = HeadRound.from(getIntent()); if (carried != null) getIntent().removeExtra(HeadRound.KEY); if (carried != null) for (String k : new String[] {"teams", "time", "kids"}) chips.get(k).picked = Math.max(0, Math.min(chips.get(k).opts.length - 1, getIntent().getIntExtra(k, 0)));
+        remembered(soundChip(chips)); PlayRule.forTwo(chips, told(), TEAMS.length - 1);
+        carried = HeadRound.from(getIntent()); if (carried != null) getIntent().removeExtra(HeadRound.KEY); if (carried != null) for (String k : new String[] {"teams", "time", "kids"}) GameChips.lend(chips.get(k), Math.max(0, Math.min(chips.get(k).opts.length - 1, getIntent().getIntExtra(k, 0))));
     }
     @Override protected void onPause() { super.onPause(); keep(); }
     private void keep() { if (deck != null) { List<String> r = deck.recent(); Collections.reverse(r); GamePrefs.remember(this, id(), r); } }
@@ -53,11 +55,12 @@ public class ForeheadActivity extends PartyActivity {
     }
     /** «ريموت واحد»: «على جبيني» is a mode of «بدون كلام»: the word on the TV, the guesser's back to it */
     private void toRemote(boolean again) {
-        android.content.Intent i = new android.content.Intent(this, CharadesActivity.class).putExtra("behind", true).putExtra("again", again).putExtra("teams", chips.picked("teams")).putExtra("time", chips.picked("time")).putExtra("kids", chips.picked("kids")).putExtra("turns", ForeheadGame.TURNS[chips.picked("turns")]);
+        android.content.Intent i = new android.content.Intent(this, CharadesActivity.class).putExtra("behind", true).putExtra("again", again).putExtra("teams", pair ? TEAMS.length - 1 : chips.picked("teams")).putExtra("time", chips.picked("time")).putExtra("kids", chips.picked("kids")).putExtra("turns", ForeheadGame.TURNS[chips.picked("turns")]);
         if (carried != null) carried.into(i); startActivity(i); finish();
     }
     private void start() {
         if (words == null) { toast(S.t("قريبًا")); return; }
+        pair &= screen == Screen.END;
         if (remoteOn(chips)) { toRemote(switching() || carried != null); return; }
         keep(); game = null; if (allHere()) { begin(); return; }   // «العب من جديد»
         closePhones(); if (!openPhones()) { if (carried != null) toRemote(true); else go(Screen.SETUP); return; }   // no room: the round goes back to the remote as it was
@@ -67,7 +70,7 @@ public class ForeheadActivity extends PartyActivity {
         if (takeSeats(1, GamePhoneRoom.MAX_PLAYERS, null) != null) begin();   // one phone goes from forehead to forehead
     }
     private void begin() {
-        int n = teams(); names = n == 1 ? new String[] {S.t("كلكم سوا")} : teamNames(n); who = cast(n, false); more = null;
+        pair = carried == null && TEAMS[chips.picked("teams")] == 2 && pairIn(); int n = teams(); names = n == 1 ? new String[] {S.t("كلكم سوا")} : teamNames(n); who = cast(n, false); more = null;
         List<String> recent = new ArrayList<>(GamePrefs.recent(this, id())); Collections.reverse(recent); if (carried != null) carried.seen(recent);
         deck = new CharadesWords.Deck(words, true, chips.picked("kids") == 1, recent, rnd);
         game = new ForeheadGame(n, carried != null ? carried.each : ForeheadGame.TURNS[chips.picked("turns")], ForeheadGame.SECONDS[chips.picked("time")],

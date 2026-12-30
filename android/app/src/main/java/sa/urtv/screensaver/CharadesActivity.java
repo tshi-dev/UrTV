@@ -38,6 +38,9 @@ public class CharadesActivity extends GameActivity {
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }
     @Override protected String namesKind() { return TEAMS[chips.picked("teams")] == 1 ? null : "teams"; }
     @Override protected int namesCount() { return TEAMS[chips.picked("teams")]; }
+    /** two phones where the two teams of the beginning are picked: this round they play together, and what was picked stays as it is (R-1841) */
+    private boolean pair;
+    private int teams() { return pair ? 1 : TEAMS[chips.picked("teams")]; }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -50,7 +53,7 @@ public class CharadesActivity extends GameActivity {
         chips = new GameChips().add("mode", S.t("الطريقة"), new String[]{S.t("بدون كلام"), S.t("وصّف")}, 0).add("teams", S.t("الفرق"), teams, 0).add("time", S.t("الوقت"), secs, 1)
             .add("age", S.t("الكلمات"), new String[]{S.t("للجميع"), S.t("للأطفال")}, 0).add("foul", S.t("المخالفات"), new String[]{S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, 0);
             modeChip(chips);
-        remembered(soundChip(chips));
+        remembered(soundChip(chips)); PlayRule.forTwo(chips, told(), TEAMS.length - 1);
         if (behind) {   // opened by «على جبيني» in «ريموت واحد»: its teams, time and kids filter (the two lists have the same values)
             chips.get("teams").picked = Math.max(0, Math.min(TEAMS.length - 1, getIntent().getIntExtra("teams", 0)));
             chips.get("time").picked = Math.max(0, Math.min(CharadesGame.SECONDS.length - 1, getIntent().getIntExtra("time", 1)));
@@ -87,6 +90,7 @@ public class CharadesActivity extends GameActivity {
     private void startAgain() { restart(this::start); }
     private void start() {
         if (words == null) { toast(S.t("قريبًا")); return; }
+        pair &= screen == Screen.END;   // «العب من جديد» on the remote: the same two
         if (chips.picked("phones") == 1) {
             if (allHere()) { passes = 0; turns = new PhoneTurn(phones.room); begin(); return; }   // «العب من جديد» with the same people
             closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return;   // the room of the round before is closed: its lobby could not start
@@ -102,9 +106,10 @@ public class CharadesActivity extends GameActivity {
     }
     private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     private void begin() {
+        if (onPhones()) pair = TEAMS[chips.picked("teams")] == 2 && pairIn();
         List<String> recent = new ArrayList<>(GamePrefs.recent(this, id())); Collections.reverse(recent); HeadRound c = behind ? HeadRound.from(getIntent()) : null; if (c != null) { c.seen(recent); getIntent().removeExtra(HeadRound.KEY); }
         boolean describe = behind || chips.picked("mode") == 1;   // «على جبيني» uses the «وصّف» words
-        game = new CharadesGame(new CharadesWords.Deck(words, describe, chips.picked("age") == 1, recent, rnd), describe, TEAMS[chips.picked("teams")],
+        game = new CharadesGame(new CharadesWords.Deck(words, describe, chips.picked("age") == 1, recent, rnd), describe, teams(),
             CharadesGame.SECONDS[chips.picked("time")], c != null ? c.each : behind ? getIntent().getIntExtra("turns", CharadesGame.DEFAULT_TURNS) : CharadesGame.DEFAULT_TURNS, chips.picked("foul") == 1, System::currentTimeMillis);
         game.behind = behind && !onPhones();
         game.coverNext = !onPhones();   // with one remote a new word waits behind a cover (the TV is where the guessers look); with phones it is on the actor's phone

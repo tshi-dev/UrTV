@@ -12,7 +12,7 @@ import sa.urtv.screensaver.games.AskRound;
 
 /**
  * «أقرب رقم»: the items and the rules (no Android, tests/NewGamesTest.java). A question whose answer is a whole number; everyone types a guess on their phone; the
- * closest wins 3 points (5 for the exact number), the next 2, the next 1; guesses at the same distance share the same points. The file:
+ * closest wins 3 points (5 for the exact number), the next 2, the next 1 (with two people the closest alone); guesses at the same distance share the same points. The file:
  * Someone alone gets a point for a guess that is NEAR. On the one remote the nearest of four numbers is picked (`options`).
  * {"v":1,"items":[{"i","q":["ar","en"],"v":86400,"u":["ثانية","seconds"],"d":1,"k":1,"s":"source"}]}; an unusable item is skipped, not the file. docs/GAMES-NEW.md.
  */
@@ -123,7 +123,7 @@ public final class ClosestGame implements AskRound {
     public boolean allIn() { return answered() == players; }
     public Long guessOf(int p) { return guess[p]; }
 
-    /** the answer is shown: the guesses ranked by distance; 3, 2, 1 points to the first three distances (5 for the exact one), ties share */
+    /** the answer is shown: the guesses ranked by distance; 3, 2, 1 points to the first three distances (5 for the exact one), ties share; of two people the nearer one alone scores */
     @Override public void reveal() {
         if (phase != Phase.ASK) return;
         long v = item().value;
@@ -135,7 +135,7 @@ public final class ClosestGame implements AskRound {
         for (int p : ranking) {
             long d = Math.abs(guess[p] - v);
             if (d != last) { place++; last = d; }
-            if (place > 3) break;
+            if (place > (players == 2 ? 1 : 3)) break;   // two people: the nearer one alone, or both when they are as near (R-1842)
             gained[p] = players == 1 ? near(guess[p], v) ? 1 : 0 : place == 1 ? (d == 0 ? EXACT : 3) : place == 2 ? 2 : 1;
         }
         for (int p = 0; p < players; p++) score[p] += gained[p];

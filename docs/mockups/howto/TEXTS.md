@@ -122,7 +122,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 3. بعد كل سؤال يظهر الرقم الصحيح. ولحالك بالجوال: نقطة إذا كان رقمك قريب. / After each question the right number shows. On your own with a phone: a point when your number is near.
 **بالجوالات** كل واحد يكتب رقمه في جواله، ويكفي جوال واحد. / Everyone types their number on their phone; one phone is enough.
-**النقاط** بريموت واحد: نقطة لأقرب رقم من الأربعة. بالجوالات: الأقرب 3 (5 إذا كان بالضبط)، ثم 2، ثم 1. / One remote: a point for the nearest of the four numbers. Phones: 3 for the nearest (5 if it is exact), then 2, then 1.
+**النقاط** بريموت واحد: نقطة لأقرب رقم من الأربعة. بالجوالات: الأقرب 3 (5 إذا كان بالضبط)، ثم 2، ثم 1. وإذا كنتم اثنين: الأقرب بس. / One remote: a point for the nearest of the four numbers. Phones: 3 for the nearest (5 if it is exact), then 2, then 1. With two people: the nearest only.
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
 ## 12. واحد يكذب (One Is Lying)
