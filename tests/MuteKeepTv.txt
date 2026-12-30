@@ -142,6 +142,8 @@ public class MuteKeepTv {
         idle();
     }
     static void mute(boolean m) throws Exception { if (TV.muted == m) return; TV.muted = m; say(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(m)); }
+    /** the clock alone goes on */
+    static void pass0(long ms) { SystemClock.now += ms; }
     static void pass(long ms) throws Exception {
         long end = SystemClock.now + ms;
         while (!Handler.DUE.isEmpty() && Handler.DUE.firstKey() <= end) {
@@ -202,6 +204,18 @@ public class MuteKeepTv {
             Thread main = new Thread(() -> { long at = System.nanoTime(); NetGateAndroid.on = false; tell(new Intent("off")); held[0] = (System.nanoTime() - at) / 1_000_000; }, "main"); main.start(); main.join(1_500);
             if (main.isAlive()) held[0] = 1_500; boolean waited = main.isAlive(); answers(false); main.join(); idle(); if (waited) held[0] = 1_500; pass(9_000); TV.mutes = 0; wake(); pass(40_000); });
         System.out.println((held[0] < 700 ? "PASS" : "FAIL") + " the TV: …the main thread was held " + (held[0] < 700 ? "for no time" : "for as long as the TV took")); if (held[0] >= 700) failed++;
+        // ---- R-1789: the TV is on again, and has unmuted itself, before its audio service answers what the mute was at the sleep
+        for (boolean first : new boolean[] {true, false}) {   // which word comes first at the wake: the unmute, or the lit screen
+            Story quick = () -> { NetGateAndroid.on = false; tell(new Intent("off")); Thread.sleep(50); pass0(400); NetGateAndroid.on = true; TV.muted = false; Intent un = new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(false);
+                if (first) tell(un); tell(new Intent("on")); if (!first) tell(un); answers(false); pass(40_000); };
+            story("muted by the family, off and on again while the TV still owes us an answer (" + (first ? "the unmute" : "the screen") + " first): muted", true, 1, () -> { mute(true); pass(20_000); answers(true); quick.tell(); });
+            story("with sound, it mutes itself to sleep, the same quick turn: sound", false, 0, () -> { pass(20_000); answers(true); TV.muted = true; tell(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(true)); pass0(421); quick.tell(); });
+            story("with sound, it mutes itself after the dark screen's word, the same quick turn: sound", false, 0, () -> { pass(20_000); answers(true); NetGateAndroid.on = false; tell(new Intent("off")); pass0(200); TV.muted = true; tell(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(true)); pass0(200);
+                NetGateAndroid.on = true; TV.muted = false; Intent un = new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(false); if (first) tell(un); tell(new Intent("on")); if (!first) tell(un); answers(false); pass(40_000); });
+        }
+        story("the answer comes after the TV unmuted itself and before the word of the wake: muted", true, 1, () -> { mute(true); pass(20_000); answers(true); NetGateAndroid.on = false; tell(new Intent("off")); Thread.sleep(50); pass0(400);
+            NetGateAndroid.on = true; TV.muted = false; answers(false); say(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(false)); say(new Intent("on")); pass(40_000); });
+        story("unmuted by the family, then off and on quickly: sound", false, 0, () -> { mute(true); pass(20_000); mute(false); pass(20_000); answers(true); NetGateAndroid.on = false; tell(new Intent("off")); Thread.sleep(50); pass0(400); NetGateAndroid.on = true; tell(new Intent("on")); answers(false); pass(40_000); });
         BroadcastReceiver.ENDED.clear(); story("a TV that goes to sleep is told «done» only when the mute is on the disk", false, 0, () -> { sleep(421); boolean ok = !BroadcastReceiver.ENDED.isEmpty() && !BroadcastReceiver.ENDED.contains(false); if (!ok) TV.mutes = 99; pass(9_000); wake(); pass(40_000); });
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
         System.exit(failed == 0 ? 0 : 1);
