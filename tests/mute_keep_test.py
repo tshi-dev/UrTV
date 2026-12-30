@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """«التلفزيون المكتوم يبقى مكتومًا» (step 27): the TV's audio service unmutes at SCREEN_ON; the home remembers the mute at SCREEN_OFF / shutdown and mutes again once
 after the wake. The rule on a JVM (tests/MuteKeepRun.java), then the wiring in the source. Run: python3 tests/mute_keep_test.py"""
+import re
 import shutil
 import subprocess
 import sys
@@ -37,7 +38,7 @@ check("a check and a remember never cross (one lock, not the wake's own: the UI 
       "synchronized (STATE) {" in keep.split("static void remember(")[1].split("\n    }\n")[0]
       and "synchronized (STATE) {" in keep.split("private static void check(")[1].split("\n    }\n")[0] and "volatile int wake" in keep)
 check("#79: the level behind the mute is remembered, never the 0 a muted stream reads as (here and across our own update)",
-      '.putInt("vol", realLevel(c, m))' in keep and "MuteKeep.realLevel(c, muted)" in (HOME / "UpdateCarry.java").read_text(encoding="utf-8")
+      'realLevel(c, mutedNow))' in keep and "MuteKeep.realLevel(c, muted)" in (HOME / "UpdateCarry.java").read_text(encoding="utf-8")
       and "if (muted) return level;" in keep.split("static int realLevel(")[1].split("\n    }\n")[0] and "if (v > 0) level = v;" in keep and "VOLUME_CHANGED_ACTION" in keep)
 carry = (HOME / "A11yList.java").read_text(encoding="utf-8")
 check("#79: both rules ask «muted now?» before they compare the level", "if (mutedNow) return STILL_MUTED;" in rule.split('return "volume_changed";')[0]
@@ -47,14 +48,26 @@ check("no key is read for this (the accessibility service stays blind to everyth
 check("the boot wake logs its uptime, the window and every check and the system's mute changes with their uptime (step 39: when did the guard start, when did the TV unmute)",
       'stage=wake why=" + why + " uptime_ms="' in keep and '" uptime_ms=" + now' in keep and '"mute changed: muted=" + m + " uptime_ms="' in keep)
 check("the boot's window is MuteKeepRule.windowFor (from the boot), with its own checks", "MuteKeepRule.windowFor(boot, at)" in keep and "MuteKeepRule.BOOT_CHECKS_MS" in keep)
-check("R-1727: «asleep» is on the disk from the sleep to the wake, and a process that starts after a wake it did not hear checks as after any wake",
-      '.putBoolean("asleep", !"first_start".equals(why)).commit();' in keep and '.putBoolean("asleep", false).apply();' in woke and 'MuteKeepRule.missedWake(true, NetGateAndroid.displayOn(app)' in keep and 'woke(app, "missed");' in keep)
+check("R-1727: «asleep» is on the disk from the sleep to the wake",
+      '.putBoolean("asleep", !"first_start".equals(why)).commit();' in keep and '.putBoolean("asleep", false).apply();' in woke and 'woke(app, "missed");' in keep)
+check("every mute of ours says so before it (its word may come first)", all(re.search(r"ourMute\(\);\s+\w*\.?\w*(?:\(app\))?\.?adjustStreamVolume\(AudioManager\.STREAM_MUSIC, AudioManager\.ADJUST_(?:MUTE|TOGGLE_MUTE)", (HOME / f).read_text(encoding="utf-8"))
+      for f in ("MuteKeep.java", "UpdateCarry.java", "phone/PhoneActions.java", "tilawah/MusicService.java")))
 if not shutil.which("javac"):
     print("SKIP mute keep rule: no javac here")
     sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "MuteKeepRule.java"), str(ROOT / "tests/MuteKeepRun.java")], check=True, capture_output=True)
     out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.MuteKeepRun"], capture_output=True, text=True).stdout
+    # the real MuteKeep.java over a pretend TV: the words of Android in every order (tests/MuteKeepTv.txt holds one small stand-in class a file)
+    for name, body in re.findall(r"^=== (\S+)\n(.*?)(?=^=== |\Z)", (ROOT / "tests/MuteKeepTv.txt").read_text(encoding="utf-8"), re.M | re.S):
+        p = Path(tmp, "tv", name)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(body, encoding="utf-8")
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp + "/out", str(HOME / "MuteKeep.java"), str(HOME / "MuteKeepRule.java")] + [str(x) for x in Path(tmp, "tv").rglob("*.java")], capture_output=True, text=True)
+    check("the pretend TV compiles", r.returncode == 0, r.stderr[-1500:])
+    tv = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp + "/out", "sa.urtv.home.MuteKeepTv"], capture_output=True, encoding="utf-8", timeout=100)
+print(tv.stdout.strip())
+check("every order of the TV's words", tv.stdout.strip().endswith("ALL PASS"), (tv.stdout[-300:], tv.stderr[-800:]))
 print(out.strip())
 check("every MuteKeepRule case ran", "ALL PASS" in out, out[-200:])
 sys.exit(1 if failed else 0)

@@ -61,7 +61,8 @@ public final class OneLookRun {
     p.setRoom("clock", "natural"); p.setRoom("icons", "wide"); p.setRoom("bar", "fit"); is("the home hears", p.roomLine(), "clock=natural;bar=fit;icons=wide;glass=1;");
     for (String[] no : new String[][] {{"clock", "round"}, {"bar", ""}, {"colour", "red"}, {"cards", "none"}}) p.setRoom(no[0], no[1]);
     is("a word it does not know changes nothing", p.roomLine(), "clock=natural;bar=fit;icons=wide;glass=1;");
-    p.setRoom(OneLook.RESET, "on"); is("«رجّع الأصل»", p.roomLine() + all(p), "shown tall wide  square");
+    p.setRoom(OneLook.RESET, "on"); is("«رجّع الأصل»", p.roomLine() + all(p), "shown tall wide  square"); is("R-1730: ...with the cards' glass", p.cardGlass(), "");
+    sp.m.put("cardGlass", "clear"); p.setRoom(OneLook.RESET, ""); is("...but one that was chosen in another look stays", p.cardGlass(), "clear");
     done("each choice is one setting, whichever of the places wrote it");
   }
 }

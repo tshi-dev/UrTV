@@ -1,0 +1,183 @@
+=== android/content/Context.java
+package android.content;
+public class Context {
+    public static final int MODE_PRIVATE = 0;
+    public static final String AUDIO_SERVICE = "audio";
+    public static final java.util.List<Object[]> HEARS = new java.util.ArrayList<>();
+    public Object getSystemService(String s) { return android.media.AudioManager.TV; }
+    public SharedPreferences getSharedPreferences(String n, int m) { return SharedPreferences.DISK; }
+    public Intent registerReceiver(BroadcastReceiver r, IntentFilter f) { HEARS.add(new Object[] {r, f}); return null; }
+}
+=== android/content/SharedPreferences.java
+package android.content;
+public class SharedPreferences {
+    public static final SharedPreferences DISK = new SharedPreferences();
+    public final java.util.Map<String, Object> m = new java.util.concurrent.ConcurrentHashMap<>();
+    public boolean getBoolean(String k, boolean d) { return m.containsKey(k) ? (Boolean) m.get(k) : d; }
+    public int getInt(String k, int d) { return m.containsKey(k) ? (Integer) m.get(k) : d; }
+    public Editor edit() { return new Editor(); }
+    public class Editor {
+        public Editor putBoolean(String k, boolean v) { m.put(k, v); return this; }
+        public Editor putInt(String k, int v) { m.put(k, v); return this; }
+        public boolean commit() { return true; }
+        public void apply() { }
+    }
+}
+=== android/content/Intent.java
+package android.content;
+public class Intent {
+    public static final String ACTION_SCREEN_OFF = "off", ACTION_SCREEN_ON = "on", ACTION_SHUTDOWN = "shutdown";
+    final String a; boolean muted; int v;
+    public Intent(String a) { this.a = a; }
+    public Intent muted(boolean m) { muted = m; return this; }
+    public String getAction() { return a; }
+    public int getIntExtra(String k, int d) { return k.endsWith("TYPE") ? 3 : v; }
+    public boolean getBooleanExtra(String k, boolean d) { return muted; }
+}
+=== android/content/IntentFilter.java
+package android.content;
+public class IntentFilter {
+    public final java.util.Set<String> a = new java.util.HashSet<>();
+    public IntentFilter() { }
+    public IntentFilter(String s) { a.add(s); }
+    public void addAction(String s) { a.add(s); }
+}
+=== android/content/BroadcastReceiver.java
+package android.content;
+public abstract class BroadcastReceiver { public abstract void onReceive(Context c, Intent i); }
+=== android/media/AudioManager.java
+package android.media;
+public class AudioManager {
+    public static final int STREAM_MUSIC = 3, ADJUST_MUTE = -100;
+    public static final AudioManager TV = new AudioManager();
+    public volatile boolean muted, active;
+    public volatile int level = 20, mutes;
+    public boolean isStreamMute(int s) { return muted; }
+    public int getStreamVolume(int s) { return muted ? 0 : level; }
+    public boolean isMusicActive() { return active; }
+    public void adjustStreamVolume(int s, int d, int f) { muted = true; mutes++; }
+}
+=== android/os/Looper.java
+package android.os;
+public class Looper { public static Looper getMainLooper() { return null; } }
+=== android/os/SystemClock.java
+package android.os;
+public class SystemClock { public static volatile long now = 9_000_000; public static long elapsedRealtime() { return now; } }
+=== android/os/Handler.java
+package android.os;
+public class Handler {
+    public static final java.util.TreeMap<Long, java.util.List<Runnable>> DUE = new java.util.TreeMap<>();
+    public Handler(Looper l) { }
+    public boolean postDelayed(Runnable r, long ms) { DUE.computeIfAbsent(SystemClock.now + ms, k -> new java.util.ArrayList<>()).add(r); return true; }
+}
+=== android/util/Log.java
+package android.util;
+public class Log { public static final StringBuffer T = new StringBuffer(); public static int i(String a, String b) { T.append(SystemNow()).append(' ').append(b).append('\n'); return 0; } public static int w(String a, String b) { return i(a, b); }
+    static long SystemNow() { return android.os.SystemClock.now; } }
+=== sa/urtv/home/StartApp.java
+package sa.urtv.home;
+public final class StartApp { public static void on(android.content.Context c) { } public static void off(android.content.Context c) { } public static void started(android.content.Context c) { } }
+=== sa/urtv/home/NetGateAndroid.java
+package sa.urtv.home;
+public final class NetGateAndroid { public static boolean on = true; public static boolean displayOn(android.content.Context c) { return on; } }
+=== sa/urtv/home/tilawah/MusicService.java
+package sa.urtv.home.tilawah;
+public class MusicService { public static boolean adhan, before; public static boolean carryAdhanActive() { return adhan; } public static boolean carryMutedBefore(android.content.Context c) { return before; } }
+=== sa/urtv/home/MuteKeepTv.java
+package sa.urtv.home;
+
+import android.content.*;
+import android.media.AudioManager;
+import android.os.Handler;
+import android.os.SystemClock;
+import sa.urtv.home.tilawah.MusicService;
+
+/** For tests/mute_keep_test.py: the owner's TCL as measured on 30 Dec 2026: it mutes itself on its way to sleep and unmutes itself at every wake. MuteKeep.java is the real one. */
+public class MuteKeepTv {
+    static final AudioManager TV = AudioManager.TV;
+    static int failed;
+    static Object keep;   // our process: a class loaded anew each time it starts
+    static java.lang.reflect.Method start;
+    static Context app;
+
+    static void process() throws Exception {
+        Context.HEARS.clear(); Handler.DUE.clear();
+        ClassLoader own = new ClassLoader(MuteKeepTv.class.getClassLoader()) {
+            @Override protected Class<?> loadClass(String n, boolean r) throws ClassNotFoundException {
+                if (!n.startsWith("sa.urtv.home.MuteKeep") || n.contains("MuteKeepTv")) return super.loadClass(n, r);
+                Class<?> c = findLoadedClass(n);
+                if (c != null) return c;
+                try (java.io.InputStream in = getParent().getResourceAsStream(n.replace('.', '/') + ".class")) { byte[] b = in.readAllBytes(); return defineClass(n, b, 0, b.length); }
+                catch (java.io.IOException e) { throw new ClassNotFoundException(n, e); }
+            }
+            @Override public Class<?> loadClass(String n) throws ClassNotFoundException { return loadClass(n, false); }
+        };
+        keep = own.loadClass("sa.urtv.home.MuteKeep");
+        start = ((Class<?>) keep).getDeclaredMethod("start", Context.class);
+        start.setAccessible(true);
+        try { start.invoke(null, app); } catch (java.lang.reflect.InvocationTargetException e) { throw new RuntimeException(e.getCause()); }
+        idle();
+    }
+    static void dies() { Context.HEARS.clear(); Handler.DUE.clear(); keep = null; }
+    static void idle() throws Exception {
+        if (keep == null) return;
+        java.lang.reflect.Field f = ((Class<?>) keep).getDeclaredField("ONE"); f.setAccessible(true);
+        ((java.util.concurrent.ThreadPoolExecutor) f.get(null)).submit(() -> { }).get();
+    }
+    static void say(Intent i) throws Exception {
+        for (Object[] h : new java.util.ArrayList<>(Context.HEARS)) if (((IntentFilter) h[1]).a.contains(i.getAction())) ((BroadcastReceiver) h[0]).onReceive(app, i);
+        idle();
+    }
+    static void mute(boolean m) throws Exception { if (TV.muted == m) return; TV.muted = m; say(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(m)); }
+    static void pass(long ms) throws Exception {
+        long end = SystemClock.now + ms;
+        while (!Handler.DUE.isEmpty() && Handler.DUE.firstKey() <= end) {
+            java.util.Map.Entry<Long, java.util.List<Runnable>> e = Handler.DUE.pollFirstEntry();
+            SystemClock.now = Math.max(SystemClock.now, e.getKey());
+            for (Runnable r : e.getValue()) { boolean was = TV.muted; r.run(); idle(); if (!was && TV.muted) say(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(true)); }
+        }
+        SystemClock.now = end;
+    }
+    /** the TV goes to sleep: its own mute, gap ms later the word of the dark screen (below 0: the word first) */
+    static void sleep(long gap) throws Exception {
+        if (gap < 0) { NetGateAndroid.on = false; boolean was = TV.muted; TV.muted = true; say(new Intent("off")); pass(-gap); if (!was) say(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(true)); return; }
+        mute(true); pass(gap); NetGateAndroid.on = false; say(new Intent("off"));
+    }
+    static void wake() throws Exception { NetGateAndroid.on = true; mute(false); say(new Intent("on")); }
+
+    interface Story { void tell() throws Exception; }
+    static void story(String name, boolean wantMuted, int wantMutes, Story s) throws Exception {
+        dies(); SharedPreferences.DISK.m.clear(); TV.muted = TV.active = false; TV.level = 20; NetGateAndroid.on = true; MusicService.adhan = MusicService.before = false;
+        SystemClock.now = 9_000_000; android.util.Log.T.setLength(0);
+        process(); pass(60_000); TV.mutes = 0;
+        s.tell();
+        boolean ok = TV.muted == wantMuted && (wantMutes < 0 || TV.mutes == wantMutes);
+        System.out.println((ok ? "PASS " : "FAIL ") + "the TV: " + name + (ok ? "" : "  -> muted " + TV.muted + ", mutes of ours " + TV.mutes + "\n" + android.util.Log.T));
+        if (!ok) failed++;
+    }
+
+    public static void main(String[] a) throws Exception {
+        app = new Context();
+        for (long gap : new long[] {13, 421, 514, -200}) {
+            story("with sound, sleeps (its own mute " + gap + " ms before the word), wakes with sound", false, 0, () -> { sleep(gap); pass(60_000); wake(); pass(40_000); });
+            story("muted by the family, sleeps (" + gap + "), wakes muted, by one mute of ours", true, 1, () -> { mute(true); pass(20_000); sleep(gap); pass(60_000); wake(); pass(40_000); });
+        }
+        story("muted 2 s before the power key: muted", true, 1, () -> { mute(true); pass(2_000); sleep(421); pass(60_000); wake(); pass(40_000); });
+        story("muted, our process ends in the sleep, started by the wake: muted", true, 1, () -> { mute(true); pass(9_000); sleep(421); pass(5_000); dies(); pass(60_000); NetGateAndroid.on = true; TV.muted = false; process(); pass(40_000); });
+        story("with sound, the same: sound", false, 0, () -> { sleep(421); pass(5_000); dies(); pass(60_000); NetGateAndroid.on = true; TV.muted = false; process(); pass(40_000); });
+        story("muted, our process starts an hour after the wake while a film sounds: left alone", false, 0, () -> { mute(true); pass(9_000); sleep(421); dies(); pass(60_000); NetGateAndroid.on = true; TV.muted = false; pass(3_600_000); TV.active = true; process(); pass(40_000); });
+        story("…and when it starts again after the film: still left alone", false, 0, () -> { mute(true); pass(9_000); sleep(421); dies(); pass(60_000); NetGateAndroid.on = true; TV.muted = false; TV.active = true; process(); pass(40_000); dies(); TV.active = false; process(); pass(40_000); });
+        story("…and a film that begins before the first look: left alone", false, 0, () -> { mute(true); pass(9_000); sleep(421); dies(); pass(60_000); NetGateAndroid.on = true; TV.muted = false; process(); pass(500); TV.active = true; pass(40_000); });
+        story("our process ends and starts again while it sleeps, then the word of the wake: muted", true, 1, () -> { mute(true); pass(9_000); sleep(421); dies(); process(); pass(60_000); wake(); pass(40_000); });
+        story("with sound, our process starts again in the sleep, the TV shuts down, a start of the TV: sound", false, 0, () -> { sleep(421); dies(); process(); pass(9_000); say(new Intent("shutdown")); dies(); SystemClock.now = 20_000; NetGateAndroid.on = true; TV.muted = false; process(); pass(90_000); });
+        story("muted, shut down, a start of the TV: muted", true, 1, () -> { mute(true); pass(9_000); sleep(421); pass(9_000); say(new Intent("shutdown")); dies(); SystemClock.now = 20_000; NetGateAndroid.on = true; TV.muted = false; process(); pass(90_000); });
+        story("muted, wakes and sleeps again within a second, wakes: muted", true, 1, () -> { mute(true); pass(9_000); sleep(421); pass(9_000); wake(); pass(400); sleep(421); pass(9_000); wake(); pass(40_000); });
+        story("with sound, the same quick turn: sound", false, 0, () -> { sleep(421); pass(9_000); wake(); pass(400); sleep(421); pass(9_000); wake(); pass(40_000); });
+        story("the family unmutes after our mute: it stays with sound, and after the next sleep too", false, 1, () -> { mute(true); pass(9_000); sleep(421); pass(9_000); wake(); pass(3_000); mute(false); pass(60_000); sleep(421); pass(9_000); wake(); pass(40_000); });
+        story("muted by us at the wake, asleep again at once, wakes: muted", true, 2, () -> { mute(true); pass(9_000); sleep(421); pass(9_000); wake(); pass(1_600); sleep(100); pass(9_000); wake(); pass(40_000); });
+        story("a level of ours just before the TV mutes itself to sleep (the end of an adhan): sound", false, 0, () -> { ((Class<?>) keep).getMethod("ours", Context.class, String.class).invoke(null, app, "adhan_volume_back"); pass(1_000); sleep(421); pass(9_000); wake(); pass(40_000); });
+        story("a muted TV, the adhan unmuted it, the TV sleeps in the middle of it: muted", true, 1, () -> { mute(true); pass(9_000); mute(false); MusicService.before = MusicService.adhan = true; pass(9_000); sleep(421); MusicService.before = MusicService.adhan = false; pass(60_000); wake(); pass(40_000); });
+        System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
+        System.exit(failed == 0 ? 0 : 1);
+    }
+}

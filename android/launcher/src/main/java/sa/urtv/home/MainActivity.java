@@ -4039,6 +4039,7 @@ public class MainActivity extends Activity {
         if (under != null) box.addView(under, llp(-1, -2, -out, bar(CouchPlan.ROW_NAME_GAP), -out, 0));
         final String pkg = app.pkg, label = app.label, category = app.category;
         final ComponentName component = app.component;
+        card.setOnLongClickListener(v -> { optionsHintUsed(); showAppMenu(v, pkg, dockPackages().contains(pkg)); return true; });   // R-1729: held, the app's own menu, here as everywhere
         card.setOnClickListener(v -> guarded(ParentalPolicy.GRID, pkg, label, () -> launch(new Intent(Intent.ACTION_MAIN)
                 .addCategory(category)
                 .setComponent(component)
@@ -8818,8 +8819,9 @@ public class MainActivity extends Activity {
         if (appsEdit != null && appsEditKey(e)) return true;   // «تعديل التطبيقات»: the same
         // the Menu key on an app: its options (the long OK's box); anywhere else the Inputs dropdown, as before
         if (e.getKeyCode() == KeyEvent.KEYCODE_MENU && e.getAction() == KeyEvent.ACTION_UP && edit == null && appsEdit == null
-                && getCurrentFocus() != null && getCurrentFocus().getTag() instanceof App) {
+                && getCurrentFocus() != null && (getCurrentFocus().getTag() instanceof App || getCurrentFocus().getTag() == KIND_TAG)) {
             View f = getCurrentFocus();
+            if (f.getTag() == KIND_TAG) return f.performLongClick();   // R-1729
             optionsHintUsed();
             showAppMenu(f, ((App) f.getTag()).pkg, dockCards.contains(f));
             return true;

@@ -49,6 +49,9 @@ public final class MuteKeep {
                     if (i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) != AudioManager.STREAM_MUSIC) return;
                     boolean m = i.getBooleanExtra("android.media.EXTRA_STREAM_VOLUME_MUTED", false);
                     if (!m) off(() -> realLevel(app, muted(app)));
+                    long now = SystemClock.elapsedRealtime();
+                    if (!m) mutedAt = 0; else if (now - ourMuteAt >= 3000) mutedAt = now;   // not a level of ours: the TV may mute itself right after one
+                    if (m && MuteKeepRule.sleepMute(mutedAt, offAt)) remember(app, "sleep_mute");   // R-1728: the word came after «the screen is off»: the record is put right
                     Log.i(TAG, "mute changed: muted=" + m + " uptime_ms=" + SystemClock.elapsedRealtime() + " by=" + (SystemClock.elapsedRealtime() - oursAt < 3000 ? "us" : "not us (the system, the TV or another app)"));
                 }
             }, new IntentFilter("android.media.STREAM_MUTE_CHANGED_ACTION"));
@@ -66,11 +69,20 @@ public final class MuteKeep {
         else off(() -> {   // R-1727
             boolean asleep = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("asleep", false);
             AudioManager a = audio(app);
-            if (asleep && MuteKeepRule.missedWake(true, NetGateAndroid.displayOn(app), a != null && a.isMusicActive())) woke(app, "missed");
+            if (!asleep || !NetGateAndroid.displayOn(app)) return;   // it sleeps on: its wake will be heard
+            if (MuteKeepRule.missedWake(true, true, a != null && a.isMusicActive())) woke(app, "missed");
+            else synchronized (STATE) { app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("asleep", false).apply(); }   // somebody hears it: this wake is over, also for a later start of ours
         });
     }
 
     private static volatile long oursAt;
+    /** R-1728: when somebody else muted the stream (0: not, or unmuted since), and when this sleep began (0: awake) */
+    private static volatile long mutedAt, offAt;
+    /** when WE muted it last (said before the mute, for its word may come first), and when the last wake began */
+    private static volatile long ourMuteAt = -3000, wokeAt;
+
+    /** before every mute of ours, the family's by our remote too */
+    public static void ourMute() { ourMuteAt = SystemClock.elapsedRealtime(); }
 
     /**
      * Every change of the volume or the mute that WE make says so in the log (step 29: the TV was found unmuted and nothing said by whom): what we did and the state after it.
@@ -105,9 +117,18 @@ public final class MuteKeep {
     static void remember(Context c, String why) {
         try {
             synchronized (STATE) {
-                boolean m = muted(c);
-                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("muted", m).putInt("vol", realLevel(c, m)).putBoolean("has", true).putBoolean("done", false).putBoolean("asleep", !"first_start".equals(why)).commit();
-                Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m);
+                long now = SystemClock.elapsedRealtime();
+                SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                if ("shutdown".equals(why) && sp.getBoolean("asleep", false) && !NetGateAndroid.displayOn(c)) { Log.i(TAG, "mute keep stage=remember why=shutdown: asleep already, the record stays"); return; }
+                boolean owed = false;
+                if (offAt == 0 && !"first_start".equals(why)) {   // the first word of this sleep
+                    offAt = now;
+                    owed = MuteKeepRule.owed(wokeAt, now, sp.getBoolean("muted", false), sp.getBoolean("done", false));
+                    synchronized (MuteKeep.class) { ++wake; }   // nothing of the wake before may run into this sleep
+                }
+                boolean mutedNow = muted(c), tv = mutedNow && MuteKeepRule.sleepMute(mutedAt, offAt), m = mutedNow && !tv || owed || sa.urtv.home.tilawah.MusicService.carryMutedBefore(c);   // tv: it muted itself to sleep (R-1728); the last: the adhan unmuted a muted TV for its own time
+                sp.edit().putBoolean("muted", m).putInt("vol", owed ? sp.getInt("vol", -1) : m && !mutedNow ? -1 : realLevel(c, mutedNow)).putBoolean("has", true).putBoolean("done", false).putBoolean("asleep", !"first_start".equals(why)).commit();
+                Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m + (tv ? " (the TV muted itself to sleep)" : "") + (owed ? " (still owed)" : ""));
             }
         } catch (RuntimeException e) {
             Log.w(TAG, "mute keep stage=remember result=error " + e.getClass().getSimpleName());
@@ -117,7 +138,9 @@ public final class MuteKeep {
     private static void woke(final Context app, final String why) {
         final int mine;
         synchronized (MuteKeep.class) { mine = ++wake; }
+        offAt = 0;
         final long at = SystemClock.elapsedRealtime();
+        wokeAt = at;
         final boolean boot = "boot".equals(why);
         final long window = MuteKeepRule.windowFor(boot, at);
         // uptime in the log: the boot's guard started this long after the TV did, and the checks run this long (step 39: was the unmute before the guard or after its window?)
@@ -155,12 +178,14 @@ public final class MuteKeep {
             if (mine != wake) return;   // a newer wake took over
             SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             long now = SystemClock.elapsedRealtime();
+            if ("missed".equals(why) && !muted(app) && audio(app).isMusicActive()) sp.edit().putBoolean("done", true).apply();   // R-1727: somebody plays something with sound by now
             String d = MuteKeepRule.decide(sp.getBoolean("has", false), sp.getBoolean("muted", false), sp.getInt("vol", -1), sp.getBoolean("done", false), wakeAt, now,
                 muted(app), volume(app), sa.urtv.home.tilawah.MusicService.carryAdhanActive(), window);
             if (MuteKeepRule.STILL_MUTED.equals(d)) return;   // nothing to do yet: the next check looks again
             if (MuteKeepRule.MUTE.equals(d)) {
                 boolean ok;
                 try {
+                    ourMute();
                     audio(app).adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
                     ok = muted(app);
                     ours(app, "restore_mute");
