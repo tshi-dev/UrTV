@@ -162,17 +162,14 @@ final class UpdateNotice {
                     long at = s.again ? UpdateNoticeRule.failedAt(System.currentTimeMillis()) : System.currentTimeMillis();   // R-1690: no line at that moment
                     SharedPreferences.Editor e = sp.edit().putLong("at_" + asked, at).putLong("at_" + ch, at);   // this was the read of both words
                     if (s.official > 0) e.putInt("official_beta", s.official);
-                    if (build > 0) {
-                        Boolean absent = look.extras(s.from), noRescue = look.rescue(s.from);
-                        e.putInt("newest_" + ch, build);
-                        if (absent != null) e.putBoolean("extras_absent_" + ch, absent);
-                        if (noRescue != null) e.putBoolean("rescue_absent_" + ch, noRescue);
-                    }
+                    if (build <= 0) { e.apply(); return; }
+                    Boolean absent = look.extras(s.from), noRescue = look.rescue(s.from);
+                    e.putInt("newest_" + ch, build);
+                    if (absent != null) e.putBoolean("extras_absent_" + ch, absent);
+                    if (noRescue != null) e.putBoolean("rescue_absent_" + ch, noRescue);
                     e.apply();
-                    if (build > 0) {
-                        AskOnce.PACKAGES.forget();
-                        if (done != null) done.run();
-                    }
+                    AskOnce.PACKAGES.forget();
+                    if (done != null) done.run();
                 } catch (RuntimeException ignored) {   // buildAt answers its own IOException (-1)
                     // offline or the release did not answer: quietly, the next try in half an hour
                 }
