@@ -1310,7 +1310,8 @@ public class SettingsActivity extends Activity {
         box.addView(in);
         final android.widget.ListView found = new android.widget.ListView(this);
         found.setDividerHeight(0);
-        found.setSelector(GlassPaint.focused(this, look, 12));
+        found.setSelector(listBlock());   // R-1772: the light block only while the list has the focus; while the words are typed its first row is a row like the others
+        found.setOnFocusChangeListener((v, has) -> v.requestLayout());   // and the row that had it takes its quiet colour again
         final List<String[]> rows = new ArrayList<>();
         final android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, new ArrayList<>()) {
             @Override public View getView(int i, View old, android.view.ViewGroup parent) {
@@ -4904,16 +4905,21 @@ public class SettingsActivity extends Activity {
         });
     }
 
+    /** the light block behind a list's row: only while the list has the focus (or a finger is on it), else nothing */
+    private android.graphics.drawable.Drawable listBlock() {
+        android.graphics.drawable.StateListDrawable sel = new android.graphics.drawable.StateListDrawable();
+        sel.addState(new int[] {android.R.attr.state_focused}, GlassPaint.focused(this, look, 12));
+        sel.addState(new int[] {android.R.attr.state_pressed}, GlassPaint.focused(this, look, 12));
+        sel.addState(new int[] {}, new android.graphics.drawable.ColorDrawable(0));
+        return sel;
+    }
+
     void dress(AlertDialog d, boolean raw) {
         if (d.getWindow() == null) return;
         // the look of now on top of the dark or light theme: its dialog glass laid over its solid colour (opaque), its words, its focus
         d.getWindow().setBackgroundDrawable(GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line));
         if (d.getListView() != null) {
-            android.graphics.drawable.StateListDrawable sel = new android.graphics.drawable.StateListDrawable();
-            sel.addState(new int[] {android.R.attr.state_focused}, GlassPaint.focused(this, look, 12));
-            sel.addState(new int[] {android.R.attr.state_pressed}, GlassPaint.focused(this, look, 12));
-            sel.addState(new int[] {}, new android.graphics.drawable.ColorDrawable(0));
-            d.getListView().setSelector(sel);
+            d.getListView().setSelector(listBlock());
         }
         for (int which : WideBox.BUTTONS) WideBox.button(d.getButton(which), look);   // a window laid out by hand: the same buttons as every box, not Android's own (capitals on Android 11 and older)
         dressView(d.getWindow().getDecorView(), raw);
