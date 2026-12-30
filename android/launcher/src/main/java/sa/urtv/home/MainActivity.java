@@ -4346,7 +4346,7 @@ public class MainActivity extends Activity {
         nudge.setVisibility(View.GONE);
         root.addView(nudge, lp(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, dp(30), 0, 0));
         nudge.addOnLayoutChangeListener((nv, n1, n2, n3, n4, n5, n6, n7, n8) -> keepNudgeClear());   // and the weather line's own (where it is made)
-        onTree(() -> nudge.getViewTreeObserver().addOnPreDrawListener(() -> { nudgeFollows(); return true; }));
+        onTree(() -> { nudge.getViewTreeObserver().addOnPreDrawListener(() -> { nudgeFollows(); return true; }); });
     }
 
     /** 4.4 the sweep: px at 1080p between the nudge strip and what stands beside it (the top row of buttons, the weather line under «صباح الخير») */
