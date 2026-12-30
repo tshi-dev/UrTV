@@ -105,6 +105,8 @@ the same network. Note the build in the report's first line.
 - **S-16e The settings' search.** «بحث في الإعدادات», type «urtv»: every found row can be read while the keyboard is up.
   Then a word nothing answers to, and the keyboard's tick: the keyboard goes, the focus stays in the field.
   Rows: R-1772, R-1773.
+- **S-16f «من القارئ؟» while its clips come down.** On its first page, with «جوالات» and with «ريموت واحد»: «نزل … من …» stands under the source's line, on no button.
+  Rows: R-1774.
 - **S-17 English.** «اللغة» English for a minute: app captions, the grid heading, Tilawah footers, the favourites left to right, the
   long-press hint. Back to Arabic. Rows: R-142, R-143, R-144, R-185.
 - **S-18 Games.** «الأسرع» with one phone: room code shown, digits as set, the podium right; «خمّن الكلمة» takes a common word and has
