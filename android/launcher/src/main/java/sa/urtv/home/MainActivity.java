@@ -308,6 +308,7 @@ public class MainActivity extends Activity {
                 View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                         | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         setContentView(buildUi());
+        screenTold = ScreenTold.in(this);   // R-1725
         nightPeek();   // 4.4 «صور ليلية»: which half of the day the first pictures are of
         if (!LightStart.on() && guests == null) showSnapshot();   // a cold start: the home's last picture when there is a good one, at once; it fades out when the live views have painted. Never a skeleton, never black blocks
         resumeAt = SystemClock.elapsedRealtime();
@@ -545,6 +546,7 @@ public class MainActivity extends Activity {
         if (backLayer != null) backLayer.came();
         AfterFrame.run(getWindow().getDecorView(), this::checkLiteOffer);   // 4.4: «الوضع الخفيف» is offered to a weak TV, never turned on by itself
         handler.postDelayed(snapTick, HomeSnapshot.IDLE_MS);
+        lookBlind();   // R-1725
         if (sa.urtv.home.setup.SetupReopen.take(this)) {   // show a displaced setup or offer to continue an interrupted one
             try { guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("إعداد تلفزيوني"), () -> launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))); } catch (RuntimeException ignored) { }   // the person opened this screen already (its own lock was passed then)
         }
@@ -648,6 +650,7 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(whatsNewOpen);
         handler.removeCallbacks(stuckLook);
         handler.removeCallbacks(snapTick);
+        handler.removeCallbacks(blindLook); handler.removeCallbacks(blindSure); blindLooks = false;
         if (guests == null && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), lookId(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
         unregisterReceiver(tick);
         if (inputsPopup != null) inputsPopup.dismiss();
@@ -791,6 +794,28 @@ public class MainActivity extends Activity {
         redrawHome();
         handler.postDelayed(frozenSure, FROZEN_ASK_MS);
     };
+    // R-1725: a window that believes in a dark screen while the TV is on draws nothing, whatever is asked of it (ScreenTold). Two looks, then the home is made again: a new window asks the display itself
+    private ScreenTold screenTold;
+    private static long blindAt;
+    private boolean blindFirst, blindLooks;   // blindLooks: a look is running, the next key does not put it off
+    private final Runnable blindSure = () -> {
+        blindLooks = false;
+        if (!BlindRule.anew(blindFirst, screenTold != null && screenTold.blind(), this.resumed && !isFinishing() && !isDestroyed(), SystemClock.elapsedRealtime(), blindAt)) return;
+        blindAt = SystemClock.elapsedRealtime();
+        android.util.Log.w("UrTVHome", "frozen-screen recovered (Android held this window's screen for off: made new)");
+        recreate();
+    };
+    private final Runnable blindLook = () -> {
+        blindFirst = screenTold != null && screenTold.blind();
+        if (blindFirst) handler.postDelayed(blindSure, BlindRule.SURE_MS); else blindLooks = false;
+    };
+    private void lookBlind() {
+        blindLooks = true;
+        handler.removeCallbacks(blindLook);
+        handler.removeCallbacks(blindSure);
+        handler.postDelayed(blindLook, BlindRule.LOOK_MS);
+    }
+
     private void redrawHome() {
         if (homeRoot != null) homeRoot.invalidate();
         if (getWindow() != null) getWindow().getDecorView().invalidate();
@@ -804,6 +829,7 @@ public class MainActivity extends Activity {
         }
         long now = SystemClock.uptimeMillis();
         keyAt = now;
+        if (!blindLooks && screenTold != null && screenTold.blind()) lookBlind();   // R-1725: the key may be the first sign of it
         if (coverStuck(now)) { recoverFrozen("a cover past its end"); return; }
         handler.removeCallbacks(frozenCheck);
         handler.removeCallbacks(frozenSure);

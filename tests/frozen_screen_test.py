@@ -4,7 +4,10 @@
 frame (a fade's end needs frames, and a TV with its screen off or a stalled start draws none): the look change's cover (HomeLook.HARD_MS),
 the start picture (its fade plus a direct removal), the card's page (its own timers). And the watchdog: at a key, a cover past its end, or
 nothing drawn for FROZEN_MS after the key, drops every cover, draws again and logs «frozen-screen recovered».   python3 tests/frozen_screen_test.py"""
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 H = Path(__file__).resolve().parents[1] / "android/launcher/src/main/java/sa/urtv/home"
@@ -36,4 +39,22 @@ check("recovering drops every cover (the look's and the start picture), draws ag
 check("a recovery with no cover is logged once a run (build 620: a line every few seconds); one that dropped a cover is logged every time; the redraw always runs",
       "if (any || !frozenLogged) android.util.Log.w(" in rec and "if (!any) frozenLogged = true;" in rec
       and rec.index("getDecorView().invalidate();") < rec.index("if (any || !frozenLogged)") and "private boolean drawWatch, frozenLogged;" in main)
+# ---- R-1725: Android itself holds the window's screen for off and draws nothing (his TV, 30 Dec: mLastPerformDrawFailedReason=screen_off): a redraw cannot help
+told = (H / "ScreenTold.java").read_text(encoding="utf-8")
+check("R-1725: the home knows what its window believes: a view of no size in the window's own frame, told by Android, and at a new window the display's state of now",
+      "extends View" in told and "@Override public void onScreenStateChanged(int state)" in told and "off = state == SCREEN_STATE_OFF;" in told and "off = displayOff();" in told.split("onAttachedToWindow() {")[1][:80]
+      and "getDecorView()).addView(v, new ViewGroup.LayoutParams(0, 0))" in told and main.index("setContentView(buildUi());") < main.index("screenTold = ScreenTold.in(this);"))
+res, pau = main.split("    protected void onResume() {")[1].split("\n    }\n")[0], main.split("    protected void onPause() {")[1].split("\n    }\n")[0]
+check("R-1725: looked at after every return and at a key; two looks agree, then the home is made new; nothing of it waits behind another app",
+      "lookBlind();" in res and "if (!blindLooks && screenTold != null && screenTold.blind()) lookBlind();" in main.split("private void watchKey() {")[1].split("\n    }\n")[0]
+      and "recreate();" in main.split("private final Runnable blindSure")[1].split("\n    };\n")[0] and "BlindRule.anew(blindFirst, screenTold != null && screenTold.blind()" in main
+      and "handler.removeCallbacks(blindLook); handler.removeCallbacks(blindSure); blindLooks = false;" in pau)
+if shutil.which("javac") and shutil.which("java"):
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(H / "BlindRule.java"), str(Path(__file__).resolve().parent / "BlindRun.java")], check=True)
+        out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.BlindRun"], capture_output=True, encoding="utf-8").stdout
+    print(out, end="")
+    check("R-1725: every case ran", "ALL PASS" in out)
+else:
+    print("SKIP the rule's cases: no javac here")
 sys.exit(1 if failed else 0)
