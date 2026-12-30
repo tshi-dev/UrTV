@@ -370,7 +370,7 @@ public final class SetupHook {
                             store.put(SetupEngine.HOME_REAPPLIED, once);
                         }
                         if (ok && sa.urtv.home.RoleBootRule.PENDING.equals(trim(store.get(ROLE_NOTICE)))) store.put(ROLE_NOTICE, "");
-                        if (!ok && !unanswered && crash && "1".equals(trim(store.get(SetupEngine.HOME_WANTED)))) homeLost(app);
+                        if (!ok && !unanswered() && crash && "1".equals(trim(store.get(SetupEngine.HOME_WANTED)))) homeLost(app);
                     } catch (Exception e) {
                         android.util.Log.i(TAG, "home role: the TV took it back; re-apply waits (adb did not answer)");
                         if (crash) homeLost(app);
@@ -501,10 +501,12 @@ public final class SetupHook {
     }
 
     /** true: Home is not to be taken back: the person's own choice, or nobody knows. Then our wish for it ends here; in doubt our app says so in one line */
-    private static volatile boolean unanswered;   // the last leftToThem had no answer from Android: a give-back that stopped for it is no loss, and nothing is said (R-1706)
+    /** on this thread, so on this give-back alone: the last leftToThem had no answer from Android: a give-back that stopped for it is no loss, and nothing is said (R-1706) */
+    private static final ThreadLocal<Boolean> UNANSWERED = new ThreadLocal<>();
+    private static boolean unanswered() { return Boolean.TRUE.equals(UNANSWERED.get()); }
     private static boolean leftToThem(Context app) {
         int who = took(app);
-        unanswered = who == sa.urtv.home.RoleBootRule.UNASKED;
+        UNANSWERED.set(who == sa.urtv.home.RoleBootRule.UNASKED);
         if (who == sa.urtv.home.RoleBootRule.UNASKED) return true;   // one failed question ended the wish for Home for good
         if (who != sa.urtv.home.RoleBootRule.PERSON && who != sa.urtv.home.RoleBootRule.DOUBT) return false;
         personTookHome(app);
@@ -708,7 +710,7 @@ public final class SetupHook {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
                         boolean ok = s.engine.reapplyHomeRole(() -> !leftToThem(app));
                         android.util.Log.i(TAG, "home role at boot: given back once: " + (ok ? "ours again" : "not ours"));
-                        if (!ok && unanswered) reapplyTried = 0;   // as with no adb: the home's start looks again
+                        if (!ok && unanswered()) reapplyTried = 0;   // as with no adb: the home's start looks again
                         else if (!ok && "1".equals(trim(store.get(SetupEngine.HOME_WANTED)))) store.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING);
                     } catch (Exception e) {
                         reapplyTried = 0;   // adb not up yet: the home's start tries again (reapplyIfLost)

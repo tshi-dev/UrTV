@@ -48,7 +48,7 @@ check("R-737: Android itself took it only where its own list has no other choice
       and "if (system && crashTook(app)) return sa.urtv.home.RoleBootRule.TV;" in hook.split("private static int took(Context app) {")[1][:1200])
 check("R-737: the crash's own time is written with our version and leaves the one of the person's switch as it was; a give-back that did not work is said once by the home (RoleNotice)",
       ra.index("if (leftToThem(app)) return;") < ra.index("RoleBootRule.crashBack(crash, trim(store.get(CRASH_BACK))") < ra.index("if (!once.isEmpty() && !more) {") < ra.index("s.engine.reapplyHomeRole(")
-      < ra.index('store.put(CRASH_BACK, sa.urtv.home.BuildConfig.VERSION_CODE') < ra.index("store.put(SetupEngine.HOME_REAPPLIED, once);") and ra.count("if (crash) homeLost(app);") == 2 and "if (!ok && !unanswered && crash && " in ra)
+      < ra.index('store.put(CRASH_BACK, sa.urtv.home.BuildConfig.VERSION_CODE') < ra.index("store.put(SetupEngine.HOME_REAPPLIED, once);") and ra.count("if (crash) homeLost(app);") == 2 and "if (!ok && !unanswered() && crash && " in ra)
 check("R-609: what Android named when the trial passed is written down, and asked before anybody is said to have taken Home", ra.index("if (neverOurs(app)) return;") < ra.index("if (leftToThem(app)) return;") and rb.index("neverOurs(app)) return;") < rb.index("leftToThem(app)) return;")
       and "SetupHook.passed(app);" in read(HOME / "setup/SetupHost.java").split("boolean trialPass(")[1][:200] and 'oursIsDefault(app) ? "" : opens(app)' in hook)
 check("in doubt it is left as it is, and our app says one line", "if (who == sa.urtv.home.RoleBootRule.DOUBT) homeLost(app);" in hook and "RoleBootRule.PENDING" in hook.split("static void homeLost(")[1][:300])

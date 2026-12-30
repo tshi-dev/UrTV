@@ -32,7 +32,7 @@ woke = keep.split("private static void woke(")[1].split("\n    }\n")[0]
 check("the audio service is never asked on the UI thread after a wake: it answers late there (a TCL G08: 780 ms, the home and the remote held); the main thread only keeps the time",
       "MAIN.postDelayed(() -> off(() -> check(app, why, mine, at, window)), delay);" in woke and woke.count("check(") == 1
       and woke.count("muted(") == 1 and woke.index("off(() -> {") < woke.index("synchronized (STATE)") < woke.index("muted(app)") < woke.index("});") and "volume(" not in woke
-      and 'new Thread(() -> {' in keep.split("private static void off(Runnable r) {")[1].split("\n    }\n")[0])
+      and "ThreadPoolExecutor(1, 1, " in keep and "if (mine != wake) return;" in woke and 'ONE.execute(() -> {' in keep.split("private static void off(Runnable r) {")[1].split("\n    }\n")[0])
 check("a check and a remember never cross (one lock, not the wake's own: the UI thread takes that one)",
       "synchronized (STATE) {" in keep.split("static void remember(")[1].split("\n    }\n")[0]
       and "synchronized (STATE) {" in keep.split("private static void check(")[1].split("\n    }\n")[0] and "volatile int wake" in keep)

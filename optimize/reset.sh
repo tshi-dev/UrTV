@@ -170,7 +170,7 @@ if [ "${from_journal:-0}" != 1 ] && [ -f "${URTV_RUN_DIR:-optimize/run}/backup.t
   } | tv --batch > /dev/null
 fi
 if [ "$restore_rc" != 0 ]; then rm -f "${URTV_RUN_DIR:-optimize/run}"/.done-*   # #90: restore.sh needs the record when it is run again: it stays where it is, without the marks of the steps
-elif [ -d "${URTV_RUN_DIR:-optimize/run}" ]; then mv "${URTV_RUN_DIR:-optimize/run}" "${URTV_RUN_DIR:-optimize/run}-$(date +%Y%m%d-%H%M%S)"; fi   # keep the old results apart
+elif [ -d "${URTV_RUN_DIR:-optimize/run}" ]; then rm -f "${URTV_RUN_DIR:-optimize/run}/.aside"; mv "${URTV_RUN_DIR:-optimize/run}" "${URTV_RUN_DIR:-optimize/run}-$(date +%Y%m%d-%H%M%S)"; fi   # keep the old results apart
 
 "$PY" -I optimize/offlist.py clear 2> /dev/null || true   # the apps kept on by request: a reset starts like new
 echo "Done. Still disabled on this TV (made so by the manufacturer, or by something else):"

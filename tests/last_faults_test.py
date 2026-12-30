@@ -41,7 +41,7 @@ adhan = text(H / "tilawah/AdhanReceiver.java")
 check("R-1702: an adhan nobody heard or saw does not keep its corrected time silent", adhan.index("setLastDue(due, intent") < adhan.index("AdhanNotice.show(") < adhan.index("if (due > 0 && !play && !notice) prefs.setLastDue(due, -1, where);"))
 hook = text(H / "setup/SetupHook.java")
 check("R-1706: a give-back that stopped because Android did not answer leaves no notice, at the boot and at the home's start",
-      "if (!ok && unanswered) reapplyTried = 0;" in hook and "if (!ok && !unanswered && crash &&" in hook and "unanswered = who == sa.urtv.home.RoleBootRule.UNASKED;" in hook)
+      "if (!ok && unanswered()) reapplyTried = 0;" in hook and "if (!ok && !unanswered() && crash &&" in hook and "UNANSWERED.set(who == sa.urtv.home.RoleBootRule.UNASKED);" in hook)
 check("R-1706: no answer from Android is not «not known who»: the wish for Home stays, nothing is taken", "return sa.urtv.home.RoleBootRule.UNASKED;" in hook.split("private static int took(")[1].split("\n    }\n")[0].split("catch")[1]
       and hook.index("RoleBootRule.UNASKED) return true;") < hook.index("personTookHome(app);\n        if (who"))
 check("R-1706: and the home's bar says nothing for it", "RoleBootRule.UNASKED) return UNKNOWN;" in text(H / "setup/HomeLost.java"))
