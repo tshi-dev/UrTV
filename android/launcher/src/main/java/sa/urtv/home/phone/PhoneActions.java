@@ -57,7 +57,7 @@ final class PhoneActions implements Actions {
         switch (key) {
             case "vol_up": audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI); sa.urtv.home.MuteKeep.ours(app, "phone_vol_up"); return Result.ok("done");
             case "vol_down": audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI); sa.urtv.home.MuteKeep.ours(app, "phone_vol_down"); return Result.ok("done");
-            case "mute": sa.urtv.home.MuteKeep.ourMute(); audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, AudioManager.FLAG_SHOW_UI); sa.urtv.home.MuteKeep.ours(app, "phone_mute_toggle"); return Result.ok("done");
+            case "mute": if (!audio.isStreamMute(AudioManager.STREAM_MUSIC)) sa.urtv.home.MuteKeep.ourMute(); audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, AudioManager.FLAG_SHOW_UI); sa.urtv.home.MuteKeep.ours(app, "phone_mute_toggle"); return Result.ok("done");
             case "home":
                 if (sa.urtv.home.setup.TrialActivity.live()) return Result.fail("private_screen");   // 4.4: the trial waits for the remote's own Home
                 if (PhoneApps.keysEverywhere() && RemoteNav.DONE.equals(PhoneApps.pressKey("home"))) return Result.ok("done");   // the service's Home: right from any app
