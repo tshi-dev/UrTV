@@ -511,6 +511,7 @@ if(/[#&](widget|pageglass)=1(&|$)/.test(location.hash)) document.documentElement
   .week li.quote{white-space:normal;display:block;font-size:calc(1.5vw*var(--z,1));font-size:calc(clamp(17px,1.5vw,29px)*var(--z,1));line-height:1.75;
     border-bottom:none;padding:.4vh 0 0;color:#FFF7E6}
   /* Thmanyah draws ﴿﴾ as small angle marks: they come from the NotoMarks subset */
+  .lz{font-feature-settings:"rlig" 0}
   .week li.quote .orn{font-family:'NotoMarks','Noto Naskh Arabic',serif;color:var(--gold-3);
     font-size:1.5em;line-height:1;vertical-align:-.12em;padding:0 .12em}
   .week li.quote,.week li.src{text-align:center}   /* 4.4: the verse and the hadith as on a plaque */
@@ -2013,6 +2014,9 @@ const hijriOf = d => { const p = riyadhParts(d); return hijriDay(p.y, p.mo, p.d)
 const GREG = 'ar-SA-u-ca-gregory-nu-' + NU;
 const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 const ar = s => LATIN ? String(s) : String(s).replace(/[0-9]/g, d => AR[+d]);
+// R-1732: our letters draw «الله» with its own shadda and small alef (a ligature). Where the text brings its marks they stood on it twice: the marked word is written without that ligature,
+// and no other word (the whole text without it would break the shape of «لا»). For text already escaped.
+const lz = s => s.replace(/[\u0621-\u0652\u0670\u0671]*ل[\u064b-\u0652\u0670]*ل[\u064b-\u0652\u0670]*\u0651[\u064b-\u0652\u0670]*ه[\u064b-\u0652]*(?![\u0621-\u0671])/g, '<span class="lz">$&</span>');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2,'0');
 
@@ -5807,7 +5811,7 @@ function quoteOfDay(card, kind = CONFIG.verseKind){
   }
   const h = pickShort(HADITH, half, x => x.parts.reduce((m, [, t]) => m + t.length, 0), card);
   const saw = s => s.replace(/ﷺ/g, '<span class="saw">ﷺ</span>').replace(/[﴿﴾]/g, m => `<span class="orn">${m}</span>`);
-  const body = h.parts.map(([k, t]) => k === 'q' ? `«${saw(esc(t))}»` : `<span class="nar">${saw(esc(t))}</span>`).join(' ');
+  const body = h.parts.map(([k, t]) => k === 'q' ? `«${saw(lz(esc(t)))}»` : `<span class="nar">${saw(lz(esc(t)))}</span>`).join(' ');
   return {title:CONFIG.verseMin ? 'حديث شريف' : 'حديث اليوم', rows:[`<li class="quote hadith${quoteSize(h.parts.reduce((n, [, t]) => n + t.length, 0))}">${body}</li>`, `<li class="src">${esc(h.source)}</li>`]};
 }
 
@@ -5882,7 +5886,7 @@ function adhkarCard(card){
   // the ayah-end signs of a surah carry their number inside the ornament in Arabic-Indic digits
   // with Western digits chosen the number goes and the ornament stays empty, rather than a «1» outside the circle
   const qt = d.quran && LATIN ? d.text.replace(/(\u06DD)[\u0660-\u0669]+/g, '$1') : d.text;
-  const text = d.quran ? `<span class="orn">﴿</span><span class="qt">${esc(qt)}</span><span class="orn">﴾</span>` : esc(d.text);
+  const text = d.quran ? `<span class="orn">﴿</span><span class="qt">${esc(qt)}</span><span class="orn">﴾</span>` : lz(esc(d.text));
   const [title, until, icon] = mode ? [...ADHKAR_HEAD[mode], mode] : adhkarNextWindow();
   return {
     title,
@@ -6575,7 +6579,7 @@ function sdAyah(n = quoteTurn()){
   const fit = (list, len, max) => { const l = list.filter(x => len(x) <= max); return l.length ? l[half % l.length] : null; };   // of the ones that fit, so no day repeats the one before it
   const v = VERSES.length && (kind === 'verse' || (kind === 'both' && n % 2 === 0)) ? fit(VERSES, x => x.text.length, most[0]) : null;
   if(v){ setHTML(e, '<div class="q"><span class="o">﴿</span>' + esc(v.text) + '<span class="o">﴾</span></div><div class="s">' + esc(v.surah) + SEP + 'الآية' + ' ' + ar(v.ayah) + '</div>'); return; }
-  const said = (x, k) => x.parts.filter(q => q[0] === k).map(q => q[1]).join(' '), saw = t => esc(t).replace(/ﷺ/g, '<span class="saw">ﷺ</span>');
+  const said = (x, k) => x.parts.filter(q => q[0] === k).map(q => q[1]).join(' '), saw = t => lz(esc(t)).replace(/ﷺ/g, '<span class="saw">ﷺ</span>');
   // only a hadith of one saying after its narrator: its parts keep their order this way
   const h = kind === 'verse' ? null : fit(HADITH, x => x.parts.length === 2 && x.parts[0][0] === 'n' && x.parts[1][0] === 'q' && x.parts[0][1].length < 70 ? x.parts[1][1].length : 1e9, most[1]);
   setHTML(e, h ? '<div class="s">' + saw(said(h, 'n')) + '</div><div class="q h">' + saw(said(h, 'q')) + '</div><div class="s">' + esc(h.source) + '</div>' : '');
