@@ -9,6 +9,7 @@ import java.util.List;
 import sa.urtv.home.phone.PhoneUpdater;
 import sa.urtv.home.phone.UpdateChannel;
 import sa.urtv.home.phone.UpdateRules;
+import sa.urtv.home.phone.UpdateSource;
 
 /**
  * The home says on the TV that an update is worth opening «تحديث تلفزيوني» for (4.3; 4.4: always on, all three apps): the home, the screensaver app or «إضافات تلفزيونك»
@@ -99,14 +100,47 @@ final class UpdateNotice {
         return ReleaseBuild.at(base, u -> Net.get(u, null, 10000, 12000, 512));   // IPv4 first, 4 s per address, 12 s in all (Net)
     }
 
+    /** the same for one look (UpdateSource): a release that is not there (a 404) is told apart from no answer */
+    private static int buildAt(String base) {
+        final int[] last = {0};
+        int n = ReleaseBuild.at(base, u -> { Net.Reply r = Net.get(u, null, 10000, 12000, 512); last[0] = r.status; return r; });
+        return n < 0 && UpdateRules.assetMissing(last[0]) ? UpdateSource.NONE : n;
+    }
+
     /** 404 on an optional app's file at a release: true (absent), false (there: 200 or 206), null (no answer or anything else: what was known stays) */
     private static Boolean absentAt(String base, String file) {
         try {
-            Net.Reply r = Net.get(base + file, java.util.Collections.singletonMap("Range", "bytes=0-0"), 10000, 12000, 1);   // the first byte only
-            if (UpdateRules.assetMissing(r.status)) return Boolean.TRUE;
-            return r.status == 200 || r.status == 206 || (r.status >= 300 && r.status < 400) ? Boolean.FALSE : null;   // Net follows no redirect: a 302 to the file's host means the file is there
+            int status = Net.status(base + file, java.util.Collections.singletonMap("Range", "bytes=0-0"), 10000, 12000);   // R-1805: the answer's first line; what a 404 page says is not read
+            if (UpdateRules.assetMissing(status)) return Boolean.TRUE;
+            return status == 200 || status == 206 || (status >= 300 && status < 400) ? Boolean.FALSE : null;   // Net follows no redirect: a 302 to the file's host means the file is there
         } catch (java.io.IOException | RuntimeException e) {
             return null;
+        }
+    }
+
+    /** one look at the releases for the notice: each file is asked once, and only for an optional app that is on the TV */
+    private static final class Look implements UpdateSource.Read {
+        private final Context app;
+        private final java.util.Map<String, Boolean> absent = new java.util.HashMap<>();
+        Look(Context app) { this.app = app; }
+
+        @Override public int build(String release) { return buildAt(UpdateRules.baseFor(release)); }
+
+        /** true, false, or null without an answer; {@code release}'s file for {@code pkg} */
+        Boolean absent(String release, String pkg, String file) {
+            if (PhoneUpdater.installedCode(app, pkg) < 0) return Boolean.FALSE;   // R-288: only where the app is installed
+            String key = release + " " + file;
+            if (!absent.containsKey(key)) absent.put(key, absentAt(UpdateRules.baseFor(release), file));
+            return absent.get(key);
+        }
+        Boolean extras(String release) { return absent(release, ExtrasWords.PACKAGE, "urtv-extras.apk"); }
+        Boolean rescue(String release) { return absent(release, sa.urtv.home.phone.UpdateOrder.RESCUE, "urtv-rescue.apk"); }   // R-1554: the same for the rescue
+
+        @Override public java.util.Set<String> missing(String release) {
+            java.util.Set<String> out = new java.util.HashSet<>();
+            if (Boolean.TRUE.equals(extras(release))) out.add(ExtrasWords.PACKAGE);
+            if (Boolean.TRUE.equals(rescue(release))) out.add(sa.urtv.home.phone.UpdateOrder.RESCUE);
+            return out;
         }
     }
 
@@ -120,31 +154,26 @@ final class UpdateNotice {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    String ch = asked;
-                    int build = newestAt(UpdateRules.baseFor(ch));
-                    if ("latest".equals(ch) && UpdateChannel.byLink(app, build)) {   // R-1734: the home came by the beta's link: what is behind comes from there
-                        ch = "beta";
-                        sp.edit().putLong("at_" + ch, System.currentTimeMillis()).apply();   // this is the beta's read as well
-                        build = newestAt(UpdateRules.baseFor(ch));
-                    }
-                    String base = UpdateRules.baseFor(ch);
-                    // 4.3.4: on «النسخ التجريبية» the newer of apk-beta and apk-latest (a beta user is never left behind an official release)
-                    if ("beta".equals(ch)) { int latest = newestAt(UpdateRules.BASE);
-                        if (latest > 0) sp.edit().putInt("official_beta", latest).apply();
-                        if (!UpdateRules.betaOffered(build, latest, PhoneUpdater.betaDeclined(app))) { build = latest; base = UpdateRules.BASE; }
-                    }
-                    if (build <= 0) sp.edit().putLong("at_" + asked, UpdateNoticeRule.failedAt(System.currentTimeMillis())).putLong("at_" + ch, UpdateNoticeRule.failedAt(System.currentTimeMillis())).apply();   // R-1690: no line at that moment
+                    // 4.3.4: on «النسخ التجريبية» the newer of apk-beta and apk-latest; R-1734: the beta's as well while the home came by its link and the rest is behind (UpdateSource)
+                    Look look = new Look(app);
+                    UpdateSource s = UpdateChannel.look(app, look);
+                    String ch = s.channel;
+                    int build = s.build;
+                    long at = s.again ? UpdateNoticeRule.failedAt(System.currentTimeMillis()) : System.currentTimeMillis();   // R-1690: no line at that moment
+                    SharedPreferences.Editor e = sp.edit().putLong("at_" + asked, at).putLong("at_" + ch, at);   // this was the read of both words
+                    if (s.official > 0) e.putInt("official_beta", s.official);
                     if (build > 0) {
-                        Boolean absent = PhoneUpdater.installedCode(app, ExtrasWords.PACKAGE) >= 0 ? absentAt(base, "urtv-extras.apk") : Boolean.FALSE;   // R-288: only where the add-on is installed
-                        Boolean noRescue = UpdateFinish.hasRescue(app) ? absentAt(base, "urtv-rescue.apk") : Boolean.FALSE;   // R-1554: the same for the rescue
-                        SharedPreferences.Editor e = sp.edit().putInt("newest_" + ch, build);
+                        Boolean absent = look.extras(s.from), noRescue = look.rescue(s.from);
+                        e.putInt("newest_" + ch, build);
                         if (absent != null) e.putBoolean("extras_absent_" + ch, absent);
                         if (noRescue != null) e.putBoolean("rescue_absent_" + ch, noRescue);
-                        e.apply();
+                    }
+                    e.apply();
+                    if (build > 0) {
                         AskOnce.PACKAGES.forget();
                         if (done != null) done.run();
                     }
-                } catch (RuntimeException ignored) {   // newestAt answers its own IOException (-1)
+                } catch (RuntimeException ignored) {   // buildAt answers its own IOException (-1)
                     // offline or the release did not answer: quietly, the next try in half an hour
                 }
             }

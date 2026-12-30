@@ -45,6 +45,19 @@ check("R-1773 with the rows found the focus goes to the first of them, with none
       "tick(in, () -> { h.removeCallbacks(look_); look_.run(); found.requestFocus(); });" in search and search.index("found.setAdapter(") < search.index("tick(in,")
       and "tick(searchIn, () -> { searchH.removeCallbacks(searchNow); searchNow.run(); if (searchFound != null) searchFound.requestFocus(); });" in st)
 
+# R-1773 for real: the search's own tick, over a pretend field, keyboard and list
+if shutil.which("javac") and tick:
+    said = [re.search(r"tick\((?:in|searchIn), \(\) -> \{ (.*?) \}\);", l).group(1) for l in st.split("\n") if re.search(r"tick\((?:in|searchIn), ", l)]
+    check("R-1773 both shapes of the search hand it what to do", len(said) == 2, said)
+    with tempfile.TemporaryDirectory() as tmp:
+        run = (ROOT / "tests/SearchTickRun.txt").read_text(encoding="utf-8").replace("    // CUT\n", tick + "\n    }\n").replace("BOX;", said[0]).replace("PAGE;", said[1]) if len(said) == 2 else ""
+        Path(tmp, "SearchTickRun.java").write_text(run, encoding="utf-8")
+        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, tmp + "/SearchTickRun.java"], capture_output=True, text=True)
+        check("R-1773 the tick compiles on its own", r.returncode == 0, r.stderr[-800:])
+        rows = [l.split("\t") for l in subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "SearchTickRun"], capture_output=True, encoding="utf-8").stdout.splitlines()]
+        for l in rows: check("R-1773 " + l[0], l[1] == "ok", l[2])
+        check("R-1773 every case ran", len(rows) == 6, rows)
+
 # ---- R-1774. Every place on the setup page is a number on the 1920 x 1080 design, scaled as one: what is apart there is apart on every TV. Each box as x from the start side, y, w, h
 game, reciter = src("GameActivity.java"), src("QuranReciterActivity.java")
 setup, page = body(game, "    protected final void setup(GameChips c, String startLabel) {"), body(game, "    protected final void page(String big, String small) {")

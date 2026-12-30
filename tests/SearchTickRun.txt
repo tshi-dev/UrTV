@@ -1,0 +1,48 @@
+import java.util.*;
+
+/** For tests/tv770_small_test.py, R-1773: the search's tick() cut out of SettingsActivity (the CUT line) and what both shapes of the search give it to do, over a pretend field, keyboard and list.
+ *  A list with no row takes no focus, as on Android. */
+@SuppressWarnings("unused")
+public class SearchTickRun {
+    static final int INPUT_METHOD_SERVICE = 1;
+    static class android { static class view { static class KeyEvent { static final int ACTION_DOWN = 0; final int a; KeyEvent(int a) { this.a = a; } int getAction() { return a; } }
+        static class inputmethod { static class EditorInfo { static final int IME_ACTION_DONE = 6; }
+            static class InputMethodManager { boolean up = true; void hideSoftInputFromWindow(Object w, int f) { if (w != null) up = false; } } } } }
+    interface Tick { boolean on(Object v, int action, android.view.KeyEvent e); }
+    static String focus = "field";
+    static class EditText { int ime; Tick t; void setImeOptions(int i) { ime = i; } void setOnEditorActionListener(Tick t) { this.t = t; } Object getWindowToken() { return this; } }
+    static class H { int dropped; void removeCallbacks(Runnable r) { dropped++; } }
+    static class Found { int rows; boolean requestFocus() { if (rows == 0) return false; focus = "row 1"; return true; } }
+    final android.view.inputmethod.InputMethodManager keyboard = new android.view.inputmethod.InputMethodManager();
+    Object getSystemService(int s) { return keyboard; }
+
+    final H h = new H(), searchH = h;
+    final Found found = new Found(), searchFound = found;
+    int hits, looks;
+    /** the search itself: it runs a moment after the last letter, or now */
+    final Runnable look_ = () -> { looks++; found.rows = hits; }, searchNow = look_;
+
+    // CUT
+
+    static void one(String name, boolean page, int hits, int action) {
+        SearchTickRun s = new SearchTickRun();
+        focus = "field"; s.hits = hits;
+        EditText in = new EditText();
+        if (page) s.tick(in, () -> { s.page(); }); else s.tick(in, () -> { s.box(); });
+        boolean taken = in.t.on(in, 6, action < 0 ? null : new android.view.KeyEvent(action));
+        boolean up = action == 1;   // a key's second half does nothing, and is taken: Android never makes «the next place» of it
+        boolean ok = taken && in.ime == 6 && (up ? s.keyboard.up && s.looks == 0 : !s.keyboard.up && s.looks == 1 && s.h.dropped == 1) && focus.equals(hits > 0 && !up ? "row 1" : "field");
+        System.out.println(name + "\t" + (ok ? "ok" : "bad") + "\ttaken " + taken + ", keyboard " + s.keyboard.up + ", looks " + s.looks + ", focus " + focus);
+    }
+    void box() { BOX; }
+    void page() { PAGE; }
+
+    public static void main(String[] a) {
+        for (boolean page : new boolean[] {false, true}) {
+            String of = page ? "the search on the page: " : "the search in a box: ";
+            one(of + "rows found: the keyboard goes, the first row has the focus", page, 3, -1);
+            one(of + "nothing found: the keyboard goes, the focus stays in the field", page, 0, 0);
+            one(of + "the key let go: nothing a second time", page, 3, 1);
+        }
+    }
+}

@@ -149,6 +149,7 @@ python3 tests/home_packs_test.py   # photo packs on the home, shuffled
 python3 tests/update_notice_test.py   # the home offers the update screen when the screensaver is older or a newer build is out
 python3 tests/apk_fetch_test.py   # R-1670, R-1671: the update over a weak line: it goes on from where it stopped, and ten slow minutes are not «stuck»
 python3 tests/update_half_test.py   # R-1550..R-1555: one update for all of UrTV: Android asked not to ask, which app is next, a lost question, «كمّل» on the home
+python3 tests/update_source_test.py   # R-1800..R-1807: the home by the beta's link: which release brings the rest, how often it is asked, when «كمّل» counts as seen (the real classes over a pretend TV)
 python3 tests/update_optional_test.py   # 4.4 R-288: an optional package whose file is absent at the release (the add-on on apk-beta) is skipped, never counted as behind and never a failed download
 python3 tests/shuffle_test.py   # the photo rotation is shuffled across «صورنا» and the packs
 python3 tests/reboot_test.py

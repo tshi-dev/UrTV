@@ -639,7 +639,7 @@ public class MainActivity extends Activity {
         if (sceneHome != null) sceneHome.stop();   // no timer and no fade while another screen is in front
         if (sceneHome != null) sceneHome.keepForSettings();   // R-1127
         updateCardOnScreen = -1;   // 4.4: the same for the card «فيه تحديث لـ …»
-        UpdateFinish.left();
+        UpdateFinish.left(SystemClock.elapsedRealtime());
         UpdateCarry.homeShown = false;   // a slow photo check that answers now must not start the 10-minute rotation again
         sa.urtv.home.tilawah.AdhanFront.home(false);
         remoteKeys.reset();   // a shortcut key opened an app: its release went there, not here
@@ -820,6 +820,12 @@ public class MainActivity extends Activity {
         @Override public void out() {   // of onPause: what a press or a page holds on to the window
             remoteKeys.reset();
             upFrom = null; upHeld = false; handler.removeCallbacks(upLate);
+            // R-1787: one that opened in this very moment (its window has no focus yet) goes as it does when the home is left: Android would take it with the window, and its button would believe in it
+            if (inputsPopup != null) inputsPopup.dismiss();
+            if (control != null) control.dismiss();   // its speed test stops with it
+            if (roomBox != null) roomBox.dismiss();
+            if (appOptions != null) { appOptions.dismiss(); appOptions = null; }
+            if (cardPopup != null) { cardPopup.dismiss(); cardPopup = null; }
             homeCard.pause();
             if (sideCards != null) sideCards.pause();
             if (homeRoot != null) homeRoot.dispatchWindowFocusChanged(false);   // a tile held down lets go
@@ -4491,6 +4497,15 @@ public class MainActivity extends Activity {
     /** R-1591: only the time it is on the screen counts: not under a scroll, not while a page is over the home */
     private void lostSeen() { lostRead.look(nudgeIsLost && nudge.getVisibility() == View.VISIBLE, SystemClock.elapsedRealtime()); }
 
+    /** R-1804: the card «فيه تحديث لـ …» and «كمّل» count as seen only while the strip is really there: down in the rows it is not, and it used up its three days all the same */
+    private void updateSeen() {
+        boolean on = resumed && nudgeIsUpdate && nudge.getVisibility() == View.VISIBLE && (scroll == null || scroll.getScrollY() <= dp(60));
+        UpdateFinish.onScreen(this, on && nudgeIsFinish, SystemClock.elapsedRealtime());
+        if (!on || nudgeIsFinish || updateCardOnScreen == updateCardDue) return;
+        updateCardOnScreen = updateCardDue;
+        UpdateNotice.shown(this, updateCardDue, System.currentTimeMillis());
+    }
+
     private void lostSaid(boolean no) { lost = 0; sa.urtv.home.setup.SetupHook.lostTold(this, no); }
 
     /** «رجّع تلفزيونك» */
@@ -4820,6 +4835,7 @@ public class MainActivity extends Activity {
         return says;
     }
     private boolean nudgeIsExtras;    // 4.4: the bar says «إضافات تلفزيونك» is on but not running (A11yHeal.stuck), OK fixes it
+    private long updateCardDue = -1;        // R-1804: the build of the card the strip holds now, on the screen or not
     private long updateCardOnScreen = -1;   // 4.4: the build the card asks for while this visit shows it (-1: none); it stays up for the visit, then it was seen
     private boolean nudgeIsNotice, noticeFixed;   // 4.3.3: the bar shows a published notice (NoticeRule); fixed: one that is not dismissible (no button)
     private String noticeOnScreen;   // the notice's id while this visit shows it; null once the home goes behind (it was seen) or «تم»
@@ -4964,13 +4980,15 @@ public class MainActivity extends Activity {
     private boolean nudgeBelow(int y) { return couch == null && y > dp(60); }   // until then it goes up with the top row (nudgeFollows)
 
     private void nudgeAway(int y) {
-        if (nudge == null || couch != null || nudge.getVisibility() == View.GONE) return;   // «كنبة»: a card of its row
+        if (couch != null && nudge != null) updateSeen();   // its card
+        if (nudge == null || couch != null || nudge.getVisibility() == View.GONE) return;
         int want = nudgeBelow(y) ? View.INVISIBLE : View.VISIBLE;
         if (nudge.getVisibility() == want) return;
         nudge.setVisibility(want);
         lostSeen();
         java.util.Arrays.fill(nudgeBeside, -1);   // R-971 back on the screen it is placed again, whatever moved while it was away
         wireNudge();   // hidden: the top row's UP leads nowhere; back: to the strip
+        updateSeen();
     }
 
     /** R-1552: half an update, not a new release: the bar offers to finish it («كمّل», UpdateFinish) in the card's place; {@code no}: kids mode, our recitation, the adhan, or something is wrong with the home */
@@ -4985,6 +5003,7 @@ public class MainActivity extends Activity {
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
         lostRead.look(false, SystemClock.elapsedRealtime());
+        UpdateFinish.onScreen(this, false, SystemClock.elapsedRealtime());
         if (overHome() != OverHome.HOME) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // 4.5: a full page is over the home: said when it has gone
         if (cleanShown || guests != null) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «الوضع البسيط»: no notices; «وضع الضيوف»: they are for the owner, and are said when the guests have left
         if (edit != null) { nudge.setVisibility(View.GONE); return; }   // the favourites are being arranged
@@ -5005,10 +5024,10 @@ public class MainActivity extends Activity {
         askStock |= nudgeIsRemote;
         nudgeIsLost = lost != 0 && !askStock && !kids && !quiet && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHold.on();   // R-1440: before everything but a home that does not open
         askStock |= nudgeIsLost;   // the same place in the order
-        UpdateNotice.Card card = kids || quiet || askStock ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
+        UpdateNotice.Card card = kids || quiet || askStock || KickoffOverlay.showing() || sa.urtv.home.setup.SetupHold.on() ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
         card = finishCard(card, kids || quiet || askStock, nowMs);
         boolean askUpdate = card != null;
-        if (card != null && updateCardOnScreen != card.target) { updateCardOnScreen = card.target; UpdateNotice.shown(this, card.target, nowMs); }
+        updateCardDue = card == null ? -1 : card.target;   // R-1804: it counts as shown when the strip is on the screen (updateSeen)
         // 4.4: «إضافات تلفزيونك» turned on but Android does not run it (a TCL refused the bind; a force-stop): the one-line fix, once the TV has been up a while
         boolean askExtras = stuckStill(kids, upMs) && !askStock && !askUpdate && HomeNudgeRule.show(false, false, np.getLong("extras_later_until", 0), nowMs);
         // 4.4: «فوق تطبيق آخر» moved to the add-on: offered once to whoever used it (checkOverlayOffer), after the problems above, before the city
@@ -5079,6 +5098,7 @@ public class MainActivity extends Activity {
         }
         nudge.setVisibility(!show ? View.GONE : nudgeBelow(scroll == null ? 0 : scroll.getScrollY()) ? View.INVISIBLE : View.VISIBLE);
         lostSeen();
+        updateSeen();
         if (couch != null) { couch.row(); wireFocus(); }
         else if (upPill() == nudgeCard || upPill() == pillRow) wireFocus();   // R-1246: no button on the top row: the cards' and the apps' ▲ is the message, or nothing again
         else wireNudge();

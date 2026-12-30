@@ -15,7 +15,7 @@ def check(name, ok, detail=""):
 
 
 un = (ROOT / "android/launcher/src/main/java/sa/urtv/home/UpdateNotice.java").read_text(encoding="utf-8")
-check("version.txt is read from the chosen channel's release (4.3.4: on beta, the latest's too, and the newer is kept)", "newestAt(UpdateRules.baseFor(ch))" in un and "newestAt(UpdateRules.BASE)" in un.split('if ("beta".equals(ch))')[1].split("\n")[0])
+check("version.txt is read from the chosen channel's release (4.3.4: on beta, the latest's too, and the newer is kept)", "return buildAt(UpdateRules.baseFor(release));" in un and "UpdateSource s = UpdateChannel.look(app, look);" in un and "String ch = s.channel;" in un)   # both releases on the beta: UpdateSource, run in tests/update_source_test.py
 check("the number is stored with its channel", 'putInt("newest_" + ch, build)' in un)
 check("the pill uses only a number read on the current channel", 'getInt("newest_" + channel(c), 0)' in un and "UpdateChannel.cached()" in un)
 check("a changed channel is asked again at once, not after 12 hours", 'UpdateNoticeRule.due(sp.getLong("at_" + asked, 0)' in un)

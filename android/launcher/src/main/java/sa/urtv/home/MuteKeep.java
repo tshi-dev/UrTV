@@ -55,6 +55,7 @@ public final class MuteKeep {
                 @Override public void onReceive(Context c, Intent i) {
                     if (i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) != AudioManager.STREAM_MUSIC) return;
                     boolean m = i.getBooleanExtra("android.media.EXTRA_STREAM_VOLUME_MUTED", false);
+                    toldMuted = m;
                     if (!m) off(() -> realLevel(app, muted(app)));
                     long now = SystemClock.elapsedRealtime();
                     if (!m) mutedAt = 0; else if (now - ourMuteAt >= 3000) mutedAt = now;   // not a level of ours: the TV may mute itself right after one
@@ -86,6 +87,8 @@ public final class MuteKeep {
     }
 
     private static volatile long oursAt;
+    /** Android's last word about the music stream's mute (false: none since this process started) */
+    private static volatile boolean toldMuted;
     /** R-1728: when somebody else muted the stream (0: not, or unmuted since), and when this sleep began (0: awake) */
     private static volatile long mutedAt, offAt;
     /** when WE muted it last (said before the mute, for its word may come first), and when the last wake began */
@@ -130,10 +133,13 @@ public final class MuteKeep {
         final long now = SystemClock.elapsedRealtime();
         final boolean first = "first_start".equals(why), late = "sleep_mute".equals(why);
         final boolean before = sa.urtv.home.tilawah.MusicService.carryMutedBefore(c);   // as the word comes: the end of that adhan mutes the TV and forgets this, on the thread we are on now
-        if (!first && !late) synchronized (MuteKeep.class) { ++wake; }   // nothing of the wake before may run into this sleep
+        final int mine;
+        synchronized (MuteKeep.class) { mine = first || late ? wake : ++wake; }   // nothing of the wake before may run into this sleep
+        final boolean told = toldMuted;   // R-1789: what Android has said of the mute until now, and when it came: a slow TV answers us only after its next wake, and has unmuted itself by then
+        final long then = mutedAt;
         off(() -> {
             synchronized (STATE) {
-                if (late && !MuteKeepRule.sleepMute(mutedAt, offAt)) return;   // any other mute: nothing to put right
+                if (late && !MuteKeepRule.sleepMute(then, offAt)) return;   // any other mute: nothing to put right
                 SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                 if ("shutdown".equals(why) && sp.getBoolean("asleep", false) && !NetGateAndroid.displayOn(c)) { Log.i(TAG, "mute keep stage=remember why=shutdown: asleep already, the record stays"); return; }
                 if (offAt == 0 && !first) {   // the first word of this sleep
@@ -141,7 +147,8 @@ public final class MuteKeep {
                     stillOwed = MuteKeepRule.owed(wokeAt, now, sp.getBoolean("muted", false), sp.getBoolean("done", false));
                 }
                 boolean owed = stillOwed && !first;   // for every word of this sleep, the TV's own late mute too
-                boolean mutedNow = muted(c), tv = mutedNow && MuteKeepRule.sleepMute(mutedAt, offAt), m = mutedNow && !tv || owed || before;   // tv: it muted itself to sleep (R-1728); the last: the adhan unmuted a muted TV for its own time
+                boolean live = muted(c), mutedNow = live || !first && told && (mine != wake || !"shutdown".equals(why) && NetGateAndroid.displayOn(c));   // asked first, then: is that sleep over already?
+                boolean tv = mutedNow && (MuteKeepRule.sleepMute(then, offAt) || live && MuteKeepRule.sleepMute(mutedAt, offAt)), m = mutedNow && !tv || owed || before;   // tv: it muted itself to sleep (R-1728); the last: the adhan unmuted a muted TV for its own time
                 sp.edit().putBoolean("muted", m).putInt("vol", owed ? sp.getInt("vol", -1) : m && !mutedNow ? -1 : realLevel(c, mutedNow)).putBoolean("has", true).putBoolean("done", false).putBoolean("asleep", !"first_start".equals(why)).commit();
                 Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m + (tv ? " (the TV muted itself to sleep)" : "") + (owed ? " (still owed)" : ""));
             }

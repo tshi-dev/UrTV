@@ -43,6 +43,10 @@ final class Net {
         return v;
     }
 
+    /** only the answer's status: nothing of the body is read, however long the words of a 404 are */
+    static int status(String url, Map<String, String> headers, int readMs, int deadlineMs) throws IOException { return get(url, headers, readMs, deadlineMs, HEAD_ONLY, null).status; }
+    private static final int HEAD_ONLY = -1;
+
     /** GET `url` (http or https), `headers` extra request headers, at most `maxBytes` of body, the whole call within `deadlineMs`; an IOException when it cannot */
     static Reply get(String url, Map<String, String> headers, int readMs, int deadlineMs, int maxBytes) throws IOException { return get(url, headers, readMs, deadlineMs, maxBytes, null); }
 
@@ -253,6 +257,7 @@ final class Net {
                 int i = l.indexOf(':');
                 if (i > 0) h.put(l.substring(0, i).trim().toLowerCase(Locale.ROOT), l.substring(i + 1).trim());
             }
+            if (maxBytes == HEAD_ONLY) return new Reply(code, new byte[0], h);
             ByteArrayOutputStream mem = sink == null ? new ByteArrayOutputStream() : null;
             OutputStream body = sink == null ? mem : sink;
             long[] total = new long[1];

@@ -38,6 +38,7 @@ if shutil.which("javac") and shutil.which("java"):
                     failed += line.startswith("FAIL ")
             check("every rule ran", "ALL PASS" in out, out[-200:])
 
+us, uc = text(HOME / "phone/UpdateSource.java"), text(HOME / "phone/UpdateChannel.java")   # what they choose is run in tests/update_source_test.py
 pu, ua = text(HOME / "phone/PhoneUpdater.java"), text(HOME / "UpdateActivity.java")
 main, un, uf = text(HOME / "MainActivity.java"), text(HOME / "UpdateNotice.java"), text(HOME / "UpdateFinish.java")
 manifest = text(ROOT / "android/launcher/src/main/AndroidManifest.xml")
@@ -81,25 +82,28 @@ cp = nxt.index("session.fsync(out)") if "session.fsync(out)" in nxt else 0
 check("R-1585 the adhan that begins during the copy or under the cover is waited for as well, inside the one limit, right before the installer gets the file; what the page looked like is written down again after a wait",
       0 < cp < nxt.find("waited = adhanOver(waited);", cp) < nxt.find("openCover(c);", cp) < nxt.find("UpdateAsk.waitsForAdhan(sa.urtv.home.tilawah.NowPlaying.adhanLive(), waited)", cp) < nxt.find("UpdateCarry.before(c, (int) Math.min(target, 999_999_999L));", cp) < nxt.find("session.commit(")
       and "long waited = silentSelf ? adhanOver(0) : 0;" in nxt)
-check("R-1586 «كمّل» stands for the beta's question only where one of our apps has this very build", "if ((goOn || UpdateChannel.linked()) && !late.isEmpty() && UpdateOrder.has(have(c, gone), newest)) betaAgreed = newest;" in prep)
+check("R-1586 «كمّل» stands for the beta's question only where one of our apps has this very build", "if (!late.isEmpty() && (goOn && UpdateOrder.has(have(c, gone), newest) || installedCode(c, UpdateOrder.LAUNCHER) == newest)) betaAgreed = newest;" in prep
+      and prep.index("betaAgreed = newest;") < prep.index("UpdateFlow.plan(v, download)"))
 ver = body(pu, "private static String verify(Context c", "// ---- Android's installer")
 check("R-1586 a file older than the release's own build is refused (a release that is still being uploaded), in words of its own", "UpdateRules.ofRelease(" in ver and "build)" in ver)
 check("R-1587 the installer's answer counts only for the session that is open now", "UpdateRules.sameSession(sessionId, intent.getIntExtra(\"session\", -1), intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1))" in res
       and '.putExtra("session", id)' in nxt and nxt.index("            sessionId = -1;\n            confirm") < nxt.index("sessionId = id;") < nxt.index("session.commit("))
-check("R-1588 a beta that got a «لاحقاً» is not announced on the home either", "!UpdateRules.betaOffered(build, latest, PhoneUpdater.betaDeclined(app))" in un and "UpdateRules.kept(n, sp.getInt(\"official_beta\", 0), PhoneUpdater.betaDeclined(c))" in un)
+check("R-1588 a beta that got a «لاحقاً» is not announced on the home either", "UpdateRules.betaOffered(beta, known, declined)" in us and "PhoneUpdater.betaDeclined(c), read);" in uc and "UpdateRules.kept(n, sp.getInt(\"official_beta\", 0), PhoneUpdater.betaDeclined(c))" in un)
 due = body(un, "static void checkIfDue(", "new Thread(")
 check("R-1588 playback and the adhan are looked at before the one early read is used up", 0 < due.find("carryOurPlaying()") < due.find("UpdateFinish.readNow(app)"))
 check("R-1589 the page: the home itself is among what is left: not «your TV has the newest version»; from Android 12 «if Android asks», below it as before",
       "UpdateText.foundWhy(apps, home, S::tv)" in ua and "UpdateAsk.mayBeSilent(android.os.Build.VERSION.SDK_INT) ? UpdateText.AGREE : UpdateText.ASKS" in ua)
-uc, pc, si = text(HOME / "phone/UpdateChannel.java"), text(HOME / "PartsChannel.java"), text(HOME / "setup/SetupInstall.java")
+pc, si = text(HOME / "PartsChannel.java"), text(HOME / "setup/SetupInstall.java")
 check("R-1734 the home alone by the beta's link: the notice and the update both turn to the beta once the official release was read, before anything is compared",
-      'if ("latest".equals(ch) && UpdateChannel.byLink(app, build))' in un and un.index("UpdateChannel.byLink(app, build)") < un.index('if ("beta".equals(ch)) {')
-      and 'if ("latest".equals(channel) && UpdateChannel.byLink(c, builtOf(ver)))' in prep and prep.index("UpdateChannel.byLink(") < prep.index('if ("beta".equals(channel))'))
-check("R-1734 it ends by itself when the apps are of one build again", "if (linked) byLink(c, 1);" in uc and "settle(c);\n        return cached();" in uc and "UpdateChannel.settle(c)" in text(HOME / "ConfigSnapshot.java"))
-check("R-1734 a failed read is tried again in half an hour on both channels", 'putLong("at_" + asked, UpdateNoticeRule.failedAt(' in un and 'putLong("at_" + ch, UpdateNoticeRule.failedAt(' in un)
+      "UpdateChannel.look(app, look)" in un and "UpdateChannel.look(c, UpdateChannel.wordNow(c)," in prep and prep.index("UpdateChannel.look(") < prep.index("UpdateFlow.versionRead(")
+      and us.index('read.build("latest")') < us.index("UpdateRules.byLink(") < us.index('read.build("beta")') < us.index("UpdateRules.betaOffered("))
+check("R-1734 it ends by itself when the apps are of one build again", "if (linked) linked = UpdateSource.alive(" in uc and "official = s.official;" in uc and "linked = s.linked;" in uc and "settle(c);\n        return cached();" in uc and "UpdateChannel.settle(c)" in text(HOME / "ConfigSnapshot.java"))
+check("R-1734 a failed read is tried again in half an hour on both channels", 'long at = s.again ? UpdateNoticeRule.failedAt(' in un and 'putLong("at_" + asked, at).putLong("at_" + ch, at)' in un)
 check("R-1734 a part that is missing comes from the home's own release: its own page, the add-on's page and the setup; the official file when that release has none",
       "UpdateRules.partsFrom(" in pc and "PartsChannel.of(" in text(HOME / "InstallSaverActivity.java") and "PartsChannel.of(" in text(HOME / "ExtrasActivity.java") and "PartsChannel.of(app)" in text(HOME / "setup/SetupApks.java")
       and si.count("String from = apks.base();") == 1 and si.count("from = apks.base()") == 2 and si.count("!from.equals(UpdateRules.BASE)") == 2)
+check("R-1734 the setup never puts the test channel's add-on on a person's TV", "NEXT_BASE" not in si)
+check("R-1735 the card that now really comes is not used up during the setup or under the kickoff's sheet", "UpdateNotice.Card card = kids || quiet || askStock || KickoffOverlay.showing() || sa.urtv.home.setup.SetupHold.on() ? null :" in main)
 check("R-1734 the beta that got a «لاحقاً» and is on the TV all the same is not held back any more", "no <= sa.urtv.home.BuildConfig.VERSION_CODE ? -1 : no" in pu)
 check("the order stays: the screensaver first, the home last",
       re.search(r"contains\(SAVER\).*contains\(EXTRAS\).*contains\(RESCUE\).*contains\(LAUNCHER\)", text(HOME / "phone/UpdateOrder.java"), re.S) is not None)

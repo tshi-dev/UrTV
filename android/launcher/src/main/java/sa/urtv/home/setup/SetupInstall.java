@@ -177,7 +177,7 @@ final class SetupInstall {
     // ---- 4.4 «إضافات تلفزيونك» from our release (the Home watch on a TV whose stock home keeps the Home key) -----------------------
 
     /**
-     * The add-on, the same way as the screensaver: our release's file (apk-latest; apk-next while the latest has none yet), our package and our key checked, installed over
+     * The add-on, the same way as the screensaver: the file of this home's own release (Apks.base), our package and our key checked, installed over
      * the TV's own adb. One that is there already and as new is left; one signed with another key is never replaced or removed.
      */
     SetupEngine.Result addon() throws IOException {
@@ -186,7 +186,6 @@ final class SetupInstall {
         String from = apks.base();
         Apk apk = apks.download(from + "urtv-extras.apk");
         if (apk == null && !from.equals(UpdateRules.BASE)) apk = apks.download(UpdateRules.BASE + "urtv-extras.apk");
-        if (apk == null) apk = apks.download(UpdateRules.NEXT_BASE + "urtv-extras.apk");
         if (apk == null) {
             if (installed) return done("إضافات تلفزيونك مثبّتة (ما قدرنا ننزّل أحدث منها).");
             return failed("ما قدرنا ننزّل إضافات تلفزيونك (الإنترنت؟).");

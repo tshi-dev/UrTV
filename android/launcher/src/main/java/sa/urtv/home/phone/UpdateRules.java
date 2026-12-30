@@ -88,9 +88,11 @@ public final class UpdateRules {
     /** 4.3.4: the beta build is offered when it wins and is newer than the one the person answered «لاحقاً» to (an official build is never held back) */
     public static boolean betaOffered(int betaBuild, int latestBuild, int declined) { return betaWins(betaBuild, latestBuild) && betaBuild > declined; }
 
-    /** R-1734: this home is newer than the official release and an app of ours on the TV is older than this home (a missing app, 0 or -1, never counts) */
+    /** R-1734: one of our apps is newer than the official release and they are not all of one build (a missing app, 0 or -1, never counts): whichever came alone, the rest follows it */
     public static boolean byLink(long home, long saver, long extras, long rescue, int official) {
-        return official > 0 && home > official && (saver > 0 && saver < home || extras > 0 && extras < home || rescue > 0 && rescue < home);
+        long low = Long.MAX_VALUE, high = 0;
+        for (long k : new long[] {home, saver, extras, rescue}) if (k > 0) { low = Math.min(low, k); high = Math.max(high, k); }
+        return official > 0 && high > official && low < high;
     }
 
     /** R-1734: the channel a part that is not on the TV yet comes from: the one this home itself is of. A build is -1 when it was not read (then the person's own channel). */
