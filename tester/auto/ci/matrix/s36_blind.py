@@ -29,7 +29,7 @@ def picture():
 
 def answered(a, b, c, step=16):
     """three pictures, before an arrow, after it, and after the arrow back: did the light go and come back. A clock that went on or a photo that moves changes too, but does not come back.
-    At least one place in 500 changed clearly by the first arrow, and most of those are as they were after the second"""
+    At least one place in 250 changed clearly by the first arrow, and most of those are as they were after the second"""
     if not len(a) == len(b) == len(c) or len(a) < 64:
         return False
     w, h = struct.unpack("<II", a[:8])
@@ -39,7 +39,7 @@ def answered(a, b, c, step=16):
     far = lambda x, y, p: max(abs(x[p + i] - y[p + i]) for i in range(3)) > 24
     spots = [head + (y * w + x) * 4 for y in range(0, h, step) for x in range(0, w, step)]
     went = [p for p in spots if far(a, b, p)]
-    return len(went) * 500 >= len(spots) and sum(not far(a, c, p) for p in went) * 10 >= len(went) * 6
+    return len(went) * 250 >= len(spots) and sum(not far(a, c, p) for p in went) * 10 >= len(went) * 8
 
 
 def follows(waits=(1.2, 2.5), pairs=4):
