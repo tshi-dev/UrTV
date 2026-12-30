@@ -60,7 +60,7 @@ def control(again):
     ok = blind("--es plain 1")
     time.sleep(5)
     result("37 the fault can be made" + again, "PASS" if ok else "FAIL", f"the door answered: {ok}; {lines('BLINDDOOR failed')} failures")
-    still = not follows()
+    still = not follows((1.2,), 2)   # short: the cure comes 25 s after the fault
     result("37 control: recreate() alone" + again, "INFO", f"the picture stands still: {still}; Android says {facts()}")
     shot("37-control" + again.replace(" ", "-").strip("-()"))
     time.sleep(22)
