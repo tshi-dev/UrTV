@@ -1497,7 +1497,7 @@ public abstract class GameActivity extends Activity {
     protected final String team(String name, boolean teams) { return !teams || name.startsWith("فريق ") ? name : S.t("فريق %s", name); }
     /** words on a card of paper (or another fill), as big as the card allows on `lines` lines */
     protected final TextView card(CharSequence words, float size, int fill, float w, float hgt, int lines) {
-        if (QuranItems.isVerse(words)) { TextView q = mushaf(words, size, GameLook.WORD, lines, true); q.setPadding(px(48), px(16), px(48), px(16)); q.setBackground(scene.on() ? raised(fill, 36, 10) : round(fill, 36)); return q; }
+        if (QuranItems.isVerse(words)) { TextView q = mushaf(words, size, GameLook.WORD, lines, true); q.setPadding(px(48), px(16), px(48), px(scene.on() ? 24 : 16)); q.setBackground(scene.on() ? raised(fill, 36, 10) : round(fill, 36)); return q; }
         TextView v = centered(words, fitSize(words, size, w - 90, hgt - 50, lines), GameLook.WORD, true); v.setMaxLines(lines); v.setPadding(px(40), 0, px(40), px(12)); v.setLineSpacing(0, .98f);
         v.setBackground(scene.on() ? raised(fill, 36, 10) : round(fill, 36)); return v;
     }

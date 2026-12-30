@@ -18,7 +18,9 @@ def check(name, ok, detail=""):
 ttf = ROOT / "android/app/src/main/assets/fonts/UthmanicHafs-v30.ttf"
 want = "5c47602425fb4190327ab9e1a2e8ed2f53dceaf595d8ccc29ac32b8b209ad398"
 check("the mushaf's font in the app is the publisher's file, unchanged (its notice names the same hash)", ttf.exists() and hashlib.sha256(ttf.read_bytes()).hexdigest() == want
-      and all(want in p.read_text(encoding="utf-8") for p in (ROOT / "assets/fonts/UthmanicHafs-NOTICE.txt", ttf.with_name("UthmanicHafs-NOTICE.txt"))))
+      and all(want in p.read_text(encoding="utf-8") for p in (ROOT / "assets/fonts/UthmanicHafs-NOTICE.txt", ttf.with_name("UthmanicHafs-ttf-NOTICE.txt"))))
+twice = [p.name for p in ttf.parent.iterdir() if (ROOT / "assets/fonts" / p.name).exists() or (ROOT / "android/launcher/src/main/assets/fonts" / p.name).exists()]
+check("no file of the app's font folder has the name of one in the folders packed beside it (the build stops on two)", not twice, twice)
 kit, items, view, verse = ((APP / n).read_text(encoding="utf-8") for n in ("GameActivity.java", "games/quran/QuranItems.java", "MushafText.java", "QuranVerseActivity.java"))
 part = lambda name: kit[kit.index(name):].split("\n    }\n")[0]
 check("a card and an answer ask first whether their words are the Quran's, and draw those in the mushaf's letters",
