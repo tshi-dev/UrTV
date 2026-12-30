@@ -129,6 +129,7 @@ final class ControlCenter {
     private FrameLayout page;     // the first page or the second one, over the photo
     private View menu;            // the small menu of a long press, while it is open
     private Cell menuOf;
+    private Behind behind;        // the photo and its veil, under either page
     private boolean more;         // the second page is showing
     private String moving;        // the block the arrows move now
     private TextView clock;
@@ -369,6 +370,7 @@ final class ControlCenter {
         root.setOnClickListener(v -> dismiss());
         final Bitmap photo = host.photo();
         root.addView(new Behind(act, photo, l), new FrameLayout.LayoutParams(-1, -1));
+        behind = (Behind) root.getChildAt(root.getChildCount() - 1);
         page = new FrameLayout(act);
         page.setClipChildren(false);
         if (android.os.Build.VERSION.SDK_INT >= 28) page.setAccessibilityPaneTitle(S.tv(ControlText.NAME));   // a screen reader says that the page opened
@@ -389,6 +391,7 @@ final class ControlCenter {
             speed = null;
             ui.removeCallbacksAndMessages(null);
             page = null;
+            behind = null;
             menu = null;
             clock = null;
             for (Item it : items) it.cell = null;
@@ -605,6 +608,7 @@ final class ControlCenter {
         menuOf = null;
         for (Item it : items) it.cell = null;
         cells.clear();
+        if (!more) behind.words(0, 0, 0);
         TextView t = words(68, TEXT, "display");
         fit(t, title, 68, 38, px(room), px(120), 1);
         put(t, EDGE, HEAD - 60, room, 120);
@@ -678,11 +682,14 @@ final class ControlCenter {
 
     /** the second page's round buttons from {@code top}, each as wide as on the first page, from the start side; the last {@code away} of them are hidden ones */
     private void grid(List<String> keys, int top, int away) {
-        int n = 0, w = (WIDTH - (ControlShape.ROUNDS - 1) * GAP) / ControlShape.ROUNDS, h = DISC + 160;
+        int first = top, n = 0, w = (WIDTH - (ControlShape.ROUNDS - 1) * GAP) / ControlShape.ROUNDS, h = DISC + 160;
         for (int count : ControlShape.lines(keys.size())) {
             for (int i = 0; i < count; i++, n++) put(new Cell(n >= keys.size() - away ? Cell.AWAY : Cell.ROUND, find(keys.get(n)), w, h), EDGE + i * (w + GAP), top, w, h);
             top += h + GAP;
         }
+        if (n == 0) { behind.words(0, 0, 0); return; }
+        int across = ControlShape.lines(n)[0];   // the first line is the longest
+        behind.words(px(EDGE + across * w + (across - 1) * GAP), px(first + DISC + 10), px(top - GAP));   // R-1775
     }
 
     /** the bottom line: what a long press does, and one quiet button at the end side */
@@ -1329,7 +1336,7 @@ final class ControlCenter {
             } else fill.cover(target);
             shown = target;
             int ink = f ? ON : TEXT;
-            if (name != null) name.setTextColor(round ? f ? TEXT : TEXT & 0x00FFFFFF | 0xE0000000 : ink);   // under a round button the words stand on the photo: the focus makes them brighter
+            if (name != null) name.setTextColor(round ? f ? TEXT : ControlVeil.quiet(lookNow) : ink);   // under a round button the words stand on the photo: the focus makes them brighter
             if (value != null) value.setTextColor(round ? f ? TEXT : SUB : f ? ON_SUB : SUB);
             if (numeral != null) numeral.setTextColor(ink);
             if (glyph != null) glyph.getDrawable().setTint((round || kind == LARGE) && on && !f ? LIT_INK : ink);
@@ -1341,7 +1348,7 @@ final class ControlCenter {
                 int in = on ? glyph.getLayoutParams().width / 5 : 0;
                 glyph.setPadding(in, in, in, in);
             }
-            if (kind == AWAY) for (int i = 0; i < getChildCount(); i++) getChildAt(i).setAlpha(f ? 1f : 0.6f);
+            if (kind == AWAY) for (int i = 0; i < getChildCount(); i++) getChildAt(i).setAlpha(f || getChildAt(i) == name.getParent() ? 1f : 0.6f);   // R-1775: a hidden one has a pale button; its words are read as the others are
         }
 
         /** the focus of a block with its own picture: the plate comes in under its words */
@@ -1373,10 +1380,13 @@ final class ControlCenter {
         private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG), veil = new Paint();
         private final int base, scrim;
         private final float head, foot;
+        private final GlassStyle.Look look;
+        private int side, from, to;   // the second page's words: how far in from the start side, from which height to which; 0 on the first page
 
         Behind(Context c, Bitmap photo, GlassStyle.Look l) {
             super(c);
             this.photo = photo != null && !photo.isRecycled() ? photo : GlassSource.backdropKnown();
+            look = l;
             base = l.base;
             scrim = l.scrim;
             head = need(c, l, 0.06f, 0.2f);
@@ -1398,8 +1408,38 @@ final class ControlCenter {
             return 0.9f;
         }
 
+        /** R-1775 the second page's names stand on the photo itself, where the veil is at its lightest: as much more of it there as they need, none more on a photo that is dark there; {@code to} 0: the first page */
+        void words(int side, int from, int to) {
+            if (side == this.side && from == this.from && to == this.to) return;
+            this.side = side;
+            this.from = from;
+            this.to = to;
+            if (getWidth() > 0) onSizeChanged(getWidth(), getHeight(), 0, 0);
+            invalidate();
+        }
+
+        /** where the photo stands on the page: over all of it, its middle in the middle */
+        private RectF place(int w, int h) {
+            float k = Math.max(w / (float) photo.getWidth(), h / (float) photo.getHeight()), x = (w - photo.getWidth() * k) / 2, y = (h - photo.getHeight() * k) / 2;
+            return new RectF(x, y, x + photo.getWidth() * k, y + photo.getHeight() * k);
+        }
+
+        private float behindWords(int w, int h) {
+            if (photo == null || photo.isRecycled()) return ControlVeil.need(look, base, base);
+            float s = ControlVeil.SMALLER * h / 1080f;
+            int sw = Math.max(1, Math.round(side / s)), sh = Math.max(1, Math.round((to - from) / s));
+            int[] px = GlassSource.part(photo, place(w, h), Dir.rtl() ? w - side : 0, from, s, sw, sh);
+            return px == null ? ControlVeil.need(look, 0xFFFFFFFF, 0xFF000000) : ControlVeil.need(look, px, sw, sh);
+        }
+
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
             int none = scrim & 0x00FFFFFF;
+            if (to > 0) {
+                float words = behindWords(w, h);
+                veil.setShader(new LinearGradient(0, 0, 0, h, new int[] {a(none, head), a(none, head), a(none, words), a(none, words), a(none, Math.max(0.62f, foot)), a(none, Math.max(0.78f, foot))},
+                        new float[] {0, 0.17f, Math.max(0.18f, from / (float) h - 0.01f), Math.min(0.81f, to / (float) h), 0.82f, 1f}, Shader.TileMode.CLAMP));
+                return;
+            }
             veil.setShader(new LinearGradient(0, 0, 0, h, new int[] {a(none, head), a(none, head), a(none, 0.45f), a(none, 0.5f), a(none, Math.max(0.62f, foot)), a(none, Math.max(0.78f, foot))},
                     new float[] {0, 0.17f, 0.28f, 0.6f, 0.82f, 1f}, Shader.TileMode.CLAMP));
         }
@@ -1410,9 +1450,7 @@ final class ControlCenter {
             int w = getWidth(), h = getHeight();
             if (photo == null || photo.isRecycled()) c.drawColor(base);
             else {
-                float k = Math.max(w / (float) photo.getWidth(), h / (float) photo.getHeight());
-                float x = (w - photo.getWidth() * k) / 2, y = (h - photo.getHeight() * k) / 2;
-                c.drawBitmap(photo, null, new RectF(x, y, x + photo.getWidth() * k, y + photo.getHeight() * k), paint);
+                c.drawBitmap(photo, null, place(w, h), paint);
             }
             c.drawRect(0, 0, w, h, veil);
         }

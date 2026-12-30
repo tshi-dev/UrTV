@@ -211,6 +211,18 @@ public final class GlassSource {
         prefs(c).edit().putBoolean("glass_home_light", light).apply();
     }
 
+    /** R-1775 what of the photo is behind a part of the page (from {@code left}, {@code top}), {@code s} times smaller, w x h; {@code at}: where the photo stands. null when it cannot be read */
+    static int[] part(Bitmap photo, android.graphics.RectF at, float left, float top, float s, int w, int h) {
+        try {
+            Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            new android.graphics.Canvas(b).drawBitmap(photo, null, new android.graphics.RectF((at.left - left) / s, (at.top - top) / s, (at.right - left) / s, (at.bottom - top) / s), new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+            int[] px = new int[w * h];
+            b.getPixels(px, 0, w, 0, 0, w, h);
+            b.recycle();
+            return px;
+        } catch (RuntimeException | OutOfMemoryError e) { return null; }
+    }
+
     /** a photo small (GlassStyle.W x H) and blurred; off the main thread */
     static int[] blurred(Bitmap photo) {
         Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W * 2, GlassStyle.H * 2, true);

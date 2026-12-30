@@ -107,6 +107,8 @@ the same network. Note the build in the report's first line.
   Rows: R-1772, R-1773.
 - **S-16f «من القارئ؟» while its clips come down.** On its first page, with «جوالات» and with «ريموت واحد»: «نزل … من …» stands under the source's line, on no button.
   Rows: R-1774.
+- **S-16g The control centre over a bright photo.** A bright photo on the home, «مركز التحكم», «المزيد»: every name and the line under it reads from the couch; then the first page: as it was.
+  Rows: R-1775.
 - **S-17 English.** «اللغة» English for a minute: app captions, the grid heading, Tilawah footers, the favourites left to right, the
   long-press hint. Back to Arabic. Rows: R-142, R-143, R-144, R-185.
 - **S-18 Games.** «الأسرع» with one phone: room code shown, digits as set, the podium right; «خمّن الكلمة» takes a common word and has

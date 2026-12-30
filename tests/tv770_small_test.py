@@ -3,10 +3,15 @@
 R-1772 the settings' search: the first found row was white on white while the words were typed.
 R-1773 the same search with nothing found: the keyboard's tick went to «إلغاء» and the keyboard stayed.
 R-1774 the setup page of «من القارئ؟»: how many clips are here lay over «شوفوا كيف تنلعب».
-Read from the source: nothing here runs on an Android.
+R-1775 the control centre's second page: the names under the round buttons were hard to read over a bright photo. The veil's rule runs on a plain JVM
+(tests/ControlVeilRun.java) over made and real photos in every look, and the contrast is measured on the photo itself.
+The rest is read from the source: nothing here runs on an Android.
 Run: python3 tests/tv770_small_test.py"""
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,5 +73,34 @@ for end in {int(m.group(3) or m.group(4)), int(m.group(4))}:   # with the «!» 
 check("R-1774 «نزل ٢٢ من ١٠٠» shares no place with a button, a row, the title or the line over it, with the third button or without", not over, sorted(set(over)))
 size = re.search(r"fitLine\(s, (\d+), (\d+)\)", line)
 check("R-1774 its letters get smaller before they leave their own box, on one line", size and int(size.group(2)) < int(m.group(1)) and int(size.group(1)) * 1.5 <= int(m.group(2)) and "v.setSingleLine(true);" in line)
+
+# ---- R-1775. The places are the source's own numbers: from the first line's names to the end of a second line of buttons, across the page
+HOME = ROOT / "android/launcher/src/main/java/sa/urtv/home"
+cc = (HOME / "ControlCenter.java").read_text(encoding="utf-8")
+C = {k: int(v) for k, v in re.findall(r"\b(EDGE|TOP|GAP|DISC) = (\d+)", cc)}
+top = C["TOP"] + 24 + C["DISC"] + 10
+areas = {"one line": top + 150, "two lines": top + 150 + C["DISC"] + 160 + C["GAP"]}
+real = [ROOT / "android/launcher/src/main/res/drawable-nodpi/bg.jpg", ROOT / "android/launcher/src/main/assets/scenes/saudi/riyadh.jpg"]
+if shutil.which("javac") and (HOME / "ControlVeil.java").is_file():
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "GlassStyle.java"), str(HOME / "ControlVeil.java"), str(ROOT / "tests/ControlVeilRun.java")], capture_output=True, text=True)
+        check("the veil's rule compiles without Android", r.returncode == 0, r.stderr[-300:])
+        for name, end in areas.items():
+            out = subprocess.run(["java", "-Djava.awt.headless=true", "-cp", tmp, "sa.urtv.home.ControlVeilRun", str(C["EDGE"]), str(top), str(1920 - C["EDGE"]), str(end), *map(str, real)], capture_output=True, text=True).stdout
+            rows = [l.split("\t") for l in out.splitlines()]
+            low = [r for r in rows if float(r[3]) < 4.5]
+            check(f"R-1775 {name}: the name and its line read at 4.5 or more in every look, over white, light, dark, black, a rock, stripes and two real photos", len(rows) == 8 * 18 and not low, low[:4])
+            if rows: print("     the least now %s; with the veil as it was %s" % (min(float(r[3]) for r in rows), min(float(r[4]) for r in rows)))
+            calm = [r for r in rows if r[1] == "glass-dark" and r[0] in ("darkNight", "black")]
+            check(f"R-1775 {name}: a photo that is dark there keeps the page as it was", calm and all(float(r[2]) == 0.5 for r in calm), calm)
+else:
+    check("R-1775 the page's veil has a rule of its own (ControlVeil)", not shutil.which("javac"), "there is none")
+grid, behind = body(cc, "    private void grid("), cc.split("private static final class Behind extends View {")[-1]
+check("R-1775 the page asks for it where the names stand, and the first page has its veil as it was",
+      "behind.words(px(EDGE + across * w + (across - 1) * GAP), px(first + DISC + 10), px(top - GAP));" in grid and "if (!more) behind.words(0, 0, 0);" in cc
+      and "ControlVeil.need(look, px, sw, sh)" in behind and "if (to > 0) {" in behind)
+round_ = body(cc, "        private void buildRound() {").split("\n        }\n")[0]
+check("R-1775 the letters are the same: no outline, no shadow, no plate; a hidden one's words are as strong as the others'",
+      not re.search(r"setShadowLayer|STROKE|setStroke|setBackground", round_.replace("disc.setBackground(fill);", "")) and "ControlVeil.quiet(lookNow)" in cc and "getChildAt(i) == name.getParent() ? 1f : 0.6f" in cc)
 
 sys.exit(1 if failed else 0)
