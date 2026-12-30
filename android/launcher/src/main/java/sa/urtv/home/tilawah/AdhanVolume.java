@@ -19,6 +19,18 @@ final class AdhanVolume {
     }
 
     /**
+     * R-1776: the level the person gave this adhan with the remote ({@code current} is not {@code level}, the one it was set to), or -1: they left it alone. Kept while the adhan
+     * is paused or cut for a moment: it goes on as loud as they left it, not at its own level again. A muted stream says 0, which is no level.
+     */
+    static int hand(int level, int current, boolean mutedNow) { return mutedNow || level < 0 || current == level ? -1 : current; }
+
+    /**
+     * R-1776: how loud the adhan goes on: the person's {@code hand}, else its {@code own} level (-1: as the TV is). Not the hand when the TV's volume is by now again what the adhan had set
+     * ({@code from}): then the change was a passing one (a voice search turns the sound down and up again), and the adhan is not left quiet.
+     */
+    static int goesOnAt(int hand, int from, int now, int own) { return hand < 0 || now == from ? own : hand; }
+
+    /**
      * The TV was muted when the adhan came (the owner's TCL test: muted before, unmuted after): the adhan is heard, and the TV is muted again
      * when its volume goes back. Not when the person changed the volume during the adhan (restoreTo -1): then they chose to hear it.
      * The same for a mute of the person's during the adhan (#80): a level set can end a mute by itself, so it is muted again after it.

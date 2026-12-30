@@ -95,7 +95,8 @@ the same network. Note the build in the report's first line.
   passes the USB question and ends with UrTV as the home, casting, the remote keys, USB viewer and inputs still working.
   Rows: R-259, R-260, R-262, R-265, R-267, R-017, R-040, R-052, R-061, R-073, R-133, R-134, R-145, R-162, R-173, R-244, R-169, R-043, R-172, R-041, R-038, R-283, R-285, R-287 (on a Google TV: update the home over the last build with `pm install -r`, then the FIRST Home press opens UrTV), R-304 (on a TV with only wireless debugging, «جهّز كل شي» pairs once, and when pairing is refused it says why).
 - **S-16b The TV sleeps while an app is in front.** An app in front for a few minutes, the TV off by the remote for five minutes, on, Home: the clock and the focus on the picture move at once.
-  Rows: R-1725.
+  The cure itself is calm: the same picture stands still, then it is live; no black, no other photo, the focus where it was, and the apps row does not slide a tile aside a while later.
+  Rows: R-1725, R-1770, R-1781.
 - **S-16c A muted TV wakes muted, also when our home ended meanwhile.** Muted, an app in front, off, `adb shell am kill sa.urtv.home`, a minute, on: muted again within some seconds.
   And with sound: off and on by the remote, twice: it wakes with its sound.
   Rows: R-1727, R-1728.
@@ -104,6 +105,13 @@ the same network. Note the build in the report's first line.
 - **S-16e The Quran's letters.** «كمّل الآية», with one remote and with a phone: «الله» has one shadda, no mark or dot is cut in a row, the surah's name under the card is plain. «حديث اليوم» on the home and the screensaver: the same word once.
 - **S-16f The beta by its link (R-1734).** On a TV (or an emulator) with the official release and «النسخ التجريبية» off: install only the beta's home over the old one. The home says «باقي ما تحدّث», «كمّل» brings the screensaver and the add-on of the same build, no question twice. On a clean one: the setup brings the screensaver of the home's own build.
   Rows: R-1731, R-1732.
+- **S-16f The settings' search.** «بحث في الإعدادات», type «urtv»: every found row can be read while the keyboard is up.
+  Then a word nothing answers to, and the keyboard's tick: the keyboard goes, the focus stays in the field.
+  Rows: R-1772, R-1773.
+- **S-16g «من القارئ؟» while its clips come down.** On its first page, with «جوالات» and with «ريموت واحد»: «نزل … من …» stands under the source's line, on no button.
+  Rows: R-1774.
+- **S-16h The control centre over a bright photo.** A bright photo on the home, «مركز التحكم», «المزيد»: every name and the line under it reads from the couch; then the first page: as it was.
+  Rows: R-1775.
 - **S-17 English.** «اللغة» English for a minute: app captions, the grid heading, Tilawah footers, the favourites left to right, the
   long-press hint. Back to Arabic. Rows: R-142, R-143, R-144, R-185.
 - **S-18 Games.** «الأسرع» with one phone: room code shown, digits as set, the podium right; «خمّن الكلمة» takes a common word and has

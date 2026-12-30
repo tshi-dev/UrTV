@@ -227,6 +227,9 @@ final class SideCards {
         if (lp != null && (lp.topMargin != top || lp.height != height)) { lp.topMargin = top; lp.height = height; web.setLayoutParams(lp); }
     }
 
+    /** R-1770: the home's window is a new one: what listened to the old one's layout listens again */
+    void anew() { if (web != null) parent.getViewTreeObserver().addOnGlobalLayoutListener(fitter); }
+
     /** the column goes, page and all */
     void drop() {
         shown = null;

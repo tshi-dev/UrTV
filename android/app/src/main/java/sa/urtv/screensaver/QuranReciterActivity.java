@@ -309,7 +309,7 @@ public class QuranReciterActivity extends ChoiceActivity {
             case LOAD: loading(); break;
             case SETUP:
                 rows(); setup(chips, S.t("ابدأ"));
-                if (store != null && store.pack.accepted() && !store.pack.complete()) { String s = S.t("نزل %s من %s", num(store.pack.count()), num(store.pack.size())); TextView v = text(s, 40, GameLook.LAMP, false); v.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.END); v.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); root.addView(v, atEnd(420, 104, 96, 856)); }
+                if (store != null && store.pack.accepted() && !store.pack.complete()) { String s = S.t("نزل %s من %s", num(store.pack.count()), num(store.pack.size())); TextView v = text(s, fitLine(s, 36, 520), GameLook.LAMP, false); v.setSingleLine(true); v.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.END); v.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); root.addView(v, atEnd(540, 56, howtoContent() != null ? 176 : 96, 174)); }   // R-1774: under the line that names the source, over the rows (they begin at 232): the buttons' line has no place left
                 break;
             case LOBBY: drawPhoneLobby(ReciterGame.MIN_PLAYERS, ReciterGame.MAX_PLAYERS); if (chips.picked("teams") == 1) legend(); break;
             case LISTEN: if (turns != null) turnsAsk(); else phonesAsk(); break;

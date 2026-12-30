@@ -34,6 +34,11 @@ check("the audio service is never asked on the UI thread after a wake: it answer
       "MAIN.postDelayed(() -> off(() -> check(app, why, mine, at, window)), delay);" in woke and woke.count("check(") == 1
       and woke.count("muted(") == 1 and woke.index("off(() -> {") < woke.index("synchronized (STATE)") < woke.index("muted(app)") < woke.index("});") and "volume(" not in woke
       and "ThreadPoolExecutor(1, 1, " in keep and "if (mine != wake) return;" in woke and 'ONE.execute(() -> {' in keep.split("private static void off(Runnable r) {")[1].split("\n    }\n")[0])
+rem = keep.split("static void remember(")[1].split("\n    }\n")[0]
+check("R-1780: the main thread takes the word's time and number, and whether an adhan had unmuted the TV; the lock, the TV's audio and the disk are the mute-keep thread's, and the word is let go after them",
+      max(rem.index("now = SystemClock"), rem.index("++wake;"), rem.index("carryMutedBefore(c)")) < rem.index("off(() -> {") < rem.index("synchronized (STATE)") < rem.index("muted(c)")
+      and keep.index("goAsync();") < keep.index('"shutdown" : "screen_off");') < keep.index("off(word::finish);")
+      and "offAt = 0;" not in woke.split("synchronized (STATE)")[0] and "wokeAt = at;" not in woke.split("synchronized (STATE)")[0])
 check("a check and a remember never cross (one lock, not the wake's own: the UI thread takes that one)",
       "synchronized (STATE) {" in keep.split("static void remember(")[1].split("\n    }\n")[0]
       and "synchronized (STATE) {" in keep.split("private static void check(")[1].split("\n    }\n")[0] and "volatile int wake" in keep)
