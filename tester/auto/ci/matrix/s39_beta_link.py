@@ -103,11 +103,21 @@ def reach(word):
     return False
 
 
+def ended(p):
+    """An app is stopped, and its processes are gone, before it is taken off the TV. Round one-85, Android 14: the home had come back to the front 0.1 s before its own uninstall and
+    was setting an alarm when Android no longer knew it: a crash that no person can have. Turned off, not only stopped: Android starts a stopped Home again at once"""
+    out(f"pm disable-user --user 0 {p}")
+    out(f"am force-stop {p}")
+    t = time.monotonic()
+    while out(f"pidof {p} {p}:rescue").split() and time.monotonic() - t < 20:
+        time.sleep(0.5)
+
+
 def bare():
     for p in STATE.get("off", []):
         out(f"pm enable --user 0 {p}")
     for p in (HOME, SAVER, dl.EXTRAS):
-        out(f"pm disable-user --user 0 {p}")   # ended first: a home taken away while it is in front, in the middle of its own work, ends as a crash that no person can have (round one-85, Android 14)
+        ended(p)
         out(f"pm uninstall {p}")
     time.sleep(3)
 
