@@ -772,8 +772,18 @@ final class Prefs {
     }
     /** no cards, and nothing in their place: the look chosen «بدون بطاقات», not hidden in «شكل الشاشة» */
     boolean roomBare() { return "hidden".equals(room("cards")) && !roomLine().contains("line=1;"); }
-    /** R-1675: «خلّ بطاقاتي داخل التصميم» is the answer: cards that were hidden in this look before are seen again */
-    void keepCards() { if ("none".equals(cardsPlace())) cardsBack(); }
+    /** R-1675: «رَحب» chosen with «خلّ بطاقاتي داخل التصميم»: cards that were hidden in it before are seen again, and the look before is the one with them hidden (one change, one step back) */
+    void chooseWithCards() {
+        synchronized (LOOK_LOCK) {
+            boolean hid = "none".equals(cardsPlace());
+            String was = lookWhole();
+            if (hid) cardsBack();
+            chooseLook(OneLook.KEY, false);
+            if (!hid) return;
+            sp.edit().putString("lookPrev", was).putLong("lookPrevAt", System.currentTimeMillis()).apply();
+        }
+        lookChanged();
+    }
     static String cardsPlaceLabel(String v) { return CARDS_PLACE_NAMES[Math.max(0, java.util.Arrays.asList(CARDS_PLACES).indexOf(v))]; }
 
     String sideCards() { String v = sp.getString("sideCards", SIDE_CARDS_DEFAULT); return java.util.Arrays.asList(SIDE_CARDS).contains(v) ? v : "off"; }
