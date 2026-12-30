@@ -15,7 +15,8 @@ import sa.urtv.home.phone.UpdateSource;
  * The home says on the TV that an update is worth opening «تحديث تلفزيوني» for (4.3; 4.4: always on, all three apps): the home, the screensaver app or «إضافات تلفزيونك»
  * (where it is installed) is older than another of them or than the newest build of the person's channel (version.txt of apk-latest, or apk-next for a tester), read at
  * start and at most every 6 hours, off the main thread, only its first 64 bytes, quietly when offline, never while our recitation or the adhan plays. Two ways say it: the
- * «تحديث» pill in the top row (while anything is behind), and once the card «فيه تحديث لـ …» (UpdateNoticeRule.cardDue: again only for a newer build or after 3 days); OK
+ * «تحديث» pill in the top row (while anything is behind), and once the card «فيه تحديث لـ …» (UpdateNoticeRule.cardDue: again only for a newer build or after 3 days once it was answered or
+ * read, after an hour when it was only passed by: R-1826); OK
  * opens the update screen, which does everything (nothing is installed from here). The rules are plain Java (tests/UpdateNoticeRun.java).
  */
 final class UpdateNotice {
@@ -86,11 +87,17 @@ final class UpdateNotice {
         int b = behindNow(c);
         long t = UpdateNoticeRule.target(code(c, c.getPackageName()), code(c, SAVER), code(c, ExtrasWords.PACKAGE), newest(c));
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (!UpdateNoticeRule.cardDue(b, t, sp.getLong("card_target", 0), sp.getLong("card_at", 0), onScreen, now)) return null;
+        if (!UpdateNoticeRule.cardDue(b, t, sp.getLong("card_target", 0), sp.getLong("card_at", 0), onScreen, now)
+            || !UpdateNoticeRule.mayStand(t, sp.getLong("pass_target", 0), sp.getLong("pass_at", 0), onScreen, now)) return null;
         return new Card(S.t("فيه تحديث لـ %s", names(b)), t);
     }
 
-    /** the card appeared: it is not shown again for this build until 3 days pass */
+    /** R-1826: the card stood up. That alone is not «seen»: it may come again for this build in an hour */
+    static void stood(Context c, long target, long now) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("pass_target", target).putLong("pass_at", now).apply();
+    }
+
+    /** the card was answered, or stood in view long enough to be read (R-1826): it is not shown again for this build until 3 days pass */
     static void shown(Context c, long target, long now) {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("card_target", target).putLong("card_at", now).apply();
     }

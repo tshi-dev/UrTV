@@ -13,6 +13,9 @@ and on `scenes/saudi/riyadh.jpg` (B.alotaby, CC BY-SA 4.0: `sport.jpg` and `bg-s
 
 `android/app/src/main/assets/numbers/RlktmDy3Ec.jpg`, behind «أرقام البيت», is `photos/-RlktmDy3Ec.jpg` of the hosted set (NEOM), made smaller.
 
+The two pictures at the top of the README (`.github/screens/before-after-home.jpg`, `before-after-screensaver.jpg`) show two photos of the hosted set on our side:
+`LAj90eAXOZA` (the coast) and `_TFgiFZyH6M` (the man seen from behind), both by NEOM. The Google screensaver on the «before» side shows a photo by Tzvika Stein, as the screen itself says.
+
 ## Hosted set (`photos/`)
 
 From [Unsplash](https://unsplash.com), under the [Unsplash License](https://unsplash.com/license).

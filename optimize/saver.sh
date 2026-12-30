@@ -54,7 +54,7 @@
 #   optimize/saver.sh appearance auto              home screen: «المظهر ← الإضاءة», dark (default: the soft dark), light, or auto (light from sunrise until Maghrib in the city)
 #   optimize/saver.sh look navy                    all our screens: «المظهر ← الشكل», glass (default), graphite, navy, clean, or sand
 #   optimize/saver.sh preset family               4.4 «المظهر ← أشكال جاهزة»: tv (تلفزيونك: the person's own values back, the default), couch (رَحب),
-#                                                 sport (الملعب), family (الصلوات), calm (ليل هادئ) or clean (صورة وساعة); show says "preset: family" or
+#                                                 sport (الملعب), family (إسلامي), calm (ليل هادئ) or clean (صورة وساعة); show says "preset: family" or
 #                                                 "family (custom)" once a row was changed after. The city, the adhan, the teams and the locks are never touched.
 #                                                 The four mixes too: couch-prayers, clean-icons, sport-night, tv-glass (a look and a row or two)
 #   optimize/saver.sh couch on                    4.4 the same as "preset couch" (on) or "preset tv" (off)
@@ -143,14 +143,14 @@
 #   optimize/saver.sh digits latin                 numbers: hindi = ١٢٣ (default), latin = 123
 #   optimize/saver.sh hijrioffset -1               the Hijri date moved by whole days, -2..2 (default 0 = Umm al-Qura as it is): where the month
 #                                                  starts by moon sighting (Egypt, Jordan, the Levant, Morocco); the page and the home screen both follow
-#   optimize/saver.sh lite on                      «الوضع الخفيف»: auto (default: on by itself on a weak TV: little memory or 2 cores) | on | off: fewer animations, slower refresh, smaller photos, no blur
+#   optimize/saver.sh lite on                      «الوضع الخفيف»: auto (default: never on by itself since 4.4; the home offers it on a weak TV, and a TV that had it on keeps it) | on | off: fewer animations, slower refresh, smaller photos, no blur
 #   optimize/saver.sh ramtier low|mid|normal|auto   a test switch: the memory tier the screensaver uses (auto = the TV's real one); counts from the next start of the app
 #   optimize/saver.sh clock24 on                   every time of day as 24-hour (١٩:٣٠) instead of 12-hour (٧:٣٠ م): on | off (default off)
 #   optimize/saver.sh clockface hands              «شكل الساعة»: a dial with hands on the screensaver and in «رَحب» (hands), or the digits (digits, the default)
 #   optimize/saver.sh seconds on                   the seconds on the screensaver's clock, small beside the minutes: on | off (default off)
 #   optimize/saver.sh backexit hold                «الخروج من تلفزيونك», where the TV keeps its own home: press (default: one Back leaves ours), hold (a long Back) or three (three Backs)
-#   optimize/saver.sh lang en                      «اللغة»: ar (default) | en: the screensaver page and its settings in English, left to right
-#                                                  (the home screen and the phone page are still Arabic: docs/SETTINGS.md says when to offer it)
+#   optimize/saver.sh lang en                      «اللغة»: ar (default) | en: the home, the screensaver, the settings and the phone page in English, left to right
+#                                                  (verses, hadith and adhkar stay Arabic)
 #   optimize/saver.sh markets tasi,gold,btc        top left, up to 4 in order: tasi aramco spx btc gold gold21 silver oil xrp (default tasi,spx,btc; gold21 = the 21-carat gram)
 #   optimize/saver.sh markets off                  hide the markets line at the top (only the weather stays; the list is kept and nothing is fetched for it); `markets on` brings it back
 #   optimize/saver.sh clocksize medium             the screensaver's clock: large (default) medium small

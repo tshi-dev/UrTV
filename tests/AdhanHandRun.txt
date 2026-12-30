@@ -8,12 +8,15 @@ package sa.urtv.home.tilawah;
 public class AdhanHandRun {
     static class AudioManager {
         static final int STREAM_MUSIC = 3, ADJUST_MUTE = -100, ADJUST_UNMUTE = 100;
-        int level = 10, loudest, spoken; boolean muted, stubborn, stock, sounding;
+        int level = 10, loudest, spoken; boolean muted, stubborn, stock, sounding, eight, noMute;
         boolean isStreamMute(int s) { return muted; }
         int getStreamVolume(int s) { return muted ? 0 : level; }
         int getStreamMaxVolume(int s) { return 100; }
-        void setStreamVolume(int s, int v, int f) { level = v; if (stock && !stubborn) muted = v == 0; heard(); }   // stock: Android's own, a level ends a mute and 0 is one
-        void adjustStreamVolume(int s, int d, int f) { muted = d == ADJUST_MUTE || stubborn; heard(); }
+        /** eight: Android 8 (R-1736): no level that makes the TV silent or ends its silence; the mute is a mute */
+        void setStreamVolume(int s, int v, int f) {
+            if (eight && (v == 0) != (level == 0)) throw new SecurityException("Not allowed to change Do Not Disturb state");
+            level = v; if (eight) muted = false; if (stock && !stubborn) muted = v == 0; heard(); }   // stock: Android's own, a level ends a mute and 0 is one
+        void adjustStreamVolume(int s, int d, int f) { if (noMute) throw new SecurityException("no"); muted = d == ADJUST_MUTE || stubborn; heard(); }
         /** the loudest that could be heard since it was last asked */
         void heard() { if (!muted) { loudest = Math.max(loudest, level); if (sounding) spoken = Math.max(spoken, level); } }
     }
@@ -103,5 +106,15 @@ public class AdhanHandRun {
         // ---- R-1785: 0% on Android, where that is a mute
         m = tv(10, false); m.audio.stock = true; m.begins(0); silent = m.audio.muted; m.cut(); between = m.audio.level; still_ = m.audio.muted; m.goesOn(); m.ends();
         out("an adhan or a preview at 0%: silent, and the TV sounds at its own 10 while it is cut and after it", silent && between == 10 && !still_ && m.audio.level == 10 && !m.audio.muted, silent, between, still_, m.audio.level, m.audio.muted);
+
+        // ---- R-1736: Android 8, which refuses a level of 0, and a level where it stands at 0
+        m = tv(10, false); m.audio.eight = true; m.begins(0); silent = m.audio.muted; m.cut(); between = m.audio.level; still_ = m.audio.muted; m.goesOn(); again = m.audio.muted ? 0 : m.audio.level; m.ends();
+        out("Android 8, 0%: silent, nothing ends the home, and the TV sounds at its own 10 while it is cut and after it", silent && between == 10 && !still_ && again == 0 && m.audio.level == 10 && !m.audio.muted, silent, between, still_, again, m.audio.level, m.audio.muted);
+        m = tv(10, false); m.audio.eight = true; m.begins(0); m.ends(); m.begins(30); heard = m.audio.muted ? 0 : m.audio.level; m.ends();
+        out("Android 8: the next adhan with a level of its own is heard at it", heard == 30 && m.audio.level == 10 && !m.audio.muted, heard, m.audio.level, m.audio.muted);
+        m = tv(0, false); m.audio.eight = true; m.begins(30); heard = m.audio.level; m.cut(); m.goesOn(); m.ends();
+        out("Android 8, a TV turned to 0 by its own remote: nothing ends the home, and it stays at 0", heard == 0 && m.audio.level == 0 && !m.audio.muted, heard, m.audio.level, m.audio.muted);
+        m = tv(10, false); m.audio.eight = m.audio.noMute = true; m.begins(0); heard = m.audio.level; m.ends();
+        out("Android 8 that refuses the mute as well: one step is left, and the TV's 10 after it", heard == 1 && m.audio.level == 10, heard, m.audio.level);
     }
 }

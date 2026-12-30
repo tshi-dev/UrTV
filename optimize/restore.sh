@@ -7,7 +7,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PY:-optimize/venv/bin/python}"
 . optimize/home-journal.sh
-if ! own_record; then   # #90: the home still comes back; another TV's record says nothing about this one
+own=0; own_record || own=$?
+if [ "$own" = 2 ]; then   # R-1790
+  echo "!! restore: the TV did not say which TV it is, so nothing was changed. Check that it is on, then run optimize/restore.sh again."
+  echo "   To bring only its own home back, without the record: URTV_RUN_DIR=optimize/run-none optimize/restore.sh"
+  exit 1
+elif [ "$own" != 0 ]; then   # #90: the home still comes back; another TV's record says nothing about this one
   echo "Note: ${URTV_RUN_DIR:-optimize/run} is the record of another TV and is not used; there is none of this TV on this computer."
   export URTV_RUN_DIR=optimize/run-none
 fi

@@ -146,6 +146,7 @@ python3 tests/provider_ours_test.py   # R-789: photos, tasks and settings go onl
 python3 tests/appearance_test.py   # the look and backgrounds page
 python3 tests/sync_look_test.py   # 4.3 «توحيد المظهر»: one material for the home's upper buttons, cards and apps bar in every look; off, each on its own
 python3 tests/home_packs_test.py   # photo packs on the home, shuffled
+python3 tests/home_cards_test.py   # R-1826, R-1827: Home does not use up the update's card; a quick OK is no answer to what came by itself (the real keys with URTV_ROBO)
 python3 tests/update_notice_test.py   # the home offers the update screen when the screensaver is older or a newer build is out
 python3 tests/apk_fetch_test.py   # R-1670, R-1671: the update over a weak line: it goes on from where it stopped, and ten slow minutes are not «stuck»
 python3 tests/update_half_test.py   # R-1550..R-1555: one update for all of UrTV: Android asked not to ask, which app is next, a lost question, «كمّل» on the home
@@ -458,6 +459,7 @@ python3 tests/parental_text_test.py   # «الرقابة الأبوية»: the c
 python3 tests/fav_bar_test.py   # the favourites bar: the tray, five tiles, the focus inside it, the one 40 px move (docs/PROPOSALS-NOV2.md §1)
 python3 tests/apps_look_test.py   # 4.4 «شكل التطبيقات»: بنرات / أيقونات / مربعات ملونة, centred, A and B with no tray and «تكبير وظل», nothing bundled
 python3 tests/card_focus_grid_test.py   # 4.4 beta 4: the widget focus and the all-apps grid
+python3 tests/surah_rows_test.py   # 4.4 (R-1830): whole rows on the surah page
 python3 tests/banner_fit_test.py   # 4.4 beta 4: a banner of another shape is shown whole on its tile
 python3 tests/tvos_home_test.py   # 4.4 the full look «tvOS»: the preset, the layout only through it, one large card, CardFit, the weak TV
 python3 tests/saver_keep_test.py   # 4.4 (R-475): the screensaver keeper: put back once or said once, never against the person's choice
@@ -732,6 +734,7 @@ python3 tests/game_packs_test.py   # the games' packs
 python3 tests/link_rules_test.py   # «الكلمة المخفية»: rules, clues, fingers, captains, words
 FONTS="$PWD/assets/fonts" node tests/link_phone_page.test.mjs   # its captain's and team's phones against the real room
 python3 tests/new_games_test.py   # the new games' rules and screens
+python3 tests/emoji_game_test.py   # the emoji game: levels, choices, languages, old TVs
 python3 tests/game_engine_test.py   # the games engine and its remote release switch (docs/GAME-ENGINE.md, docs/GAMES-RELEASE.md)
 python3 tests/saver_review44_test.py   # 4.4 review fixes in the screensaver app (F12-F15)
 python3 tests/saver_once_test.py   # R-790: the screensaver's page is built once at a start

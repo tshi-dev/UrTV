@@ -7,9 +7,7 @@ most, whether the payment came. The yes is signed for this TV's random name (`Su
 After the fifth finished game, back on the games' page, the same page opens by itself, and after every five more until the person supports (the owner, 27 Dec 2026). One press of OK or Back and
 the person plays on. Never with kids mode, the lock or the ads off, never in the middle of a game. The count stays on the TV.
 
-Support is freely given (the owner, 27 Dec 2026): everything stays free, nothing is promised, no extra is named on the page, on the site or in a post. It is never called a donation, and it is not
+Support is freely given (the owner, 27 Dec 2026): everything stays free, nothing is promised, no extra is named on the page, on the site or in a post. It is not
 refunded: the phone's page says so and asks for a tick before the payment. Quietly, our store's line is not shown to somebody who supported (Takka's banner stays).
 
-Not built yet: the quiet surprise (this photo with the living flame as a screensaver), the store's banner in the Quran page (the home app).
-
-Tests: `tests/support_test.mjs`. The site's side: `website/relay/support.mjs`, `website/SUPPORT-PLAN.txt`.
+Tests: `tests/support_test.mjs`. The site's side: `relay/support.mjs` of the website.

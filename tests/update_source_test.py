@@ -47,7 +47,7 @@ STUBS = {
     "android/database/Cursor": """package android.database; public class Cursor implements AutoCloseable { public boolean moveToFirst() { return true; } public int getColumnIndex(String s) { return 0; }
   public String getString(int i) { return sa.urtv.home.Tv.word; } public void close() { } }""",
     "android/net/Uri": "package android.net; public class Uri { public static Uri parse(String s) { return null; } }",
-    "android/os/SystemClock": "package android.os; public class SystemClock { public static long elapsedRealtime() { return sa.urtv.home.Tv.up; } }",
+    "android/os/SystemClock": "package android.os; public class SystemClock { public static long elapsedRealtime() { return sa.urtv.home.Tv.up; } public static long uptimeMillis() { return sa.urtv.home.Tv.up; } }",
     "android/view/View": "package android.view; public class View { public static final int VISIBLE = 0, INVISIBLE = 4, GONE = 8; int v = GONE; public int getVisibility() { return v; } public void setVisibility(int w) { v = w; } }",
     "android/content/SharedPreferences": """package android.content; import sa.urtv.home.Tv; public class SharedPreferences { final String n; SharedPreferences(String n) { this.n = n + "/"; }
   Object of(String k, Object d) { synchronized (Tv.numbers) { Object v = Tv.numbers.get(n + k); return v == null ? d : v; } }
@@ -101,11 +101,14 @@ STUBS["sa/urtv/home/Strip"] = """package sa.urtv.home; import android.view.View;
   static int dp(int k) { return k; } void wireNudge() { }
   public String toString() { return "update " + nudgeIsUpdate + ", finish " + nudgeIsFinish + ", " + nudge.getVisibility(); }
   void scroll(int y) { scrollY = y; nudgeAway(y); }
-  void leave() { """ + next(l.strip() for l in main.split("\n") if "UpdateFinish.left(" in l) + """ updateCardOnScreen = -1; resumed = false; }
-""" + "\n".join(l for l in main.split("\n") if re.match(r"    private long updateCard\w+ = -1;", l)) + "\n" + "\n".join(method(main, h) for h in ("    private boolean nudgeBelow(", "    private void nudgeAway(", "    private void lostSeen(", "    private void updateSeen(")) + """
+  Object whatsNewPage; long keyAt; boolean hasWindowFocus() { return true; } void updateHomeNudge(boolean f) { tick(); }
+  static class Handler { void removeCallbacks(Runnable r) { } void postDelayed(Runnable r, long ms) { } } final Handler handler = new Handler();   // the time itself: look()
+  void look() { cardLook(); }
+  void leave() { resumed = false; cardLook(); """ + next(l.strip() for l in main.split("\n") if "UpdateFinish.left(" in l) + """ updateCardOnScreen = -1; }
+""" + "\n".join(l.replace("private static long", "private long") for l in main.split("\n") if re.match(r"    private (static long updateCard\w+ = -1|long updateCard\w+ = -1|final HomeNudgeRule.Read cardRead|boolean cardCounted|final Runnable cardLater)\b", l)) + "\n" + "\n".join(method(main, h) for h in ("    private boolean nudgeBelow(", "    private void nudgeAway(", "    private void lostSeen(", "    private boolean updateStripOn(", "    private void updateSeen(", "    private void cardLook(", "    private void cardCount(")) + """
   UpdateNotice.Card finishCard(UpdateNotice.Card card, long nowMs) { String left = UpdateFinish.line(this, nowMs); nudgeIsFinish = left != null; return nudgeIsFinish ? new UpdateNotice.Card(left, updateCardOnScreen) : card; }
   void tick() { resumed = true; long nowMs = Tv.now;
-""" + lines_with("lostRead.look(false", "UpdateFinish.onScreen(this, false") + """
+""" + lines_with("lostRead.look(false", "UpdateFinish.onScreen(this, false", "cardRead.look(false") + """
     if (over) { nudge.setVisibility(View.GONE); return; }
     UpdateNotice.Card card = finishCard(UpdateNotice.card(this, updateCardOnScreen, nowMs), nowMs); boolean askUpdate = card != null, show = askUpdate;
 """ + lines_with("updateCardDue = ", "nudgeIsUpdate = askUpdate;") + "\n" + shows + " } }"

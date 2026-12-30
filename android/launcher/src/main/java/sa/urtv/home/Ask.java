@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.os.SystemClock;
 import android.text.InputType;
 import android.util.TypedValue;
 import android.view.View;
@@ -27,6 +28,8 @@ public final class Ask {
     private final Box box;
     private EditText field;
     private TextView first, focus;
+    private boolean alone;
+    private long drawnAt;   // uptimeMillis; 0: not on the screen yet
 
     public Ask(Activity a, int icon, String title, String line) {
         this.a = a;
@@ -83,6 +86,12 @@ public final class Ask {
         return this;
     }
 
+    /** R-1827: nobody opened this question, it comes over the home by itself: a key pressed before it was there for half a second is not an answer */
+    public Ask byItself() {
+        alone = true;
+        return this;
+    }
+
     public Dialog show() {
         dialog.setContentView(box.page);
         Window w = dialog.getWindow();
@@ -94,7 +103,9 @@ public final class Ask {
             field.setNextFocusDownId(first.getId());   // ▼ from the line goes to the main answer beside it
             w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
         }
+        if (alone) dialog.setOnKeyListener((d, code, e) -> !AdhanKeys.reserved(code) && FreshAsk.early(e.getDownTime(), SystemClock.uptimeMillis(), drawnAt));
         dialog.show();
+        if (alone) AfterFrame.run(box.page, () -> drawnAt = SystemClock.uptimeMillis());   // no frame: a second later, so the keys always come back
         if (field != null) field.requestFocus(); else box.focusFirst(focus != null ? focus : first);
         return dialog;
     }

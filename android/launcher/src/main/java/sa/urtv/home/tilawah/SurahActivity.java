@@ -9,7 +9,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.GridView;
 import android.widget.TextView;
 import sa.urtv.home.R;
 
@@ -34,7 +33,7 @@ public class SurahActivity extends Activity {
 
     private Catalog cat;
     private Catalog.Reciter reciter;
-    private GridView grid;
+    private SurahGrid grid;
     private long lastMove;   // the last cell move by a held left/right key
 
     @Override protected void onCreate(Bundle state) {
@@ -60,7 +59,9 @@ public class SurahActivity extends Activity {
         Ui.text((TextView) findViewById(R.id.hint), "Thmanyah-Regular.otf", 14, R.color.dim);
 
         grid = findViewById(R.id.grid);
-        grid.setAdapter(new SurahAdapter());
+        SurahAdapter cells = new SurahAdapter();
+        grid.rows(dp(78), cells.least(), cells::notifyDataSetChanged);   // R-1830: whole rows only
+        grid.setAdapter(cells);
         grid.setOnItemClickListener((parent, view, position, id) -> {
             if (!reciter.has(position + 1)) {   // 4.3.3: nothing to play; said, and the grid stays
                 sa.urtv.home.Say.make(this, sa.urtv.home.S.t("هذه السورة غير متوفرة بصوت هذا القارئ"), android.widget.Toast.LENGTH_SHORT).show();
@@ -110,6 +111,8 @@ public class SurahActivity extends Activity {
         return super.dispatchKeyEvent(e);
     }
 
+    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+
     private boolean onCell() {
         View focused = getCurrentFocus();
         return focused != null && grid.indexOfChild(focused) >= 0;
@@ -137,6 +140,14 @@ public class SurahActivity extends Activity {
 
     private final class SurahAdapter extends BaseAdapter {
         @Override public int getCount() { return SurahSet.LAST; }   // all 114 in their places; reciter.surahs (the count above) is how many it has
+        /** a cell's words and a little air over and under them: they grow with the TV's large letters */
+        int least() {
+            View view = getView(0, null, grid);
+            int free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+            view.measure(free, free);
+            return view.getMeasuredHeight() + 2 * dp(5);
+        }
+
         @Override public Object getItem(int position) { return position + 1; }
         @Override public long getItemId(int position) { return position + 1; }
 
@@ -149,6 +160,8 @@ public class SurahActivity extends Activity {
             number.setText(has ? Ui.arabic(position + 1) : sa.urtv.home.S.t("غير متوفرة"));
             name.setText(cat.surahName(position + 1));
             view.setAlpha(has ? 1f : 0.4f);
+            ViewGroup.LayoutParams p = view.getLayoutParams();
+            if (p.height != grid.cell()) { p.height = grid.cell(); view.setLayoutParams(p); }
             number.setTypeface(Ui.font(SurahActivity.this, "Thmanyah-Regular.otf"));
             name.setTypeface(Ui.font(SurahActivity.this, "Thmanyah-Medium.otf"));
             return view;

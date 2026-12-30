@@ -35,7 +35,7 @@ if not shutil.which("javac"):
     print("SKIP the run: no javac")
     sys.exit(1 if failed else 0)
 fields = "\n".join(re.findall(r"\n(    private (?:int handLevel|boolean handMuted)[^\n]*)", src))
-cut = fields + "".join(method(n) for n in ("levelFirst", "forgetHand", "adhanVolumeUp", "adhanVolumeBack") if "void " + n + "(" in src)
+cut = fields + "".join(method(n) for n in ("levelFirst", "forgetHand", "tvLevel", "tvMute", "tvUnmute", "adhanVolumeUp", "adhanVolumeBack") if "void " + n + "(" in src)
 with tempfile.TemporaryDirectory() as tmp:
     run = Path(tmp, "AdhanHandRun.java")
     run.write_text((ROOT / "tests/AdhanHandRun.txt").read_text(encoding="utf-8").replace("    // CUT\n", cut + "\n").replace("NEW;", "forgetHand();" if "void forgetHand(" in src else ""), encoding="utf-8")
@@ -49,6 +49,6 @@ with tempfile.TemporaryDirectory() as tmp:
         rows = [x.split("\t") for x in p.stdout.splitlines()]
         for name, res, seen in rows:
             check(name, res == "ok", seen)
-        check("every case ran", len(rows) == 35, (len(rows), p.stderr[-800:]))
+        check("every case ran", len(rows) == 39, (len(rows), p.stderr[-800:]))
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

@@ -175,7 +175,7 @@ final class SchoolHome {
         if (!SchoolRule.asks(p, tomorrow, School.asked(a)) || ask != null && ask.isShowing() || host.kids() || !OneAsk.may() || !a.hasWindowFocus()) return;
         OneAsk.asked();
         School.keep(a, "asked", tomorrow[0]);
-        ask = new Ask(a, R.drawable.ic_school, S.t("في رمضان تطلعون في وقت ثاني؟"), S.t("الحين تطلعون للمدرسة الساعة %s", ClockText.time(p.first / 60, p.first % 60, cfg.clock24(), Digits.latin())))
+        ask = new Ask(a, R.drawable.ic_school, S.t("في رمضان تطلعون في وقت ثاني؟"), S.t("الحين تطلعون للمدرسة الساعة %s", ClockText.time(p.first / 60, p.first % 60, cfg.clock24(), Digits.latin()))).byItself()
                 .answer(S.t("إيه، وقت ثاني"), () -> {   // a page of our settings: behind the family's lock when they locked them
                     Parental.guard(a, Parental.adhanFirst(a), S.t("صباح المدرسة"), ParentalPolicy.targets(ParentalPolicy.OUR_SETTINGS, null),
                             () -> a.startActivity(new Intent(a, SchoolActivity.class).putExtra(SchoolActivity.RAMADAN, true)), () -> { });

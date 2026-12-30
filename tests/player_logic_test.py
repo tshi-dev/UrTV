@@ -43,7 +43,7 @@ check("R-1726: a sound starts in one place alone: the adhan's level first, and a
       and "playbackPaused();" in service.split("private void onPlaybackError(int what, int extra) {")[1].split("\n    }\n")[0][:900]
       and len(re.findall(r"if \(!startAtLevel\((?:mp|player)\)\)", service)) == 5)
 vback = service.split("private void adhanVolumeBack() {")[1].split("\n    }\n")[0]
-check("#80 the mute is read before a level is set (a level set can end it)", vback.index("boolean mutedNow = audio.isStreamMute(") < vback.index("audio.setStreamVolume("))
+check("#80 the mute is read before a level is set (a level set can end it)", vback.index("boolean mutedNow = audio.isStreamMute(") < vback.index("tvLevel(to);"))
 check("the volume goes back through one function that leaves a changed volume alone", "AdhanVolume.restore(" in service and service.count("private void adhanVolumeBack()") == 1)
 check("a refused audio focus for the adhan ends it (volume back, what was paused goes on)", "} else if (source == Prefs.SOURCE_ADHAN) {\n                finishAdhan();" in service)
 check("the level the adhan set is kept on disk with the saved volume", "setAdhanLevel(adhanLevel)" in service and "adhanLevel()" in prefs)

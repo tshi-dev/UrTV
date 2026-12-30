@@ -84,4 +84,8 @@ out, kept, ident, marks = run("unknown", "192.0.2.2", saved="192.0.2.1", aid="un
 check("the id is only an address and it changed (DHCP): the step marks restart, the backup and journals are KEPT", kept and not marks and ident == "192.0.2.2" and "backup and journals are kept" in out, f"{out} {kept} {marks}")
 out, kept, ident, marks = run("unknown", "192.0.2.2", saved="unknown", aid="unknown")
 check("an id saved by an older run that was a placeholder is replaced, nothing wiped (it said nothing about which TV it was)", kept and marks and ident == "192.0.2.2", f"{out} {kept} {ident}")
+out, kept, ident, marks = run("unknown", "192.0.2.2", saved="aid:1234567890123456", aid="6543210987654321")
+check("R-1791 an Android id of digits only is an id, not an address: another TV, its folder starts empty", not kept and not marks and "A different TV" in out and len(aside) == 1, f"{out} {kept} {marks} {aside}")
+out, kept, ident, marks = run("unknown", "192.0.2.2", saved="aid:1234567890123456", aid="1234567890123456")
+check("R-1791 ... and the same one is the same TV", kept and marks and not aside, out)
 sys.exit(1 if failed else 0)
