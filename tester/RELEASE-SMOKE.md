@@ -97,7 +97,8 @@ the same network. Note the build in the report's first line.
 - **S-16b The TV sleeps while an app is in front.** An app in front for a few minutes, the TV off by the remote for five minutes, on, Home: the clock and the focus on the picture move at once.
   Rows: R-1725.
 - **S-16c A muted TV wakes muted, also when our home ended meanwhile.** Muted, an app in front, off, `adb shell am kill sa.urtv.home`, a minute, on: muted again within some seconds.
-  Rows: R-1727.
+  And with sound: off and on by the remote, twice: it wakes with its sound.
+  Rows: R-1727, R-1728.
 - **S-17 English.** «اللغة» English for a minute: app captions, the grid heading, Tilawah footers, the favourites left to right, the
   long-press hint. Back to Arabic. Rows: R-142, R-143, R-144, R-185.
 - **S-18 Games.** «الأسرع» with one phone: room code shown, digits as set, the podium right; «خمّن الكلمة» takes a common word and has

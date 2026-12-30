@@ -49,6 +49,9 @@ public final class MuteKeep {
                     if (i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) != AudioManager.STREAM_MUSIC) return;
                     boolean m = i.getBooleanExtra("android.media.EXTRA_STREAM_VOLUME_MUTED", false);
                     if (!m) off(() -> realLevel(app, muted(app)));
+                    long now = SystemClock.elapsedRealtime();
+                    if (!m) mutedAt = 0; else if (now - oursAt >= 3000) mutedAt = now;
+                    if (m && MuteKeepRule.sleepMute(mutedAt, offAt)) remember(app, "sleep_mute");   // R-1728: the word came after «the screen is off»: the record is put right
                     Log.i(TAG, "mute changed: muted=" + m + " uptime_ms=" + SystemClock.elapsedRealtime() + " by=" + (SystemClock.elapsedRealtime() - oursAt < 3000 ? "us" : "not us (the system, the TV or another app)"));
                 }
             }, new IntentFilter("android.media.STREAM_MUTE_CHANGED_ACTION"));
@@ -71,6 +74,8 @@ public final class MuteKeep {
     }
 
     private static volatile long oursAt;
+    /** R-1728: when somebody else muted the stream (0: not, or unmuted since), and when this sleep began (0: awake) */
+    private static volatile long mutedAt, offAt;
 
     /**
      * Every change of the volume or the mute that WE make says so in the log (step 29: the TV was found unmuted and nothing said by whom): what we did and the state after it.
@@ -105,9 +110,11 @@ public final class MuteKeep {
     static void remember(Context c, String why) {
         try {
             synchronized (STATE) {
-                boolean m = muted(c);
-                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("muted", m).putInt("vol", realLevel(c, m)).putBoolean("has", true).putBoolean("done", false).putBoolean("asleep", !"first_start".equals(why)).commit();
-                Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m);
+                long now = SystemClock.elapsedRealtime();
+                if (offAt == 0 && !"first_start".equals(why)) offAt = now;   // the first word of this sleep; a shutdown after it is the same sleep
+                boolean mutedNow = muted(c), tv = mutedNow && MuteKeepRule.sleepMute(mutedAt, offAt), m = mutedNow && !tv;   // tv: it muted itself to sleep (R-1728)
+                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("muted", m).putInt("vol", realLevel(c, mutedNow)).putBoolean("has", true).putBoolean("done", false).putBoolean("asleep", !"first_start".equals(why)).commit();
+                Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m + (tv ? " (the TV muted itself to sleep)" : ""));
             }
         } catch (RuntimeException e) {
             Log.w(TAG, "mute keep stage=remember result=error " + e.getClass().getSimpleName());
@@ -117,6 +124,7 @@ public final class MuteKeep {
     private static void woke(final Context app, final String why) {
         final int mine;
         synchronized (MuteKeep.class) { mine = ++wake; }
+        offAt = 0;
         final long at = SystemClock.elapsedRealtime();
         final boolean boot = "boot".equals(why);
         final long window = MuteKeepRule.windowFor(boot, at);

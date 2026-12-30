@@ -29,6 +29,15 @@ final class MuteKeepRule {
      */
     static boolean missedWake(boolean asleepOnDisk, boolean displayOn, boolean soundNow) { return asleepOnDisk && displayOn && !soundNow; }
 
+    /**
+     * R-1728: a TV that mutes itself on its way to sleep (the owner's TCL: 10 to 520 ms before «the screen is off» reaches us). That mute is the TV's, not the family's: remembered as
+     * theirs it silenced a TV with sound at every wake. A person's own mute comes earlier: they still have to reach for the power key after it. Near the screen's end, before or after it.
+     */
+    static final long SLEEP_MUTE_MS = 1_500;
+
+    /** mutedAt: when the stream was last muted by somebody other than us, 0: not since this process started, or unmuted since */
+    static boolean sleepMute(long mutedAt, long offAt) { return mutedAt > 0 && offAt > 0 && Math.abs(offAt - mutedAt) <= SLEEP_MUTE_MS; }
+
     static final String MUTE = "mute", STILL_MUTED = "still_muted";
 
     /**

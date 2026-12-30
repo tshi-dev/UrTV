@@ -37,7 +37,7 @@ check("a check and a remember never cross (one lock, not the wake's own: the UI 
       "synchronized (STATE) {" in keep.split("static void remember(")[1].split("\n    }\n")[0]
       and "synchronized (STATE) {" in keep.split("private static void check(")[1].split("\n    }\n")[0] and "volatile int wake" in keep)
 check("#79: the level behind the mute is remembered, never the 0 a muted stream reads as (here and across our own update)",
-      '.putInt("vol", realLevel(c, m))' in keep and "MuteKeep.realLevel(c, muted)" in (HOME / "UpdateCarry.java").read_text(encoding="utf-8")
+      '.putInt("vol", realLevel(c, mutedNow))' in keep and "MuteKeep.realLevel(c, muted)" in (HOME / "UpdateCarry.java").read_text(encoding="utf-8")
       and "if (muted) return level;" in keep.split("static int realLevel(")[1].split("\n    }\n")[0] and "if (v > 0) level = v;" in keep and "VOLUME_CHANGED_ACTION" in keep)
 carry = (HOME / "A11yList.java").read_text(encoding="utf-8")
 check("#79: both rules ask «muted now?» before they compare the level", "if (mutedNow) return STILL_MUTED;" in rule.split('return "volume_changed";')[0]
@@ -49,6 +49,10 @@ check("the boot wake logs its uptime, the window and every check and the system'
 check("the boot's window is MuteKeepRule.windowFor (from the boot), with its own checks", "MuteKeepRule.windowFor(boot, at)" in keep and "MuteKeepRule.BOOT_CHECKS_MS" in keep)
 check("R-1727: «asleep» is on the disk from the sleep to the wake, and a process that starts after a wake it did not hear checks as after any wake",
       '.putBoolean("asleep", !"first_start".equals(why)).commit();' in keep and '.putBoolean("asleep", false).apply();' in woke and 'MuteKeepRule.missedWake(true, NetGateAndroid.displayOn(app)' in keep and 'woke(app, "missed");' in keep)
+rem = keep.split("static void remember(")[1].split("\n    }\n")[0]
+check("R-1728: a TV that mutes itself to sleep is remembered with sound, whichever word comes first, and a shutdown after the sleep does not change that",
+      "m = mutedNow && !tv;" in rem and "MuteKeepRule.sleepMute(mutedAt, offAt)" in rem and 'if (offAt == 0 && !"first_start".equals(why)) offAt = now;' in rem
+      and 'if (m && MuteKeepRule.sleepMute(mutedAt, offAt)) remember(app, "sleep_mute");' in keep and "if (!m) mutedAt = 0; else if (now - oursAt >= 3000) mutedAt = now;" in keep and "offAt = 0;" in woke)
 if not shutil.which("javac"):
     print("SKIP mute keep rule: no javac here")
     sys.exit(1 if failed else 0)

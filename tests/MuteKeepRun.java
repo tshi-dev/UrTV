@@ -41,6 +41,10 @@ public final class MuteKeepRun {
         check("R-1727: started after a wake nobody told us of: it is the wake", MuteKeepRule.missedWake(true, true, false));
         check("R-1727: not when the TV still sleeps (its wake will be heard), not when something sounds already, not when it was awake all the time",
             !MuteKeepRule.missedWake(true, false, false) && !MuteKeepRule.missedWake(true, true, true) && !MuteKeepRule.missedWake(false, true, false));
+        check("R-1728: the TV muted itself on its way to sleep (measured: 13, 421, 514 ms before the word of the dark screen, and it may come after): not the family's mute",
+            MuteKeepRule.sleepMute(w - 13, w) && MuteKeepRule.sleepMute(w - 421, w) && MuteKeepRule.sleepMute(w - 514, w) && MuteKeepRule.sleepMute(w + 300, w));
+        check("R-1728: a mute of two seconds before the sleep, or of hours before, is the family's; one unmuted since, or no sleep, is none",
+            !MuteKeepRule.sleepMute(w - 2_000, w) && !MuteKeepRule.sleepMute(w - 900_000, w) && !MuteKeepRule.sleepMute(0, w) && !MuteKeepRule.sleepMute(w, 0));
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
         if (failed != 0) System.exit(1);
     }
