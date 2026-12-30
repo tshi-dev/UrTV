@@ -48,19 +48,17 @@
             android:textColor="@color/gold"
             android:textSize="16sp" />
 
-        <GridView
+        <sa.urtv.home.tilawah.SurahGrid
             android:id="@+id/grid"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="14dp"
             android:layout_weight="1"
-            android:clipToPadding="false"
             android:columnWidth="120dp"
             android:fadingEdge="none"
             android:horizontalSpacing="8dp"
             android:listSelector="@drawable/focus_selector"
             android:numColumns="6"
-            android:paddingBottom="10dp"
             android:scrollbars="none"
             android:stretchMode="columnWidth"
             android:verticalSpacing="8dp" />
@@ -69,6 +67,7 @@
             android:id="@+id/hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:gravity="center"
             android:text="@string/hint_surah"
             android:textColor="@color/dim"
