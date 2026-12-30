@@ -4497,7 +4497,7 @@ public class MainActivity extends Activity {
     /** R-1591: only the time it is on the screen counts: not under a scroll, not while a page is over the home */
     private void lostSeen() { lostRead.look(nudgeIsLost && nudge.getVisibility() == View.VISIBLE, SystemClock.elapsedRealtime()); }
 
-    /** R-1804: the card «فيه تحديث لـ …» and «كمّل» count as seen only while the strip is really there: down in the rows it is not, and it used up its three days all the same */
+    /** R-1807: the card «فيه تحديث لـ …» and «كمّل» count as seen only while the strip is really there: down in the rows it is not, and it used up its three days all the same */
     private void updateSeen() {
         boolean on = resumed && nudgeIsUpdate && nudge.getVisibility() == View.VISIBLE && (scroll == null || scroll.getScrollY() <= dp(60));
         UpdateFinish.onScreen(this, on && nudgeIsFinish, SystemClock.elapsedRealtime());
@@ -4835,7 +4835,7 @@ public class MainActivity extends Activity {
         return says;
     }
     private boolean nudgeIsExtras;    // 4.4: the bar says «إضافات تلفزيونك» is on but not running (A11yHeal.stuck), OK fixes it
-    private long updateCardDue = -1;        // R-1804: the build of the card the strip holds now, on the screen or not
+    private long updateCardDue = -1;        // R-1807: the build of the card the strip holds now, on the screen or not
     private long updateCardOnScreen = -1;   // 4.4: the build the card asks for while this visit shows it (-1: none); it stays up for the visit, then it was seen
     private boolean nudgeIsNotice, noticeFixed;   // 4.3.3: the bar shows a published notice (NoticeRule); fixed: one that is not dismissible (no button)
     private String noticeOnScreen;   // the notice's id while this visit shows it; null once the home goes behind (it was seen) or «تم»
@@ -5027,7 +5027,7 @@ public class MainActivity extends Activity {
         UpdateNotice.Card card = kids || quiet || askStock || KickoffOverlay.showing() || sa.urtv.home.setup.SetupHold.on() ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
         card = finishCard(card, kids || quiet || askStock, nowMs);
         boolean askUpdate = card != null;
-        updateCardDue = card == null ? -1 : card.target;   // R-1804: it counts as shown when the strip is on the screen (updateSeen)
+        updateCardDue = card == null ? -1 : card.target;   // R-1807: it counts as shown when the strip is on the screen (updateSeen)
         // 4.4: «إضافات تلفزيونك» turned on but Android does not run it (a TCL refused the bind; a force-stop): the one-line fix, once the TV has been up a while
         boolean askExtras = stuckStill(kids, upMs) && !askStock && !askUpdate && HomeNudgeRule.show(false, false, np.getLong("extras_later_until", 0), nowMs);
         // 4.4: «فوق تطبيق آخر» moved to the add-on: offered once to whoever used it (checkOverlayOffer), after the problems above, before the city
