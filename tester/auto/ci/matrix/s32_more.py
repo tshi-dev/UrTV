@@ -9,6 +9,29 @@ from s26_new import own
 ROOT_KEYS = {3, 6, 26, 177, 223, 224, 276}   # home, end call, power, TV power, sleep, wake up, soft sleep: tried by themselves
 
 
+def dream():
+    """our screensaver chosen and started by Android's own command, then OK. The command wants root; without it com.android.systemui/.Somnambulator is opened, but never on Android 14: there that page
+    leaves ANY home without a window that takes keys, Google's own home too (one-78, 30 Dec: s35_dream, «google-somna» 1 not responding)"""
+    out("settings put secure screensaver_enabled 1; settings put secure screensaver_components sa.urtv.screensaver/.ScreenDream")
+    api = int(out("getprop ro.build.version.sdk").strip() or 0)
+    said = rooted("cmd dreams start-dreaming")
+    if api < 34 and re.search("xception|nknown|not found|denied|No shell", said):
+        out("am start -n com.android.systemui/.Somnambulator")
+    time.sleep(8)
+    on = "mWakefulness=Dreaming" in out("dumpsys power | grep mWakefulness=")
+    shot("32-the-screensaver")
+    result("32 our screensaver started by the TV", "PASS" if on else "INFO", f"dreaming {on}; {said[-160:]}")
+    key("DPAD_CENTER")
+    time.sleep(3)
+    left = "mWakefulness=Awake" in out("dumpsys power | grep mWakefulness=")
+    adb("unroot")   # the steps after this one are a person's again
+    time.sleep(3)
+    adb("wait-for-device")
+    result("32 OK ends it", "PASS" if left else "FAIL", f"awake {left}; {front()}")
+    go_home()
+    out("settings put secure screensaver_enabled 0")
+
+
 def all_keys():
     stands("32 before the keys", keys=0)
     for a in range(1, 320, 40):
@@ -28,11 +51,7 @@ def all_keys():
     out("for i in $(seq 8); do input keyevent KEYCODE_SLEEP; sleep 2; input keyevent KEYCODE_WAKEUP; sleep 2; done", 120)
     go_home()
     stands("32 switched off and on eight times", cold=False, wait=10)
-    out("cmd dreams start-dreaming || am start -n com.android.systemui/.Somnambulator")
-    time.sleep(8)
-    key("DPAD_CENTER")
-    time.sleep(2)
-    go_home()
+    dream()
     stands("32 the screensaver ended by OK", cold=False, wait=8)
 
 
