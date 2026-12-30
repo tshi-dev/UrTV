@@ -775,12 +775,13 @@ final class Prefs {
     /** R-1675: «رَحب» chosen with «خلّ بطاقاتي داخل التصميم»: cards that were hidden in it before are seen again, and the look before is the one with them hidden (one change, one step back) */
     void chooseWithCards() {
         synchronized (LOOK_LOCK) {
-            boolean hid = "none".equals(cardsPlace());
+            boolean hid = "none".equals(cardsPlace()), here = OneLook.KEY.equals(lookKey());
             String was = lookWhole();
             if (hid) cardsBack();
             chooseLook(OneLook.KEY, false);
             if (!hid) return;
             sp.edit().putString("lookPrev", was).putLong("lookPrevAt", System.currentTimeMillis()).apply();
+            if (!here) return;   // another look was left: setPreset has told the home
         }
         lookChanged();
     }
