@@ -247,8 +247,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     private final Runnable sleepStart = new Runnable() {
         @Override public void run() {
-            if (source == Prefs.SOURCE_ADHAN) { sleepDue = true; handler.postDelayed(this, 5_000); return; }   // 4.4: never cut an adhan: the recitation it brings back fades after it
-            sleepDue = false;
+            sleepDue = source == Prefs.SOURCE_ADHAN;
+            if (source == Prefs.SOURCE_ADHAN) { handler.postDelayed(this, 5_000); return; }   // 4.4: never cut an adhan: the recitation it brings back fades after it
             fadeStep = 0;
             fadeOut();
         }
