@@ -290,7 +290,7 @@ public class PenaltyActivity extends PartyActivity {
         try {
             seats = null; teams = false; game = new PenaltyGame(); boolean save = s.step == 2 && beat == 0; screen = s.step == 2 ? Screen.RESULT : Screen.CHOOSE;
             if (s.step == 1 && beat > 0) game.choose(0, 2); if (s.step == 1 && beat > 1) game.choose(1, 2); if (s.step == 2) { game.choose(0, 2); game.choose(1, save ? 2 : 0); game.kick(); }
-            if (!s.way.equals(HowToScript.PHONES)) v.remote(s.step == 1 && beat == 0 ? HowToScene.NEXT : s.step == 1 && beat == 1 ? HowToScene.OK : HowToScene.NONE);
+            if (!s.way.equals(HowToScript.PHONES)) v.remote(s.step == 1 && beat < 2 ? rtl ? HowToScene.PREV : HowToScene.NEXT : HowToScene.NONE);   // ▶ twice: both choose part 3, on the right in both languages
             draw();
         } finally { game = g; screen = on; seats = in; faces = f; teams = t; now[0] = a; now[1] = b; back.run(); }
     }

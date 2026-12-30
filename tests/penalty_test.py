@@ -59,6 +59,11 @@ check("nothing bounces: no overshoot, bounce or spring", not re.search(r"Oversho
 check("with animations off or on a weak TV the result is there at once", "if (scene.moves) go(Screen.MOMENT); else { game.kick(); result(); }" in act)
 check("a phone that sleeps never stops the game, and one that left is passed over", "age() >= CHOOSE_MS" in read and "away(now[s])" in read)
 
+# ---- «طريقة اللعب» shows the same goal
+show = text(APP / "HowToShow.java")
+check("the moving how-to: 1 is on the left in both languages, on its phone and its small TV, and its remote presses the key of the part that is then shown (▶ for 3)",
+      "return en ? i : 2 - i;" in show and "14 + spot(en, i) * 97" in show and "72 + spot(en, i) * 114" in show and "beat < 2 ? rtl ? HowToScene.PREV : HowToScene.NEXT" in act and "game.choose(0, 2)" in body(act, "protected void howtoPose("))
+
 # ---- its place among the games
 check("hidden until the release file opens it (docs/GAMES-RELEASE.md)", re.search(r'HELD = \{[^}]*"penalty"', reg))
 check("a secret game with a way for one remote, two people at least", all(re.search(n + r' = \{[^}]*"penalty"', reg) for n in ("SECRET", "REMOTE_WAY", "PHONE_GAMES")) and 'case "penalty": return new int[] {2, 12};' in reg)

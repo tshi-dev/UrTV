@@ -338,16 +338,19 @@ final class HowToShow {
             {b(1200, stones(en, w, 12, 0), hand(en, mine, press, 12, true, true)), b(1500, stones(en, w, 13, -1), says(GREEN, w.in("كسبت الجولة"), null)), b(2600, rank(sara, "8", w.in("فهد"), "0"), says(GREEN, w.in("كسبت الجولة"), w.in("نقاطك: %s").replace("%s", "8")))}};
     }
 
+    /** where part `i` of the goal stands, counted from the left in both languages: an Arabic picture is turned round as a whole, the goal never is */
+    private static int spot(boolean en, int i) { return en ? i : 2 - i; }
     /** one goal on the small TV: the ball and the keeper in their parts, -1 neither yet */
     private static Pic net(Words w, boolean en, int ball, int keeper, String line) {
         Pic p = new Pic(DARK).t(20, 8, 440, 62, 42, WHITE, line).r(66, 74, 348, 124, 6, WHITE).r(72, 80, 336, 118, 2, DARK[1]);
-        for (int i = 0; i < 3; i++) { boolean on = i == ball; p.r(72 + i * 114, 204, 108, 44, 12, on ? CARD : SOFT).t(72 + i * 114, 204, 108, 40, 28, on ? WORD : WHITE, num(en, i + 1)); }
-        for (int i = -1; i < 2 && keeper >= 0; i++) if (i != 0) p.r(116 + keeper * 114 + i * 26, 118, 20, 44, 9, GOLD); if (keeper >= 0) p.c(126 + keeper * 114, 130, 20, GOLD).r(108 + keeper * 114, 150, 36, 48, 8, HIVE_BLUE);
-        if (ball >= 0) p.c(126 + ball * 114, ball == keeper ? 166 : 130, 15, CARD); return p;
+        for (int i = 0; i < 3; i++) { boolean on = i == ball; p.r(72 + spot(en, i) * 114, 204, 108, 44, 12, on ? CARD : SOFT).t(72 + spot(en, i) * 114, 204, 108, 40, 28, on ? WORD : WHITE, num(en, i + 1)); }
+        int kept = spot(en, keeper), shot = spot(en, ball);
+        for (int i = -1; i < 2 && keeper >= 0; i++) if (i != 0) p.r(116 + kept * 114 + i * 26, 118, 20, 44, 9, GOLD); if (keeper >= 0) p.c(126 + kept * 114, 130, 20, GOLD).r(108 + kept * 114, 150, 36, 48, 8, HIVE_BLUE);
+        if (ball >= 0) p.c(126 + shot * 114, ball == keeper ? 166 : 130, 15, CARD); return p;
     }
     /** the phone's three places */
     private static Pic parts(Words w, boolean en, String q, int picked, int finger) {
-        Pic p = new Pic(DARK).w(14, 20, 284, 120, 44, WHITE, q); for (int i = 0; i < 3; i++) { float x = 14 + i * 97; boolean on = i == picked; p.r(x, 160, 90, 250, 20, on ? CARD : SOFT).t(x, 230, 90, 100, 60, on ? WORD : WHITE, num(en, i + 1)).f(i == finger, x + 45, 330); }
+        Pic p = new Pic(DARK).w(14, 20, 284, 120, 44, WHITE, q); for (int i = 0; i < 3; i++) { float x = 14 + spot(en, i) * 97; boolean on = i == picked; p.r(x, 160, 90, 250, 20, on ? CARD : SOFT).t(x, 230, 90, 100, 60, on ? WORD : WHITE, num(en, i + 1)).f(i == finger, x + 45, 330); }
         return p.r(14, 436, 284, 96, 26, GOLD).t(24, 436, 264, 90, 44, WORD, w.in("جاهز")).f(finger == 3, 156, 490);
     }
     private static String num(boolean en, int n) { return en ? "" + n : "" + (char) ('\u0660' + n); }
