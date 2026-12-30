@@ -31,6 +31,7 @@ public final class QuranItems {
             for (int i = 0; i < w.length; i++) { StringBuilder t = i < cut ? a : b; if (t.length() > 0) t.append(' '); t.append(w[i]); }
             String name = ((String) sr).replaceFirst("^سُورَةُ\\s*", "");
             out.add(EmojiGame.make((String) ref, a.toString(), b.toString(), "w" + Math.min(10, (w.length - cut) / 2)));
+            pieces.add(a.toString()); pieces.add(b.toString());
             refs.put((String) ref, name + " " + ((String) ref).substring(((String) ref).indexOf(':') + 1));
         }
         return out.size() >= VERSES_MIN ? out : null;
@@ -41,6 +42,9 @@ public final class QuranItems {
         for (EmojiGame.Puzzle p : all) { int c = p.id.indexOf(':'), s = Integer.parseInt(p.id.substring(0, c)), a = Integer.parseInt(p.id.substring(c + 1)); if ((s < 18 || s == 18 && a <= 74) == first) v.add(p); }
         return v;
     }
+    private static final java.util.Set<String> pieces = java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
+    /** R-1731: is this exactly a start or an end that `verses` cut? Such words are drawn in the mushaf's own letters (MushafText), and nothing else is */
+    public static boolean isVerse(CharSequence s) { return s != null && pieces.contains(s.toString()); }
     private static final java.util.Map<String, String> refs = new java.util.concurrent.ConcurrentHashMap<>();
     /** «name ayah» of a verse id, for the reveal («الرعد ٢٨» in the person's digits is the caller's job) */
     public static String where(String id) { return refs.get(id); }

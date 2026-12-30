@@ -102,12 +102,14 @@ the same network. Note the build in the report's first line.
   Rows: R-1727, R-1728.
 - **S-16d Held OK and the room's reset.** OK held on an app in a row under the bar: its menu, which stays after letting go. «شكل الشاشة»: the glass changed, «رجّع الأصل»: the cards are as before.
   Rows: R-1729, R-1730.
-- **S-16e The settings' search.** «بحث في الإعدادات», type «urtv»: every found row can be read while the keyboard is up.
+- **S-16e The Quran's letters.** «كمّل الآية», with one remote and with a phone: «الله» has one shadda, no mark or dot is cut in a row, the surah's name under the card is plain. «حديث اليوم» on the home and the screensaver: the same word once.
+  Rows: R-1731, R-1732.
+- **S-16f The settings' search.** «بحث في الإعدادات», type «urtv»: every found row can be read while the keyboard is up.
   Then a word nothing answers to, and the keyboard's tick: the keyboard goes, the focus stays in the field.
   Rows: R-1772, R-1773.
-- **S-16f «من القارئ؟» while its clips come down.** On its first page, with «جوالات» and with «ريموت واحد»: «نزل … من …» stands under the source's line, on no button.
+- **S-16g «من القارئ؟» while its clips come down.** On its first page, with «جوالات» and with «ريموت واحد»: «نزل … من …» stands under the source's line, on no button.
   Rows: R-1774.
-- **S-16g The control centre over a bright photo.** A bright photo on the home, «مركز التحكم», «المزيد»: every name and the line under it reads from the couch; then the first page: as it was.
+- **S-16h The control centre over a bright photo.** A bright photo on the home, «مركز التحكم», «المزيد»: every name and the line under it reads from the couch; then the first page: as it was.
   Rows: R-1775.
 - **S-17 English.** «اللغة» English for a minute: app captions, the grid heading, Tilawah footers, the favourites left to right, the
   long-press hint. Back to Arabic. Rows: R-142, R-143, R-144, R-185.
