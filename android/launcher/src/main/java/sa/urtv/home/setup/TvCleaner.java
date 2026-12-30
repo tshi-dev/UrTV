@@ -86,10 +86,6 @@ public final class TvCleaner {
             boards = l;
         } catch (RuntimeException ignored) { }
         services = sa.urtv.home.A11yHeal.services(c);
-        // null: never written, or not read. Only the list itself tells: no cursor at all is a question that failed, one without a row is a TV that never had a service
-        if (services == null) try (android.database.Cursor q = c.getContentResolver().query(Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), new String[] {"value"}, null, null, null)) {
-            if (q != null) services = q.moveToFirst() && q.getString(0) != null ? q.getString(0) : "";
-        } catch (RuntimeException ignored) { }
         try {
             List<String> l = new ArrayList<>();
             for (ResolveInfo r : c.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)) if (r.activityInfo != null) l.add(r.activityInfo.packageName);

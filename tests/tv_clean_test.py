@@ -129,7 +129,7 @@ check("R-1541 in the code too: no uninstall, no force-stop, no turning off anywh
       engine and cleaner and page and not re.search(r"uninstall|force-stop|disable|pm clear|pm hide|suspend", code(engine) + code(cleaner) + code(page) + code(pill)))
 
 check("R-1742: what is in use is asked of Android each time, and a failed question is told on", "return TvClean.inUse(board, boards, services, homes);" in cleaner and "if (also == null) return null;" in engine
-      and "ENABLED_ACCESSIBILITY_SERVICES" in cleaner and "names in use it leaves; null: they could not be read" in runner)
+      and "A11yHeal.services(c)" in cleaner and "return q == null ? null :" in read(HOME / "A11yHeal.java") and "names in use it leaves; null: they could not be read" in runner)
 stop = body(page, "@Override protected void onStop()")
 check("R-1744: left: the code is asked for again, the list is gone, a keypad left open too; a turn of the screen is no leaving",
       "gate.left();" in stop and "if (list) page(true);" in stop and "isChangingConfigurations() || isFinishing()" in stop and "Parental.SESSION.clear();" in stop and "PinPrompt.dismiss(this);" in body(page, "@Override protected void onPause()"))

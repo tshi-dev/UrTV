@@ -130,8 +130,15 @@ public final class A11yHeal extends BroadcastReceiver {
         }
     }
 
-    /** the services that are on, as Android writes them («package/class:…», null: none): for «تنظيف التلفزيون», which leaves them open (TvCleaner). Read only */
-    public static String services(Context c) { return read(c, LIST); }
+    /** the services that are on, as Android writes them («package/class:…», "": none, null: the list could not be read, R-1742): for «تنظيف التلفزيون», which leaves them open (TvCleaner). Read only */
+    public static String services(Context c) {
+        String v = read(c, LIST);
+        if (v != null) return v;
+        // never written, or not read. Only the list itself tells: no cursor at all is a question that failed, one without a row is a TV that never had a service
+        try (android.database.Cursor q = c.getContentResolver().query(Settings.Secure.getUriFor(LIST), new String[] {"value"}, null, null, null)) {
+            return q == null ? null : q.moveToFirst() && q.getString(0) != null ? q.getString(0) : "";
+        } catch (RuntimeException e) { return null; }
+    }
 
     private static String read(Context c, String key) {
         try { return Settings.Secure.getString(c.getContentResolver(), key); } catch (RuntimeException e) { return null; }
