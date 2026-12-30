@@ -296,6 +296,12 @@ final class SettingsHub {
         java.util.List<String[]> out = new java.util.ArrayList<>();
         if (q.isEmpty()) return out;
         java.util.List<String[]> starts = new java.util.ArrayList<>(), holds = new java.util.ArrayList<>(), sect = new java.util.ArrayList<>(), alias = new java.util.ArrayList<>();
+        // R-1674: the other names are asked once for the question, not once for every row (a row times a name: two seconds and more on the screen's own thread of a weak TV)
+        java.util.Set<String> named = new java.util.HashSet<>(), once = new java.util.HashSet<>();
+        String[] ts = q.split("\\s+");
+        Folded f = Folded.get();
+        for (int i = 0; i < f.alias.length; i++) if (answers(f.alias[i], f.aliasWords[i], q, ts)) named.add(f.row[i]);
+        for (int i = 0; i < f.old.length; i++) if (f.old[i].contains(q) || answers(f.old[i], f.oldWords[i], q, ts)) once.add(OLD_ROWS[i][1]);   // the name it had
         for (String[] r : rows()) {
             if (SEARCH.equals(r[1])) continue;
             String name = fold(r[0]);
@@ -303,15 +309,26 @@ final class SettingsHub {
             if (name.startsWith(q)) starts.add(hit);
             else if (name.contains(q)) holds.add(hit);
             else {
-                boolean al = false;
-                for (String[] a : ALIASES) if (aliasHit(a[0], q) && fold(a[1]).equals(name)) { al = true; break; }
-                if (!al) for (String[] o : OLD_ROWS) if ((aliasHit(o[0], q) || fold(o[0]).contains(q)) && o[1].equals(r[0])) { al = true; break; }   // the name it had
-                if (al) alias.add(hit);
+                if (named.contains(name) || once.contains(r[0])) alias.add(hit);
                 else if (fold(name(r[1])).contains(q)) sect.add(hit);
             }
         }
         out.addAll(starts); out.addAll(holds); out.addAll(alias); out.addAll(sect);
         return out;
+    }
+
+    /** the other names of the rows, folded and cut into words once */
+    private static final class Folded {
+        private static Folded one;
+        final String[] alias, row, old;
+        final String[][] aliasWords, oldWords;
+        private Folded() {
+            alias = new String[ALIASES.length]; row = new String[ALIASES.length]; aliasWords = new String[ALIASES.length][];
+            for (int i = 0; i < ALIASES.length; i++) { alias[i] = fold(ALIASES[i][0]); row[i] = fold(ALIASES[i][1]); aliasWords[i] = alias[i].split("\\s+"); }
+            old = new String[OLD_ROWS.length]; oldWords = new String[OLD_ROWS.length][];
+            for (int i = 0; i < OLD_ROWS.length; i++) { old[i] = fold(OLD_ROWS[i][0]); oldWords[i] = old[i].split("\\s+"); }
+        }
+        static synchronized Folded get() { if (one == null) one = new Folded(); return one; }
     }
 
     /** a word without its «ال» (العيد = عيد), when something is left */
@@ -320,12 +337,10 @@ final class SettingsHub {
     /**
      * An alias answers a typed question when it starts with the whole of it (as before), or when a word of the question (three letters or more, with or
      * without «ال») is one of its words; the last word may be half typed. «كم باقي على رمضان», «عيد» and «الإفطار» find «المناسبة القادمة», while
-     * «تاسي» does not find «يوم التأسيس» (a word inside a question must be whole).
+     * «تاسي» does not find «يوم التأسيس» (a word inside a question must be whole). {@code a}: the alias folded, {@code ws} and {@code ts}: its words and the question's.
      */
-    static boolean aliasHit(String alias, String q) {
-        String a = fold(alias);
+    private static boolean answers(String a, String[] ws, String q, String[] ts) {
         if (a.startsWith(q)) return true;
-        String[] ts = q.split("\\s+"), ws = a.split("\\s+");
         for (int i = 0; i < ts.length; i++) {
             String t = bare(ts[i]);
             if (t.length() < 3) continue;

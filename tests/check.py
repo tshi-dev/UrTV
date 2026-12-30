@@ -451,7 +451,7 @@ for f in tracked("*.sh"):
 # ---- nothing private or secret in the repo
 texts = [f for f in tracked() if f.suffix in {".md", ".py", ".sh", ".java", ".xml", ".json", ".yml", ".html", ".txt", ".gradle"}]
 ip = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
-allowed_ip = {"0.0.0.0", "127.0.0.1"}
+allowed_ip = {"0.0.0.0", "127.0.0.1", "10.0.2.2"}   # the last: what every Android emulator calls the computer it runs on
 # the network check and its simulation hold only address ranges and made-up addresses, never someone's network
 network_code = {ROOT / "optimize/find-tv.py", ROOT / "tests/find_tv_test.py", ROOT / "optimize/wireless.py", ROOT / "tests/wireless_test.py",
                 # the report's privacy filter and its test: version strings that look like addresses, and made-up addresses it must remove

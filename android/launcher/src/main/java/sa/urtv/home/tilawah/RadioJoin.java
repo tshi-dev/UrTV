@@ -71,6 +71,7 @@ final class RadioJoin {
     }
 
     private void again() throws IOException {
+        if (tries >= TRIES) throw new IOException("opened and closed again and again");   // each connection was made, and none gave sound
         long wait = WAITS_MS[Math.min(tries, WAITS_MS.length - 1)];
         tries++;
         try {
