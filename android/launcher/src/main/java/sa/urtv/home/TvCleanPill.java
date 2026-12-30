@@ -61,6 +61,7 @@ final class TvCleanPill {
                 busy = false;
                 if (home.isDestroyed() || home.isFinishing()) return;
                 hide();
+                home.askPass();   // R-1695: the photo files may be gone
                 if (d == null) { if (home.hasWindowFocus()) home.startActivity(new android.content.Intent(home, TvCleanActivity.class)); return; }
                 String did = TvCleanWords.did(d) + (none ? " " + S.t("ما فيه شي مفتوح من اللي اخترته آخر مرة") + "." : "");
                 if (d.trimmed && d.sorry.isEmpty()) show(look, S.t("خلّصنا التنظيف"), did + (d.before >= 0 && d.after >= 0 && !d.freed() ? " " + S.t("المساحة ما تغيّرت") + "." : ""), d.freed() ? d : null, true);
@@ -68,6 +69,9 @@ final class TvCleanPill {
             });
         }, "tv-clean").start();
     }
+
+    /** its line stands over the home (R-1695) */
+    boolean up() { return line != null; }
 
     void hide() {
         handler.removeCallbacks(gone);

@@ -320,6 +320,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
    صفحة الجوال: saver_idle
 —— إذن شاشة التوقف [شاشة التوقف]
    مثال للوكيل: optimize/saver.sh overlay allow  (only on such a TV whose own screen hides «الظهور فوق التطبيقات»; `overlay` alone says the state)
+—— حركة فتح شاشة التوقف [شاشة التوقف]
+   مثال للوكيل: optimize/saver.sh homepass on
+     القيم المقبولة: on|off
 —— تصميم شاشة التوقف [شاشة التوقف]
    الخيارات: معلومات / هادي / ساعة كبيرة / لوحة / يومك
    الأصل: معلومات

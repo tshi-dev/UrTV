@@ -855,6 +855,9 @@ public class SettingsActivity extends Activity {
         row("تصميم شاشة التوقف", Prefs.labelOf(Prefs.SAVER_DESIGNS, prefs.design()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickChoice("تصميم شاشة التوقف", Prefs.SAVER_DESIGNS, prefs.design(), v -> prefs.setDesign(v)); } });
         // 4.4 beta 3: Back twice within a second on our home starts the screensaver (off by default, with the screensaver's settings; a single Back is untouched)
+        // 4.5 (R-1692): from our home to the screensaver in one move, off until the person chooses it
+        row("حركة فتح شاشة التوقف", prefs.homePass() ? "مفعّل، صورتك تبقى وساعتك تكبر" : "متوقف", R.drawable.ic_eye,
+            new Runnable() { public void run() { prefs.setHomePass(!prefs.homePass()); render(); } });
         row("رجوع مرتين يفتح شاشة التوقف", prefs.backTwice() ? "مفعّل" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setBackTwice(!prefs.backTwice()); render(); } });
         row("الشريط في الوسط", Prefs.labelOf(Prefs.SAVER_BARS, prefs.bar()), R.drawable.ic_eye,

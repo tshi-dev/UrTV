@@ -1085,6 +1085,9 @@ final class Prefs {
     String kickoffColumn() { return (kickoff() ? "1" : "0") + "|" + (kickoffWhistle() ? "whistle" : "none") + "|" + (kickoffOver() ? "1" : "0"); }
     void setBackSaver(boolean v) { sp.edit().putBoolean("backSaver", v).apply(); }
     void setBackTwice(boolean v) { sp.edit().putBoolean("backTwice", v).apply(); }
+    /** 4.5 «حركة فتح شاشة التوقف» (R-1450, R-1692; off by default): opened from its button on our home, the photo stays and the clock grows into its place; #homepass=1 only while on */
+    boolean homePass() { return sp.getBoolean("homePass", false); }
+    void setHomePass(boolean v) { sp.edit().putBoolean("homePass", v).apply(); }
 
     /**
      * «أزرار الريموت»: the app each of the remote's YouTube, Netflix and Prime Video keys opens ("" = the key's own app). The home keeps its own
@@ -1298,7 +1301,7 @@ final class Prefs {
             + (lowRam(ctx) ? "&lowram=1" : midRam(ctx) ? "&midram=1" : "")   // a weak TV (a user report on 4.1, lag): the page's slower timers, no seconds, no transitions
             + HomeExit.fragment(homeExit())
             + (occasion() ? "" : "&occasion=0") + (nightDim() ? "" : "&nightdim=0") + (nightPics() ? "&nightpics=" + (cityChosen() ? NightPics.TIMES : NightPics.CLOCK) : "") + (tasksPill() ? "" : "&taskspill=0")
-            + (backSaver() ? "&backsaver=1" : "") + (backTwice() ? "&backtwice=1" : "")
+            + (backSaver() ? "&backsaver=1" : "") + (backTwice() ? "&backtwice=1" : "") + (homePass() ? "&homepass=1" : "")
             + (fbHideDone() ? "&fbhide=1" : "") + (kickoff() ? "" : "&ko=0") + (kickoffGoal() ? "&kogoal=1" : "") + (kickoffEnd() ? "&koend=1" : "") + (dateNum() ? "&datenum=1" : "") + (searchPill() ? "&searchpill=1" : "")   // the football home without the games that ended
             + "&cardstyle=" + cardStyle() + "&ng=1"   // R-1111: the cards' ground without green (the page of the network serves 4.3 too, which does not say it)
             + "&formstyle=" + formStyle()   // review F151: ALWAYS sent (the letters are the default, but an older screensaver app that omitted «dots» as its default must not make a newer page read the letters: a page with no value reads «dots»)

@@ -268,6 +268,7 @@ python3 tests/accounts_keep_test.py   # R-450: no list turns off an account, sig
 python3 tests/home_focus_keep_test.py   # R-451: a rebuild of the favourites and the grid gives the focus back to the same app (by package), never to the first one
 python3 tests/early_keys_test.py   # R-769: a key pressed while the home starts never leaves the focus on the buttons at the top; left and right walk the row once it is there
 python3 tests/saver_opening_test.py   # R-757: the screensaver opens with a soft picture and the real clock; the page is shown when it is finished
+python3 tests/off_as_44_test.py   # R-1692 R-1694 R-1695 a TV updated from 4.4 with nothing chosen stays as it was; the move, the cleaning and the guests together
 python3 tests/home_to_saver_test.py   # R-1450: from the home to the screensaver as one screen: the same photo and clock, nothing waits, any doubt is the start of before
 python3 tests/saver_net_test.py   # R-720 to R-724: the screensaver is never blank: a plain clock when the page cannot, the app ends itself when it is stuck
 python3 tests/dream_hold_test.py   # R-452: the dream asks the launcher on a thread (setupWaiting, setupRunning), never on its main thread

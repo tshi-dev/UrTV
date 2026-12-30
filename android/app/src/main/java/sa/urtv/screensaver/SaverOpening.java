@@ -457,6 +457,7 @@ final class SaverOpening extends View {
      * this photo of the home with a clock of digits; null otherwise. Reads one small file.
      */
     static String[] forHome(Context c, String key, int w, int h) {
+        if (!new Prefs(c).homePass()) return null;   // R-1692: off until it is chosen
         Seen s = new Seen();
         s.url = new Prefs(c).screenUrl(c, false);
         s.home = String.valueOf(key);

@@ -4,7 +4,8 @@ Newest first. `next` is where changes land first; a release is what was tested t
 
 ## next
 
-- **من شاشتك لشاشة التوقف بحركة وحدة:** لما تفتح شاشة التوقف من زرها، صورتك تبقى مكانها، والتطبيقات تختفي بهدوء، وساعتك تكبر لين توصل مكانها. وتشتغل إذا كانت شاشة التوقف تعرض نفس الصورة وساعتها بالأرقام، وغير كذا تفتح مثل قبل. (From your home to the screensaver in one move: when you open it from its button, your photo stays, the apps fade away and your clock grows into place. It happens when the screensaver shows the same photo and a clock of digits; otherwise it opens as before.)
+- **من شاشتك لشاشة التوقف بحركة وحدة:** شغّلها من إعدادات شاشة التوقف، حركة فتح شاشة التوقف. وبعدها لما تفتح شاشة التوقف من زرها تبقى صورتك مكانها، والتطبيقات تختفي بهدوء، وساعتك تكبر لين توصل مكانها. وتشتغل إذا كانت شاشة التوقف تعرض نفس الصورة وساعتها بالأرقام، وغير كذا تفتح مثل قبل. (From your home to the screensaver in one move: turn it on in the screensaver’s settings, Screensaver opening motion. Then, opened from its button, your photo stays, the apps fade away and your clock grows into place. It happens when the screensaver shows the same photo and a clock of digits; otherwise it opens as before. Off until you choose it.)
+- **تنظيف التلفزيون:** امسح الملفات المؤقتة، وسكّر التطبيقات المفتوحة، ورجّع اللي وقفناه. وزر في الشاشة الرئيسية إذا تبيه. (Clean the TV: clear temporary files, close open apps, and turn back on what the setup turned off. And a button on the home screen, if you want one.)
 
 ## 4.4
 

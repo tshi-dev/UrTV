@@ -7410,6 +7410,7 @@ public class MainActivity extends Activity {
         applyListenPill(cfg.listenPillOn);
         applyTasksPill(cfg.tasksPillOn());
         Dock.followBackSaver(this, cfg.backSaver());   // «الرجوع يفتح شاشة التوقف» changed in the screensaver's settings: read at the next Back
+        if (passOn != cfg.homePass()) { passOn = cfg.homePass(); if (resumed) askPass(); }   // R-1692
         backTwice = cfg.backTwice();   // 4.4 beta 3 «رجوع مرتين يفتح شاشة التوقف»
         saverPart(cfg.partOff("saver"));   // 4.4 «أجزاء UrTV»: the TV's own screensaver while ours is off
         if (!whatsNewFirst()) askStart(cfg);   // 4.4 «ابدأ بـ»: once, on a TV that has not answered it; the page of what is new comes before it, never both on one visit
@@ -8533,15 +8534,19 @@ public class MainActivity extends Activity {
 
     // ---- R-1450 the home and the screensaver as one screen (SaverPass)
     private final SaverPass saverPass = new SaverPass();
+    private boolean passOn;   // R-1692 «حركة فتح شاشة التوقف» (ConfigSnapshot.homePass), taken with the settings: off until the person chooses it
 
     /** asked on a thread at every return and for every new photo: nothing is asked at the press */
-    private void askPass() {
+    void askPass() {
+        if (!passOn) { saverPass.ask(this, null, 0, 0); return; }   // R-1692: off until it is chosen; nothing is asked, and an answer from before is dropped
         saverPass.ask(this, animationsOn && Motion.move(this) > 0 && guests == null && !cleanShown && !scenesOn && homeRoot != null ? SaverPass.name(wallShownKey, nightOn, nightFajr, nightIsha) : null, homeRoot == null ? 0 : homeRoot.getWidth(), homeRoot == null ? 0 : homeRoot.getHeight());
     }
 
     /** the home as it stands, when the screensaver can go on from it; null: any doubt */
     private SaverPass.Now passNow() {
+        if (!passOn) return null;
         if (!resumed || !hasWindowFocus() || lastCfg == null || !lastCfg.real() || !animationsOn || Motion.move(this) == 0 || guests != null || Guests.on(this) || cleanShown || scenesOn || sport != null && !clock.isShown()) return null;
+        if (!Guests.told() || cleaner != null && cleaner.up()) return null;   // R-1694 the guests' switch is still on its way to the screensaver; R-1695 the line of «تنظيف» stands over the home
         if (overHome() != OverHome.HOME || asideGround != null || nightVeil != null || Asleep.on(this) || NowPlaying.adhanLive() || edit != null || appsEdit != null || Parental.state(this).kids || WatchTime.over(this)) return null;
         if (stage() != null && stage().covers() || wallFront.getAlpha() < 1f || wallFront.getScaleX() != 1f || wallFront.getTranslationX() != 0 || wallFront.getTranslationY() != 0 || !wallFront.isShown()) return null;   // a photo on its way, or laid otherwise (PhotoGlass)
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();

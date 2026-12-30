@@ -81,6 +81,8 @@ final class Guests {
         go();
         if (next != null) MAIN.postDelayed(() -> { if (next == start) { next = null; start.run(); } }, 2000);
     }
+    /** nothing is on its way to the screensaver: it knows of the last press (R-1694) */
+    static boolean told() { synchronized (WAIT) { return said >= asked; } }
     private static void go() {
         synchronized (WAIT) { if (said < asked) return; }
         Runnable r = next; next = null;
