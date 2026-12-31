@@ -26,7 +26,7 @@ check("R-1925 the change nobody sees: what it throws is caught, the home is buil
 robo = Path(os.environ.get("URTV_ROBO") or "/nowhere")
 if not shutil.which("javac") or not (robo / "launcher/cls").is_dir():
     print("SKIP the real home: no URTV_ROBO folder here"); sys.exit(1 if failed else 0)
-WANT = {"shown": {"shown": "lives couch", "shown-minute": "lives couch"}, "unseen": {"unseen": "lives true", "unseen-again": "true couch false", "unseen-twice": "lives false couch"}}
+WANT = {"shown": {"shown": "lives couch", "shown-minute": "lives couch"}, "quiet": {"quiet": "lives couch"}, "unseen": {"unseen": "lives true", "unseen-again": "true couch false", "unseen-twice": "lives false couch"}}
 for place, cards, up in (("side", 2, 1), ("row", 2, 0), ("one", 2, 0), ("none", 0, -1)):   # ▲ from an app: the column's lowest card, else the first; with no cards the top row
     WANT[place] = {place + "-before": "football true 0", place: "lives", place + "-back": f"couch {cards}", place + "-up": str(up), place + "-again": "lives", place + "-sport": "football"}
 jars = [(robo / "cp").read_text().strip()] if (robo / "cp").is_file() else [str(j) for j in sorted((robo / "jars").glob("*.jar"))]
