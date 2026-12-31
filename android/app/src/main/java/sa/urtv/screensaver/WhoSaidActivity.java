@@ -176,7 +176,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         int by = host(); boolean end = screen == Screen.END; String key = screen + ":" + game.index + ":" + by; if (key.equals(sent)) return; sent = key;
         for (int p = 0; p < game.players; p++) {
             int s = game.team[p]; String head, words, note = "";
-            if (end) { head = alone() ? S.p("جاوبت %s من %s", num(right), num(total)) : score.rank(s) == 1 && !score.nobody() ? game.teams > 0 ? S.p("فريقكم الأول") : S.p("أنت الأول") : game.teams > 0 ? S.p("خلصت اللعبة") : S.p("مركزك %s", num(score.rank(s))); words = game.teams > 0 ? S.p("نقاط فريقك: %s", num(score.points[s])) : S.p("نقاطك: %s", num(score.points[s])); }
+            if (end) { head = alone() ? S.p("جاوبت %s من %s", num(right), num(total)) : score.rank(s) == 1 && !score.nobody() ? score.tie() ? S.p("تعادل في المركز الأول") : game.teams > 0 ? S.p("فريقكم الأول") : S.p("أنت الأول") : game.teams > 0 ? S.p("خلصت اللعبة") : S.p("مركزك %s", num(score.rank(s))); words = game.teams > 0 ? S.p("نقاط فريقك: %s", num(score.points[s])) : S.p("نقاطك: %s", num(score.points[s])); }
             else { head = who(); note = ar(q.item.about); words = game.sideRight(s) ? game.teams > 0 ? S.p("جواب فريقك صح") : S.p("جوابك صح") : game.sideAnswer(s) < 0 ? S.p("ما فيه جواب") : game.teams > 0 ? S.p("فريقك اختار %s", ar(q.options.get(game.sideAnswer(s)))) : S.p("أنت اخترت %s", ar(q.options.get(game.sideAnswer(s)))); }
             phoneSay(p, head, words, note, p == by ? new String[] {end ? S.p("العب من جديد") : S.p("كمّل")} : null, p == by ? new int[] {GO} : null, p, GamePeople.CALM);
         }

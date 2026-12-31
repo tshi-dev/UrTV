@@ -171,7 +171,7 @@ public class DominoActivity extends GameActivity {
         DominoGame.RoundResult r = tb.game.lastRound(); boolean end = screen == Screen.END; resultHost = host;
         for (int i = 0; i < phones.room.count(); i++) {
             boolean won = end ? score.rank(i) == 1 && !score.nobody() : r != null && r.winner == i;
-            String head = end ? score.rank(i) == 1 && !score.nobody() ? S.p("أنت الأول") : S.p("مركزك %s", num(score.rank(i))) : r.winner < 0 ? S.p("تعادل") : won ? S.p("كسبت الجولة") : S.p("الجولة لـ %s", seatName(r.winner));
+            String head = end ? score.rank(i) == 1 && !score.nobody() ? score.tie() ? S.p("تعادل في المركز الأول") : S.p("أنت الأول") : S.p("مركزك %s", num(score.rank(i))) : r.winner < 0 ? S.p("تعادل") : won ? S.p("كسبت الجولة") : S.p("الجولة لـ %s", seatName(r.winner));
             phoneSay(i, head, S.p("نقاطك: %s", num(score.points[i])), "", i == host ? new String[] {end ? S.p("العب من جديد") : S.p("الجولة الجاية")} : null, i == host ? new int[] {1} : null, i, won ? GamePeople.WON : GamePeople.CALM);
         }
         resultCard = phones.room.stateId(host);
