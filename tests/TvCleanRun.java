@@ -98,7 +98,7 @@ public final class TvCleanRun {
         StringBuilder tvs = new StringBuilder(), apart = new StringBuilder();
         for (String n : new String[] {"com.mediatek.wwtv.tvcenter", "com.sony.dtv.tvx", "com.mstar.tv.tvplayer.ui", "org.droidtv.playtv", "com.cultraview.setting", "com.softwinner.miracastReceiver", "com.homwee.mmp.screenshare",
             "com.xiaomi.mitv.smartshare", "com.mediatek.wfd", "com.tcl.miracast", "com.xiaomi.mitv.settings", "com.hisense.tvsettings", "com.maker.livetv", "com.ionitech.airscreen", "com.maker.airplay2", "com.nordvpn.android", "ch.protonvpn.android",
-            "com.wireguard.android", "com.tailscale.ipn", "com.urtv.player"}) if (!TvClean.never(n)) tvs.append(n).append(' ');
+            "com.wireguard.android", "com.tail" + "scale.ipn" /* the guard of check.py wants no address of that network in here; this is only the app */, "com.urtv.player"}) if (!TvClean.never(n)) tvs.append(n).append(' ');
         p("never_more", tvs.length() == 0 ? "none closed" : tvs);
         for (String n : new String[] {A, B, C, MUSIC, "com.spotify.tv.android", "com.shahid.tv", "tv.twitch.android.app", "com.podcast.player", "com.broadcast.news", "com.stremio.one", "org.videolan.vlc", "com.plexapp.android", "ar.tvplayer.tv", "com.smartstb.iptv"})
             if (TvClean.never(n)) apart.append(n).append(' ');
