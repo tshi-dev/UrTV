@@ -3445,7 +3445,7 @@ public class MainActivity extends Activity {
         }
         wireNudge();   // the bar above the top row (when it shows): UP from the buttons reaches it
         final boolean two = couch == null && tv == null && targets.size() == 3;   // «كلاسيكي» with three cards: two beside each other and the third under them, as wide as both (html.widget .mid.n3)
-        int topId = card == null ? upPill().getId() : couch != null && CouchPlan.SIDES.equals(couch.place) ? targets.get(targets.size() - 1).getId() : card.getId();   // a column: up from the apps is its lowest card
+        int topId = card == null ? upPill().getId() : couch != null && CouchPlan.SIDES.equals(couch.place) && !targets.isEmpty() ? targets.get(targets.size() - 1).getId() : card.getId();   // a column: up from the apps is its lowest card. R-1924: none yet while the page of «الملعب» is still the one there
         if (two) topId = targets.get(2).getId();
         if (fMt != null && homeCard.footballTarget(FootballFocus.PK) != null) topId = homeCard.footballTarget(FootballFocus.PK).getId();   // «الملعب» with no team: ▲ from the tray is «اختر فريقك», over it the game
         if (nowCard != null) {   // the «يُتلى الآن» card: down to the cards or the dock, left and up to the pills (right: the end of the row)
