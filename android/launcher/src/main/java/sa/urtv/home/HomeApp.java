@@ -20,6 +20,7 @@ public final class HomeApp extends Application {
         try { FocusGuard.start(this); } catch (Throwable e) { startStep("focus", e); }   // 4.4: Android 8.0's focus search can go round for ever
         try { StrayNet.start(this); } catch (Throwable e) { startStep("straykeys", e); }   // R-1482: Android 12 ended the app on a remote's call key
         try { Extras.init(this); } catch (Throwable e) { startStep("extras", e); }   // 4.3.3 «إضافات تلفزيونك»: the add-on is asked with this process's context
+        try { sa.urtv.home.tilawah.MusicService.recover(this); } catch (Throwable e) { startStep("adhanback", e); }   // R-1833: once, as the process begins (a bare start too), before MuteKeep looks at the TV and before anything plays
         if (CrashLoopStore.bare(this)) { CrashLoopStore.bareStart = true; android.util.Log.w("UrTVCrash", "a bare start: the home without its extras"); return; }   // R-713: something below ended the process three times before any screen came. R-755: or this is a light start
         parts(this);
     }
@@ -27,7 +28,6 @@ public final class HomeApp extends Application {
     /** what the home can do without: left out of a bare start, and started when its light time is over (R-755) */
     private static void parts(Application app) {
         try { LinkedControl.resume(app); } catch (Throwable e) { startStep("linked", e); }
-        try { sa.urtv.home.tilawah.MusicService.recover(app); } catch (Throwable e) { startStep("adhanback", e); }   // R-1833: before MuteKeep looks at the TV
         try { MuteKeep.start(app); } catch (Throwable e) { startStep("mutekeep", e); }
         try { sa.urtv.home.setup.LedgerPush.maybe(app); } catch (Throwable e) { startStep("ledger", e); }   // the ledger of what the setup turned off, copied to the rescue app when it changed (LedgerKeep)
         try { SaverSettingsCopy.refreshSoon(app); } catch (Throwable e) { startStep("settingscopy", e); }   // 4.4: a copy of the screensaver's settings, for a reinstall of it (on a thread)

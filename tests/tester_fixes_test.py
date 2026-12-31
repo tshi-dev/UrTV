@@ -49,7 +49,7 @@ check("B5: a durable trigger: an exact alarm (inexact when the TV does not allow
       "setExactAndAllowWhileIdle" in carry and "setAndAllowWhileIdle" in carry and "canScheduleExactAlarms" in carry and "FLAG_IMMUTABLE" in carry and "putExtra(\"gen\", gen)" in carry
       and "tv.alarm(10_000, 1);" in heal_list and "tv.alarm(30_000, 2);" in heal_list and "tv.alarm(backoffMs(c.a11yTries), 3);" in heal_list)
 check("B5: muted only while the stage is live: never over the adhan (MusicService.carryAdhanActive), never after the owner changed the volume, never past the 60 s OEM window, three times at most",
-      "ADJUST_MUTE" in carry and "ADJUST_UNMUTE" not in carry and "if (adhanActive) return \"adhan\"" in heal_list and 'if (snapVol >= 0 && nowVol != snapVol) return "owner_volume"' in heal_list
+      "ADJUST_MUTE" in carry and "ADJUST_UNMUTE" not in carry and "if (adhanActive) return \"adhan\"" in heal_list and 'if (snapVol > 0 && nowVol != snapVol) return "owner_volume"' in heal_list
       and 'sinceReplaceMs > OEM_WINDOW_MS) return "owner_unmute"' in heal_list and "MAX_MUTES = 3" in heal_list and "public static boolean carryAdhanActive()" in mus)
 check("B5: another app resumed by the OEM is paused with one media key only inside the window, only when the TV was muted before, never over the adhan or our playback",
       "KEYCODE_MEDIA_PAUSE" in carry and "pauseOthers(true, c.muted, adhan, tv.ourPlaying(), tv.musicActive(), false, since) && since <= OEM_WINDOW_MS" in heal_list

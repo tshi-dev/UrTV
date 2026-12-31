@@ -22,7 +22,7 @@ public class AdhanHandRun {
     }
     static class Log { static void i(String a, String b) { } }
     static class Prefs { static final int SOURCE_ADHAN = 3; int vol = -1, lvl = -1; boolean m; void setSavedTvMuted(boolean b) { m = b; } boolean savedTvMuted() { return m; }
-        void setSavedTvVolume(int v) { vol = v; } int savedTvVolume() { return vol; } void setAdhanLevel(int v) { lvl = v; } int adhanLevel() { return lvl; } }
+        void setSavedTvVolume(int v) { vol = v; } int savedTvVolume() { return vol; } void setAdhanLevel(int v) { lvl = v; } void tvIsBack() { m = false; vol = lvl = -1; } int adhanLevel() { return lvl; } }
     AudioManager audio = new AudioManager();
     Prefs prefs = new Prefs();
     int source = Prefs.SOURCE_ADHAN, savedVolume = -1, adhanLevel = -1, volumePercent = 30;

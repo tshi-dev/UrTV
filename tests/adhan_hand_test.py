@@ -32,7 +32,9 @@ play = src.split("    private void playAdhan(int wanted")[1].split("\n    }\n")[
 check("every new adhan, and a preview at another level, forgets the hand before its volume is set", play.count("forgetHand();") == 2 == play.count("adhanVolumeUp();")
       and all("forgetHand();" in part[-160:] for part in play.split("adhanVolumeUp();")[:2]))
 home = (T.parent / "HomeApp.java").read_text(encoding="utf-8")
-check("R-1833: an adhan that ended with the process: the home gives the TV its volume back as it starts, before MuteKeep looks at it", 0 < home.find("MusicService.recover(app);") < home.find("MuteKeep.start(app);"))
+check("R-1833: an adhan that ended with the process: the home gives the TV its volume back as it starts, before MuteKeep looks at it", 0 < home.find("MusicService.recover(this);") < home.find("if (CrashLoopStore.bare(this))") < home.find("MuteKeep.start(app);") and home.count("MusicService.recover(") == 1
+      and "source != Prefs.SOURCE_NONE) return;" in src.split("public static void recover(")[1][:260])
+check("R-1833: an update in the middle of an adhan at 0% does not take our mute for theirs", "isStreamMute(AudioManager.STREAM_MUSIC) && !sa.urtv.home.tilawah.MusicService.carryOurZero();" in (T.parent / "UpdateCarry.java").read_text(encoding="utf-8"))
 before = src.split("public static boolean carryMutedBefore(")[1].split("\n    }\n")[0]
 check("R-1834: the sleep's record asks as the adhan's own end does: a TV they turned up in the adhan is not muted at the next wake", "AdhanVolume.muteAgain(true, AdhanVolume.restore(p.savedTvVolume(), p.adhanLevel()," in before)
 if not shutil.which("javac"):

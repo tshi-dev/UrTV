@@ -73,6 +73,8 @@ final class Prefs {
     boolean savedTvMuted() { return sp.getBoolean("tv_volume_saved_muted", false); }
     void setSavedTvMuted(boolean v) { sp.edit().putBoolean("tv_volume_saved_muted", v).commit(); }
     /** The level the adhan set the volume to (-1: not known), so a volume the person changed during the adhan is left alone afterwards. */
+    /** the TV has its own volume and mute back: nothing is owed any more (one write) */
+    void tvIsBack() { sp.edit().putBoolean("tv_volume_saved_muted", false).putInt("tv_volume_saved", -1).putInt("tv_volume_adhan_level", -1).commit(); }
     int adhanLevel() { return sp.getInt("tv_volume_adhan_level", -1); }
     void setAdhanLevel(int v) { sp.edit().putInt("tv_volume_adhan_level", v).commit(); }
 
