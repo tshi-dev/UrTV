@@ -591,7 +591,8 @@ for (const style of ['dark1', 'glass1', 'dark3', 'glass3', 'current']) {
   const has = () => p.evaluate(() => !!document.querySelector('.week canvas.bl'));
   const settling = !(await has());   // the photo is still drifting: the plain tint only
   await p.evaluate(() => cardBlurNow());   // what the timer does 61 s after the photo
-  await p.waitForTimeout(500);
+  // the photo is loaded and drawn on its own time (a busy machine needs more than half a second); where none may come, half a second is given for one to appear
+  if (style === 'current') await p.waitForTimeout(500); else await p.waitForFunction(() => document.querySelector('.week canvas.bl'), null, { timeout: 15000 }).catch(() => {});
   const made = await has();
   const geo = await p.evaluate(() => { const c = document.querySelector('.week canvas.bl'), w = document.querySelector('.week').getBoundingClientRect();
     return c ? { w: c.width, h: c.height, fits: Math.abs(c.getBoundingClientRect().width - w.width) < 4 } : null; });
