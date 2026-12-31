@@ -96,6 +96,8 @@ final class PlayRule {
 
     /** two people in the room and nobody else: `phones` that came in, `told` how many they said they are in «وش نلعب؟» (0: nobody asked). Two teams of one are no teams (R-1841, R-1843). */
     static boolean pair(int phones, int told) { return phones == 2 && told <= 2; }
+    /** how many turns a game has when everyone plays together: two people take `each` turns each, one after the other, so both have as many (R-1847) */
+    static int turns(int each, boolean two) { return two ? 2 * each : each; }
     /** the row «الفرق» or «اللعب» for two people who said so: its chip `to`, only for this time */
     static void forTwo(GameChips c, int people, int to) { if (people == 2) GameChips.lend(c.get("teams"), to); }
 

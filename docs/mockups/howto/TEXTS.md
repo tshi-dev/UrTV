@@ -59,7 +59,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 3. زر اختيار = صح والكلمة الجاية. ◀ = تخطّي (3 مرات في الدور). ▲ تورّيك الكلمة 3 ثواني. ▼ = مخالفة (في وصّف إذا كانت مفعّلة). / OK = right and the next word. ◀ = skip (3 times a turn). ▲ shows the word for 3 seconds. ▼ = foul (in Describe It, when it is on).
 **بالجوالات** الكلمة تطلع على جوال الممثل بس، وما تطلع على التلفزيون. / The word shows only on the actor's phone, never on the TV.
 **النقاط** نقطة لكل كلمة صح، والمخالفة تنقص نقطة (وما تنزل عن الصفر). / A point for each right word. A foul takes 1 off, never below 0.
-**النهاية** كل فريق يلعب 3 أدوار. التعادل في الصدارة: كلمة واحدة لكل فريق متعادل في 30 ثانية. وإذا لعبتوا كلكم سوا: ثلاثة أدوار، والتلفزيون يحفظ أفضل نتيجة لكم. / Each team plays 3 turns. A tie for first: one word each in 30 seconds. Playing all together: three turns, and the TV keeps your best result.
+**النهاية** كل فريق يلعب 3 أدوار. التعادل في الصدارة: كلمة واحدة لكل فريق متعادل في 30 ثانية. وإذا لعبتوا كلكم سوا: ثلاثة أدوار (وإذا كنتم اثنين: ثلاثة لكل واحد)، والتلفزيون يحفظ أفضل نتيجة لكم. / Each team plays 3 turns. A tie for first: one word each in 30 seconds. Playing all together: three turns, and the TV keeps your best result.
 
 ## 6. خلية الحروف (Letter Hive)
 **الهدف** وصّلوا بين جهتي فريقكم على لوحة الخلية قبل الفريق الثاني. / Connect your team's two sides of the board before the other team.

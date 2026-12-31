@@ -55,7 +55,7 @@ public class ForeheadActivity extends PartyActivity {
     }
     /** «ريموت واحد»: «على جبيني» is a mode of «بدون كلام»: the word on the TV, the guesser's back to it */
     private void toRemote(boolean again) {
-        android.content.Intent i = new android.content.Intent(this, CharadesActivity.class).putExtra("behind", true).putExtra("again", again).putExtra("teams", pair ? TEAMS.length - 1 : chips.picked("teams")).putExtra("time", chips.picked("time")).putExtra("kids", chips.picked("kids")).putExtra("turns", ForeheadGame.TURNS[chips.picked("turns")]);
+        android.content.Intent i = new android.content.Intent(this, CharadesActivity.class).putExtra("behind", true).putExtra("again", again).putExtra("teams", pair ? TEAMS.length - 1 : chips.picked("teams")).putExtra("time", chips.picked("time")).putExtra("kids", chips.picked("kids")).putExtra("turns", PlayRule.turns(ForeheadGame.TURNS[chips.picked("turns")], pair || TEAMS[chips.picked("teams")] == 1 && told() == 2));
         if (carried != null) carried.into(i); startActivity(i); finish();
     }
     private void start() {
@@ -73,7 +73,7 @@ public class ForeheadActivity extends PartyActivity {
         pair = carried == null && TEAMS[chips.picked("teams")] == 2 && pairIn(); int n = teams(); names = n == 1 ? new String[] {S.t("كلكم سوا")} : teamNames(n); who = cast(n, false); more = null;
         List<String> recent = new ArrayList<>(GamePrefs.recent(this, id())); Collections.reverse(recent); if (carried != null) carried.seen(recent);
         deck = new CharadesWords.Deck(words, true, chips.picked("kids") == 1, recent, rnd);
-        game = new ForeheadGame(n, carried != null ? carried.each : ForeheadGame.TURNS[chips.picked("turns")], ForeheadGame.SECONDS[chips.picked("time")],
+        game = new ForeheadGame(n, carried != null ? carried.each : PlayRule.turns(ForeheadGame.TURNS[chips.picked("turns")], n == 1 && pairIn()), ForeheadGame.SECONDS[chips.picked("time")],
             () -> { CharadesWords.Word w = deck.draw(); return w == null ? "" : w.text(en); }, System::currentTimeMillis);
         score = new GameScore(n); turns = new PhoneTurn(phones.room);
         if (carried != null) { HeadRound c = carried; carried = null; game.carry(c.points, c.turn, c.got, c.skipped, c.left, c.over, c.sudden, c.tied, c.tiedAt); if (c.over) { sync(); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.TURN_END); return; } }
@@ -105,7 +105,7 @@ public class ForeheadActivity extends PartyActivity {
     }
     private void sendWord() { if (!game.word.isEmpty()) phones.room.card(seat, GamePhoneRoom.TILT, phoneTurn(), game.word, "", null, new int[] {GamePhoneRoom.ACT_OK, GamePhoneRoom.ACT_SKIP}, -1); }
     private void ended() {
-        keep(); sync(); if (together() && game.turn >= game.turns()) more = bestLine("together." + game.turnsEach + "." + game.turnMs / 1000 + "." + chips.picked("kids"), score.points[0], null);   // a game that was cut short is not a result
+        keep(); sync(); if (together() && game.turn >= game.turns()) more = bestLine("together." + game.turnsEach + "." + game.turnMs / 1000 + "." + chips.picked("kids"), score.points[0], null, true);   // a game that was cut short is not a result
         play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END);
     }
 

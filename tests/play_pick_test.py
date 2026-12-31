@@ -58,6 +58,10 @@ check("«الكلمة المخفية» is offered to two or three because they p
 ch, fo = sources["charades"], sources["forehead"]
 check("two phones do not make two teams of one: «بدون كلام» and «على جبيني» are played together then, with the points of «كلكم سوا», and three or four teams that were picked stay (R-1841)", all('TEAMS[chips.picked("teams")] == 2 && pairIn();' in s and "PlayRule.forTwo(chips, told(), TEAMS.length - 1);" in s and "pair &= screen == Screen.END;" in s for s in (ch, fo))
       and 'describe, teams(),' in ch and 'putExtra("teams", pair ? TEAMS.length - 1 : chips.picked("teams"))' in fo)
+check("both of two people have as many turns, by the phones and by the remote, however «كلكم سوا» came (picked, lent by «وش نلعب؟», or by itself); a round that is carried over keeps its own number (R-1847)",
+      "private boolean two() { return teams() == 1 && (pair || (onPhones() ? pairIn() : told() == 2)); }" in ch and "PlayRule.turns(CharadesGame.DEFAULT_TURNS, two())" in ch and "c != null ? c.each :" in ch
+      and "PlayRule.turns(ForeheadGame.TURNS[chips.picked(\"turns\")], n == 1 && pairIn())" in fo and "carried != null ? carried.each :" in fo and 'putExtra("turns", PlayRule.turns(ForeheadGame.TURNS[chips.picked("turns")], pair || TEAMS[chips.picked("teams")] == 1 && told() == 2))' in fo)
+check("the best result of «بدون كلام» is kept for as many turns as were played, and is said to all of them (R-1847)", '(game.turns == CharadesGame.DEFAULT_TURNS ? "" : "." + game.turns), score.points[0], null, true)' in ch and "score.points[0], null, true)" in fo)
 rounds = {i: sources[i] for i in ("reciter", "who-said")}
 check("two phones are two names in «من القارئ؟» and «من قالها؟», in the room and in the round (R-1843)", all('chips.picked("teams") == 1 && in.length > 1 && !pairIn();' in s and '!PlayRule.pair(phones.room.sitting().length, told())) legend();' in s and "PlayRule.forTwo(chips, told(), 0);" in s for s in rounds.values()))
 check("a game with a row for small ones that is not offered to them has its reason", for_kids - small == set(apart) - (set(apart) - for_kids), for_kids - small)

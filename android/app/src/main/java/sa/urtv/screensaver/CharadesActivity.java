@@ -42,6 +42,9 @@ public class CharadesActivity extends GameActivity {
     private boolean pair;
     private int teams() { return pair ? 1 : TEAMS[chips.picked("teams")]; }
 
+    /** two people who play together, as far as the TV can know */
+    private boolean two() { return teams() == 1 && (pair || (onPhones() ? pairIn() : told() == 2)); }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         behind = getIntent() != null && getIntent().getBooleanExtra("behind", false);
@@ -110,7 +113,7 @@ public class CharadesActivity extends GameActivity {
         List<String> recent = new ArrayList<>(GamePrefs.recent(this, id())); Collections.reverse(recent); HeadRound c = behind ? HeadRound.from(getIntent()) : null; if (c != null) { c.seen(recent); getIntent().removeExtra(HeadRound.KEY); }
         boolean describe = behind || chips.picked("mode") == 1;   // «على جبيني» uses the «وصّف» words
         game = new CharadesGame(new CharadesWords.Deck(words, describe, chips.picked("age") == 1, recent, rnd), describe, teams(),
-            CharadesGame.SECONDS[chips.picked("time")], c != null ? c.each : behind ? getIntent().getIntExtra("turns", CharadesGame.DEFAULT_TURNS) : CharadesGame.DEFAULT_TURNS, chips.picked("foul") == 1, System::currentTimeMillis);
+            CharadesGame.SECONDS[chips.picked("time")], c != null ? c.each : behind ? getIntent().getIntExtra("turns", CharadesGame.DEFAULT_TURNS) : PlayRule.turns(CharadesGame.DEFAULT_TURNS, two()), chips.picked("foul") == 1, System::currentTimeMillis);
         game.behind = behind && !onPhones();
         game.coverNext = !onPhones();   // with one remote a new word waits behind a cover (the TV is where the guessers look); with phones it is on the actor's phone
         score = new GameScore(game.teams); names = together() ? new String[] {S.t("كلكم سوا")} : teamNames(game.teams); more = null; who = cast(game.teams, false);
@@ -176,7 +179,7 @@ public class CharadesActivity extends GameActivity {
     private void sync() { for (int i = 0; i < game.teams; i++) score.points[i] = game.score[i]; }
     private void end() {
         keep(); sync();
-        if (together() && game.turn >= game.turns) more = bestLine("together." + (behind ? 2 : chips.picked("mode")) + "." + game.seconds + "." + chips.picked("age"), score.points[0], null);   // a game that was cut short is not a result
+        if (together() && game.turn >= game.turns) more = bestLine("together." + (behind ? 2 : chips.picked("mode")) + "." + game.seconds + "." + chips.picked("age") + (game.turns == CharadesGame.DEFAULT_TURNS ? "" : "." + game.turns), score.points[0], null, true);   // a game that was cut short is not a result
         if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); screen = Screen.END; sel = 0; play(QuizSound.FANFARE); redraw();
     }
     private void turnEnded() { sync(); screen = Screen.TURN_END; if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); }

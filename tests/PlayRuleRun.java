@@ -95,6 +95,7 @@ final class PlayRuleRun {
         // ---- two people (R-1841, R-1843)
         String pairs = ""; for (int n = 1; n <= 12; n++) pairs += PlayRule.pair(n, 0) ? "2" : "-";
         say("two phones are two people; one phone that goes round and three or more are as before", pairs.equals("-2----------"), pairs);
+        say("everyone together: two people take the number of turns each, so both have as many whatever was picked; more people, and two teams, as before (R-1847)", PlayRule.turns(3, true) == 6 && PlayRule.turns(2, true) == 4 && PlayRule.turns(3, false) == 3 && PlayRule.turns(3, true) % 2 == 0, "");
         say("two phones for more people who said how many they are stay two teams", PlayRule.pair(2, 2) && !PlayRule.pair(2, 3) && !PlayRule.pair(2, 6), "");
         GameChips p = new GameChips().add("teams", "", new String[] {"2", "3", "4", "كلكم سوا"}, 0); PlayRule.forTwo(p, 2, 3); String told = now(p); GameChips q = new GameChips().add("teams", "", new String[] {"2", "3", "4", "كلكم سوا"}, 0); for (int n : new int[] {0, 1, 3, 4, 8}) PlayRule.forTwo(q, n, 3);
         say("two who said so begin on «كلكم سوا», and it is not remembered; any other number changes nothing", told.equals("teams=3") && p.save().equals("teams=0") && now(q).equals("teams=0"), told + " " + p.save() + " " + now(q));
