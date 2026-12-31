@@ -8,6 +8,7 @@ import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -218,6 +219,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         if (managing) { linkedRows(); return; }
         if (control.isOn()) col.addView(text(name(), 26, "Medium", TEXT, Dir.start()), right(0));
         View focus;
+        LinearLayout under = col;   // where the way to the linked phones stands: beside the words while the control is off, for both cards have to fit on one screen
         if (!control.isOn()) {
             LinearLayout[] two = question(R.drawable.ic_phone, name());
             two[0].addView(text(S.t("يشتغل على شبكة بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال."),
@@ -229,6 +231,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
                 @Override public void onClick(View v) { turnOn(); }
             });
             two[1].addView(focus, button());
+            under = two[1];
+            if (!portfolio && !backup && !show && !guests && !khatma) thisTv();
         } else {
             focus = renderOn();
         }
@@ -237,9 +241,9 @@ public class PhoneActivity extends Activity implements PrivateScreen {
             boolean parent = false;
             if (link != null) for (LinkedPhones.Phone p : link.phones.list()) parent |= link.phones.parent(p.id);
             String title = parent ? S.t("الجوالات المرتبطة بالموقع، فيه جوال للوالدين") : S.t("ربط الجوال بالموقع");
-            col.addView(button(title, GOLD, v -> authorizeLink(() -> { managing = true; render(); })), button());
+            under.addView(button(title, GOLD, v -> authorizeLink(() -> { managing = true; render(); })), button());
         }
-        if (!control.isOn() && !portfolio && !backup && !show && !guests && !khatma) thisTv();
+        if (!control.isOn()) fitScreen();
         if (focus != null && !asking) {   // never under the PIN keypad
             final View f = focus;
             f.post(new Runnable() { @Override public void run() { f.requestFocus(); } });
@@ -500,20 +504,48 @@ public class PhoneActivity extends Activity implements PrivateScreen {
      */
     private void thisTv() {
         if (Guests.on(this) || Videos.children(this)) return;
-        final TextView line = text(S.t("هذا التلفزيون: %s", name(tvName())), 17, "Regular", TEXT, Dir.start());
-        LinearLayout.LayoutParams first = right(dp(10));
-        first.topMargin = dp(12);
-        col.addView(line, first);
-        col.addView(button(S.t("افتح خيارات المطوّر"), GOLD, v -> Parental.guard(this, Parental.adhanFirst(this), S.t("إعدادات التلفزيون"), ParentalPolicy.targets(ParentalPolicy.PILL_TV_SETTINGS, null), () -> {
+        LinearLayout[] two = question(R.drawable.ic_tv, S.t("هذا التلفزيون"));
+        final TextView line = text(name(tvName()), 17, "Regular", TEXT, Dir.start()), at = text("", 32, "Medium", TEXT, Dir.start());
+        two[0].addView(line, right(dp(2)));
+        at.setSingleLine(true);
+        two[0].addView(at, right(0));
+        LinearLayout.LayoutParams last = right(0);
+        last.topMargin = dp(8);
+        two[0].addView(text(S.t("تبي تلغي سماح جوال؟ في خيارات المطوّر اختر إلغاء تراخيص تصحيح USB، وينلغي السماح للكل."), 14, "Regular", DIM, Dir.start()), last);
+        two[1].addView(button(S.t("افتح خيارات المطوّر"), GOLD, v -> Parental.guard(this, Parental.adhanFirst(this), S.t("إعدادات التلفزيون"), ParentalPolicy.targets(ParentalPolicy.PILL_TV_SETTINGS, null), () -> {
             try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)); }
             catch (RuntimeException e) { try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); } catch (RuntimeException ignored) { } }
         }, () -> { })), button());
-        col.addView(text(S.t("سمحت لجوال من قبل وغيّرت رأيك؟ من خيارات المطوّر اختر إلغاء تراخيص تصحيح USB، ويوقف كل جوال وكمبيوتر سمحت له."), 14, "Regular", DIM, Dir.start()), right(0));
         new Thread(() -> {   // the system is asked which network is the TV's own
-            final byte[] at = PhoneHost.address(this);
-            runOnUiThread(() -> { if (!isDestroyed()) line.setText(at == null ? S.t("التلفزيون مو متصل بشبكة البيت. وصّله بالواي فاي أو بالكيبل ويطلع عنوانه هنا.")
-                : S.t("هذا التلفزيون: %s، وعنوانه في شبكة بيتك %s", name(tvName()), ltr(PhoneNames.address(at)))); });
+            final byte[] home = PhoneHost.address(this);
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;   // an answer for a page drawn anew since only writes on views nobody sees
+                line.setText(home == null ? S.t("%s مو متصل بشبكة البيت، فما له عنوان.", name(tvName())) : S.t("اسمه %s، وعنوانه في شبكة بيتك:", name(tvName())));
+                at.setText(home == null ? "" : ltr(PhoneNames.address(home)));
+                at.setVisibility(home == null ? View.GONE : View.VISIBLE);
+                fitScreen();
+            });
         }, "tv-address").start();
+    }
+
+    /** the two cards and the button stand on one screen at every «مكان جلوسك»: first the cards' room above and below gives way, then the lines become smaller; the titles and the address keep their size */
+    private void fitScreen() {
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        int wide = View.MeasureSpec.makeMeasureSpec(col.getLayoutParams().width, View.MeasureSpec.EXACTLY), any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        for (int i = 0; i < 12; i++) {
+            col.measure(wide, any);
+            if (col.getMeasuredHeight() <= m.heightPixels) return;
+            if (i == 0) for (int k = 0; k < col.getChildCount(); k++) { View q = col.getChildAt(k); q.setPadding(q.getPaddingLeft(), dp(16), q.getPaddingRight(), dp(12)); }
+            else smaller(col);
+        }
+    }
+
+    private void smaller(ViewGroup g) {
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View v = g.getChildAt(i);
+            if (v instanceof ViewGroup) smaller((ViewGroup) v);
+            else if (v instanceof TextView && ((TextView) v).getTextSize() < dp(26)) ((TextView) v).setTextSize(TypedValue.COMPLEX_UNIT_PX, ((TextView) v).getTextSize() * 0.96f);
+        }
     }
 
     /** the name the person gave the TV in Android's settings (what a phone sees), else its model */

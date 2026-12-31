@@ -23,12 +23,18 @@ def method(s, head): return s[s.index(head):].split("\n    }\n")[0]
 page = code(H / "PhoneActivity.java")
 part = method(page, "private void thisTv()") + method(page, "private String tvName()")
 check("it stands on the page of the allowed phones, while control is off; not on the pages for the photos, the backup, the guests or the khatma",
-      "if (!control.isOn() && !portfolio && !backup && !show && !guests && !khatma) thisTv();" in page and page.count("thisTv()") == 2)
+      "if (!portfolio && !backup && !show && !guests && !khatma) thisTv();" in page and page.count("thisTv()") == 2
+      and page.index("if (!control.isOn()) {", page.index("LinearLayout under")) < page.index("khatma) thisTv();") < page.index("focus = renderOn();"))
+fit = method(page, "private void fitScreen()") + method(page, "private void smaller(")
+check("a card like the one on top (the same glass, corners and edges), the button where «تشغيل» stands, nothing loose on the page",
+      'question(R.drawable.ic_tv, S.t("هذا التلفزيون"))' in part and "two[1].addView(button(" in part and "col.addView(" not in part)
+check("both cards on one screen at every «مكان جلوسك»: room first, then the lines; the titles and the address keep their size",
+      "fitScreen();" in part and "if (!control.isOn()) fitScreen();" in page and fit.index("setPadding(") < fit.index("else smaller(col)") and "getTextSize() < dp(26)" in fit)
 check("not with guests in the house and not in children's time, before anything is read", re.match(r"private void thisTv\(\) \{\s+if \(Guests\.on\(this\) \|\| Videos\.children\(this\)\) return;", part) is not None)
 check("only shown: nothing is kept, logged, sent or turned on", not re.search(r"SharedPreferences|\.edit\(|put(String|Int|Boolean)\(|Log\.|HomeLog|CrashLog|Net\.|Socket|NsdManager|turnOn|sendBroadcast|setPrimaryClip", part + code(H / "PhoneNames.java")))
 others = [f.name for f in H.rglob("*.java") if f.name not in ("PhoneActivity.java", "PhoneNames.java") and re.search(r'PhoneNames\.|"device_name"', code(f))]
 check("nobody else reads the name or writes the address: in no report, log or backup", not others, others)
-check("the address comes on a thread, and with no network the line says so plainly", "new Thread(() -> {" in part and part.index("new Thread(") < part.index("PhoneHost.address(this)") and 'at == null ? S.t("التلفزيون مو متصل بشبكة البيت.' in part)
+check("the address comes on a thread, and with no network one line says so and its place is gone", "new Thread(() -> {" in part and part.index("new Thread(") < part.index("PhoneHost.address(this)") and 'home == null ? S.t("%s مو متصل بشبكة البيت، فما له عنوان.")' in part.replace(', name(tvName()))', ')') and "at.setVisibility(home == null ? View.GONE : View.VISIBLE)" in part)
 check("the developer options open behind the lock of the TV's settings, else the TV's settings", "Parental.guard(this," in part and "ParentalPolicy.PILL_TV_SETTINGS" in part
       and part.index("Parental.guard(") < part.index("ACTION_APPLICATION_DEVELOPMENT_SETTINGS") < part.index("Settings.ACTION_SETTINGS"))
 manifest = (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
