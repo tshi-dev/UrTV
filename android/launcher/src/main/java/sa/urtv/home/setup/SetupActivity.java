@@ -158,6 +158,13 @@ public class SetupActivity extends Activity {
         if (i != null && i.getBooleanExtra("deadRemote", false)) deadRemote();
     }
 
+    /** R-1896: `dumpsys activity sa.urtv.home/.setup.SetupActivity`: one word, SetupRunner.word; not Android's own long answer about the page (no super) */
+    @Override public void dump(String prefix, java.io.FileDescriptor fd, java.io.PrintWriter out, String[] args) {
+        String word;
+        try { word = SetupRunner.get().word(new FileStore(this)); } catch (RuntimeException e) { word = "stopped"; }
+        out.println(prefix + "setup=" + word);
+    }
+
     // ---- what the screen shows ----------------------------------------------------------------------------------------------------
 
     /** The state the runner is in decides the screen; it is built again only when that state changes, otherwise its lines are updated. */

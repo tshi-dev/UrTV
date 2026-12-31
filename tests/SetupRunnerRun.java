@@ -201,6 +201,13 @@ public class SetupRunnerRun {
         SetupRunner.Start s = go(r, h, SetupRunner.Kind.FULL, new SetupRunner.Options());
         line("R1 " + s + " " + states(r) + " running=" + r.running() + " finished=" + h.finished + " bad=" + r.end().bad + " listened=" + (calls[0] > 5));
         line("R1end " + r.end().text);
+        // R-1896: the one word of the setup screen's dump(): a TV never set up, this good run, and each state by itself
+        SetupRunner wNew = new SetupRunner(); String wNone = wNew.word(new SetupEngineRun.Mem()); SetupRunner wLater = new SetupRunner(); wLater.restoreEnd(m);
+        SetupRunner.End wLeft = new SetupRunner.End(SetupRunner.ALL_STEPS + " ما تمّت", true), wGate = new SetupRunner.End("توقّفنا قبل أي تغيير.", true), wBegun = new SetupRunner.End(SetupRunner.NOT_STARTED, false), wWifi = new SetupRunner.End("x", false, true), wBack = new SetupRunner.End(SetupRunner.UNDONE_TEXT, false);
+        SetupRunner.Kind wF = SetupRunner.Kind.FULL, wU = SetupRunner.Kind.UNDO;
+        line("W new=" + wNone + " done=" + r.word(m) + " reopened=" + wLater.word(m) + " going=" + SetupRunner.word(true, false, wF, null, false, false, false) + " asks=" + SetupRunner.word(true, true, wF, null, false, false, false) + " wifi=" + SetupRunner.word(false, false, wF, wWifi, true, false, false) + "," + SetupRunner.word(false, false, null, null, true, false, true)
+            + " restarts=" + SetupRunner.word(false, false, wF, null, true, true, false) + " cut=" + SetupRunner.word(false, false, null, null, true, false, false) + "," + SetupRunner.word(false, false, wF, wGate, true, false, false) + " gate=" + SetupRunner.word(false, false, wF, wGate, false, false, false)
+            + " left=" + SetupRunner.word(false, false, null, wLeft, false, false, false) + " no=" + SetupRunner.word(false, false, wF, wBegun, false, false, false) + " undone=" + SetupRunner.word(false, false, wU, wBack, false, false, false) + " undoing=" + SetupRunner.word(true, false, wU, null, false, false, false));
         // step 27: the home switch left the setup screen behind: the runner asks the home to open it again, once, and the screen being shown cancels the ask
         boolean ro1 = r.takeReopen(m), ro2 = r.takeReopen(m);
         r.wantScreen(); r.screenShown();

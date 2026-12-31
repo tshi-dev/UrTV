@@ -90,6 +90,10 @@ check("the full plan (4.4, R-590: first what cannot hurt, then the home with the
       PLAN == ["precheck", "backup", "keep", "before", "grants", "install-saver", "screensaver", "autostart", "home", "safe", "community", "tweaks", "extras", "after", "report"], PLAN)
 check("R1: «جهّز كل شي» on a healthy TV: every step in order, all done; the run is over; the key is let go once; the screen is told of changes",
       got.get("R1") == f"R1 STARTED {FULL_DONE} running=false finished=1 bad=false listened=true", got.get("R1"))
+check("R-1896: the one word how far the setup is, in every state (also in a screen opened anew after it)", got.get("W") == "W new=not_started done=finished reopened=finished going=running asks=waiting wifi=waiting,waiting restarts=running cut=stopped,stopped gate=stopped left=finished no=not_started undone=not_started undoing=running", got.get("W"))
+dump = act.split("@Override public void dump(")[1].split("\n    }\n")[0]
+check("R-1896: the screen's dump() says that word and nothing else: no long answer of Android's, no name, step, app or address", dump.count("println(") == 1 and 'out.println(prefix + "setup=" + word);' in dump and "super" not in dump
+      and "SetupRunner.get().word(new FileStore(this))" in dump and runner.count('return new End("خلصنا، وفيه أشياء') == 1 and 'ALL_STEPS = "خلصنا، وفيه أشياء"' in runner, dump)
 check("a fresh full run and an undo first let go of a key a run before kept (when nothing is pending); the community answers do not (tester step 18)",
       got.get("RK") == "RK 1 2 2", got.get("RK"))
 check("4.4 F20: the runner tells the host to delete the ADB key once the undo is done, and not after a normal done full run or the answers",
