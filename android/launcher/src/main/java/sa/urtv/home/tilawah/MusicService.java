@@ -1147,7 +1147,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             int to = AdhanVolume.restore(savedVolume, level, current, mutedNow);
             if (zero) mutedNow = false;
             long since = mutedNow && !prefs.savedTvMuted() ? sa.urtv.home.MuteKeep.mutedSince() : 0;   // R-1899: before the level, which can end the mute
-            if (to >= 0) { tvLevel(to); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
+            if (to >= 0) { tvLevel(to); sa.urtv.home.MuteKeep.levelBack(to); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
             else if (level == 0) sa.urtv.home.MuteKeep.ours(this, "adhan_zero_over");   // R-1899: they turned our 0% up: a mute from here on is not ours either
             boolean wasMuted = prefs.savedTvMuted();
             if (AdhanVolume.muteAgain(wasMuted || mutedNow, to)) {

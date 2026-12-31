@@ -62,7 +62,7 @@ check("R-1893: the level under an adhan is our own note: no question to the TV o
       "public static int carryLevelAfter(Context c) { return new Prefs(c).savedTvVolume(); }" in service and "} catch (RuntimeException e) { return true; }" in service.split("public static boolean carryMutedBefore(")[1][:700])
 back = service.split("private void adhanVolumeBack()")[1].split("\n    }\n")[0]
 check("R-1899: the adhan's end asks since when the TV is muted before it touches the level, and says so right after its own mute",
-      -1 < back.find("MuteKeep.mutedSince()") < back.find("tvLevel(to)") < back.find("tvMute();") < back.find("MuteKeep.muteStays(since)") < back.find('"adhan_remute"'))
+      -1 < back.find("MuteKeep.mutedSince()") < back.find("tvLevel(to); sa.urtv.home.MuteKeep.levelBack(to);") < back.find("tvMute();") < back.find("MuteKeep.muteStays(since)") < back.find('"adhan_remute"'))
 if not shutil.which("javac"):
     print("SKIP mute keep rule: no javac here")
     sys.exit(1 if failed else 0)

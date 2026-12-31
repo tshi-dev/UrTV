@@ -124,6 +124,9 @@ public final class MuteKeep {
         } catch (RuntimeException ignored) { }
     }
 
+    /** R-1899: the end of an adhan has set the TV's own level again: kept as ours(), which cannot read it while the TV is muted, would */
+    public static void levelBack(int to) { if (to > 0) level = to; }
+
     private static AudioManager audio(Context c) { return (AudioManager) c.getSystemService(Context.AUDIO_SERVICE); }
 
     private static boolean muted(Context c) { AudioManager a = audio(c); return a != null && a.isStreamMute(AudioManager.STREAM_MUSIC); }
