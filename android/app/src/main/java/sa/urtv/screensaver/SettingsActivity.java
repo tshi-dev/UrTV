@@ -1391,7 +1391,7 @@ public class SettingsActivity extends Activity {
     /** the search's rows, without the stocks card's while there is no such card (OK on one found nothing to stand on) */
     private List<String[]> present(List<String[]> found) {
         List<String[]> out = new java.util.ArrayList<>();
-        for (String[] r : found) if (stocksCard() || !r[0].equals("بطاقة الأسهم") && !"بطاقة الأسهم".equals(SettingsHub.groupOf(r[0]))) out.add(r);
+        for (String[] r : found) if ((stocksCard() || !r[0].equals("بطاقة الأسهم") && !"بطاقة الأسهم".equals(SettingsHub.groupOf(r[0]))) && (VideosMask.here(this) || !r[0].equals("مقترحات"))) out.add(r);
         return out;
     }
 

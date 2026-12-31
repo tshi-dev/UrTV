@@ -69,7 +69,7 @@ means the app is as before.
 
 ### videos-v1.json (4.4)
 
-`{"v": 1, "rev": 7, "date": "2027-01-10", "videos": [{"id": "…", "title": "…", "minutes": 12, "kind": "nature", "age": 8, "checked": "2027-01-10", "weight": 1}]}`
+`{"v": 1, "rev": 7, "updated": "2027-01-10T09:00:00Z", "videos": [{"id": "…", "title": "…", "minutes": 12, "kind": "nature", "age": 8, "checked": "2027-01-10", "weight": 1}]}`
 
 - One line for each video. `id`: YouTube's 11 signs. `title`: 48 signs at most (quote marks are taken off). `minutes`: 1 to 600. `kind`: 2 to 16 small Latin
   letters; the page mixes them. `age`: 8 or 13; 13 is not shown while children are before the TV. `checked`: the day somebody watched it. `weight`: 1 to 10, 1
@@ -79,5 +79,6 @@ means the app is as before.
   out whole; 4.4 knows none.
 - A line that breaks a rule is left out, and so is the second of two with one id. 500 lines and 192 KB at most.
 - A broken file, or one without a single good line, keeps the last good copy. To put the page away on every TV: `"off": true` at the top.
-- `rev` goes up with every change: the copy at data.urtv.tv may be hours behind and never takes a newer one's place.
+- `rev` goes up with every change and `updated` says when, with the hour, in UTC: the copy at data.urtv.tv may be hours behind and never takes a newer one's
+  place. Without `updated` (or with a day alone) a TV cannot tell which is newer and leaves even a newer copy from there for a day.
 - A video that is taken out is gone from a TV at its next load (6 hours at most while the TV is on).
