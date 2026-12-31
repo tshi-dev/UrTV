@@ -533,7 +533,7 @@ public class SetupRunnerRun {
         SetupRunner.Preview p21 = h21.seen;
         List<String> plan21 = SetupRunner.planLines(p21);
         line("R21 plan=" + (p21 != null) + " safe=" + (p21.safe == safeWant) + " saver=" + p21.saverInstalled + " homeOurs=" + p21.homeOurs + " wifiAsk=" + p21.wifiAsk
-            + " changesBefore=" + changesAtPlan[0] + " asked=" + (h21.confirmSleeps > 0) + " line=" + plan21.stream().anyMatch(x -> x.startsWith("نوقف " + safeWant + " تطبيقاً"))
+            + " changesBefore=" + changesAtPlan[0] + " asked=" + (h21.confirmSleeps > 0) + " line=" + plan21.stream().anyMatch(x -> x.startsWith("نوقف تطبيقات الإعلانات والتتبّع والعروض (عددها " + safeWant + ")"))
             + " saverLine=" + plan21.stream().anyMatch(x -> x.startsWith("نثبّت شاشة التوقف")) + " " + states(r21).equals(FULLDONE(r21)));
         // 22. «إلغاء» at the start screen, and no answer for ten minutes: the run ends, not one change, nothing to resume, the key let go
         SetupEngineRun.FakeTv t22 = SetupEngineRun.tv(); SetupEngineRun.Mem m22 = new SetupEngineRun.Mem(); Host h22 = new Host(t22, m22); h22.answer = false;

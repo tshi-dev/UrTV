@@ -67,19 +67,19 @@ public class PrayerSoundActivity extends RowScreen {
                 out.add(Row.head(S.t("المؤذن")));
                 int general = prefs.playVoiceFor(PrayerSoundActivity.this, prayer == PrayerTimes.FAJR);
                 final String has = prefs.prayerSound(prayer);
-                out.add(Row.of(S.t("مثل الأذان العام"), mark(has.isEmpty(), Adhan.name(general)), () -> set(prayer, "")).onLong(() -> hear(general)));
-                if (OwnAdhan.exists(PrayerSoundActivity.this)) out.add(Row.of(S.tv(OwnAdhanText.NAME), mark(has.equals("own"), ""), () -> set(prayer, "own")).onLong(() -> hear(Prefs.OWN)));
-                if (OwnAdhan.fajrExists(PrayerSoundActivity.this)) out.add(Row.of(S.tv(OwnAdhanText.NAME_FAJR), mark(has.equals("own_fajr"), ""), () -> set(prayer, "own_fajr")).onLong(() -> hear(Prefs.OWN_FAJR)));
+                out.add(Row.of(S.t("مثل الأذان العام"), mark(has.isEmpty(), Adhan.name(general)), () -> set(prayer, "")).onLong(() -> hear(general, prayer)));
+                if (OwnAdhan.exists(PrayerSoundActivity.this)) out.add(Row.of(S.tv(OwnAdhanText.NAME), mark(has.equals("own"), ""), () -> set(prayer, "own")).onLong(() -> hear(Prefs.OWN, prayer)));
+                if (OwnAdhan.fajrExists(PrayerSoundActivity.this)) out.add(Row.of(S.tv(OwnAdhanText.NAME_FAJR), mark(has.equals("own_fajr"), ""), () -> set(prayer, "own_fajr")).onLong(() -> hear(Prefs.OWN_FAJR, prayer)));
                 if (!sa.urtv.home.GuestsNow.on(PrayerSoundActivity.this)) for (AudioStore.Item it : AudioStore.seen(PrayerSoundActivity.this)) {   // a file of theirs for this prayer alone, short enough for an adhan
                     if (it.ms > OwnAdhanText.MAX_MS) continue;
                     final String c = "f" + it.id;
-                    out.add(Row.of(it.name, mark(has.equals(c), S.t("من صوتياتي")), () -> set(prayer, c)).onLong(() -> hear(Prefs.FILE + it.id)));
+                    out.add(Row.of(it.name, mark(has.equals(c), S.t("من صوتياتي")), () -> set(prayer, c)).onLong(() -> hear(Prefs.FILE + it.id, prayer)));
                 }
                 for (int v = 1; v <= Adhan.VOICES; v++) {
                     if (AdhanVoices.isFajr(v) && prayer != PrayerTimes.FAJR) continue;   // «الصلاة خير من النوم»: Fajr only
                     final String c = "v" + v;
                     final int voice = v;
-                    out.add(Row.of(Adhan.name(v), mark(has.equals(c), Adhan.place(v)), () -> set(prayer, c)).onLong(() -> hear(voice)));
+                    out.add(Row.of(Adhan.name(v), mark(has.equals(c), Adhan.place(v)), () -> set(prayer, c)).onLong(() -> hear(voice, prayer)));
                 }
             }
         });
@@ -88,7 +88,8 @@ public class PrayerSoundActivity extends RowScreen {
     /** the one in use says so in front of its line */
     private static String mark(boolean chosen, String line) { return !chosen ? line : line.isEmpty() ? S.t("الحالي") : S.t("الحالي") + S.sep() + line; }
 
-    private void hear(int voice) { MusicService.adhan(this, voice, Adhan.name(this, voice), 6); }
+    /** R-1859: at the prayer's own volume, as its adhan will be */
+    private void hear(int voice, int prayer) { MusicService.adhan(this, voice, Adhan.name(this, voice), 6, prayer); }
 
     private void set(int prayer, String choice) {
         prefs.setPrayerSound(prayer, choice);

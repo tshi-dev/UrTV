@@ -508,6 +508,9 @@ python3 tests/idle_rule_test.py
 python3 tests/google_tv_home_test.py
 python3 tests/wifi_hotspot_test.py
 python3 tests/dev_help_test.py
+python3 tests/setup_reasons_test.py   # R-1850: every reason of a step that did not finish, in plain words and in English
+python3 tests/setup_words_test.py   # R-1851 to R-1855: the words of the setup's end, the factory page and «ثبّت الجزء الثاني»
+python3 tests/workflow_steps_test.py   # R-1860 to R-1864: the steps that move releases and data, run over a pretend gh
 python3 tests/build413_test.py
 python3 tests/report_lists_test.py
 python3 tests/quick_measure_test.py

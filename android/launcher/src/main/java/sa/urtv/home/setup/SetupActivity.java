@@ -131,7 +131,7 @@ public class SetupActivity extends Activity {
                     SetupRecovery.rearmFromDisk(SetupActivity.this);   // 4.4 QA-13: the saved deadline is read on this thread (the safety switch is set again first)
                     SetupEngine.Result r = SetupRecovery.attempt(SetupActivity.this, new SetupEngine.Out() { @Override public void line(String t) { SetupActivity.this.line(t); } });
                     if (r != null) {
-                        final String m = S.tv(r.message);
+                        final String m = SetupRunner.said(r.message, TR);
                         runOnUiThread(new Runnable() { @Override public void run() { say(m, GOLD); } });
                     }
                 }
@@ -286,7 +286,7 @@ public class SetupActivity extends Activity {
         small(ways);
         ways.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             if (longer.getChildCount() == 0) {
-                longer.addView(text(digits(S.t("قبل البدء: فعّل تصحيح USB (الإعدادات ← تفضيلات الجهاز ← حول ← اضغط Build سبع مرات ← خيارات المطوّر ← تصحيح USB). وخلك عند التلفزيون: لما تطلع الرسالة اختر السماح دائماً.")), 14, "Regular", TEXT), right(dp(12)));
+                longer.addView(text(digits(S.t("قبل البدء: فعّل تصحيح USB من خيارات المطوّر (الإعدادات ← النظام، وفي الأقدم تفضيلات الجهاز). وخلك عند التلفزيون: لما تطلع الرسالة اختر السماح دائماً.")), 14, "Regular", TEXT), right(dp(12)));
                 longer.addView(text(devHelp(), 14, "Regular", TEXT), right(dp(8)));   // 4.4: where the build number is, per brand (DEV_HELP)
             }
             details(longer.getVisibility() != View.VISIBLE);
@@ -587,7 +587,7 @@ public class SetupActivity extends Activity {
         S.n("رجعت الشاشة الأصلية، وباقي تطبيقات ما رجعت تشتغل؛ سنعيد المحاولة تلقائياً."),
         S.n("تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت."),
         S.n("الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته."),
-        S.n("نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما خلصت التجربة ترجع الشاشة الأصلية وحدها."),
+        S.n("نجرّب الريموت معك كم دقيقة وتلفزيونك هو الشاشة الرئيسية. إذا ما خلصت التجربة ترجع الشاشة الأصلية وحدها."),
         S.n("رجّعنا الشاشة الأصلية للتلفزيون وتأكدنا منها."),
         S.n("ما فيه شاشة أصلية على هذا التلفزيون نرجع لها، فخلّينا تلفزيونك مكانها. لا تحذفه من الإعدادات قبل ما ترجع الأصلية، عشان ما يبقى التلفزيون بدون شاشة رئيسية."),
         S.n("الشاشة الأصلية ما رجعت، افتح إعداد تلفزيوني"),
@@ -772,16 +772,16 @@ public class SetupActivity extends Activity {
     static final String[] WORDS = {
         S.n("فحص التلفزيون"),
         S.n("نسخة احتياطية من حالة التلفزيون"),
-        S.n("الميزات المحمية"),
+        S.n("ميزات التلفزيون المهمة"),
         S.n("قياس الذاكرة قبل"),
         S.n("أذونات تلفزيونك"),
-        S.n("القائمة الآمنة"),
-        S.n("قائمة المجتمع"),
+        S.n("تطبيقات الإعلانات والتتبّع"),
+        S.n("التطبيقات الزايدة"),
         S.n("ضبط الحركات ومتجر Play"),
         S.n("تثبيت شاشة التوقف"),
         S.n("حفظ وضعك"), S.n("شاشة التوقف"), S.n("تخفيف التلفزيون"), S.n("جاهز"),   // the words of the progress screen's bar
         S.n("شاومي"), S.n("سوني"), S.n("سكاي ورث"),   // DevWay: the makers and the ways
-        S.n("الإعدادات، ثم النظام، ثم حول"), S.n("الإعدادات، ثم تفضيلات الجهاز، ثم حول"), S.n("اضغط على إصدار نظام Android TV 7 مرات"), S.n("اضغط على Build 7 مرات"), S.n("شغّل تصحيح USB من خيارات المطوّر"),
+        S.n("الإعدادات، ثم النظام، ثم حول"), S.n("الإعدادات، ثم تفضيلات الجهاز، ثم حول"), S.n("اضغط على إصدار نظام Android TV 7 مرات"), S.n("اضغط على Build 7 مرات"), S.n("ارجع خطوة، وافتح خيارات المطوّر وشغّل تصحيح USB"),
         S.n("تفعيل شاشة التوقف"),
         S.n("TV Bro و SmartTube"),
         S.n("التشغيل التلقائي"),
@@ -789,15 +789,15 @@ public class SetupActivity extends Activity {
         S.n("قياس الذاكرة بعد"),
         S.n("التقرير"),
         S.n("التراجع"),
-        S.n("أجوبة قائمة المجتمع"),
+        S.n("أجوبتك عن التطبيقات الزايدة"),
         S.n("نحفظ حالة التلفزيون الآن (نسخة احتياطية) قبل أي تغيير، ونرجّع أي ميزة محمية موقوفة (البث، الصوت، الريموت، المتجر)."),
         S.n("نقيس الذاكرة قبل الإعداد وبعده: بيطفي التلفزيون ويشتغل مرتين، ونرجع نجهّزه وحدنا بعد كل مرة."),
         S.n("نقيس الذاكرة قبل الإعداد وبعده قراءةً سريعة، بدون إعادة تشغيل التلفزيون."),
         S.n("نعطي تلفزيونك أذوناته (الموقع، منبّهات الأذان، التحديثات)."),
-        S.n("نوقف تطبيقات القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."),
-        S.n("القائمة الآمنة: ما فيه شي منها شغّال في هذا التلفزيون."),
-        S.n("نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."),
-        S.n("نطابق قائمة المجتمع لطراز تلفزيونك إذا لقيناها، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها."),
+        S.n("نوقف تطبيقات الإعلانات والتتبّع والعروض، ونسجّلها عشان ترجع بزر واحد."),
+        S.n("ما فيه تطبيقات إعلانات أو تتبّع شغّالة في تلفزيونك."),
+        S.n("نوقف تطبيقات الإعلانات والتتبّع والعروض (عددها %s)، ونسجّلها عشان ترجع بزر واحد."),
+        S.n("ندوّر على التطبيقات الزايدة في موديل تلفزيونك ونوقفها، واللي نشك فيه نتركه شغّال. بدون إنترنت نتركها كلها."),
         S.n("بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما خلصت التجربة نرجعها كلها وحدنا."),
         S.n("نخلي الحركات أقصر، ومتجر Play لا يعمل في الخلفية."),
         S.n("نظّفنا التلفزيون: مسحنا الملفات المؤقتة وسكّرنا التطبيقات المفتوحة."), S.n("مسحنا الملفات المؤقتة."), S.n("سكّرنا التطبيقات المفتوحة، والملفات المؤقتة ما انمسحت."), S.n("ما نظّفنا التلفزيون الحين. تقدر تنظّفه متى ما بغيت من الإعدادات."),   // SetupClean
@@ -805,8 +805,8 @@ public class SetupActivity extends Activity {
         S.n("نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها."),
         S.n("نسمح لتطبيقاتنا بالعمل عند تشغيل التلفزيون (الأذان ووقت المشاهدة بعد إعادة التشغيل)."),
         S.n("تلفزيونك هو الشاشة الرئيسية أصلاً."),
-        S.n("نخلي تلفزيونك هي الشاشة الرئيسية. إذا ما اشتغلت خلال 5 دقائق ترجع الأصلية وحدها."),
-        S.n("وقبلها نطلب منك نسيان شبكة الواي فاي والاتصال بها من جديد (هذا التلفزيون يحفظها باسم وسيط الإعداد)."),
+        S.n("نخلي تلفزيونك هو الشاشة الرئيسية. إذا ما اشتغل خلال 5 دقائق ترجع الأصلية وحدها."),
+        S.n("وقبلها نطلب منك تنسى شبكة الواي فاي وتتصل بها من جديد (هذا التلفزيون يحفظها في تطبيق من تطبيقات المصنع)."),
         S.n("نكتب تقرير بدون أي معلومة شخصية، وتقدر ترسله برمز QR إذا حبيت."),
         // R-1041: the run's lines every setup shows, and the one that asks for something
         S.n("Play Protect ما قبل التثبيت، فوقّفنا فحصه لهذا التثبيت بس ونرجّعه بعده على طول. إذا طلعت لك رسالة منه اضغط تثبيت على أي حال."),
@@ -865,7 +865,7 @@ public class SetupActivity extends Activity {
         S.n("انقطع الاتصال بالتلفزيون. إذا كنا في نص تبديل الشاشة الرئيسية ترجع الأصلية وحدها بعد 5 دقائق. جرّب مرة ثانية."),
         S.n("انقطع الاتصال بالتلفزيون أثناء تبديل الشاشة الرئيسية. مفتاح الأمان يرجّع الشاشة الأصلية وحده خلال 5 دقائق. إذا ما رجعت اضغط تراجع. وبعدها اضغط ابدأ ونمشي من وين وقفنا."),
         S.n("انقطع الاتصال بالتلفزيون، والشاشة الرئيسية كما هي (ما كنا في منتصف تبديلها). اضغط ابدأ ونمشي من وين وقفنا."),
-        S.n("تصحيح USB مطفأ في التلفزيون. فعّله (خيارات المطوّر ← تصحيح USB) ثم اضغط ابدأ."),
+        S.n("تصحيح USB مطفأ في التلفزيون. شغّله من خيارات المطوّر، وبعدها جرّب مرة ثانية."),
         S.n("هذا التلفزيون يطلب التصحيح اللاسلكي؛ استخدم تصحيح USB العادي."),
         S.n("ما رجع الاتصال بالتلفزيون بعد إعادة تشغيله. تأكد أن تصحيح USB ما زال مفعّلاً، ثم اضغط ابدأ ونمشي من وين وقفنا."),
     };
@@ -916,8 +916,9 @@ public class SetupActivity extends Activity {
             boolean remote = HomeTrust.read(files.get(HomeTrust.DEBT), files.get(HomeTrust.FILE), HomeTrust.of(HomeTrust.State.NONE)).state == HomeTrust.State.PASSED;
             line = !ours ? S.t("كل شي جاهز، وتفتح تلفزيونك من أيقونته في صف التطبيقات.") : remote ? S.t("كل شي اشتغل، والريموت تمام.") : S.t("كل شي اشتغل.");
         } else {
-            title = good ? S.t("رجع تلفزيونك زي ما كان") : undone ? S.t("ما رجع كل شي") : r.kind() == SetupRunner.Kind.ANSWERS ? S.t("تم") : e.bad ? S.t("ما خلصنا الإعداد كله") : S.t("خلّصنا، وتركنا كم شي");
+            title = good ? S.t("رجع تلفزيونك زي ما كان") : undone ? S.t("ما رجع كل شي") : r.kind() == SetupRunner.Kind.ANSWERS ? e.bad ? S.t("ما خلصنا") : S.t("تم") : e.bad ? S.t("ما خلصنا الإعداد كله") : S.t("خلّصنا، وتركنا كم شي");
             line = S.tv(e.text);
+            if (r.kind() == SetupRunner.Kind.ANSWERS && e.bad && !steps.isEmpty()) line = SetupRunner.said(steps.get(0).reason, TR);   // R-1850: its text holds the report's own words
         }
         final List<SetupRunner.Step> left = SetupRunner.left(steps);
         final boolean count = !good && r.kind() != SetupRunner.Kind.ANSWERS && e.text.indexOf(':') > 0 && !left.isEmpty();   // R-746: how many, then each one on a line of its own; it was one long sentence of counts, Arabic in English too
@@ -925,7 +926,7 @@ public class SetupActivity extends Activity {
         android.widget.ImageView badge = icon(good && !watchLeft ? sa.urtv.home.R.drawable.ic_check : sa.urtv.home.R.drawable.ic_info, 56, good && !watchLeft);
         over.addView(badge, new LinearLayout.LayoutParams(dp(56), dp(56)));
         final TextView said = hero(title, digits(line));
-        if (!good) for (SetupRunner.Step s : steps) if (SetupRunner.gate(s.id) && s.state == SetupRunner.State.FAILED && !s.reason.isEmpty()) add(text(digits(S.tv(s.reason)), 14, "Regular", DIM), dp(12));   // it stopped before any change: why
+        if (!good) for (SetupRunner.Step s : steps) if (SetupRunner.gate(s.id) && s.state == SetupRunner.State.FAILED && !s.reason.isEmpty()) add(text(digits(SetupRunner.said(s.reason, TR)), 14, "Regular", DIM), dp(12));   // it stopped before any change: why
         String home = full ? SetupRunner.homeNotice(steps, files, TR) : "";
         if (!home.isEmpty()) {
             homeNotice = text(digits(home), 17, "Medium", GOLD);
@@ -994,7 +995,7 @@ public class SetupActivity extends Activity {
 
     private static String leftLine(int n) {
         return n == 1 ? S.t("فيه شي واحد ما تم، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.") : n == 2 ? S.t("فيه خطوتين ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.")
-             : S.t("فيه %s أشياء ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.", String.valueOf(n));
+             : n <= 10 ? S.t("فيه %s أشياء ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.", String.valueOf(n)) : S.t("فيه %s شي ما تم، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.", String.valueOf(n));
     }
 
     /** beside the result: the home, the screensaver and the apps as they really are now */
@@ -1006,7 +1007,9 @@ public class SetupActivity extends Activity {
         p.addView(fact(sa.urtv.home.R.drawable.ln_home, S.t("الشاشة الرئيسية"), endLook.role, endLook.watch), right(dp(12)));
         SetupRunner.Step saver = null;
         for (SetupRunner.Step s : steps) if ("screensaver".equals(s.id)) saver = s;
-        if (saver != null) p.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة التوقف"), saver.state == SetupRunner.State.DONE ? S.t("شغّالة")
+        boolean before = false;   // R-1851: it stopped at the checks or the backup: nothing was tried
+        for (SetupRunner.Step s : steps) before |= SetupRunner.gate(s.id) && s.state != SetupRunner.State.DONE;
+        if (saver != null) p.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة التوقف"), saver.state == SetupRunner.State.DONE ? S.t("شغّالة") : before ? S.t("ما وصلنا لها")
             : SetupEngine.asksWebView(saver.reason) ? S.t("تنتظر تحديث Android System WebView من متجر Play") : stateOf(steps, "install-saver") == SetupRunner.State.FAILED ? S.t("ما تثبّتت بعد") : S.t("ما اشتغلت، وتقدر تختارها من إعدادات التلفزيون")), right(dp(12)));   // R-1002: one reason, the same as beside it
         p.addView(fact(sa.urtv.home.R.drawable.ln_fast, endLook.apps, endLook.appsLine), right(dp(12)));
         endLook.run();
@@ -1034,7 +1037,8 @@ public class SetupActivity extends Activity {
             longer.addView(qrBeside(words, url, QR_DP), right(dp(16)));
         }
         longer.addView(text(S.t("بعد الإعداد أطفئ التصحيح:"), 17, "Medium", TEXT), right(dp(4)));
-        longer.addView(text(digits(S.t("1. الإعدادات ← تفضيلات الجهاز ← خيارات المطوّر.")), 14, "Regular", TEXT), right(dp(4)));
+        longer.addView(text(digits(DevWay.system(DevWay.maker(android.os.Build.MANUFACTURER, android.os.Build.BRAND), android.os.Build.VERSION.SDK_INT, googleTv())
+            ? S.t("1. الإعدادات ← النظام ← خيارات المطوّر.") : S.t("1. الإعدادات ← تفضيلات الجهاز ← خيارات المطوّر.")), 14, "Regular", TEXT), right(dp(4)));
         longer.addView(text(digits(S.t("2. اختر إلغاء تراخيص تصحيح USB.")), 14, "Regular", TEXT), right(dp(4)));
         longer.addView(text(digits(S.t("3. أطفئ تصحيح USB. وإذا بغيت التراجع من هنا، شغّله قبل.")), 14, "Regular", TEXT), right(dp(12)));
         longer.addView(text(S.t("إذا احتجت شي:"), 17, "Medium", TEXT), right(dp(4)));
@@ -1042,7 +1046,7 @@ public class SetupActivity extends Activity {
         longer.addView(text(S.t("تطبيق تحتاجه صار موقوف؟ اضغط %s ويرجع كل اللي أوقفناه.", undo.getText()), 14, "Regular", TEXT), right(dp(4)));
         longer.addView(text(S.t("انقطع الواي فاي؟ اتصل به من إعدادات التلفزيون ← الشبكة."), 14, "Regular", TEXT), right(dp(4)));
         longer.addView(text(S.t("تبي التلفزيون زي ما كان؟ شغّل تصحيح USB واضغط %s.", undo.getText()), 14, "Regular", TEXT), right(dp(4)));
-        longer.addView(text(S.t("تبي تحذف تلفزيونك؟ اضغط %s أول، عشان ترجع الشاشة الأصلية قبل.", undo.getText()), 14, "Regular", TEXT), right(dp(8)));
+        longer.addView(text(S.t("تبي تحذف تطبيق تلفزيونك؟ اضغط %s أول، عشان ترجع الشاشة الأصلية قبل.", undo.getText()), 14, "Regular", TEXT), right(dp(8)));
     }
 
     // ---- the buttons --------------------------------------------------------------------------------------------------------------

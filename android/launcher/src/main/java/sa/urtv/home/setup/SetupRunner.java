@@ -289,7 +289,7 @@ final class SetupRunner {
     }
 
     static final String STAYS = "الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته.",
-        TRIAL = "نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما خلصت التجربة ترجع الشاشة الأصلية وحدها.";
+        TRIAL = "نجرّب الريموت معك كم دقيقة وتلفزيونك هو الشاشة الرئيسية. إذا ما خلصت التجربة ترجع الشاشة الأصلية وحدها.";
     static final String WAITS = "تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت.";
 
     /** first line: «trial» and its number: the extra apps went off in that trial, and the TV's timer was not taken back yet; «ok»: it passed with them off, and the timer is gone. «nothing»: none went off. Second line: the lists that were done («safe», «community»): one that failed or was left is tried again by the next setup */
@@ -367,11 +367,11 @@ final class SetupRunner {
         switch (id) {
             case "precheck": return "فحص التلفزيون";
             case "backup": return "نسخة احتياطية من حالة التلفزيون";
-            case "keep": return "الميزات المحمية";
+            case "keep": return "ميزات التلفزيون المهمة";
             case "before": return "قياس الذاكرة قبل";
             case "grants": return "أذونات تلفزيونك";
-            case "safe": return "القائمة الآمنة";
-            case "community": return "قائمة المجتمع";
+            case "safe": return "تطبيقات الإعلانات والتتبّع";
+            case "community": return "التطبيقات الزايدة";
             case "tweaks": return "ضبط الحركات ومتجر Play";
             case "install-saver": return "تثبيت شاشة التوقف";
             case "screensaver": return "تفعيل شاشة التوقف";
@@ -381,7 +381,7 @@ final class SetupRunner {
             case "after": return "قياس الذاكرة بعد";
             case "report": return "التقرير";
             case "undo": return "التراجع";
-            case "answers": return "أجوبة قائمة المجتمع";
+            case "answers": return "أجوبتك عن التطبيقات الزايدة";
             default: return id;
         }
     }
@@ -398,10 +398,10 @@ final class SetupRunner {
         l.add(tr.apply("نعطي تلفزيونك أذوناته (الموقع، منبّهات الأذان، التحديثات)."));
         boolean clears = p.tested || p.trial;
         if (!clears) l.add(tr.apply(HomeKeep.NOT_TESTED));
-        else if (p.safe < 0) l.add(tr.apply("نوقف تطبيقات القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."));
-        else if (p.safe == 0) l.add(tr.apply("القائمة الآمنة: ما فيه شي منها شغّال في هذا التلفزيون."));
-        else l.add(String.format(java.util.Locale.ROOT, tr.apply("نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."), p.safe));
-        if (clears) l.add(tr.apply("نطابق قائمة المجتمع لطراز تلفزيونك إذا لقيناها، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها."));
+        else if (p.safe < 0) l.add(tr.apply("نوقف تطبيقات الإعلانات والتتبّع والعروض، ونسجّلها عشان ترجع بزر واحد."));
+        else if (p.safe == 0) l.add(tr.apply("ما فيه تطبيقات إعلانات أو تتبّع شغّالة في تلفزيونك."));
+        else l.add(String.format(java.util.Locale.ROOT, tr.apply("نوقف تطبيقات الإعلانات والتتبّع والعروض (عددها %s)، ونسجّلها عشان ترجع بزر واحد."), p.safe));
+        if (clears) l.add(tr.apply("ندوّر على التطبيقات الزايدة في موديل تلفزيونك ونوقفها، واللي نشك فيه نتركه شغّال. بدون إنترنت نتركها كلها."));
         if (p.trial && p.safe != 0) l.add(tr.apply("بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما خلصت التجربة نرجعها كلها وحدنا."));
         l.add(tr.apply("نخلي الحركات أقصر، ومتجر Play لا يعمل في الخلفية."));
         l.add(tr.apply(p.saverInstalled ? "نحدّث شاشة التوقف إذا فيه نسخة أحدث، ونفعّلها."
@@ -410,8 +410,8 @@ final class SetupRunner {
         if (p.homeOurs) l.add(tr.apply("تلفزيونك هو الشاشة الرئيسية أصلاً."));
         else if (p.stays) l.add(tr.apply(STAYS));
         else if (p.trial) l.add(tr.apply(TRIAL));
-        else l.add(tr.apply("نخلي تلفزيونك هي الشاشة الرئيسية. إذا ما اشتغلت خلال 5 دقائق ترجع الأصلية وحدها.")
-            + (p.wifiAsk ? " " + tr.apply("وقبلها نطلب منك نسيان شبكة الواي فاي والاتصال بها من جديد (هذا التلفزيون يحفظها باسم وسيط الإعداد).") : ""));
+        else l.add(tr.apply("نخلي تلفزيونك هو الشاشة الرئيسية. إذا ما اشتغل خلال 5 دقائق ترجع الأصلية وحدها.")
+            + (p.wifiAsk ? " " + tr.apply("وقبلها نطلب منك تنسى شبكة الواي فاي وتتصل بها من جديد (هذا التلفزيون يحفظها في تطبيق من تطبيقات المصنع).") : ""));
         l.add(tr.apply("نكتب تقرير بدون أي معلومة شخصية، وتقدر ترسله برمز QR إذا حبيت."));
         return l;
     }
@@ -1116,7 +1116,7 @@ final class SetupRunner {
         String whole = tr.apply(reason);
         if (!whole.equals(reason)) return whole;
         StringBuilder text = new StringBuilder();
-        for (String sentence : reason.split("(?<=\\.) ")) {
+        for (String sentence : SetupWords.parts(reason)) {   // R-1850: in plain words, none of the installer's codes
             if (text.length() > 0) text.append(' ');
             text.append(tr.apply(sentence));
         }
@@ -1204,7 +1204,7 @@ final class SetupRunner {
     static String friendly(String m) {
         String cut = CUT;
         if (m == null) return cut;
-        if (m.startsWith("debugging is off")) return "تصحيح USB مطفأ في التلفزيون. فعّله (خيارات المطوّر ← تصحيح USB) ثم اضغط ابدأ.";
+        if (m.startsWith("debugging is off")) return "تصحيح USB مطفأ في التلفزيون. شغّله من خيارات المطوّر، وبعدها جرّب مرة ثانية.";
         if (AdbClient.cancelled(m)) return CANCELLED_TEXT;
         if (m.contains("permission was not accepted")) return NOT_ACCEPTED_TEXT;   // a prompt left unanswered (e.g. under the screensaver) blocks every later one until adbd restarts: TV test, 30 Oct
         if (m.contains("TLS")) return "هذا التلفزيون يطلب التصحيح اللاسلكي؛ استخدم تصحيح USB العادي.";

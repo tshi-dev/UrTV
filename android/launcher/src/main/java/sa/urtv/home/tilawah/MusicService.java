@@ -309,7 +309,6 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     /** R-1739: the TV is muted now only because our own sound is set to 0%: nobody's mute, and never kept as the family's (MuteKeep) */
     public static boolean carryOurZero() { return ourZero; }
     private static volatile boolean ourZero;
-    /** the TV was muted before the adhan that sounds now, which unmuted it for its own time */
     /** the TV was muted before the adhan that is on, and is muted again after it. R-1834: not when they turned the volume meanwhile: they chose to hear it, as at the adhan's own end */
     public static boolean carryMutedBefore(Context c) {
         Prefs p = new Prefs(c);
@@ -317,6 +316,13 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             AudioManager a = p.savedTvMuted() ? (AudioManager) c.getSystemService(AUDIO_SERVICE) : null;
             return a != null && AdhanVolume.muteAgain(true, AdhanVolume.restore(p.savedTvVolume(), p.adhanLevel(), a.getStreamVolume(AudioManager.STREAM_MUSIC), a.isStreamMute(AudioManager.STREAM_MUSIC)));
         } catch (RuntimeException e) { return true; }   // the TV did not answer: what was written down
+    }
+
+    /** R-1856: the level the TV has back when the adhan (or preview) that is on ends; -1: none is on, or they turned it themselves */
+    public static int carryLevelAfter(Context c) {
+        Prefs p = new Prefs(c);
+        AudioManager a = p.savedTvVolume() < 0 ? null : (AudioManager) c.getSystemService(AUDIO_SERVICE);
+        return a == null ? -1 : AdhanVolume.restore(p.savedTvVolume(), p.adhanLevel(), a.getStreamVolume(AudioManager.STREAM_MUSIC), a.isStreamMute(AudioManager.STREAM_MUSIC));
     }
 
     /** R-1833: Android ended this process in the middle of an adhan or a preview: the TV has its own volume and mute back as the home starts, not only when something is played again (hours later, or never). */
@@ -1065,6 +1071,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
      * exception that ended the home in the middle of the adhan. For 0 the TV is muted instead (as the newer ones do with a 0 by themselves), and one step is left where not even that is allowed.
      */
     private void tvLevel(int level) {
+        if (level == 0) sa.urtv.home.MuteKeep.ourMute();   // R-1858: a level of 0 is a mute on most TVs, and its word may come first
         try {
             audio.setStreamVolume(AudioManager.STREAM_MUSIC, level, 0);
             return;

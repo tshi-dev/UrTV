@@ -156,7 +156,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
             case HOME: case HOME_AGAIN:
                 picture = R.drawable.ln_home;
                 col.addView(text(S.t("اضغط زر الرئيسية في الريموت"), 30));
-                col.addView(text(s == HomeTrial.Stage.HOME ? S.t("بتفتح شاشة تلفزيونك، وبعدها نرجع هنا وحدنا.") : S.t("زر الرئيسية فتح الشاشة الأصلية، فشغّلنا إضافات تلفزيونك. اضغطه مرة ثانية."), 17));
+                col.addView(text(s == HomeTrial.Stage.HOME ? S.t("بتفتح لك شاشة تلفزيونك الجديدة، وبعدها نرجع هنا وحدنا.") : S.t("زر الرئيسية فتح الشاشة الأصلية، فشغّلنا إضافات تلفزيونك. اضغطه مرة ثانية."), 17));
                 break;
             case WAIT:
                 col.addView(text(S.t("انتظر دقيقة"), 30));

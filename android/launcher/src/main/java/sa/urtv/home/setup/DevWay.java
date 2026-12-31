@@ -9,8 +9,8 @@ final class DevWay {
 
     static final String TCL = "TCL", XIAOMI = "شاومي", SONY = "سوني", SKYWORTH = "سكاي ورث";
     /** the build number in System → About (Google TV), and in Device Preferences → About (Android TV before it) */
-    static final String[] NEW = {"الإعدادات، ثم النظام، ثم حول", "اضغط على إصدار نظام Android TV 7 مرات", "شغّل تصحيح USB من خيارات المطوّر"};
-    static final String[] OLD = {"الإعدادات، ثم تفضيلات الجهاز، ثم حول", "اضغط على Build 7 مرات", "شغّل تصحيح USB من خيارات المطوّر"};
+    static final String[] NEW = {"الإعدادات، ثم النظام، ثم حول", "اضغط على إصدار نظام Android TV 7 مرات", "ارجع خطوة، وافتح خيارات المطوّر وشغّل تصحيح USB"};
+    static final String[] OLD = {"الإعدادات، ثم تفضيلات الجهاز، ثم حول", "اضغط على Build 7 مرات", "ارجع خطوة، وافتح خيارات المطوّر وشغّل تصحيح USB"};
 
     /** the maker as the person says it, from ro.product.manufacturer and ro.product.brand; empty when it is none of the four */
     static String maker(String manufacturer, String brand) {
@@ -25,7 +25,10 @@ final class DevWay {
     }
 
     /** the three steps: TCL and Sony have the new menu since Android 11, every TV with Google TV's home or Android 12 has it, the others the old one */
-    static String[] steps(String maker, int sdk, boolean googleTv) {
-        return googleTv || sdk >= 31 || sdk >= 30 && (maker.equals(TCL) || maker.equals(SONY)) ? NEW : OLD;
+    static String[] steps(String maker, int sdk, boolean googleTv) { return system(maker, sdk, googleTv) ? NEW : OLD; }
+
+    /** its Developer options are under «النظام», not under «تفضيلات الجهاز» */
+    static boolean system(String maker, int sdk, boolean googleTv) {
+        return googleTv || sdk >= 31 || sdk >= 30 && (maker.equals(TCL) || maker.equals(SONY));
     }
 }

@@ -75,7 +75,7 @@ check("the add-on's key goes with ours (dropKey)", "PairRoute.forget(c);" in ses
 
 # the screens (the UI session's approved wording)
 fac = read(SETUP / "FactoryActivity.java")
-pp = fac.split("private void pairPage(boolean needAddon) {")[1].split("\n    }\n")[0]
+pp = fac.split("private void pairPage(boolean needAddon, boolean offline) {")[1].split("\n    }\n")[0]
 check("the factory page offers the pairing only after 5555 did not answer; Android 10 or older and a paired TV whose wireless debugging is off are said, never silent",
       fac.index("for (int path = 0; path < 2") < fac.index("String route = PairRoute.why(this);") and "أندرويد ١٠ أو أقدم" in fac and '"no_port".equals(m)' in fac and "ما تحتاج تقرن من جديد" in fac)
 check("no add-on: the line and «ثبّت إضافات تلفزيونك» (the existing installer screen) come first", "if (needAddon) {" in pp and '"sa.urtv.home.ExtrasActivity"' in pp and "ثبّت إضافات تلفزيونك" in pp)
