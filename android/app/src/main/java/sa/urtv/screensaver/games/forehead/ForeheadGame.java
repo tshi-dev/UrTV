@@ -57,6 +57,9 @@ public final class ForeheadGame {
     /** «تخطّي»: the next word, no point */
     public boolean skip() { if (phase != Phase.PLAY || paused()) return false; skipped++; word = words.next(); return true; }
 
+    /** the phone on the forehead is gone and another one goes on: whoever holds that one described the word, so it is another word; no skip is counted */
+    public void fresh() { if (phase == Phase.PLAY) word = words.next(); }
+
     /** after the turn's result: the next team's turn, or the end */
     public void nextTurn() {
         if (phase != Phase.TURN_END) return;

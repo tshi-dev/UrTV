@@ -186,6 +186,8 @@ public final class PartyGamesTest {
         g = cha(false, 2, 60, 1, false, 4); turn(g, 1); g.nextTurn(); turn(g, 1); g.nextTurn(); int goes = 0;
         while (g.phase != CharadesGame.Phase.END && goes < 20) { goes++; g.ready(); g.ok(); now[0] += 30000; g.tick(); g.nextTurn(); }
         check("charades tie: still tied after three sudden-death goes each → they share the win", goes == 6 && g.winners().equals(Arrays.asList(0, 1)) && g.sudden == 3);
+        g = cha(false, 1, 60, 2, false, 6); g.coverNext = false; g.ready(); CharadesWords.Word seen = g.word; g.fresh(); boolean early = g.word != null && g.word != seen; g.ok(); now[0] += 5000; g.correct(); g.hide(); seen = g.word; long left = g.leftMs(); g.pause(); g.fresh(); boolean held = g.word != seen; g.resume();
+        check("charades: another phone acts because the first one is gone: another word, before the clock and in the middle, and it is no «تخطّي», no point and no time (R-1844)", early && held && g.skips == 0 && g.score[0] == 1 && g.got == 1 && g.leftMs() == left);
         g = cha(false, 2, 60, 2, false, 5); g.ready(); g.ok(); now[0] += 1000; g.correct(); g.dropTurn();
         check("charades: «إنهاء الجولة» ends the turn now and keeps its points", g.phase == CharadesGame.Phase.TURN_END && g.score[0] == 1 && !g.timeUp && g.word == null);
         }

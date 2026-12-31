@@ -36,6 +36,8 @@ public final class NewGamesTest {
         g.nextTurn(); check("forehead: the next team's turn", g.phase == ForeheadGame.Phase.READY && g.team() == 1 && g.round() == 0 && g.got == 0);
         for (int i = 0; i < 3; i++) { g.ready(); t[0] += 3100; g.tick(); g.right(); t[0] += 61_000; g.tick(); g.nextTurn(); }
         check("forehead: every team plays its turns (2 x 2 = 4), then the end; the leaders are the teams with most points", g.phase == ForeheadGame.Phase.END && g.turn == 4 && g.leaders().size() >= 1 && g.score[0] + g.score[1] == 4);
+        { int[] k = {0}; ForeheadGame f = new ForeheadGame(1, 2, 60, () -> "w" + k[0]++, () -> t[0]); f.fresh(); boolean none = f.word.isEmpty(); f.ready(); t[0] += 3100; f.tick(); f.right(); String seen = f.word; long left = f.leftMs(); f.fresh();
+          check("forehead: another phone goes on because the first one is gone: another word, no skip, no point, no time (R-1844)", none && !f.word.equals(seen) && !f.word.isEmpty() && f.skipped == 0 && f.score[0] == 1 && f.leftMs() == left); }
         boolean threw = false; try { new ForeheadGame(0, 1, 60, () -> "", () -> t[0]); } catch (IllegalArgumentException e) { threw = true; }
         ForeheadGame one = new ForeheadGame(1, 3, 60, () -> "x", () -> t[0]); for (int i = 0; i < 3; i++) { one.ready(); t[0] += 3100; one.tick(); one.right(); t[0] += 61_000; one.tick(); one.nextTurn(); }
         check("forehead: one to four teams; everyone together is one team that plays its turns (the owner, 23 Dec 2026: three people are enough)", threw && one.phase == ForeheadGame.Phase.END && one.score[0] == 3);

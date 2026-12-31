@@ -199,7 +199,7 @@ public class CharadesActivity extends GameActivity {
     @Override protected void onTick(long now) {
         if (screen == Screen.ACTOR && phones != null && phones.room.replied(actor)) { effect(GameSounds.TAP, .4f, 0); actorReady(); return; }
         if (onPhones() && (screen == Screen.ACTOR && turns.gone(actor, now) || screen == Screen.PLAY && phones.room.left(actor)) && game.phase != CharadesGame.Phase.TURN_END) {   // another phone acts; one that only sleeps in the middle of the acting keeps the word, and the remote marks
-            int s = actorSeat(); if (s != actor) { game.pause(); toActor(s); return; }
+            int s = actorSeat(); if (s != actor) { game.pause(); game.fresh(); toActor(s); return; }
         }
         if (screen == Screen.PLAY && onPhones() && game.phase == CharadesGame.Phase.PLAY) phoneActions();
         if (screen != Screen.PLAY || game.phase != CharadesGame.Phase.PLAY) return;

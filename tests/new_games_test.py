@@ -40,7 +40,7 @@ def real(n):   # the screen without the moving «طريقة اللعب», whose 
     a, b = src(n).split("the moving «طريقة اللعب»: ", 1); return a + b.split("\n    // ----", 1)[1]
 fh = real("ForeheadActivity.java")
 check("R-1761: forehead: the player's phone left in the middle of a turn: the others are told whose turn it is now, that phone lights up, the TV shows it; and only when it is another phone",
-      re.search(r'int left = seat; seat = playerSeat\(\); if \(seat != left\) \{ rest\([^;]*\); sendWord\(\); phones\.room\.lit\(seat\); redraw\(\); \}', fh) is not None)
+      re.search(r'int left = seat; seat = playerSeat\(\); if \(seat != left\) \{ game\.fresh\(\); rest\([^;]*\); sendWord\(\); phones\.room\.lit\(seat\); redraw\(\); \}', fh) is not None)
 check("forehead: the word is only ever on the phone (a tilt card), never drawn on the TV; the turns go round the phones of a team; the words are the charades bank and nothing repeats on this TV",
       "GamePhoneRoom.TILT" in fh and "game.word" in fh and fh.count("game.word") == 2 and "CharadesActivity.PUBLISHED" in fh and "GamePrefs.remember(this, id(), r)" in fh and "private int playerSeat()" in fh)
 check("the phone page: a tilt card with tilt down = right, up = skip, the two buttons too, permission asked on a tap (iOS); the room answers a tilt card as an action card",
@@ -89,6 +89,7 @@ check("night: a refused choice, or one that is being changed, holds the night op
       "screen == Screen.NIGHT ? game.stands(i) : phones.room.replied(i)" in ni and "if (!all()) allAt = 0; else if (allAt == 0) allAt = now;" in ni and "boolean ok = game.choose(p, target); chosen[p] = true;" in ni and "chosen[p] = false; game.change(p);" in ni)
 fh, ch, od = src("ForeheadActivity.java"), src("CharadesActivity.java"), src("OddOneActivity.java")
 check("link: the captains come from LinkCaptains, and whoever saw the key gets no words to touch for the rest of the round", "caps.settle(" in lk and "caps.tell(s);" in lk and lk.index("caps.knows(s)) phones.room.hold(") < lk.index("GamePhoneRoom.KEYS") and "caps.round(nth, names.length);" in lk)
+check("R-1844: charades: whoever acted may guess now, so the phone that takes over gets another word, never the one that was on the first phone", "if (s != actor) { game.pause(); game.fresh(); toActor(s); return; }" in ch)
 check("forehead, charades: the turn goes past a phone that is not there (PhoneTurn), and past the one that has it when it does not come", "turns.next(mine, game.round())" in fh and "turns.gone(seat, now) && playerSeat() != seat" in fh and "turns.next(mine, nth / step)" in ch and "turns.gone(actor, now)" in ch and "phones.room.left(actor)" in ch)
 check("odd-one: «العب من جديد» goes on at once only when nobody has left; else the room opens again and nobody who is gone is dealt a word", "if (onPhones() && phones.room.active() == phones.room.count()) { begin(" in od)
 gu = src("GuessActivity.java")
