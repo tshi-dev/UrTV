@@ -47,6 +47,11 @@ check("the line under the picture says what OK does for the row in focus", all(w
 check("OK on the look of now only closes the page", "if (it.kind == READY) pick.on(it.key); else if (it.kind == WAS) back.on(it.own);" in page)
 check("no line and no outline round the focus: one solid block", "setStroke" not in page and "GlassPaint.fill(a, block, 0, 0)" in page)
 check("guests never see a picture of the family's own home", "it.own == null || guests ? null : LookKeep.load(a, it.own)" in page and "guests = GuestsMask.on(a)" in page and "if (!guests) new Thread(" in page)
+rooms, hub = read(APP / "RoomChoices.java"), read(APP / "SettingsHub.java")
+door = rooms[rooms.index('case "home/look":'):rooms.index('case "home/bg":')]
+check("R-1922: «شاشتك» has a door to the earlier looks, once there is one, after the ready ones; and the search knows its name",
+      door.index("a.pickLook(key)") < door.index('if (!LookKeep.shown(p, System.currentTimeMillis()).isEmpty()) out.add(new Choice("شكلك السابق"') < door.index(".pick(a::looks)")
+      and "void looks() { pickPreset(); }" in st and '{"شكلك السابق", "أشكال جاهزة"}' in hub)
 load = body(page, "private void pictures(")
 check("pictures are read off the UI thread, and a look with none yet shows the ready look's while that has its very cards, never cards the line beside it says are not there (R-1392)", load.index("io.execute") < load.index("LookKeep.load") and 'mine != null ? mine : it.own == null || guests ? read(a, "presets/" + it.key + ".jpg") : standIn(a, it.own)' in load)
 

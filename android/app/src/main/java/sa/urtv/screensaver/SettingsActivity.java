@@ -1448,6 +1448,9 @@ public class SettingsActivity extends Activity {
         LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, this::backLook);
     }
 
+    /** the same page from «شاشتك» (RoomChoices): the earlier looks are on its top */
+    void looks() { pickPreset(); }
+
     /** the same page with the focus on one look */
     private void pickPreset(String at) {
         if (isFinishing()) return;
