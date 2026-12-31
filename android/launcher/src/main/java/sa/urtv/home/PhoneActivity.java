@@ -215,6 +215,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
             if (photo == 1) GlassSource.behindBox(this, ground); else GlassSource.page(this, ground);
         }
         col.removeAllViews();
+        drawn++;
+        aboutTv = false;
         shownToken = "";
         if (managing) { linkedRows(); return; }
         if (control.isOn()) col.addView(text(name(), 26, "Medium", TEXT, Dir.start()), right(0));
@@ -480,6 +482,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     /** Once a second: the countdown of the code, and a new code when it ran out. */
     private void update() {
         if (guestDoor && !GuestsNow.photos(this)) { finish(); return; }
+        if (aboutTv && !asking && (Guests.on(this) || Videos.children(this))) { render(); return; }   // R-1921: guests came, or children's time began, while the page stood open
         if (managing) {
             LinkedControl link = LinkedControl.get();
             if (link != null && offerUrl != null && !link.phones.offering()) { cancelLink(); render(); }
@@ -496,6 +499,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         }
     }
 
+    private int drawn;   // R-1921: which drawing of the page this is: a late answer for an older one changes nothing
+    private boolean aboutTv;   // «هذا التلفزيون» is on the page
     private boolean turning;   // «تشغيل» was pressed and the address is being read
 
     /**
@@ -504,6 +509,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
      */
     private void thisTv() {
         if (Guests.on(this) || Videos.children(this)) return;
+        aboutTv = true;
+        final int mine = drawn;
         LinearLayout[] two = question(R.drawable.ic_tv, S.t("هذا التلفزيون"));
         final TextView line = text(name(tvName()), 17, "Regular", TEXT, Dir.start()), at = text("", 32, "Medium", TEXT, Dir.start());
         two[0].addView(line, right(dp(2)));
@@ -512,20 +519,30 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         LinearLayout.LayoutParams last = right(0);
         last.topMargin = dp(8);
         two[0].addView(text(S.t("تبي تلغي سماح جوال؟ في خيارات المطوّر اختر إلغاء تراخيص تصحيح USB، وينلغي السماح للكل."), 14, "Regular", DIM, Dir.start()), last);
-        two[1].addView(button(S.t("افتح خيارات المطوّر"), GOLD, v -> Parental.guard(this, Parental.adhanFirst(this), S.t("إعدادات التلفزيون"), ParentalPolicy.targets(ParentalPolicy.PILL_TV_SETTINGS, null), () -> {
-            try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)); }
-            catch (RuntimeException e) { try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); } catch (RuntimeException ignored) { } }
-        }, () -> { })), button());
+        two[1].addView(button(S.t("افتح خيارات المطوّر"), GOLD, v -> openDeveloper()), button());
         new Thread(() -> {   // the system is asked which network is the TV's own
             final byte[] home = PhoneHost.address(this);
             runOnUiThread(() -> {
-                if (isDestroyed()) return;   // an answer for a page drawn anew since only writes on views nobody sees
+                if (isDestroyed() || mine != drawn) return;
                 line.setText(home == null ? S.t("%s مو متصل بشبكة البيت، فما له عنوان.", name(tvName())) : S.t("اسمه %s، وعنوانه في شبكة بيتك:", name(tvName())));
                 at.setText(home == null ? "" : ltr(PhoneNames.address(home)));
                 at.setVisibility(home == null ? View.GONE : View.VISIBLE);
                 fitScreen();
             });
         }, "tv-address").start();
+    }
+
+    /** behind the lock of the TV's settings and the lock of the settings app itself (R-1921), as every other way there */
+    private void openDeveloper() {
+        if (asking) return;
+        android.content.Intent all = new android.content.Intent(android.provider.Settings.ACTION_SETTINGS);
+        android.content.ComponentName app = all.resolveActivity(getPackageManager());
+        asking = true;   // the PIN's keypad goes with the page
+        Parental.guard(this, Parental.adhanFirst(this), S.t("إعدادات التلفزيون"), ParentalPolicy.targets(ParentalPolicy.PILL_TV_SETTINGS, app == null ? null : app.getPackageName()), () -> {
+            asking = false;
+            try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)); }
+            catch (RuntimeException e) { try { startActivity(all); } catch (RuntimeException ignored) { } }
+        }, () -> asking = false);
     }
 
     /** the two cards and the button stand on one screen at every «مكان جلوسك»: first the cards' room above and below gives way, then the lines become smaller; the titles and the address keep their size */
