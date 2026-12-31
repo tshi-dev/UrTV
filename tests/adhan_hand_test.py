@@ -35,6 +35,9 @@ home = (T.parent / "HomeApp.java").read_text(encoding="utf-8")
 check("R-1833: an adhan that ended with the process: the home gives the TV its volume back as it starts, before MuteKeep looks at it", 0 < home.find("MusicService.recover(app);") < home.find("MuteKeep.start(app);"))
 before = src.split("public static boolean carryMutedBefore(")[1].split("\n    }\n")[0]
 check("R-1834: the sleep's record asks as the adhan's own end does: a TV they turned up in the adhan is not muted at the next wake", "AdhanVolume.muteAgain(true, AdhanVolume.restore(p.savedTvVolume(), p.adhanLevel()," in before)
+page, fajr = (T / "PrayerSoundActivity.java").read_text(encoding="utf-8"), (T / "AdhanActivity.java").read_text(encoding="utf-8")
+check("R-1859: a voice tried on a prayer's own page is heard at that prayer's own volume, as its adhan will be", len(re.findall(r"-> hear\(", page)) == 5 == len(re.findall(r"-> hear\([^,()]+, prayer\)", page)) and "Adhan.name(this, voice), 6, prayer);" in page
+      and fajr.count("12, fajr ? PrayerTimes.FAJR : -1);") == 2 == fajr.count("MusicService.adhan(this, "))
 if not shutil.which("javac"):
     print("SKIP the run: no javac")
     sys.exit(1 if failed else 0)
@@ -44,7 +47,7 @@ with tempfile.TemporaryDirectory() as tmp:
     run = Path(tmp, "AdhanHandRun.java")
     run.write_text((ROOT / "tests/AdhanHandRun.txt").read_text(encoding="utf-8").replace("    // CUT\n", cut + "\n").replace("NEW;", "forgetHand();" if "void forgetHand(" in src else ""), encoding="utf-8")
     keep, asleep = Path(tmp, "MuteKeep.java"), Path(tmp, "AsleepNow.java")
-    keep.write_text("package sa.urtv.home;\npublic final class MuteKeep { public static void ours(Object c, String why) { } public static void ourMute() { } }\n")
+    keep.write_text("package sa.urtv.home;\npublic final class MuteKeep { public static void ours(Object c, String why) { } public static int said; public static void ourMute() { said++; } }\n")
     asleep.write_text("package sa.urtv.home;\npublic final class AsleepNow { public static int softStep(int want, int saved, int max) { return want; } }\n")
     r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(run), str(keep), str(asleep), str(T / "AdhanVolume.java"), str(T / "AdhanLevel.java")], capture_output=True, text=True)
     check("the service's methods compile on their own", r.returncode == 0, r.stderr[-1500:])
@@ -53,6 +56,6 @@ with tempfile.TemporaryDirectory() as tmp:
         rows = [x.split("\t") for x in p.stdout.splitlines()]
         for name, res, seen in rows:
             check(name, res == "ok", seen)
-        check("every case ran", len(rows) == 52, (len(rows), p.stderr[-800:]))
+        check("every case ran", len(rows) == 53, (len(rows), p.stderr[-800:]))
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)
