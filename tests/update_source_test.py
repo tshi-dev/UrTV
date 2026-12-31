@@ -97,6 +97,7 @@ STUBS["sa/urtv/home/phone/PhoneUpdater"] = """package sa.urtv.home.phone; import
     return (UpdateRules.BETA_BASE.equals(base) ? "beta " : UpdateRules.NEXT_BASE.equals(base) ? "next " : "latest ") + builtOf(ver); } }"""
 STUBS["sa/urtv/home/Strip"] = """package sa.urtv.home; import android.view.View; import android.os.SystemClock; class Strip extends android.content.Context {
   View nudge = new View(); Object couch; int scrollY; boolean resumed = true, over, nudgeIsUpdate, nudgeIsFinish, nudgeIsLost; int[] nudgeBeside = new int[4]; final HomeNudgeRule.Read lostRead = new HomeNudgeRule.Read();
+  static class Btn { boolean hasFocus() { return false; } String getText() { return ""; } } final Btn nudgeCard = new Btn(), nudgeLater = new Btn(); boolean was, lostWas; String asked = ""; long nudgeFreshAt;   // R-1829: no focus on this pretend strip (tests/home_cards_test.py has that)
   class Scroll { int getScrollY() { return scrollY; } } Scroll scroll = new Scroll();
   static int dp(int k) { return k; } void wireNudge() { }
   public String toString() { return "update " + nudgeIsUpdate + ", finish " + nudgeIsFinish + ", " + nudge.getVisibility(); }
