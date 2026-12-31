@@ -42,6 +42,10 @@ check("R-1845: liar for two: a phone that left is seen on every screen, also whi
 check("R-1845: liar for two: while the secret is chosen only the phone that chooses counts: silent for a minute, the card with «كمّلوا بالريموت» comes by itself, and goes when the phone is back (GameActivity.anyPhone)",
       "@Override protected int[] phonesHere() { int[] in = super.phonesHere(); if (in != null && two != null && screen == Screen.DEAL && !phones.room.connected(two.teller())) in[1] = 0; return in; }" in duo)
 check("R-1845: liar for two: from the remote to the phones in the middle of the guess: its time starts then", "else if (screen == Screen.VOTE) { mark(); twoGuessCards(); }" in liar)
+ask = src("AskActivity.java")
+check("R-1846: «أقرب رقم»: two who are as near are both named, on the plain line; one person's block with their face is only for one", "String level = reveal && f >= 0 ? level(f) : null;" in ask and 'if (level != null) head = S.t("الأقرب: %s", level);' in ask
+      and "if (f >= 0 && level == null && rightOrWrong()" in ask and "else if (f >= 0 && level == null && !alone())" in ask)
+check("R-1846: only the nearest number can be level (the quickest answer is one person's), and a team is named once", "if (rightOrWrong() || alone()) return null;" in ask and "game.gained(p) == game.gained(f) && !v.contains(names[side(p)])" in ask and "return v.size() < 2 ? null" in ask)
 check("«طريقة اللعب» puts the form for two aside while it shows a round, and back", "two = null; game = new DrawGame(3, 1)" in draw and "two = pair;" in draw and "two = null; tellMs = 60_000" in liar and "two = pair;" in liar)
 check("neutral words: nobody is «نورة تسأل» or «كشفتها»: the TV does not know who is a man and who is a woman", not re.search("تسأل وتخمّن|كشفتها|ولها نقط|وله نقط", draw + liar))
 print("OK" if not failed else f"{failed} FAILED"); sys.exit(1 if failed else 0)
