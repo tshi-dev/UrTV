@@ -55,7 +55,7 @@ final class TvClean {
     /** by what the name says: the remote, Bluetooth, the sound, another home, a screen reader; the maker's own names for them are not on any list */
     private static final Pattern PART = Pattern.compile("(?i)(.*[._])?(bluetooth|remote\\w*|sound|audio|volume|\\w*launcher\\w*|talkback|accessibility|input\\w*"
         // R-1754: … live TV, the maker's settings, what waits for a phone's screen, a VPN: nobody opened them to close them again
-        + "|settings?|\\w*settings|live_?tv|play_?tv|tv_?center|tv[._]tvplayer|tvx|wfd|\\w*miracast\\w*|smart_?share|airplay\\w*|airscreen|\\w*screen_?(share|sharing|mirror\\w*|cast\\w*)|\\w*vpn\\w*|wireguard|tailscale)([._].*)?");
+        + "|settings?|\\w*settings|live_?tv|play_?tv|tv_?center|tv[._]tvplayer|tvx|wfd|\\w*miracast\\w*|smart_?share|airplay\\w*|airscreen|\\w*screen_?(share|sharing|mirror\\w*|cast\\w*)|\\w*vpn\\w*|wireguard|ipn)([._].*)?");
 
     /**
      * R-1547: of the setup's keep list, the apps a person opens to watch, to listen or to see their files: they are closed only when the person picked them or pressed «الكل» (R-1681, the owner's
