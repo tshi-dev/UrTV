@@ -82,7 +82,7 @@ public class AdhanActivity extends Activity {
                 Adhan.prefetchChosen(this);   // the new Fajr recording is on the TV before Fajr
             } else if (voice == Prefs.OWN) prefs.setOwnChosen(true);
             else { prefs.setVoice(voice); prefs.setOwnChosen(false); }
-            MusicService.adhan(this, voice, Adhan.name(voice), 12);
+            MusicService.adhan(this, voice, Adhan.name(voice), 12, fajr ? PrayerTimes.FAJR : -1);   // R-1859: Fajr has a volume of its own
             finish();
         });
 
@@ -115,7 +115,7 @@ public class AdhanActivity extends Activity {
 
     private void hear(int voice) {
         heard = true;
-        MusicService.adhan(this, voice, Adhan.name(this, voice), 12);
+        MusicService.adhan(this, voice, Adhan.name(this, voice), 12, fajr ? PrayerTimes.FAJR : -1);
     }
 
     @Override protected void onPause() {

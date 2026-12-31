@@ -79,6 +79,7 @@ check("R-1515 its width: what is free up to the words at the row's other end, le
       "Math.max(Math.round(dp * Pill.HEIGHT), v.getMeasuredWidth())" in room and "NowCardRule.most(" in room and "NOW_CLEAR * dp" in room and "nowRoom(w);" in bar and "right.clearOf(left);" in main
       and "pillBar.clearOf(middle ? couch.date : want ? couch.hello : wantTv ? tv.pill : clockBlock);" in main
       and "pillBar.over(middle ? couch.hello : null);" in main and "words != null && words == date" in room and "far / 2f - CouchPlan.px(side, screenH)" in room and "this.over.setAlpha(date.getAlpha());" in bar and "addOnLayoutChangeListener(wordsMoved)" in bar)
+check("R-1760: another place or size of the button (a wider clock) measures the bubble anew", "if (nowShown()) post(this::requestLayout);" in body(bar, "void at(int size, int side, int up) {"))
 corner = body(bar, "private void corner() {")
 check("R-1515 «كنبة»: a wide time reaches under the bubble too: the row goes up for it with the row shut as well, keeps under the adhan's strip (tests/couch_plan_test.py), and the date gives way where the bubble reaches it",
       "out = nowShown() ? 1f : open" in corner and "if (digits != null && out > 0f)" in corner and "CouchPlan.row(size, up, strip * s, top, beside)" in corner and "(open > 0f || nowShown())" in body(bar, "void digits(int[] box) {")

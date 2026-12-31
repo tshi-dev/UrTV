@@ -57,13 +57,18 @@ jobs:
         run: |
           mkdir -p prev
           git fetch --depth=1 origin data-leagues 2>/dev/null && git archive FETCH_HEAD | tar -x -C prev || true
-      - run: python3 -u .github/tools/league_fixtures.py
+      - id: ask
+        run: python3 -u .github/tools/league_fixtures.py
         env:
           LEAGUES_PREV: prev/leagues
       - name: Push to data-leagues
         if: always()
+        env:
+          ASKED: ${{ steps.ask.outcome }}
         run: |
           test -f leagues/report.json
+          # R-1864: a run cut by its time limit or by hand: the leagues it did not come to keep the file they had (a run that ended wrote every league itself)
+          if [ "$ASKED" = cancelled ]; then for f in prev/leagues/*.json; do [ ! -f "$f" ] || [ -e "leagues/${f##*/}" ] || cp "$f" leagues/; done; fi
           cp prev/leagues/tournaments.json prev/leagues/tournaments-report.json leagues/ 2>/dev/null || true   # the tournaments job's files are not wiped by this push
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

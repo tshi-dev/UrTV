@@ -606,6 +606,28 @@ final class SetupRunner {
     synchronized Kind kind() { return kind; }
     synchronized End end() { return end; }
 
+    /**
+     * R-1896: how far the setup is, one word for whoever may already ask this TV (SetupActivity.dump, over the debugging the person allowed): not_started, running, waiting (for the person: the TV's
+     * question, the plan, the remote's trial, the Wi-Fi), finished, stopped (cut, or ended before its end). Nothing else of it is said.
+     */
+    static String word(boolean running, boolean asks, Kind kind, End end, boolean resumable, boolean restarts, boolean wifi) {
+        if (running) return asks ? "waiting" : "running";
+        if (wifi || end != null && end.wifi) return "waiting";
+        if (end == null) return restarts ? "running" : resumable ? "stopped" : "not_started";
+        if (NOT_STARTED.equals(end.text)) return "not_started";
+        if (kind == Kind.UNDO) return UNDONE_TEXT.equals(end.text) ? "not_started" : "stopped";
+        return !resumable && (!end.bad || end.text.startsWith(ALL_STEPS)) ? "finished" : "stopped";
+    }
+
+    /** how the end of a run begins that came to its last step and left some of them undone */
+    static final String ALL_STEPS = "خلصنا، وفيه أشياء";
+
+    String word(SetupEngine.Store store) {
+        boolean run, asks; Kind k; End e;
+        synchronized (this) { run = running; asks = awaitingConfirm || promptSince > 0; k = kind; e = end; }
+        return word(run, asks || HomeTrial.LIVE.live(), k, e, !run && resumable(store), !run && awaitingRestart(store), !run && e == null && awaitingWifi(store));
+    }
+
     /** 4.4 (R2): the last full run's end, kept on disk: «bad|ok|bad told» on the first line, then the sentence. Cleared when a new run starts. */
     static final String END_FILE = "setup-end.txt";
 

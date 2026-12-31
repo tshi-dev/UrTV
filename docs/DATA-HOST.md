@@ -55,7 +55,7 @@ Root CA; that cross-signature ends on 28 Jan 2028). For those TVs the last door 
 
 ## Hand-edited content (4.3.3)
 
-Four small files of urtv-data's branch `data`, edited by hand in its `content/` and checked there before they are published. The apps keep
+Five small files of urtv-data's branch `data`, edited by hand in its `content/` and checked there before they are published. The apps keep
 the last good copy in their files (`ContentFile`, both apps), read it at once and fetch it again in the background; no file or a bad one
 means the app is as before.
 
@@ -65,3 +65,19 @@ means the app is as before.
 | `devices/devices.json` | home (`DeviceRule`, `DeviceDefaults`) | a model's defaults at the home's start | only where nothing is set; today `sound_opens_general_settings` (the TCL G07) |
 | `seasonal/seasonal.json` | screensaver (`Seasonal`, `PackStore`) | Ramadan, Eid, National Day photo packs | offered only between their days, first in the picker; the same zip checks as every pack; licensed only |
 | `prayer/adjustments.json` | screensaver (`PrayerFix`, `Prefs`) | minute corrections by country or city and date | through the same `adj=` as «تعديل وقت الصلاة», so the page, the home and the adhan move together; a prayer the person moved keeps the person's minutes; the settings screen says when one applies; −20..20 |
+| `videos-v1.json` | home (`Videos`, `VideosRule`) | the videos of «مقترحات» (4.4) | below |
+
+### videos-v1.json (4.4)
+
+`{"v": 1, "rev": 7, "date": "2027-01-10", "videos": [{"id": "…", "title": "…", "minutes": 12, "kind": "nature", "age": 8, "checked": "2027-01-10", "weight": 1}]}`
+
+- One line for each video. `id`: YouTube's 11 signs. `title`: 48 signs at most (quote marks are taken off). `minutes`: 1 to 600. `kind`: 2 to 16 small Latin
+  letters; the page mixes them. `age`: 8 or 13; 13 is not shown while children are before the TV. `checked`: the day somebody watched it. `weight`: 1 to 10, 1
+  when it is not there. Not needed: `ch` (a short word for the channel, 1 to 12 small Latin letters or digits: at most two of one channel on a page; never shown)
+  and `title_en`. Any other field is passed over.
+- `needs`: a list of words, for example `["mute"]`: what the TV must be able to do with this video. A version that does not know every word in it leaves the video
+  out whole; 4.4 knows none.
+- A line that breaks a rule is left out, and so is the second of two with one id. 500 lines and 192 KB at most.
+- A broken file, or one without a single good line, keeps the last good copy. To put the page away on every TV: `"off": true` at the top.
+- `rev` goes up with every change: the copy at data.urtv.tv may be hours behind and never takes a newer one's place.
+- A video that is taken out is gone from a TV at its next load (6 hours at most while the TV is on).

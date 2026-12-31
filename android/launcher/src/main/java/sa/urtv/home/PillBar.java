@@ -171,6 +171,7 @@ final class PillBar extends LinearLayout {
         if (size == this.size && side == this.side && up == this.up) return;
         this.size = size; this.side = side; this.up = up;
         corner();
+        if (nowShown()) post(this::requestLayout);   // R-1760: «يُتلى الآن» is measured by this place: a wider clock leaves it less room
         invalidate();
     }
 

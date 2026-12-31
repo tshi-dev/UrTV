@@ -1193,6 +1193,9 @@ public class SettingsActivity extends Activity {
         final boolean playBox = GamePrefs.playBox(this);
         row("وش نلعب؟", playBox ? "مفعّل، آخر الألعاب: تقولون كم أنتم، ويختار لكم لعبة" : "متوقف، يختار لكم لعبة تناسبكم", R.drawable.ic_hub_games,
             new Runnable() { public void run() { GamePrefs.setPlayBox(SettingsActivity.this, !playBox); render(); } });
+        // R-1890 «مقترحات»: a button of the home; the row is there only while the home has a list (VideosMask)
+        if (VideosMask.here(this)) row("مقترحات", prefs.videos() ? "مفعّل، وزرها فوق في الشاشة الرئيسية" : "متوقف، مقاطع يوتيوب نختارها لكم، ستة في كل مرة", R.drawable.ic_videos,
+            new Runnable() { public void run() { prefs.setVideos(!prefs.videos()); render(); sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(getPackageName())); } });
         // 4.4 «البيت نايم»: the home's own page (how long)
         row("البيت نايم", Asleep.on(this) ? "مفعّل، ويرجع كل شي وحده" : "ساعة أو ساعتين أو إلى الفجر، ما يطلع منا أي صوت", R.drawable.ic_asleep,
             new Runnable() { public void run() { openHomePage("AsleepActivity"); } });

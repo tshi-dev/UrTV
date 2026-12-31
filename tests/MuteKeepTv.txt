@@ -30,6 +30,7 @@ public class Intent {
     final String a; boolean muted; int v;
     public Intent(String a) { this.a = a; }
     public Intent muted(boolean m) { muted = m; return this; }
+    public Intent level(int l) { v = l; return this; }
     public String getAction() { return a; }
     public int getIntExtra(String k, int d) { return k.endsWith("TYPE") ? 3 : v; }
     public boolean getBooleanExtra(String k, boolean d) { return muted; }
@@ -92,7 +93,7 @@ package sa.urtv.home;
 public final class NetGateAndroid { public static boolean on = true; public static boolean displayOn(android.content.Context c) { return on; } }
 === sa/urtv/home/tilawah/MusicService.java
 package sa.urtv.home.tilawah;
-public class MusicService { public static boolean adhan, before, zero; public static boolean carryOurZero() { return zero; } public static boolean carryAdhanActive() { return adhan; } public static boolean carryMutedBefore(android.content.Context c) { return before; } }
+public class MusicService { public static boolean adhan, before, zero; public static int after = -1; public static int carryLevelAfter(android.content.Context c) { return after; } public static boolean carryOurZero() { return zero; } public static boolean carryAdhanActive() { return adhan; } public static boolean carryMutedBefore(android.content.Context c) { return before; } }
 === sa/urtv/home/MuteKeepTv.java
 package sa.urtv.home;
 
@@ -142,6 +143,10 @@ public class MuteKeepTv {
         idle();
     }
     static void mute(boolean m) throws Exception { if (TV.muted == m) return; TV.muted = m; say(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(m)); }
+    /** Android's word that the level changed */
+    static void level(int v) throws Exception { say(new Intent("android.media.VOLUME_CHANGED_ACTION").level(v)); }
+    /** the service has just moved the volume or the mute and says so */
+    static void ours(String why) throws Exception { ((Class<?>) keep).getMethod("ours", Context.class, String.class).invoke(null, app, why); }
     /** the clock alone goes on */
     static void pass0(long ms) { SystemClock.now += ms; }
     static void pass(long ms) throws Exception {
@@ -162,7 +167,7 @@ public class MuteKeepTv {
 
     interface Story { void tell() throws Exception; }
     static void story(String name, boolean wantMuted, int wantMutes, Story s) throws Exception {
-        dies(); SharedPreferences.DISK.m.clear(); TV.muted = TV.active = false; TV.level = 20; NetGateAndroid.on = true; MusicService.adhan = MusicService.before = MusicService.zero = false;
+        dies(); SharedPreferences.DISK.m.clear(); TV.muted = TV.active = false; TV.level = 20; NetGateAndroid.on = true; MusicService.adhan = MusicService.before = MusicService.zero = false; MusicService.after = -1;
         SystemClock.now = 9_000_000; android.util.Log.T.setLength(0);
         process(); pass(60_000); TV.mutes = 0;
         s.tell();
@@ -195,6 +200,13 @@ public class MuteKeepTv {
         story("a muted TV, the adhan unmuted it, the TV sleeps in the middle of it: muted", true, 1, () -> { mute(true); pass(9_000); mute(false); MusicService.before = MusicService.adhan = true; pass(9_000); sleep(421); MusicService.before = MusicService.adhan = false; pass(60_000); wake(); pass(40_000); });
         story("R-1739: a TV with sound, an adhan at 0% mutes it by itself, the TV sleeps in the middle of it: sound", false, 0, () -> { pass(9_000); MusicService.zero = MusicService.adhan = true; mute(true); pass(9_000); sleep(421); MusicService.zero = MusicService.adhan = false; mute(false); pass(60_000); wake(); pass(40_000); });
         story("R-1739: a muted TV, an adhan at 0% in it: muted", true, 1, () -> { mute(true); pass(9_000); MusicService.before = MusicService.zero = MusicService.adhan = true; pass(9_000); sleep(421); MusicService.before = MusicService.zero = MusicService.adhan = false; pass(60_000); wake(); pass(40_000); });
+        // ---- R-1856, R-1857: the TV's own level is what the wake compares, not the adhan's
+        story("R-1856: with sound at 20, they mute an adhan that sounds at 30, the TV sleeps before its end and gives the 20 back in the sleep: muted", true, 1, () -> { pass(9_000); TV.level = 30; level(30); MusicService.adhan = true; MusicService.after = 20; mute(true); pass(9_000);
+            sleep(421); MusicService.adhan = false; MusicService.after = -1; TV.level = 20; pass(60_000); wake(); pass(40_000); });
+        story("R-1857: the adhan's end gives the TV its 20 and its mute back, and it sleeps before Android has said so: muted", true, 1, () -> { mute(true); pass(9_000); mute(false); TV.level = 30; level(30); MusicService.adhan = true; pass(9_000);
+            TV.level = 20; ours("adhan_volume_back"); TV.muted = true; ours("adhan_remute"); MusicService.adhan = false; pass(4_000); say(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(true)); pass(4_000); NetGateAndroid.on = false; say(new Intent("off")); pass(60_000); wake(); pass(40_000); });
+        story("R-1892: a voice tried at 0% for a second, and right after it the TV is turned off (it mutes itself): sound", false, 0, () -> { pass(9_000); ((Class<?>) keep).getMethod("ourMute").invoke(null); MusicService.zero = true; mute(true); pass(1_000);
+            MusicService.zero = false; mute(false); ours("adhan_volume_back"); ours("adhan_zero_over"); pass(500); sleep(421); pass(60_000); wake(); pass(40_000); });
         // ---- R-1780: the TV's audio service answers late, and the word of the sleep comes meanwhile
         story("our process starts after a wake nobody told it of, the TV answers late, they mute it and turn it off meanwhile; it ends in that sleep: wakes muted", true, 1, () -> {
             sleep(421); dies(); pass(60_000); NetGateAndroid.on = true; TV.muted = false; TV.lateForSoundOnly = true; answers(true); process(); Thread.sleep(100); TV.muted = true; tell(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(true)); pass(3_000);

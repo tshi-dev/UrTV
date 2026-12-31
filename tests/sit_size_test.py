@@ -63,6 +63,11 @@ check("every page of ours gets it in the one place they all pass (S.wrap), after
 check("the cards go one step with it, inside their own three", 'SitSize.NEAR.equals(sit()) ? -1 : SitSize.USUAL.equals(sit()) ? 0 : 1' in prefs and '"&csize=" + cardStep()' in prefs)
 check("the games' words grow only for who sits far, inside their own boxes", "GameLetters.grow(root, S.sit());" in read(A / "GameActivity.java") and "if (most <= 1f) return;" in read(A / "GameLetters.java"))
 check("nothing moves while the person is choosing: the settings are made again when the page is left, not at the choice", "a.sitSeen();" in read(A / "ScreenPage.java").split("setOnDismissListener", 1)[1][:200] and "p.setSit(v); a.redraw();" in read(A / "RoomChoices.java"))
+letters, domino = read(A / "GameLetters.java"), read(A / "DominoActivity.java")
+group = domino.split("private void group(List<View> g, Runnable build) {")[1].split("\n    }\n")[0]
+check("R-1762: after a domino tile the new words grow as the first ones did, and those that stand there do not grow twice",
+      "if (!whole) GameLetters.grow(g, S.sit());" in group and group.index("g.add(") < group.index("GameLetters.grow(") and "whole = true; bar(); hand(); row(); whole = false;" in domino and "GameLetters.grow(root" not in domino
+      and "static void grow(List<View> fresh, String sit)" in letters and "for (View v : fresh) one(v, rows);" in letters and letters.count("grow(rows, most);") == 2)
 page = read(A / "ScreenPage.java")
 check("the focused app's name is written for the seat too, on every row of the home", read(H / "MainActivity.java").count("SitSize.words(S.sit())") == 3)
 check("R-1254: the largest letters have their room: the names under the pictures, the one line, and a game's word by its ink", "176 + Math.round((letters - 1f) * 47)" in page and "put(room, line, STAGE_W, 62," in page and "whole(v, p.height)) break;" in read(A / "GameLetters.java"))

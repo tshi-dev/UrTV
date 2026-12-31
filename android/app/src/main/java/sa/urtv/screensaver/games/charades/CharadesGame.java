@@ -104,6 +104,8 @@ public final class CharadesGame {
         if (!canSkip() || covered || clock.now() < guardUntil) return false;
         skips++; next(); return true;
     }
+    /** another phone acts because the one that had the word is gone: whoever held it may guess now, so the word is another one; no «تخطّي» is counted */
+    public void fresh() { if (word == null || phase != Phase.PASS && phase != Phase.PLAY) return; CharadesWords.Word w = deck.draw(); if (w != null) word = w; }
     private void next() {
         word = deck.draw(); guardUntil = clock.now() + GUARD_MS;
         if (behind) { visible = true; hideAt = Long.MAX_VALUE; }

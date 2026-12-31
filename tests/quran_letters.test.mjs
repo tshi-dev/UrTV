@@ -21,9 +21,10 @@ const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executableP
   const verse = ref => { const w = JSON.parse(readFileSync(path.join(ROOT, 'assets/shared/verses.json'), 'utf8')).find(v => v.ref === ref).uthmani.trim().split(' '), cut = Math.max(3, Math.min(8, Math.round(w.length * .45))); return [w.slice(0, cut).join(' '), w.slice(cut).join(' ')]; };
   const four = ['13:28', '39:18', '40:55', '25:74'].map(verse);
   const sizes = [[390, 780], [320, 568], [820, 1100], [780, 360]], phones = [];
+  // each phone chooses a character of its own: left to chance two of the four meet in about one run of ten, and the second one is asked to choose again
   for (const [w, h] of sizes) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
-    await ctx.route(/\/f\//, font); await p.goto(`http://127.0.0.1:${port}/4321?l=ar`); await p.waitForTimeout(500); await shot(p, 'join-' + w); await p.fill('#nm', 'Q' + w); await p.click('#go'); await p.waitForSelector('[data-s="lobby"]', { timeout: 30000 }); phones.push([ctx, p, errs, w]);
+    await ctx.route(/\/f\//, font); await p.goto(`http://127.0.0.1:${port}/4321?l=ar`); await p.waitForTimeout(500); await shot(p, 'join-' + w); await p.fill('#nm', 'Q' + w); await p.click(`.pc[data-v="${['saad', 'reem', 'fahd', 'lama'][phones.length]}"]`); await p.click('#go'); await p.waitForSelector('[data-s="lobby"]', { timeout: 30000 }); phones.push([ctx, p, errs, w]);
   }
   jv.stdin.write('start\n');
   for (const [seat, [ctx, p, errs, w]] of phones.entries()) {

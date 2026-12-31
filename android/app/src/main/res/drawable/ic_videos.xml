@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R-1890 «مقترحات»: our own drawing, a screen with a play mark -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M5,4h14a3,3 0 0,1 3,3v10a3,3 0 0,1 -3,3h-14a3,3 0 0,1 -3,-3v-10a3,3 0 0,1 3,-3zM5,6a1,1 0 0,0 -1,1v10a1,1 0 0,0 1,1h14a1,1 0 0,0 1,-1v-10a1,1 0 0,0 -1,-1z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M10,8.6l5.6,3.4 -5.6,3.4z"/>
+</vector>

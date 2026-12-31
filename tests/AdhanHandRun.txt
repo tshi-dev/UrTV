@@ -8,13 +8,14 @@ package sa.urtv.home.tilawah;
 public class AdhanHandRun {
     static class AudioManager {
         static final int STREAM_MUSIC = 3, ADJUST_MUTE = -100, ADJUST_UNMUTE = 100;
-        int level = 10, loudest, spoken; boolean muted, stubborn, stock, sounding, eight, noMute;
+        int level = 10, loudest, spoken; boolean muted, stubborn, stock, sounding, eight, noMute, unsaid;
         boolean isStreamMute(int s) { return muted; }
         int getStreamVolume(int s) { return muted ? 0 : level; }
         int getStreamMaxVolume(int s) { return 100; }
         /** eight: Android 8 (R-1736): no level that makes the TV silent or ends its silence; the mute is a mute */
         void setStreamVolume(int s, int v, int f) {
             if (eight && (v == 0) != (level == 0)) throw new SecurityException("Not allowed to change Do Not Disturb state");
+            if (stock && !stubborn && v == 0 && !muted && sa.urtv.home.MuteKeep.said == 0) unsaid = true;
             level = v; if (eight) muted = false; if (stock && !stubborn) muted = v == 0; heard(); }   // stock: Android's own, a level ends a mute and 0 is one
         void adjustStreamVolume(int s, int d, int f) { if (noMute) throw new SecurityException("no"); muted = d == ADJUST_MUTE || stubborn; heard(); }
         /** the loudest that could be heard since it was last asked */
@@ -119,6 +120,8 @@ public class AdhanHandRun {
         m = tv(10, false); m.audio.stock = true; m.begins(30); m.audio.muted = true; boolean theirs = !ourZero; m.ends();
         out("a mute of theirs in an adhan of 30 is theirs, and stays", theirs && m.audio.muted && !ourZero, theirs, m.audio.muted);
 
+        sa.urtv.home.MuteKeep.said = 0; m = tv(10, false); m.audio.stock = true; m.begins(0); still_ = m.audio.muted; m.ends();
+        out("R-1858: the mute that our own 0% makes is said to be ours before it is there (or the TV's sleep takes it for the TV's own)", still_ && !m.audio.unsaid, still_, m.audio.unsaid);
         // ---- R-1833: Android ends the process in the middle; the next start gives the TV back what it had
         for (boolean old : new boolean[] {false, true}) for (int own : new int[] {30, 0}) for (boolean was : new boolean[] {false, true}) {
             m = tv(10, was); m.audio.stock = !old; m.audio.eight = old; m.begins(own); recovered(m.audio, m.prefs); still_ = m.audio.muted; m.audio.muted = false;

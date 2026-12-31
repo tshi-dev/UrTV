@@ -180,12 +180,13 @@ public class CharadesActivity extends GameActivity {
     /** the turn ends with what it has, also before its clock has started; on the turn's own result the game ends */
     @Override protected void onEndRound() { if (game == null || !inPlay()) return; if (screen == Screen.TURN_END) { end(); return; } game.dropTurn(); turnEnded(); }
 
-    // the switch keeps the points and the time: the phones are the actors' phones in turn; the actor's word goes to their phone, or stays hidden and is seen again with ▲
+    // the switch keeps the points and the time: the phones are the actors' phones in turn; the actor's phone gets another word; on the remote the word stays hidden and is seen again with ▲
     @Override protected int[] goesOnWith(boolean toPhones) { return game == null || !inPlay() ? null : new int[] {2, GamePhoneRoom.MAX_PLAYERS}; }
     @Override protected void onSwitched(String[] seats) {
         game.coverNext = !onPhones(); passes = 0; if (onPhones()) turns = new PhoneTurn(phones.room);
         if (screen == Screen.TURN_END) { if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); return; }
-        game.resume(); if (!game.clockRunning()) { pass(); return; }   // the turn had not begun: from the hand-over
+        game.resume(); if (onPhones()) game.fresh();   // nobody knows whose phone the first one is: it may be a guesser's, so the word that ran is spent, no point and no skip (R-1870)
+        if (!game.clockRunning()) { pass(); return; }   // the turn had not begun: from the hand-over
         screen = Screen.PLAY; if (!onPhones()) return;
         if (game.covered()) game.uncover(); game.hide(); game.pause(); passes++; toActor(actorSeat());   // the clock waits until the actor has read the word
     }
@@ -194,7 +195,7 @@ public class CharadesActivity extends GameActivity {
     @Override protected void onTick(long now) {
         if (screen == Screen.ACTOR && phones != null && phones.room.replied(actor)) { effect(GameSounds.TAP, .4f, 0); actorReady(); return; }
         if (onPhones() && (screen == Screen.ACTOR && turns.gone(actor, now) || screen == Screen.PLAY && phones.room.left(actor)) && game.phase != CharadesGame.Phase.TURN_END) {   // another phone acts; one that only sleeps in the middle of the acting keeps the word, and the remote marks
-            int s = actorSeat(); if (s != actor) { game.pause(); toActor(s); return; }
+            int s = actorSeat(); if (s != actor) { game.pause(); game.fresh(); toActor(s); return; }
         }
         if (screen == Screen.PLAY && onPhones() && game.phase == CharadesGame.Phase.PLAY) phoneActions();
         if (screen != Screen.PLAY || game.phase != CharadesGame.Phase.PLAY) return;

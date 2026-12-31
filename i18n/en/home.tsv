@@ -1850,3 +1850,12 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 اختر تلفزيونك من القائمة	Choose UrTV from the list
 هذا التلفزيون ممكن يرجّع شاشته الأصلية لما يشتغل. إضافات تلفزيونك ترجّعك لتلفزيونك، وما نحذف منه شي.	This TV may bring its own home back when it starts. UrTV Extras returns you to UrTV, and nothing is removed from the TV.
 البطاقات والساعة والشريط	Cards, clock and bar
+مقترحات	Suggestions
+مقاطع اخترناها لكم، وتفتح في يوتيوب	Videos we picked for you. They open in YouTube
+غيرها	Something else
+ما لقينا يوتيوب على هذا التلفزيون. ركّبه من المتجر وجرّب مرة ثانية	YouTube is not on this TV. Install it from the store and try again
+ما انفتح المقطع. جرّب غيره	The video did not open. Try another
+هذا التلفزيون: %s	This TV: %s
+هذا التلفزيون: %s، وعنوانه في شبكة بيتك %s	This TV: %s. Its address on your home network: %s
+التلفزيون مو متصل بشبكة البيت. وصّله بالواي فاي أو بالكيبل ويطلع عنوانه هنا.	The TV is not connected to your home network. Connect it by Wi-Fi or cable and its address appears here.
+سمحت لجوال من قبل وغيّرت رأيك؟ من خيارات المطوّر اختر إلغاء تراخيص تصحيح USB، ويوقف كل جوال وكمبيوتر سمحت له.	Allowed a phone before and changed your mind? In Developer options choose Revoke USB debugging authorizations. It stops every phone and computer you allowed.

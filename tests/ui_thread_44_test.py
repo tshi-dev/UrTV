@@ -75,7 +75,7 @@ check("QA-10: the copy is loaded on the tick's thread and at each return (off th
       and "clockReads.execute(() -> { notices.load(app); doctorFlag.load(app); DoctorOfferStore.keep(app, DoctorOfferRule.fromDoc(doctorFlag.value())); });" in body(main, "protected void onResume() {"))   # (4.3.7: the doctor flag is loaded beside the notices)
 cf = src(HOME / "ContentFile.java")
 load = body(cf, "synchronized void load(Context c) {").split("\n        }")[0] if "synchronized void load(Context c) {" in cf else ""
-check("QA-10: the file is parsed again only when its time or size changed", "if (t == at && n == size) return;" in cf and "read(c, name)" in cf.split("synchronized void load(Context c) {")[1])
+check("QA-10: the file is parsed again only when its time or size changed", "if (t == at && n == size) return;" in cf and "read(c, name, max)" in cf.split("synchronized void load(Context c) {")[1])
 # 4.4 review: two reads of the screensaver's settings left on the UI thread by their own code
 gr = src(HOME / "Greeting.java")
 check("review: the greeting's weather answer reads the settings on its worker thread; the posted code only draws",
