@@ -119,7 +119,8 @@ public class FactoryActivity extends Activity {
                     o = pairedOffer();
                 } else {
                     final boolean needAddon = "no_addon".equals(route) || "old_addon".equals(route);
-                    ui.post(() -> { if (!isFinishing() && !isDestroyed()) { busy = false; pairPage(needAddon); } });
+                    final boolean offline = LanAddress.find() == null;   // asked here, off the UI thread
+                    ui.post(() -> { if (!isFinishing() && !isDestroyed()) { busy = false; pairPage(needAddon, offline); } });
                     return;
                 }
             }
@@ -176,14 +177,15 @@ public class FactoryActivity extends Activity {
         return S.t("اضغط ابدأ الإقران.");
     }
 
-    /** 5555 did not answer: pair this TV by wireless debugging, the six digits typed on the phone page while Settings keeps its dialog open ({@code needAddon}: install the add-on first) */
-    private void pairPage(boolean needAddon) {
+    /** 5555 did not answer: pair this TV by wireless debugging, the six digits typed on the phone page while Settings keeps its dialog open ({@code needAddon}: install the add-on first; {@code offline}: the TV is on no network, so no phone reaches it) */
+    private void pairPage(boolean needAddon, boolean offline) {
         col.removeAllViews();
         pairShown = true;
         page(S.t("ربط التلفزيون من الجوال"), look.text);
         col.addView(text(S.t("هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا. نقدر نقرنه بالتصحيح اللاسلكي، وتحتاج جوالك لأن رمز الإقران يظهر في نافذة لازم تبقى مفتوحة."), 17, "Regular", look.sub), lp(dp(12)));
         LinearLayout row = row();
         View first = null;
+        if (offline) col.addView(text(S.t("التلفزيون مو متصل بالشبكة الحين. وصّله بالواي فاي أول، عشان جوالك يوصل له."), 17, "Medium", look.accent), lp(dp(8)));   // R-1854
         if (needAddon) {
             col.addView(text(S.t("الإقران اللاسلكي يحتاج إضافات تلفزيونك. ثبّتها أول (ما تحتاج كمبيوتر)، وبعدها ارجع هنا."), 17, "Medium", look.accent), lp(dp(8)));
             first = button(S.t("ثبّت إضافات تلفزيونك"), v -> {
@@ -269,14 +271,14 @@ public class FactoryActivity extends Activity {
     private String whyNot(String why) {
         if (why.contains("debugging is off")) return S.t("تصحيح USB مطفأ في هذا التلفزيون، وهذه الخطوة تحتاجه (وتحتاجه الاستعادة). فعّله من إعدادات المطوّرين ثم جرّب.");
         if (why.contains("not accepted") || why.isEmpty())
-            return S.t("هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا، فما نقدر نسوّي هذه الخطوة منه. ما غيّرنا شي، وUrTV يشتغل ممتاز بدونها. وإذا فيه جهاز ثاني موصول بالتلفزيون عبر adb افصله وجرّب.");
+            return S.t("هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا، فما نقدر نسوّي هذه الخطوة منه. ما غيّرنا شي، وUrTV يشتغل ممتاز بدونها. وإذا فيه كمبيوتر متصل بالتلفزيون افصله وجرّب.");
         if (why.contains("did not respond")) return S.t("التلفزيون ما ردّ على اتصال التصحيح. أطفئ تصحيح USB وشغّله من إعدادات المطوّرين ثم جرّب.");
-        if (why.contains("rejected")) return S.t("التلفزيون ما وافق على طلبنا هالمرة. من إعدادات المطوّرين اختر إلغاء تصريحات تصحيح USB ثم جرّب من جديد.");
-        return S.t("ما قدرنا نكلّم التلفزيون: تأكد من تفعيل تصحيح USB، وافصل أي كمبيوتر موصول بالتلفزيون عبر adb، ثم جرّب.");
+        if (why.contains("rejected")) return S.t("التلفزيون ما وافق على طلبنا هالمرة. من خيارات المطوّر اختر إلغاء تراخيص تصحيح USB، ثم جرّب من جديد.");
+        return S.t("ما قدرنا نكلّم التلفزيون. تأكد أن تصحيح USB شغّال، وإذا فيه كمبيوتر متصل بالتلفزيون افصله، ثم جرّب.");
     }
 
     private void refused(String reason) {
-        message(S.t("ما نقدر نسوّيها هنا"), S.tv(reason), new String[] {S.t("رجوع")});
+        message(S.t("ما نقدر نسوّيها هنا"), SetupRunner.said(reason, S::tv), new String[] {S.t("رجوع")});
     }
 
     // ---------------------------------------------------------------- what it will do
@@ -287,7 +289,7 @@ public class FactoryActivity extends Activity {
         col.addView(text(S.t("نعطّل وما نحذف: ما ينحذف شي، وكل ما نعطّله يرجع بضغطة وحدة."), 17, "Medium", look.accent), lp(dp(12)));
         col.addView(text(S.t("هذا اللي بنعطّله في هذا التلفزيون بالضبط:"), 17, "Regular", look.sub), lp(dp(8)));
         col.addView(text(names(offer.packages), 17, "Regular", look.text), lp(dp(12)));
-        col.addView(text(S.t("يبقى محميًّا ولا نلمسه: الواي فاي والبلوتوث والصوت والبث (Chromecast وAirPlay) ومداخل HDMI ولوحات المفاتيح وكل ما في قائمة الخصائص المحمية."), 17, "Regular", look.sub), lp(dp(12)));
+        col.addView(text(S.t("يبقى محميًّا ولا نلمسه: الواي فاي والبلوتوث والصوت والبث (Chromecast وAirPlay) ومداخل HDMI ولوحات المفاتيح وكل ميزة يحتاجها التلفزيون."), 17, "Regular", look.sub), lp(dp(12)));
         col.addView(text(S.t("للتراجع: اضغط رجّع واجهة المصنع في هذي الشاشة نفسها، وترجع تلقائيًا لو توقف تلفزيونك مرتين عند التشغيل. اترك تصحيح USB شغّالًا ما دام هذا مفعّلًا."), 17, "Regular", look.sub), lp(dp(16)));
         LinearLayout row = row();
         View cancel = button(S.t("إلغاء"), v -> finish());
@@ -300,7 +302,7 @@ public class FactoryActivity extends Activity {
     private void sure() {
         col.removeAllViews();
         page(S.t("متأكد؟"), look.warn);
-        col.addView(text(S.t("بنعطّل %s من تطبيقات واجهة المصنع في هذا التلفزيون ونفتح على تلفزيونك مباشرة. تقدر ترجّعها بضغطة وحدة.", Integer.toString(offer.packages.size())), 17, "Regular", look.text), lp(dp(16)));
+        col.addView(text(S.t("بنعطّل %s من تطبيقات واجهة المصنع في هذا التلفزيون ونفتح على تلفزيونك مباشرة. تقدر ترجّعها بضغطة وحدة.", num(offer.packages.size())), 17, "Regular", look.text), lp(dp(16)));
         LinearLayout row = row();
         View cancel = button(S.t("إلغاء"), v -> finish());
         row.addView(cancel, bw(false));
@@ -320,7 +322,7 @@ public class FactoryActivity extends Activity {
                 r = new SetupEngine.Result(SetupEngine.Status.FAILED, S.t("انقطع الاتصال بالتلفزيون أثناء التعطيل. زر رجّع واجهة المصنع يرجّع كل ما تغيّر."));
             }
             final SetupEngine.Result res = r;
-            ui.post(() -> { if (isFinishing() || isDestroyed()) return; busy = false; if (res.status == SetupEngine.Status.DONE) showOn(); else message(S.t("ما خلصنا"), S.tv(res.message), new String[] {S.t("رجوع")}); });
+            ui.post(() -> { if (isFinishing() || isDestroyed()) return; busy = false; if (res.status == SetupEngine.Status.DONE) showOn(); else message(S.t("ما خلصنا"), SetupRunner.said(res.message, S::tv), new String[] {S.t("رجوع")}); });
         }, "factory-off").start();
     }
 
@@ -351,7 +353,7 @@ public class FactoryActivity extends Activity {
                 r = new SetupEngine.Result(SetupEngine.Status.FAILED, S.t("ما قدرنا نكلّم التلفزيون. تأكد من تصحيح USB وجرّب مرة ثانية."));
             }
             final SetupEngine.Result res = r;
-            ui.post(() -> { if (isFinishing() || isDestroyed()) return; busy = false; message(res.status == SetupEngine.Status.DONE ? S.t("رجعت واجهة المصنع") : S.t("ما خلصنا"), S.tv(res.message), new String[] {S.t("رجوع")}); });
+            ui.post(() -> { if (isFinishing() || isDestroyed()) return; busy = false; message(res.status == SetupEngine.Status.DONE ? S.t("رجعت واجهة المصنع") : S.t("ما خلصنا"), SetupRunner.said(res.message, S::tv), new String[] {S.t("رجوع")}); });
         }, "factory-restore").start();
     }
 
@@ -362,17 +364,24 @@ public class FactoryActivity extends Activity {
         PinGuard.confirm(this, "تخلّص من واجهة المصنع", go, () -> { });
     }
 
-    /** the readable name of each package (its label when the TV knows it, else the package's own name), one a line */
+    /** the readable name of each package (its label), one a line; the parts of the system that have none are counted (R-1853: a package's own name says nothing to a person) */
     private String names(List<String> pkgs) {
         PackageManager pm = getPackageManager();
         StringBuilder b = new StringBuilder();
+        int unnamed = 0;
         for (String p : pkgs) {
-            String label = p;
-            try { label = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(p, PackageManager.MATCH_DISABLED_COMPONENTS))); } catch (Exception ignored) { }
-            b.append(b.length() > 0 ? "\n" : "").append(label.equals(p) ? p : label + "  (" + p + ")");
+            String label = "";
+            try { label = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(p, PackageManager.MATCH_DISABLED_COMPONENTS))).trim(); } catch (Exception ignored) { }
+            if (label.isEmpty() || label.equals(p) || label.matches("[a-z][\\w]*(\\.\\w+)+")) unnamed++;
+            else b.append(b.length() > 0 ? "\n" : "").append(label);
         }
-        return b.length() == 0 ? S.t("ما فيه شي يحتاج تعطيل") : b.toString();
+        if (pkgs.isEmpty()) return S.t("ما فيه شي يحتاج تعطيل");
+        if (unnamed > 0) b.append(b.length() > 0 ? "\n" : "").append(S.t("أجزاء من النظام بدون اسم: %s", num(unnamed)));
+        return b.toString();
     }
+
+    /** a count in the digits the person chose */
+    private static String num(int n) { return sa.urtv.home.DigitsText.convert(Integer.toString(n), sa.urtv.home.Digits.latin()); }
 
     private void message(String title, String body, String[] buttons) {
         col.removeAllViews();

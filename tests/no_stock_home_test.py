@@ -27,7 +27,7 @@ check("a press of Home: ours is shown where it is the only home (nothing on, not
 check("the page of a home that keeps failing: the TV's own home comes back by its button, never by itself", "!hasStock() && gone() ? button(S.tv(STOCK), v -> openStock()) : null" in safe and "if (off == null && stockHome() == null && gone()) { returns(mine); return; }" in safe
       and "returnStock(app, 0)" in safe and "gone()" not in part(safe, "private void own() {"))
 check("without a person's yes on the TV: only where our key is known", "if (approvalMs <= 0 && !AdbKeys.exists(c)) return false;" in part(hook, "public static boolean returnStock(Context c, int approvalMs) {"))
-check("who removes our app is told to press the undo first", "تبي تحذف تلفزيونك؟ اضغط %s أول، عشان ترجع الشاشة الأصلية قبل." in part(act, "private void doneDetails("))
+check("who removes our app is told to press the undo first", "تبي تحذف تطبيق تلفزيونك؟ اضغط %s أول، عشان ترجع الشاشة الأصلية قبل." in part(act, "private void doneDetails("))
 resc = read(ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/RescueActivity.java")
 check("«إنقاذ تلفزيونك» brings it back before it plans", 0 < resc.find("RescuePlan.missing(") < resc.find("adb.run(RescuePlan.BACK + gone);") < resc.find("RescuePlan.plan("))
 
