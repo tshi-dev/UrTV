@@ -403,8 +403,26 @@ public class MainActivity extends Activity {
             wireFocus();
             if (pkg != null) { focusPkgAfter = pkg; applyPendingFocus(); }
         };
-        if (!shown || homeLook == null) { apply.run(); return; }
+        if (!shown || homeLook == null) { unseenLook(apply, cfg, before); return; }
         homeLook.change(apply, () -> { if (before != null) updateClock(before); }, () -> appsSettled() && (homeCard == null || homeCard.settled()));
+    }
+
+    /** the look the home was built again for after its change threw (unseenLook): once in this process for one look, never in a loop */
+    private static String lookBuiltAgain;
+
+    /**
+     * R-1925: the change while nobody sees the home. One that throws would end the home behind the settings, and what it did until then is half of each look: the home is
+     * built again, whole, in the saved look (as for «الوضع البسيط»). The same look throws again: the look before is put back as HomeLook does, and the home stays.
+     */
+    private void unseenLook(Runnable apply, ConfigSnapshot cfg, ConfigSnapshot before) {
+        try { apply.run(); }
+        catch (RuntimeException e) {
+            android.util.Log.w("UrTVHome", "look change failed out of sight: " + e);
+            if (cleanAsked) return;   // it is being built again already
+            String look = cfg.values();
+            if (!look.equals(lookBuiltAgain)) { lookBuiltAgain = look; cleanAsked = true; recreate(); return; }
+            try { if (before != null) updateClock(before); } catch (RuntimeException ignored) { }
+        }
     }
 
     // «المظهر» (LookPanelActivity, in the screensaver app, see-through over this screen): the home moves aside while it is open, and shows the

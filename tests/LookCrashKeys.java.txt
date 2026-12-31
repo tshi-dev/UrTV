@@ -20,7 +20,7 @@ public class LookCrashKeys {
   static Object get(String f) throws Exception { return field(f).get(home); }
   static void tick(long ms) { for (long i = 0; i < ms; i += 20) ShadowLooper.idleMainLooper(20, TimeUnit.MILLISECONDS); }
   /** what the home reads off the main thread is read, and shown */
-  static void settle() throws Exception { for (int n = 0; n < 6; n++) { CountDownLatch l = new CountDownLatch(1); ((ExecutorService) get("clockReads")).execute(l::countDown); l.await(5, TimeUnit.SECONDS); Thread.sleep(20); tick(100); } }
+  static void settle() throws Exception { for (int n = 0; n < 6; n++) { ExecutorService io = (ExecutorService) get("clockReads"); if (!io.isShutdown()) { CountDownLatch l = new CountDownLatch(1); io.execute(l::countDown); l.await(5, TimeUnit.SECONDS); } Thread.sleep(20); tick(100); } }
   static ActivityController<MainActivity> k; static MainActivity home;
   static void start(String first) throws Exception {
     ShadowPackageManager pm = Shadows.shadowOf(app().getPackageManager()); android.content.pm.Signature[] ours = {new android.content.pm.Signature("00aa")}; pm.getInternalMutablePackageInfo(app().getPackageName()).signatures = ours;
@@ -46,6 +46,11 @@ public class LookCrashKeys {
   @Test public void none() throws Exception { fromSport("none"); }
   /** the same with the home on the screen, under the settings app's see-through page: behind HomeLook's cover, and the minute that comes after it */
   @Test public void shown() throws Exception { place = "side"; start("football"); String was = choose("couch"); tick(5000); say("shown", was + " " + shows()); java.lang.reflect.Method m = MainActivity.class.getDeclaredMethod("updateClock"); m.setAccessible(true); try { m.invoke(home); settle(); say("shown-minute", "lives " + shows()); } catch (java.lang.reflect.InvocationTargetException e) { say("shown-minute", "ended by " + e.getCause().getClass().getName()); } }
+
+  /** R-1925: a change that throws behind the settings (a part of the home taken away here): the home lives and is built again in the look chosen, once for one look; the same again: it stays as it was */
+  @Test public void unseen() throws Exception { place = "row"; start("classic"); away(); field("greetingLine").set(home, null); say("unseen", choose("couch") + " " + get("cleanAsked"));
+    MainActivity was = home; k.recreate(); home = k.get(); settle(); say("unseen-again", (home != was) + " " + shows() + " " + get("cleanAsked")); try { away(); } catch (RuntimeException e) { }
+    field("greetingLine").set(home, null); say("unseen-twice", choose("couch") + " " + get("cleanAsked") + " " + shows()); }
 
   public static void main(String[] scenes) { boolean ok = true; for (String m : scenes) { org.junit.runner.Result r = new org.junit.runner.JUnitCore().run(org.junit.runner.Request.method(LookCrashKeys.class, m)); ok &= r.wasSuccessful(); for (org.junit.runner.notification.Failure f : r.getFailures()) say("threw " + m, f.getTrace().replace('\n', ' ').replace('\t', ' ')); } System.exit(ok ? 0 : 1); }
 }

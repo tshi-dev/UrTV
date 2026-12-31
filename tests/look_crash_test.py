@@ -17,10 +17,16 @@ wire = main[main.index("    private void wireFocus() {"):main.index("\n    }\n",
 last = [l.strip() for l in wire.splitlines() if "targets.get(targets.size() - 1)" in l]
 check("R-1924 the lowest card of the column is asked for only while there is a home card (a card of «الملعب» is none)", len(last) == 1 and "CouchPlan.SIDES.equals(couch.place) && !targets.isEmpty() ? targets.get(targets.size() - 1).getId() : card.getId()" in last[0], last)
 
+cut = lambda head: main[main.index(head):main.index("\n    }\n", main.index(head))]
+unseen = cut("    private void unseenLook(")
+check("R-1925 the change nobody sees: what it throws is caught, the home is built again in the saved look, once for one look in a process (never a loop), else the look before is put back",
+      "unseenLook(apply, cfg, before); return;" in cut("    private void showLook(") and unseen.index("apply.run();") < unseen.index("catch (RuntimeException e)") < unseen.index("if (cleanAsked) return;")
+      < unseen.index("if (!look.equals(lookBuiltAgain)) { lookBuiltAgain = look; cleanAsked = true; recreate(); return; }") < unseen.index("updateClock(before)") and "private static String lookBuiltAgain;" in main and main.count("lookBuiltAgain = ") == 1)
+
 robo = Path(os.environ.get("URTV_ROBO") or "/nowhere")
 if not shutil.which("javac") or not (robo / "launcher/cls").is_dir():
     print("SKIP the real home: no URTV_ROBO folder here"); sys.exit(1 if failed else 0)
-WANT = {"shown": {"shown": "lives couch", "shown-minute": "lives couch"}}
+WANT = {"shown": {"shown": "lives couch", "shown-minute": "lives couch"}, "unseen": {"unseen": "lives true", "unseen-again": "true couch false", "unseen-twice": "lives false couch"}}
 for place, cards, up in (("side", 2, 1), ("row", 2, 0), ("one", 2, 0), ("none", 0, -1)):   # ▲ from an app: the column's lowest card, else the first; with no cards the top row
     WANT[place] = {place + "-before": "football true 0", place: "lives", place + "-back": f"couch {cards}", place + "-up": str(up), place + "-again": "lives", place + "-sport": "football"}
 jars = [(robo / "cp").read_text().strip()] if (robo / "cp").is_file() else [str(j) for j in sorted((robo / "jars").glob("*.jar"))]
@@ -39,5 +45,5 @@ with tempfile.TemporaryDirectory() as tmp:
 said = dict(l.split("\t")[1:3] for l in out.splitlines() if l.startswith("SAY\t"))
 for scene, want in WANT.items():
     got = {k: said.get(k) for k in want}
-    check("R-1924 the real home: " + scene, got == want, f"{got} {said.get('threw ' + scene, '')[:300]}")
+    check(("R-1925" if scene == "unseen" else "R-1924") + " the real home: " + scene, got == want, f"{got} {said.get('threw ' + scene, '')[:300]}")
 sys.exit(1 if failed else 0)
