@@ -41,12 +41,13 @@ Verdicts: **ok** = already held the rule · **fixed** = changed by this audit ·
 | Adhan alarm (`AdhanScheduler`, AlarmManager) | none | computed times | rings with the display on, network or not; scheduling never waits for a request | none | ok |
 | The scenes not in the app (`SceneDownload`: «آفاق السعودية», «آفاق عالمية») | raw.githubusercontent.com (urtv-data), its copy on cdn.jsdelivr.net when that fails | the home shows a pack of scenes that is not on the TV yet; a failure waits a day | once for each pack; the home draws them | nothing | ok |
 | The cut-outs of our own photos (`PhotoGlass`, the clock behind the photo) | raw.githubusercontent.com (urtv-data), its copy on cdn.jsdelivr.net when that fails | «الساعة: زجاجية» is chosen and the home shows one of our photos; the list once a week, a cut-out once | while the home draws that photo | nothing (never a photo of yours) | ok |
+| This TV's name and home address (`PhoneActivity.thisTv`) | none | the page of the allowed phones is opened | Android is asked for the address, only while that page is open; no request | none: only shown | ok |
 | The list of «مقترحات» (`Videos`, `content/videos-v1.json`) | raw.githubusercontent.com (urtv-data), data.urtv.tv as every data file | the home's minute tick and return, and the screensaver's question about the Eid (it says whether the settings show the row); at most once in 6 hours, a failure not before 20 minutes; also while the button is off, since the row needs it | the home's process | nothing (a plain GET of a public file) | ok |
 | The pictures of «مقترحات» (`VideosActivity`) | i.ytimg.com | the page is opened or «غيرها» pressed: up to six small pictures by the videos' ids, the newest 24 kept | only while that page is open | nothing but the ids of the pictures asked for | ok |
 | «سرعة النت» (`SpeedTest`) | speed.cloudflare.com; when that fails a part of our own release file on github.com | the person starts it in «مركز التحكم» | a few MB, seconds; closing the panel stops it | nothing; nothing is uploaded | exempt (the person asked) |
 | «تطبيقات مقترحة» and the setup's boxes (`SuggestedApps`, `SetupInstall`, `MirrorInstall`) | api.github.com and github.com (the app's own releases) | the person opens the list, or ticks an app before the setup | while that page or the setup is on the screen | nothing | exempt (the person asked) |
 
-**Counts:** 33 rows: 22 ok, 5 fixed, 6 exempt.
+**Counts:** 34 rows: 23 ok, 5 fixed, 6 exempt.
 
 **Behaviour changes of this audit** (nothing new is asked, nothing sent changed): the weather and dust, the hosted photo list and photos, the
 Aladhan refinement, the adhan recordings' prefetch and the page and version check now wait for «display on» (and, for the weather and the

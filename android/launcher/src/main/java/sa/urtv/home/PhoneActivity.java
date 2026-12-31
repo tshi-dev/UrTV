@@ -239,6 +239,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
             String title = parent ? S.t("الجوالات المرتبطة بالموقع، فيه جوال للوالدين") : S.t("ربط الجوال بالموقع");
             col.addView(button(title, GOLD, v -> authorizeLink(() -> { managing = true; render(); })), button());
         }
+        if (!control.isOn() && !portfolio && !backup && !show && !guests && !khatma) thisTv();
         if (focus != null && !asking) {   // never under the PIN keypad
             final View f = focus;
             f.post(new Runnable() { @Override public void run() { f.requestFocus(); } });
@@ -492,6 +493,38 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     }
 
     private boolean turning;   // «تشغيل» was pressed and the address is being read
+
+    /**
+     * R-1895: for whoever links a phone's own app or a computer to this TV: its name and its address at home, the way to Android's developer options, and how a phone's permission is taken back there.
+     * Only shown: nothing is kept, sent or turned on. Not for guests, and not in children's time.
+     */
+    private void thisTv() {
+        if (Guests.on(this) || Videos.children(this)) return;
+        final TextView line = text(S.t("هذا التلفزيون: %s", name(tvName())), 17, "Regular", TEXT, Dir.start());
+        LinearLayout.LayoutParams first = right(dp(10));
+        first.topMargin = dp(12);
+        col.addView(line, first);
+        col.addView(button(S.t("افتح خيارات المطوّر"), GOLD, v -> Parental.guard(this, Parental.adhanFirst(this), S.t("إعدادات التلفزيون"), ParentalPolicy.targets(ParentalPolicy.PILL_TV_SETTINGS, null), () -> {
+            try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)); }
+            catch (RuntimeException e) { try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); } catch (RuntimeException ignored) { } }
+        }, () -> { })), button());
+        col.addView(text(S.t("سمحت لجوال من قبل وغيّرت رأيك؟ من خيارات المطوّر اختر إلغاء تراخيص تصحيح USB، ويوقف كل جوال وكمبيوتر سمحت له."), 14, "Regular", DIM, Dir.start()), right(0));
+        new Thread(() -> {   // the system is asked which network is the TV's own
+            final byte[] at = PhoneHost.address(this);
+            runOnUiThread(() -> { if (!isDestroyed()) line.setText(at == null ? S.t("التلفزيون مو متصل بشبكة البيت. وصّله بالواي فاي أو بالكيبل ويطلع عنوانه هنا.")
+                : S.t("هذا التلفزيون: %s، وعنوانه في شبكة بيتك %s", name(tvName()), ltr(PhoneNames.address(at)))); });
+        }, "tv-address").start();
+    }
+
+    /** the name the person gave the TV in Android's settings (what a phone sees), else its model */
+    private String tvName() {
+        String n = null;
+        try { n = android.provider.Settings.Global.getString(getContentResolver(), "device_name"); } catch (RuntimeException ignored) { }
+        return PhoneNames.tv(n, android.os.Build.MODEL);
+    }
+
+    /** a name inside a line of the other direction */
+    private static String name(String s) { return "\u2068" + s + "\u2069"; }
 
     /** the address first, on a thread (the system is asked which network is the TV's own), then control, unless the person left meanwhile */
     private void turnOn() {

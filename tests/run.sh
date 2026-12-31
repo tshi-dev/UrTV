@@ -826,6 +826,7 @@ python3 tests/iftar_khatma_test.py   # 4.5: the iftar's third box: the next part
 python3 tests/page_photo_test.py   # 4.5: a photo behind every new page, clearly there, and every word on it at 4.5 to 1 over photos we ship, in every look; the khatma's page wide and calm
 python3 tests/plain_words_test.py   # 4.5: lines that were read one way and meant another: the countdown in English, the way to the phone's code, a free juz, who «we» is, one name for one thing
 node tests/iftar_page.test.mjs   # 4.5: the same rule and screen on the screensaver, second by second
+python3 tests/phone_tv_side_test.py   # R-1895: the TV's name and home address on the page of the allowed phones: only shown, not for guests or children; no new door, no word on the network
 python3 tests/videos_test.py   # 4.4 «مقترحات» (R-1890, R-1891): six videos of our own list; off until chosen, no row and no button without a list, a bad list keeps the last good one, nothing plays here and nothing is counted
 python3 tests/school_rule_test.py   # 4.5 «صباح المدرسة»: when the page is up, the days without school, the words and the weather's one word; off until chosen, no wrong day, whose words they are
 node tests/school_page.test.mjs   # 4.5: the same page on the screensaver, minute by minute, and its keys
