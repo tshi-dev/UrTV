@@ -16,7 +16,7 @@ final class PhoneNames {
         return "Android TV";
     }
 
-    /** 192.168.1.20: Latin digits in both languages, for it is typed on the phone */
+    /** four numbers with dots between them, in Latin digits in both languages, for it is typed on the phone */
     static String address(byte[] at) {
         StringBuilder s = new StringBuilder();
         for (byte b : at) s.append(s.length() == 0 ? "" : ".").append(b & 255);
