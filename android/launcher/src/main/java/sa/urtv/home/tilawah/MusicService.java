@@ -1146,10 +1146,12 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             if (!handMuted && AdhanVolume.hand(level, current, mutedNow) >= 0) { handLevel = current; handFrom = level; }
             int to = AdhanVolume.restore(savedVolume, level, current, mutedNow);
             if (zero) mutedNow = false;
+            long since = mutedNow && !prefs.savedTvMuted() ? sa.urtv.home.MuteKeep.mutedSince() : 0;   // R-1899: before the level, which can end the mute
             if (to >= 0) { tvLevel(to); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
             boolean wasMuted = prefs.savedTvMuted();
             if (AdhanVolume.muteAgain(wasMuted || mutedNow, to)) {
                 tvMute();
+                sa.urtv.home.MuteKeep.muteStays(since);   // 0: the family had muted it before the adhan: this gives them theirs back, whoever muted it meanwhile
                 sa.urtv.home.MuteKeep.ours(this, "adhan_remute");
                 Log.i("UrTVAdhan", "adhan end: re-mute " + (audio.isStreamMute(AudioManager.STREAM_MUSIC) ? "done" : "FAILED (still unmuted)") + ", volume back to " + to);
             } else if (zero) {   // ours, so ours to end (most TVs end it at the level above)

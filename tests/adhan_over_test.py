@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory() as tmp:
     run = Path(tmp, "AdhanOverRun.java")
     run.write_text((ROOT / "tests/AdhanOverRun.txt").read_text(encoding="utf-8").replace("    // CUT\n", cut + "\n").replace("OVER;", over if over in src else ""), encoding="utf-8")
     keep, asleep = Path(tmp, "MuteKeep.java"), Path(tmp, "AsleepNow.java")
-    keep.write_text("package sa.urtv.home;\npublic final class MuteKeep { public static void ours(Object c, String why) { } public static void ourMute() { } }\n")
+    keep.write_text("package sa.urtv.home;\npublic final class MuteKeep { public static void ours(Object c, String why) { } public static void ourMute() { } public static long mutedSince() { return 1; } public static void muteStays(long since) { } }\n")
     asleep.write_text("package sa.urtv.home;\npublic final class AsleepNow { public static int softStep(int want, int saved, int max) { return want; } }\n")
     r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(run), str(keep), str(asleep), str(T / "AdhanVolume.java"), str(T / "AdhanLevel.java")], capture_output=True, text=True)
     check("the service's methods compile on their own", r.returncode == 0, r.stderr[-1500:])
