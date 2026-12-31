@@ -62,16 +62,16 @@ class ScreenView {
   static void release(WebView w) { }
 }
 class SaverStart {
-  interface Host { Context context(); void setContent(android.view.View v); void noPage(Throwable why); WebView createPage(); boolean alive(); }
+  interface Host { Context context(); void setContent(android.view.View v); void noPage(Throwable why); WebView createPage(); boolean alive(); void drawn(); }
   static Host host;
-  static void begin(Host h, String url, Runnable shown) { host = h; }
+  static void begin(Host h, String url, String homePhoto, Runnable shown) { host = h; }
 }
 class Net { void begins(String u) { } void contentSet() { } void noPage(Throwable t) { } }
 class Queue { final ArrayDeque<Runnable> q = new ArrayDeque<>(); void post(Runnable r) { q.add(r); } void postDelayed(Runnable r, long ms) { } void removeCallbacks(Runnable r) { } }
 class Window { void setBackgroundDrawable(Object o) { } }
 class Screen extends Context {
   boolean attached = true, alive = true; WebView web; String shownUrl; int snapTries; final Runnable snapTick = null; final Net net = new Net(); final Queue snapHandler = new Queue(); boolean waited; final Runnable settled = () -> { }; final StartGate gate = new StartGate();
-  Window getWindow() { return new Window(); } void setContentView(android.view.View v) { } void gone(WebView w) { } boolean isFinishing() { return false; }
+  Window getWindow() { return new Window(); } void setContentView(android.view.View v) { } void gone(WebView w) { } boolean isFinishing() { return false; } boolean passed; String homePhoto() { return ""; } void drawn() { }
 }
 """,
     "sa/urtv/screensaver/Host.java": """package sa.urtv.screensaver;

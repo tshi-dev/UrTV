@@ -75,6 +75,7 @@ final class SetupRunner {
          * measure (a restart and 3 minutes each) only when asked for; by default one quick reading before and one after, no restart, as optimize/run.sh
          */
         boolean fullMeasure;
+        boolean clean;   // 4.6 «نظّف تلفزيونك مرة وحدة»: only when the person ticked it (SetupClean)
     }
 
     /** One connection to the TV with an engine on it (SetupSession on the TV, a fake in the tests). */
@@ -121,6 +122,9 @@ final class SetupRunner {
         default void trialBack() { }
         /** 4.4 (R-409): the setup wizard owns Home here: «إضافات تلفزيونك»'s Home key catch turned on (true when the add-on said on); quiet without it */
         default boolean homeCatchOn() { return false; }
+        /** 4.6: the apps with an icon, the only ones a cleaning may close, and the names in use it leaves; null: they could not be read, and nothing is closed (SetupClean) */
+        default java.util.Collection<String> cleanable() { return java.util.Collections.emptyList(); }
+        default java.util.Collection<String> leaveOpen() { return java.util.Collections.emptyList(); }
         void sleep(int ms) throws IOException;
         long now();
         /** A file of the app's assets (setup/community.txt), null when it is not there. */
@@ -279,7 +283,7 @@ final class SetupRunner {
         p.add(new Def("community", true, c -> !proved(c) ? waits() : c.clearedMore != null ? c.clearedMore : clearBroke(c) ? leftOn() : clearedBefore(c, "community") ? stillOff() : community(c).apply(!c.engine.testedFirmware())));
         p.add(new Def("tweaks", true, c -> proved(c) ? new SetupTweaks(c.shell, c.store, c.out).apply() : waits()));
         p.add(new Def("extras", true, c -> c.engine.trust().state == HomeTrust.State.FAILED ? waits() : install(c).extras(c.options.extras, c.options.picks, c.host)));   // apps the person ticked: they change nothing of the TV's own
-        p.add(new Def("after", true, c -> measureOrGoOn(c, "after")));
+        p.add(new Def("after", true, c -> SetupClean.then(c, measureOrGoOn(c, "after"))));
         p.add(new Def("report", true, c -> report(c)));
         return p;
     }
@@ -368,7 +372,7 @@ final class SetupRunner {
             case "grants": return "أذونات تلفزيونك";
             case "safe": return "القائمة الآمنة";
             case "community": return "قائمة المجتمع";
-            case "tweaks": return "تسريع التلفزيون";
+            case "tweaks": return "ضبط الحركات ومتجر Play";
             case "install-saver": return "تثبيت شاشة التوقف";
             case "screensaver": return "تفعيل شاشة التوقف";
             case "extras": return "TV Bro و SmartTube";
@@ -399,7 +403,7 @@ final class SetupRunner {
         else l.add(String.format(java.util.Locale.ROOT, tr.apply("نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."), p.safe));
         if (clears) l.add(tr.apply("نطابق قائمة المجتمع لطراز تلفزيونك إذا لقيناها، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها."));
         if (p.trial && p.safe != 0) l.add(tr.apply("بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما خلصت التجربة نرجعها كلها وحدنا."));
-        l.add(tr.apply("نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية."));
+        l.add(tr.apply("نخلي الحركات أقصر، ومتجر Play لا يعمل في الخلفية."));
         l.add(tr.apply(p.saverInstalled ? "نحدّث شاشة التوقف إذا فيه نسخة أحدث، ونفعّلها."
             : "نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها."));
         if (p.tcl) l.add(tr.apply("نسمح لتطبيقاتنا بالعمل عند تشغيل التلفزيون (الأذان ووقت المشاهدة بعد إعادة التشغيل)."));
@@ -476,6 +480,20 @@ final class SetupRunner {
         }
         changed();
         return true;
+    }
+
+    /** 4.6: the box «نظّف تلفزيونك مرة وحدة» of the start screen, said right before {@link #confirm} */
+    synchronized void alsoClean(boolean yes) {
+        if (!awaitingConfirm || confirmed != null) return;
+        if (live != null) live.clean = yes;
+        options.clean = yes;
+    }
+
+    /** R-1743: the one cleaning is about to begin: the choice is used up and written so first, or a restart in the middle would clean again without a press. False: it could not be written */
+    boolean cleanUsed(Context c) {
+        c.options.clean = false;
+        synchronized (this) { options.clean = false; }
+        try { writeState(c.store, c.options, "after", "started"); return true; } catch (IOException e) { return false; }
     }
 
     /** «ابدأ» on the start screen: the run goes on, with or without the extras. False when no run is waiting for it. */
@@ -654,7 +672,7 @@ final class SetupRunner {
         return show;
     }
     synchronized Options options() {
-        Options o = new Options(); o.extras = options.extras; o.answers.putAll(options.answers); o.fullMeasure = options.fullMeasure;
+        Options o = new Options(); o.extras = options.extras; o.answers.putAll(options.answers); o.fullMeasure = options.fullMeasure; o.clean = options.clean;
         o.picks = options.picks == null ? null : new java.util.ArrayList<>(options.picks);
         return o;
     }
@@ -760,6 +778,7 @@ final class SetupRunner {
         Options o = new Options();
         o.extras = !"0".equals(saved.get("extras"));
         o.fullMeasure = "1".equals(saved.get("measure"));   // 4.4: the full measure only when the run was started with it
+        o.clean = "1".equals(saved.get("clean"));
         if (saved.containsKey("picks")) o.picks = sa.urtv.home.SuggestedApps.parse(saved.get("picks"));   // a run saved before 4.3 has none: the first ticks
         synchronized (this) {
             if (running) return false;
@@ -861,7 +880,7 @@ final class SetupRunner {
     /** The pointer and every finished step, written before a step starts and after it ends (all or nothing: FileStore). */
     private void writeState(SetupEngine.Store store, Options o, String at, String phase) throws IOException {
         String auto = readState(store).get("auto");   // how many times a boot resumed this run by itself (kept across the run's writes)
-        StringBuilder b = new StringBuilder("kind=FULL\nextras=" + (o.extras ? "1" : "0") + (o.fullMeasure ? "\nmeasure=1" : "") + (o.picks == null ? "" : "\npicks=" + sa.urtv.home.SuggestedApps.join(o.picks)) + "\nat=" + at + "\nphase=" + phase + "\ntime=" + System.currentTimeMillis() + "\nlive=1\n"
+        StringBuilder b = new StringBuilder("kind=FULL\nextras=" + (o.extras ? "1" : "0") + (o.fullMeasure ? "\nmeasure=1" : "") + (o.clean ? "\nclean=1" : "") + (o.picks == null ? "" : "\npicks=" + sa.urtv.home.SuggestedApps.join(o.picks)) + "\nat=" + at + "\nphase=" + phase + "\ntime=" + System.currentTimeMillis() + "\nlive=1\n"
             + (auto == null || auto.isEmpty() ? "" : "auto=" + auto + "\n"));
         if (offered) b.append("offered=1\n");
         for (Step s : steps()) {

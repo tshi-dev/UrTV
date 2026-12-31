@@ -23,6 +23,16 @@ public final class BootOrderRun {
         new SetupBootReceiver().onReceive(new android.content.Context(), null);
         // the first look waits for GO: onReceive must have come back without it, and the broadcast must still be held
         synchronized (LOG) { check((bad ? "a look that fails: " : "") + "onReceive comes back while the first look is still at work, and the broadcast is held", !LOG.toString().contains("finish") && !LOG.toString().contains("@screen") && LOG.size() <= 1); }
+        check((bad ? "a look that fails: " : "") + "R-1764: a time is set for the end, under Android's 60 s", android.os.Handler.after > 0 && android.os.Handler.after < 60_000);
+        if (a.length > 1) {   // the first look does not come back in time
+            android.os.Handler.what.run();
+            boolean ended = DONE.await(1, TimeUnit.SECONDS);
+            GO.countDown();
+            Thread.sleep(500);
+            String l; synchronized (LOG) { l = LOG.toString(); }
+            check("R-1764: a boot whose work takes longer: the broadcast ends in time, once", ended && l.split("finish").length == 2);
+            return;
+        }
         GO.countDown();
         boolean ended = DONE.await(10, TimeUnit.SECONDS);
         Thread.sleep(200);

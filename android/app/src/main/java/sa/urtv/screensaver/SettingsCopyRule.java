@@ -89,6 +89,10 @@ final class SettingsCopyRule {
     /** a restore that comes late, or into a settings file with something in it, leaves what is there; «tournaments» is written by the first start itself */
     static boolean staysOwn(String key, boolean here) { return here && !key.equals("tournaments"); }
 
+    /** R-1767: the settings' style and the one before it: written by the app itself at a first start ({@code guessed}) and still that one, it is nobody's choice */
+    static final Set<String> STYLE = new LinkedHashSet<>(java.util.Arrays.asList("settingsStyle", "settingsStyleBefore"));
+    static boolean guess(String guessed, String now) { return guessed != null && guessed.equals(now); }
+
     /** the home keeps a new copy only when it is a real one; an empty or broken answer never wipes the kept copy */
     static boolean worthKeeping(String incoming, String kept) {
         return decode(incoming) != null && !incoming.equals(kept);

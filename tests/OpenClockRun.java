@@ -17,6 +17,7 @@ public final class OpenClockRun {
                 out.println(b);
             } else if (f[0].equals("parse")) { OpenClock c = OpenClock.parse(f[1]); out.println(c == null ? "null" : c.dial ? "dial" : c.font); }
             else if (f[0].equals("dim")) out.println(OpenClock.dim(f[1], Integer.parseInt(f[2])));
+            else if (f[0].equals("dimpass")) out.println(OpenClock.dimPass(f[1], Integer.parseInt(f[2])));
             else if (f[0].equals("look")) out.println(OpenClock.look(f[1], 1920, 1080).equals(OpenClock.look(f[2], 1920, 1080)));
             else if (f[0].equals("usual")) out.println(OpenClock.usual(f[1], Integer.parseInt(f[2]), Integer.parseInt(f[3])) != null);
         }

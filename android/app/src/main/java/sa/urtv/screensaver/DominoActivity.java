@@ -268,11 +268,13 @@ public class DominoActivity extends GameActivity {
         mover = new TileView(this); mover.setVisibility(View.INVISIBLE);
         root.addView(mover, new FrameLayout.LayoutParams(px(2 * UNIT), px(2 * UNIT), Gravity.LEFT | Gravity.TOP));
         chain.sync();
-        bar(); hand(); row();
+        whole = true; bar(); hand(); row(); whole = false;
         if (posing()) return;   // nobody plays on over a round for show
         if (tb.state() == DominoTable.State.BOT) later(botMove, BOT_MS);
         else if (tb.state() == DominoTable.State.ROUND_END || tb.state() == DominoTable.State.GAME_END) later(settle, SETTLE_MS);
     }
+
+    private boolean whole;   // the whole table is being drawn
 
     /** replaces one group of views: the old ones leave, what `build` adds is the new group */
     private void group(List<View> g, Runnable build) {
@@ -281,6 +283,7 @@ public class DominoActivity extends GameActivity {
         int n = root.getChildCount();
         build.run();
         for (int i = n; i < root.getChildCount(); i++) g.add(root.getChildAt(i));
+        if (!whole) GameLetters.grow(g, S.sit());   // R-1762: after a tile only this group is new; with the whole page GameActivity.redraw does it
         if (mover != null) mover.bringToFront();
     }
 

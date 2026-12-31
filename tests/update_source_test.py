@@ -99,6 +99,7 @@ STUBS["sa/urtv/home/Strip"] = """package sa.urtv.home; import android.view.View;
   View nudge = new View(); Object couch; int scrollY; boolean resumed = true, over, nudgeIsUpdate, nudgeIsFinish, nudgeIsLost; int[] nudgeBeside = new int[4]; final HomeNudgeRule.Read lostRead = new HomeNudgeRule.Read();
   class Scroll { int getScrollY() { return scrollY; } } Scroll scroll = new Scroll();
   static int dp(int k) { return k; } void wireNudge() { }
+  void lineAway(int y) { }   // R-1755: the cleaning's line, tests/tv_clean_test.py
   public String toString() { return "update " + nudgeIsUpdate + ", finish " + nudgeIsFinish + ", " + nudge.getVisibility(); }
   void scroll(int y) { scrollY = y; nudgeAway(y); }
   Object whatsNewPage; long keyAt; boolean hasWindowFocus() { return true; } void updateHomeNudge(boolean f) { tick(); }

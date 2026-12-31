@@ -45,7 +45,7 @@ final class GuestsRule {
         {"minrating", STAYS, "episodes"}, {"photos", STAYS, "how often the photo turns"}, {"place", STAYS, "where one of our photos was taken"}, {"kahf", STAYS, "Friday's reminder"}, {"packs", STAYS, "our photo packs"}, {"ours", STAYS, "our photos"},
         {"walldim", STAYS, "look"}, {"nightdim", STAYS, "look"}, {"nightpics", STAYS, "look"}, {"digits", STAYS, "look"}, {"clock", STAYS, "look"}, {"lang", STAYS, "language"},
         {"versemin", STAYS, "verse"}, {"versekind", STAYS, "verse"}, {"seconds", STAYS, "clock"}, {"clockoff", STAYS, "a TV whose clock is far from right"}, {"clear", STAYS, "look"}, {"lowram", STAYS, "a weak TV"}, {"midram", STAYS, "a weak TV"},
-        {"backexit", STAYS, "the Back key"}, {"backsaver", STAYS, "the Back key"}, {"backtwice", STAYS, "the Back key"}, {"occasion", STAYS, "occasions"}, {"datenum", STAYS, "date"},
+        {"backexit", STAYS, "the Back key"}, {"backsaver", STAYS, "the Back key"}, {"backtwice", STAYS, "the Back key"}, {"homepass", STAYS, "how the screensaver opens"}, {"occasion", STAYS, "occasions"}, {"datenum", STAYS, "date"},
         {"searchpill", STAYS, "a button"}, {"cardstyle", STAYS, "look"}, {"formstyle", STAYS, "look"}, {"csize", STAYS, "look"}, {"islam", STAYS, "look"}, {"sit", STAYS, "the size of the words"}, {"icons", STAYS, "look"}, {"ccorner", STAYS, "look"}, {"sidecards", STAYS, "weather and matches"},
         {"off", STAYS, "the parts that are off"}, {"design", STAYS, "look"}, {"bar", STAYS, "look"}, {"barat", STAYS, "look"}, {"wx", STAYS, "weather"}, {"wxmore", STAYS, "weather"},
         {"adhanbar", STAYS, "adhan"}, {"adhanlead", STAYS, "adhan"}, {"iftar", STAYS, "the iftar's countdown"}, {"cannon", STAYS, "the iftar's cannon"}, {"suhoor", STAYS, "the countdown before the imsak"}, {"taraweeh", STAYS, "the mosque's time"}, {"duaadhan", STAYS, "adhan"}, {"prayerbar", STAYS, "prayer times"}, {"sunrise", STAYS, "prayer times"},
@@ -84,11 +84,12 @@ final class GuestsRule {
         {"page:WhatsNewActivity", STAYS, "news of an update"}, {"page:ExtrasActivity", STAYS, "settings"}, {"page:SuggestedAppsActivity", STAYS, "apps"},
         {"page:InstallPlayerActivity", STAYS, "apps"}, {"page:InstallSaverActivity", STAYS, "apps"}, {"page:IconEditorActivity", STAYS, "settings"}, {"page:DockActivity", STAYS, "settings"},
         {"page:InputNamesActivity", STAYS, "settings"}, {"page:TeachKeyActivity", STAYS, "settings"}, {"page:FamilyDnsActivity", STAYS, "settings"}, {"page:PhoneActivity", STAYS, "settings; from the guests' screen only their own photos (guestDoor)"},
-        {"page:BackupActivity", STAYS, "settings"}, {"page:CleanActivity", STAYS, "settings"}, {"page:LayoutsActivity", STAYS, "settings"}, {"page:CountdownActivity", STAYS, "settings"}, {"page:EidActivity", STAYS, "settings"}, {"page:EidGiftsActivity", HIDDEN, "what the family wrote for its children"}, {"page:KidsTimeActivity", STAYS, "the parents' page, behind its PIN"}, {"page:WatchTimeActivity", STAYS, "how long the TV stays on (the family PIN for the children's)"},
+        {"page:BackupActivity", STAYS, "settings"}, {"page:CleanActivity", STAYS, "settings"}, {"page:TvCleanActivity", HIDDEN, "which apps the family opened, and it closes them"}, {"page:LayoutsActivity", STAYS, "settings"}, {"page:CountdownActivity", STAYS, "settings"}, {"page:EidActivity", STAYS, "settings"}, {"page:EidGiftsActivity", HIDDEN, "what the family wrote for its children"}, {"page:KidsTimeActivity", STAYS, "the parents' page, behind its PIN"}, {"page:WatchTimeActivity", STAYS, "how long the TV stays on (the family PIN for the children's)"},
         {"page:CardsActivity", STAYS, "settings"}, {"page:ParentalActivity", STAYS, "settings"}, {"page:setup.SetupActivity", STAYS, "settings"}, {"page:setup.TrialActivity", STAYS, "settings"},
         {"page:setup.DoorActivity", STAYS, "the TV's own home"}, {"page:setup.RescueActivity", STAYS, "the TV's own home"}, {"page:setup.FallbackHomeActivity", STAYS, "the TV's own home"},
         {"page:setup.FactoryActivity", STAYS, "settings"},
         // ---- the screensaver app's pages: the screensaver without the hidden words, the games, the settings
+        {"page:HomeSaverActivity", PARTLY, "the screensaver without the hidden words"},
         {"page:YourTvHubActivity", STAYS, "the games' door"}, {"page:SettingsActivity", STAYS, "settings"}, {"page:StartActivity", STAYS, "settings"}, {"page:LookPanelActivity", STAYS, "settings"},
         {"page:PhotoPacksActivity", STAYS, "settings"}, {"page:AppearanceActivity", STAYS, "settings"}, {"page:LeaguesActivity", STAYS, "settings"}, {"page:UpdateCover", STAYS, "updates"},
         {"page:NumbersActivity", HIDDEN, "the family's names and their numbers; the games count nothing then"},
@@ -100,7 +101,7 @@ final class GuestsRule {
         {"page:WhoSaidActivity", PARTLY, "a game"}, {"page:MathActivity", PARTLY, "a game"}, {"page:LogicActivity", PARTLY, "a game"}, {"page:OddOneActivity", PARTLY, "a game"},
         {"page:CharadesActivity", PARTLY, "a game"}, {"page:LetterHiveActivity", PARTLY, "a game"}, {"page:Word5Activity", PARTLY, "a game"}, {"page:DominoActivity", PARTLY, "a game"},
         // ---- the home's top row
-        {"pill:inputs", STAYS, "the TV's inputs"}, {"pill:tasks", HIDDEN, "tasks"}, {"pill:tilawah", STAYS, "Quran and adhan"}, {"pill:center", STAYS, "the control centre"},
+        {"pill:inputs", STAYS, "the TV's inputs"}, {"pill:tasks", HIDDEN, "tasks"}, {"pill:tilawah", STAYS, "Quran and adhan"}, {"pill:center", STAYS, "the control centre"}, {"pill:clean", HIDDEN, "for the owner"},
         {"pill:kidsExit", STAYS, "the way out of kids mode"}, {"pill:markets", HIDDEN, "their shares and what they hold of them"}, {"pill:matches", STAYS, "matches"},
         {"pill:phone", HIDDEN, "the phones' names"}, {"pill:search", STAYS, "search"}, {"pill:update", HIDDEN, "for the owner"}, {"pill:bell", HIDDEN, "for the owner"},
         // ---- under and beside the favourites

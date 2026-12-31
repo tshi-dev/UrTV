@@ -271,6 +271,8 @@ python3 tests/accounts_keep_test.py   # R-450: no list turns off an account, sig
 python3 tests/home_focus_keep_test.py   # R-451: a rebuild of the favourites and the grid gives the focus back to the same app (by package), never to the first one
 python3 tests/early_keys_test.py   # R-769: a key pressed while the home starts never leaves the focus on the buttons at the top; left and right walk the row once it is there
 python3 tests/saver_opening_test.py   # R-757: the screensaver opens with a soft picture and the real clock; the page is shown when it is finished
+python3 tests/off_as_44_test.py   # R-1692 R-1694 R-1695 a TV updated from 4.4 with nothing chosen stays as it was; the move, the cleaning and the guests together
+python3 tests/home_to_saver_test.py   # R-1450: from the home to the screensaver as one screen: the same photo and clock, nothing waits, any doubt is the start of before
 python3 tests/saver_net_test.py   # R-720 to R-724: the screensaver is never blank: a plain clock when the page cannot, the app ends itself when it is stuck
 python3 tests/dream_hold_test.py   # R-452: the dream asks the launcher on a thread (setupWaiting, setupRunning), never on its main thread
 python3 tests/settings_copy_test.py   # R-453: the home keeps a copy of the screensaver's settings and a fresh install takes it back, once, from our own signed home
@@ -834,6 +836,8 @@ node tests/sit_size.test.mjs   # 4.4 «مكان جلوسك» on the page: every 
 python3 tests/calm_icon_test.py   # 4.4 «ألوان الأيقونات»: each app's own mark in one calm colour, off until chosen, a person's own picture never touched
 python3 tests/liquid_glass_test.py   # R-1420..R-1423 «زجاج البطاقات»: the three levels of the cards' glass, read over any photo, made once, one setting for every look
 python3 tests/card_glass_test.py   # R-1387 R-1388: the glass reads its photo once, on its own worker, and trimming lets the picture go
+python3 tests/tv_clean_test.py   # R-1540..R-1549 R-1680..R-1683 «تنظيف التلفزيون»: only what was read is said, what is never closed, off until chosen, no promise of speed
+python3 tests/small_points45_test.py   # R-1768 R-1769: a broken answer keeps the next match, a clock that went back holds up no update check and no alarm, a slow TV's screen in «شاشتك» still comes
 python3 tests/slow_net_test.py   # R-1650 R-1653..R-1656: ten minutes of a station and a surah over 26 kinds of line, by the app's own rules: wait and fill first, then steady
 python3 tests/radio_join_test.py   # R-1651 R-1652: a station's cut connection made again under the player, against a real slow server on this machine, no frame lost or doubled
 python3 tests/last_faults_test.py   # R-1703 R-1704 R-1706 R-1707 R-1708: a second reading on 30 Dec: the waiting reminder, a missing file, an unanswered question about the home, two small lines

@@ -33,6 +33,13 @@ public final class AsyncCountRun {
         late.hold();
         late.release();
         check("a hold after the end is ignored (nothing ends twice)", ends[0] == 2 || ends[0] == 1);
+        ends[0] = 0;
+        AsyncCount slow = new AsyncCount(end);
+        slow.hold(); slow.release();
+        slow.end();
+        check("R-1764: the time is up while a task still works: the broadcast ends", ends[0] == 1);
+        slow.release(); slow.end();
+        check("R-1764: ... once: the task's own end later ends nothing again", ends[0] == 1);
         AsyncCount boom = new AsyncCount(new Runnable() { public void run() { throw new IllegalStateException("x"); } });
         boom.release();
         check("a finish that throws does not escape", true);

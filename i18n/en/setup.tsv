@@ -17,7 +17,7 @@
 أذونات تلفزيونك	Your TV’s permissions
 القائمة الآمنة	Safe list
 قائمة المجتمع	Community list
-تسريع التلفزيون	Speeding up the TV
+ضبط الحركات ومتجر Play	Animations and the Play Store
 تثبيت شاشة التوقف	Installing the screensaver
 تفعيل شاشة التوقف	Turning on the screensaver
 TV Bro و SmartTube	TV Bro and SmartTube
@@ -40,7 +40,7 @@ TV Bro و SmartTube	TV Bro and SmartTube
 التطبيقات الزايدة موقوفة من تجربة الريموت.	The extra apps are off since the remote’s trial.
 خلّ تصحيح USB شغّال لين ترجع تطبيقات التلفزيون كلها، نرجعها وحدنا.	Keep USB debugging on until all of the TV’s apps are back; we turn them on by ourselves.
 بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما خلصت التجربة نرجعها كلها وحدنا.	After that we check the remote again, and if the trial doesn’t get to its end we turn them all back on by ourselves.
-نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية.	We speed up the TV: shorter animations, and the Play Store stops running in the background.
+نخلي الحركات أقصر، ومتجر Play لا يعمل في الخلفية.	We shorten the animations and stop the Play Store running in the background.
 نحدّث شاشة التوقف إذا فيه نسخة أحدث، ونفعّلها.	We update the screensaver if a newer version exists, and turn it on.
 نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها.	We install the screensaver from our releases (after checking it is signed with our key), and turn it on.
 نسمح لتطبيقاتنا بالعمل عند تشغيل التلفزيون (الأذان ووقت المشاهدة بعد إعادة التشغيل).	We let our apps start with the TV (the adhan and watch time after a restart).
@@ -227,7 +227,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 ما تأكدنا من رجوع الشاشة الرئيسية الأصلية. إذا ما ظهرت اضغط تراجع مرة ثانية.	We could not confirm that the TV’s own home is back. If it does not appear, press Undo again.
 ما تأكدنا من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية.	We could not confirm that the TV’s own home is back. Press Restore factory home again.
 خلّنا نجهّز تلفزيونك	Let’s get your TV ready
-دقايق قليلة، وتلفزيونك يصير أحلى وأسرع.	A few minutes, and your TV looks better and feels faster.
+دقايق قليلة، وشاشتك الجديدة جاهزة.	A few minutes, and your new home screen is ready.
 شاشة رئيسية جديدة	A new home screen
 تطبيقاتك وصلاتك ومبارياتك قدامك	Your apps, prayer times and matches in one place
 شاشة توقّف حلوة	A lovely screensaver
@@ -371,5 +371,11 @@ Play Protect ما قبل التثبيت، فوقّفنا فحصه لهذا ال�
 تبي تحذف تلفزيونك؟ اضغط %s أول، عشان ترجع الشاشة الأصلية قبل.	Removing UrTV? Press %s first, so the TV’s own home is back before it goes.
 نرجّع الشاشة الأصلية، وتاخذ دقيقة تقريباً. لو سألك التلفزيون عن تصحيح USB، اضغط السماح.	Bringing the TV’s own home back, about a minute. If the TV asks about USB debugging, press Allow.
 ما فيه شاشة أصلية على هذا التلفزيون نرجع لها، فخلّينا تلفزيونك مكانها. لا تحذفه من الإعدادات قبل ما ترجع الأصلية، عشان ما يبقى التلفزيون بدون شاشة رئيسية.	This TV has no home of its own to go back to, so UrTV stays as its home. Don’t remove it in the settings before the TV’s own home is back, or the TV is left without a home screen.
+نظّف تلفزيونك مرة وحدة	Clean your TV once
+نمسح الملفات المؤقتة ونسكّر التطبيقات المفتوحة. تسجيل دخولك يبقى.	Clears temporary files and closes open apps. You stay signed in.
+نظّفنا التلفزيون: مسحنا الملفات المؤقتة وسكّرنا التطبيقات المفتوحة.	The TV was cleaned: temporary files cleared and open apps closed.
+مسحنا الملفات المؤقتة.	Temporary files cleared.
+ما نظّفنا التلفزيون الحين. تقدر تنظّفه متى ما بغيت من الإعدادات.	The TV was not cleaned now. You can do it any time from the settings.
 زر الرئيسية ما زال يفتح الشاشة الأصلية، فما عطّلناها.	The Home key still opens the TV’s own home, so we did not turn it off.
 شغّل إضافات تلفزيونك من إعداد تلفزيوني أول، وبعدها ارجع هنا.	Turn on UrTV Extras from Your TV setup first, then come back here.
+سكّرنا التطبيقات المفتوحة، والملفات المؤقتة ما انمسحت.	Closed the open apps. The temporary files were not cleared.

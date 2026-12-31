@@ -28,8 +28,8 @@ final class UpdateNoticeRule {
     static final long RETRY_MS = 30 * 60_000L;
     static long failedAt(long now) { return now - EVERY_MS + RETRY_MS; }
 
-    /** the build every app should be at: the highest of the installed ones and the release's newest (0 when nothing is known) */
-    static long target(long home, long saver, long extras, int newest) { return Math.max(Math.max(home, saver), Math.max(extras, (long) newest)); }
+    /** the build every app should be at: the release's newest (R-1765: an app put on by hand may be newer; no update brings the others there), and with no answer kept the highest of the installed ones (0 when nothing is known) */
+    static long target(long home, long saver, long extras, int newest) { return newest > 0 ? newest : Math.max(home, Math.max(saver, extras)); }
 
     /**
      * Which of our apps are behind the target, as bits (HOME, SAVER, EXTRAS). A build of 0 or less is «not installed» or «not known»: never behind (a missing screensaver

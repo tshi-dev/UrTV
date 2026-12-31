@@ -2,6 +2,11 @@
 
 Newest first. `next` is where changes land first; a release is what was tested there.
 
+## next
+
+- **من شاشتك لشاشة التوقف بحركة وحدة:** شغّلها من إعدادات شاشة التوقف، حركة فتح شاشة التوقف. وبعدها لما تفتح شاشة التوقف من زرها تبقى صورتك مكانها، والتطبيقات تختفي بهدوء، وساعتك تكبر لين توصل مكانها. وتشتغل إذا كانت شاشة التوقف تعرض نفس الصورة وساعتها بالأرقام، وغير كذا تفتح مثل قبل. (From your home to the screensaver in one move: turn it on in the screensaver’s settings, Screensaver opening motion. Then, opened from its button, your photo stays, the apps fade away and your clock grows into place. It happens when the screensaver shows the same photo and a clock of digits; otherwise it opens as before. Off until you choose it.)
+- **تنظيف التلفزيون:** امسح الملفات المؤقتة، وسكّر التطبيقات المفتوحة، ورجّع اللي وقفناه. وزر في الشاشة الرئيسية إذا تبيه. (Clean the TV: clear temporary files, close open apps, and turn back on what the setup turned off. And a button on the home screen, if you want one.)
+
 ## 4.4
 
 - **كيف تحدّث من 4.3:** الإعدادات ← تحديث تلفزيوني ← تحديث تلفزيوني، ثم تحقق من التحديث، ثم حدّث (الزر ممكن يكتب رقم نسختك، هذا هو). أو افتح تطبيق Downloader واكتب urtv.tv/apk. أندرويد يسألك عن كل تطبيق: وافق كل مرة وانتظر لين ترجع الشاشة. وإذا تحدّث واحد بس: اضغط كمّل في شاشتك، وإذا ما نفع اكتب 9378345 في Downloader. ومن 4.4 تلفزيونك يقول لك بنفسه إذا نزل جديد. (To update from 4.3: Settings → Update Your TV → Update Your TV, then Check for updates, then update; the button may show the number you have, it is the right one. Or open Downloader and type urtv.tv/apk. Android asks about each app: agree every time and wait until your home comes back. If only one was updated, press Continue on your home; if that fails, type 9378345 in Downloader. From 4.4 on, the TV tells you by itself when something new is out.)

@@ -27,7 +27,7 @@ def shapes():
         # compile against a stub list (the real one may be stale or missing)
         stub = Path(tmp) / "src/sa/urtv/home"; stub.mkdir(parents=True)
         (stub / "PairCommandShapes.java").write_text("package sa.urtv.home;\npublic final class PairCommandShapes { public static final String[] SHAPES = {}; }\n", encoding="utf-8")
-        srcs = [HOME / "PairGuard.java", stub / "PairCommandShapes.java", HOME / "setup/IdleSetRule.java", ROOT / "tests/PairGuardRun.java"]
+        srcs = [HOME / "PairGuard.java", stub / "PairCommandShapes.java", HOME / "setup/IdleSetRule.java", HOME / "setup/TvCleanCmds.java", ROOT / "tests/PairGuardRun.java"]
         r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp + "/out", *map(str, srcs)], capture_output=True, text=True)
         if r.returncode != 0: sys.exit(r.stderr[-1500:])
         r = subprocess.run(["java", "-cp", tmp + "/out", "sa.urtv.home.setup.PairGuardRun", "shapes", str(log)], capture_output=True, text=True, encoding="utf-8")

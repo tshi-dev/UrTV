@@ -14,6 +14,8 @@ final class Updater {
     static final String URL_PAGE =
         PhotoCache.REPO + "dist/tv.html";
     static final long INTERVAL_MS = 6L * 3600 * 1000;
+    /** R-1769: 6 hours since the last check; a clock that went back counts as due (one that had been years ahead kept every check away for years) */
+    static boolean due(long last, long now) { return now < last || now - last >= INTERVAL_MS; }
 
     /** «النسخ التجريبية» turned off while the TV runs a beta newer than the normal build: it stays, and goes back by itself later */
     static final String BACK_LINE = "بترجع للنسخة العادية لما توصل لنفس الرقم أو أعلى";
@@ -91,7 +93,7 @@ final class Updater {
         Prefs prefs = new Prefs(app);
         if (!prefs.autoUpdate()) return;
         if (!displayOn(app)) return;   // standby: not now; the next screensaver start asks (lastCheck is not touched)
-        if (System.currentTimeMillis() - prefs.raw().getLong("lastCheck" + checkSuffix(prefs.lang()), 0) < INTERVAL_MS) return;
+        if (!due(prefs.raw().getLong("lastCheck" + checkSuffix(prefs.lang()), 0), System.currentTimeMillis())) return;
         if (!DUE_RUNNING.compareAndSet(false, true)) return;
         new Thread(new Runnable() {
             @Override public void run() {
@@ -127,7 +129,7 @@ final class Updater {
         if (!prefs.autoUpdate() && !force) return OFF;
         long now = System.currentTimeMillis();
         String lang = prefs.lang();   // the page of the language the TV shows (Tr.pageName): tv.html as always, or tv-en.html
-        if (!force && now - sp.getLong("lastCheck" + checkSuffix(lang), 0) < INTERVAL_MS) return RECENT;
+        if (!force && !due(sp.getLong("lastCheck" + checkSuffix(lang), 0), now)) return RECENT;
 
         File out = pageFile(c, lang);
         new File(out.getParentFile(), "urtv.html").delete();   // the old, heavier page

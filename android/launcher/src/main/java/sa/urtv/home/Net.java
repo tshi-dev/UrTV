@@ -50,7 +50,8 @@ final class Net {
     /** GET `url` (http or https), `headers` extra request headers, at most `maxBytes` of body, the whole call within `deadlineMs`; an IOException when it cannot */
     static Reply get(String url, Map<String, String> headers, int readMs, int deadlineMs, int maxBytes) throws IOException { return get(url, headers, readMs, deadlineMs, maxBytes, null); }
 
-    /** the same, but with a `sink` the body is written to as it arrives (a big file: never held whole in memory); the reply then has an empty body. On a failure the sink may hold a part. */
+    /** the same, but with a `sink` the body is written to as it arrives (a big file: never held whole in memory); the reply then has an empty body. On a failure the sink may hold a part;
+     *  R-1768: a part from one address is never followed by the next address's whole: a sink that can start again ({@link Again}) is told to, with any other the call ends there. */
     static Reply get(String url, Map<String, String> headers, int readMs, int deadlineMs, int maxBytes, OutputStream sink) throws IOException {
         long end = System.nanoTime() + deadlineMs * 1_000_000L;
         NetLog.count(url);   // G3: the request log
@@ -60,9 +61,16 @@ final class Net {
         String host = u.getHost();
         int port = u.getPort() > 0 ? u.getPort() : tls ? 443 : 80;
         String path = u.getFile().isEmpty() ? "/" : u.getFile();
-        List<InetAddress> addrs = order(InetAddress.getAllByName(host));
+        return over(order(InetAddress.getAllByName(host)), host, port, tls, path, headers, readMs, end, maxBytes, sink);
+    }
+
+    /** a sink that can forget what was written to it */
+    interface Again { void again() throws IOException; }
+
+    static Reply over(List<InetAddress> addrs, String host, int port, boolean tls, String path, Map<String, String> headers, int readMs, long end, int maxBytes, OutputStream sink) throws IOException {
         IOException last = new IOException("no address");
         for (InetAddress a : addrs) {
+            long[] total = new long[1];
             long left = (end - System.nanoTime()) / 1_000_000L;
             if (left <= 0) break;
             Socket s = new Socket();
@@ -70,10 +78,11 @@ final class Net {
                 s.connect(new InetSocketAddress(a, port), (int) Math.min(CONNECT_MS, left));
                 Socket io = tls ? tls(s, host, port, (int) Math.min(readMs, Math.max(1, (end - System.nanoTime()) / 1_000_000L))) : s;
                 io.setSoTimeout((int) Math.min(readMs, Math.max(1, (end - System.nanoTime()) / 1_000_000L)));
-                return exchange(io, host, port, tls, path, headers, end, maxBytes, sink);
+                return exchange(io, host, port, tls, path, headers, end, maxBytes, sink, total);
             } catch (IOException e) {
                 last = e;
                 try { s.close(); } catch (IOException ignored) { }
+                if (sink != null && total[0] > 0) { if (sink instanceof Again) ((Again) sink).again(); else break; }
             }
         }
         throw last;
@@ -89,7 +98,9 @@ final class Net {
     static final long MERGE_MS = 5_000L;
 
     private static final Map<String, Object> LOCKS = new HashMap<>();
-    private static final Map<String, long[]> BACKOFF = new HashMap<>();   // host -> {failures, until (ms)}
+    private static final Map<String, long[]> BACKOFF = new HashMap<>();   // host -> {failures, until (upMs)}
+    /** a clock nobody sets (R-1769: the TV's own went back once it had the network, and the host stayed closed as long) */
+    private static long upMs() { return System.nanoTime() / 1_000_000L; }
 
     /**
      * GET `url` with the copy kept in `dir`: the request carries the copy's ETag (If-None-Match) and date (If-Modified-Since), and a 304 hands back the copy
@@ -112,7 +123,7 @@ final class Net {
                 if (b != null) return new Reply(200, b, one("x-urtv-cache", "fresh"));
             }
             if (backOff) {
-                synchronized (BACKOFF) { long[] f = BACKOFF.get(host); if (f != null && now < f[1]) throw new IOException("back-off"); }
+                synchronized (BACKOFF) { long[] f = BACKOFF.get(host); if (f != null && f[1] - upMs() > 0) throw new IOException("back-off"); }
             }
             Map<String, String> h = new java.util.LinkedHashMap<>();
             if (have && !m[0].isEmpty()) h.put("If-None-Match", m[0]);
@@ -124,7 +135,7 @@ final class Net {
                 synchronized (BACKOFF) {
                     long[] f = BACKOFF.get(host);
                     long n = f == null ? 1 : f[0] + 1;
-                    BACKOFF.put(host, new long[] {n, System.currentTimeMillis() + Math.min(BACKOFF_MAX_MS, BACKOFF_MS << Math.min(10, n - 1))});
+                    BACKOFF.put(host, new long[] {n, upMs() + Math.min(BACKOFF_MAX_MS, BACKOFF_MS << Math.min(10, n - 1))});
                 }
                 throw e;
             }
@@ -236,7 +247,7 @@ final class Net {
 
     private static boolean android() { return String.valueOf(System.getProperty("java.vendor")).contains("Android") || String.valueOf(System.getProperty("java.vm.vendor")).contains("Android"); }
 
-    private static Reply exchange(Socket io, String host, int port, boolean tls, String path, Map<String, String> headers, long end, int maxBytes, OutputStream sink) throws IOException {
+    private static Reply exchange(Socket io, String host, int port, boolean tls, String path, Map<String, String> headers, long end, int maxBytes, OutputStream sink, long[] total) throws IOException {
         try (Socket c = io) {
             StringBuilder rq = new StringBuilder("GET ").append(path).append(" HTTP/1.1\r\nHost: ").append(host);
             if (port != (tls ? 443 : 80)) rq.append(':').append(port);
@@ -260,7 +271,6 @@ final class Net {
             if (maxBytes == HEAD_ONLY) return new Reply(code, new byte[0], h);
             ByteArrayOutputStream mem = sink == null ? new ByteArrayOutputStream() : null;
             OutputStream body = sink == null ? mem : sink;
-            long[] total = new long[1];
             if ("chunked".equalsIgnoreCase(h.get("transfer-encoding"))) {
                 while (true) {
                     String sz = line(in, end);

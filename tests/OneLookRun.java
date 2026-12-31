@@ -49,6 +49,31 @@ public final class OneLookRun {
     }
     done("a TV on «tvOS» moves once: no cards, the natural clock, the fitted bar; its photo, its cards and its settings page stay");
 
+    // R-1766: «tvOS» of the betas not as the look that is on
+    final String under = "layout=tvos\nbg=photos\nclock=plain\napps=icons\ncards=nextprayer,stocks\ngreeting=true\nappearance=dark";
+    sp.m.clear(); sp.m.put("homeLayout", "football"); sp.m.put("preset", "sport"); sp.m.put("homePanel", "livenow"); sp.m.put("cardsPlace", "one"); sp.m.put("presetBefore", under); sp.m.put("presetApplied", "layout=football");
+    Prefs u = new Prefs(c);
+    is("their own home under another look: that look stays", u.preset() + " " + u.homeLayout() + " " + u.homePanel(), "sport football livenow");
+    u.setPreset("tv"); u = new Prefs(c);
+    is("...and back home it has the line, the natural clock and the fitted bar, as it had", u.homeLayout() + " " + u.roomLine() + " " + u.homePanel(), "couch line=1;clock=natural;bar=fit; nextprayer,stocks");
+    u.setRoom("cards", "shown"); is("...its cards where they were", u.cardsPlace(), "one");
+    sp.m.clear(); sp.m.put("homeLayout", "couch"); sp.m.put("preset", "couch"); sp.m.put("homePanel", "stocks"); sp.m.put("presetBefore", under); u = new Prefs(c); u.preset();
+    is("with «رَحب» itself on nothing on the screen changes", u.roomLine() + u.cardsPlace(), "row");
+    for (String place : new String[] {null, "one"}) for (String key : new String[] {"tvos", "sport"}) {
+      boolean on = "tvos".equals(key);
+      sp.m.clear(); sp.m.put("homeLayout", on ? "tvos" : "football"); sp.m.put("preset", key); sp.m.put("homeBg", "photos"); sp.m.put("homePanel", "stocks"); if (place != null) sp.m.put("cardsPlace", place); if (!on) sp.m.put("presetBefore", under);
+      StringBuilder w = new StringBuilder("layout=" + (on ? "tvos" : "football") + "\nbg=photos\ncards=stocks");
+      for (String k : new String[] {"preset", "presetCombo", "presetBefore", "presetApplied", "cardGlass", "cardsPlace"}) w.append("\n#").append(k).append('=').append(sp.m.containsKey(k) ? String.valueOf(sp.m.get(k)).replace("\n", "\\n") : "\u0000");
+      sp.m.put("lookPrev", w.toString());
+      u = new Prefs(c); u.preset();
+      is("the look before is the one that is on (" + key + ", " + place + "): no «الشكل السابق»", u.hasPreviousLook(), false);
+      u.chooseLook("calm", false); sp.m.put("lookPrev", OneLook.moveBefore(w.toString())); u.restorePreviousLook(); u = new Prefs(c);
+      if (!on) { u.setPreset("tv"); u = new Prefs(c); }
+      is("...from another look it comes back as it was", u.homeLayout() + " " + u.roomLine(), "couch line=1;clock=natural;bar=fit;");
+      u.setRoom("cards", "shown"); is("...and its cards at their place", u.cardsPlace(), place == null ? "row" : place);
+    }
+    done("R-1766: «tvOS» under another look, or as the look before: it comes back with its line, its clock and its bar, once each");
+
     // one truth for each choice
     sp.m.clear(); sp.m.put("homeLayout", "couch"); sp.m.put("preset", "couch"); sp.m.put("homePanel", "nextprayer,stocks");
     Prefs p = new Prefs(c); is("as the look comes", all(p), "shown tall wide  square"); Map<String, Object> before = new TreeMap<>(sp.m);
