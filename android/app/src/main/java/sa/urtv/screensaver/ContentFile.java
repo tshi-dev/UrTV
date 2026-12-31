@@ -32,9 +32,11 @@ final class ContentFile {
     /** 4.4 (QA-10, R1): a kept copy per file, parsed again only when the file's time or size changed; read off the UI thread (Kept.load) */
     static final class Kept {
         private final String name;
+        private final int max;
         private volatile Object value;
         private long at = -1, size = -1;
-        Kept(String name) { this.name = name; }
+        Kept(String name) { this(name, MAX_BYTES); }
+        Kept(String name, int max) { this.name = name; this.max = max; }
 
         /** what the last load found (null: nothing yet, or no valid file); never touches the disk */
         Object value() { return value; }
@@ -44,17 +46,19 @@ final class ContentFile {
             File f = kept(c, name);
             long t = f.isFile() ? f.lastModified() : 0, n = f.isFile() ? f.length() : 0;
             if (t == at && n == size) return;
-            value = t == 0 ? null : read(c, name);
+            value = t == 0 ? null : read(c, name, max);
             at = t;
             size = n;
         }
     }
 
-    static Object read(Context c, String name) {
+    static Object read(Context c, String name) { return read(c, name, MAX_BYTES); }
+
+    static Object read(Context c, String name, int max) {
         File f = kept(c, name);
         if (!f.isFile()) return null;
         try (InputStream in = new FileInputStream(f)) {
-            return valid(MiniJson.parse(new String(Bounded.readAll(in, MAX_BYTES), "UTF-8")));
+            return valid(MiniJson.parse(new String(Bounded.readAll(in, max), "UTF-8")));
         } catch (Exception e) {
             return null;
         }
@@ -84,11 +88,21 @@ final class ContentFile {
         fetch(c, name, maxAgeMs, () -> DataHost.get(DataHost.NEW + path, 15000, 20000, MAX_BYTES), after);
     }
 
+    /** may this parsed file take the kept one's place; {@code copy}: it came from DataHost.DOOR, which may be hours behind */
+    interface Good { boolean good(Object file, boolean copy); }
+
+    /** refresh() for a longer file, with a rule of its own: one it refuses leaves the last good copy (R-1891) */
+    static void refresh(final Context c, final String path, final String name, long maxAgeMs, int max, Good good) {
+        fetch(c, name, maxAgeMs, () -> DataHost.get(DataHost.NEW + path, 15000, 20000, max), null, good);
+    }
+
     private interface Fetch { Net.Reply get() throws Exception; }
 
     private static void fetch(final Context c, final String name, long maxAgeMs, final Fetch how) { fetch(c, name, maxAgeMs, how, null); }
 
-    private static void fetch(final Context c, final String name, long maxAgeMs, final Fetch how, final Runnable after) {
+    private static void fetch(final Context c, final String name, long maxAgeMs, final Fetch how, final Runnable after) { fetch(c, name, maxAgeMs, how, after, null); }
+
+    private static void fetch(final Context c, final String name, long maxAgeMs, final Fetch how, final Runnable after, final Good good) {
         final File f = kept(c, name);
         if ((f.isFile() && Math.abs(System.currentTimeMillis() - f.lastModified()) < maxAgeMs) || after == null && tooSoon(failed.get(name), android.os.SystemClock.elapsedRealtime()) || !fetching.add(name)) { if (after != null) { try { after.run(); } catch (RuntimeException ignored) { } } return; }
         final Context app = c.getApplicationContext();
@@ -97,6 +111,7 @@ final class ContentFile {
                 Net.Reply r = how.get();
                 failed.put(name, android.os.SystemClock.elapsedRealtime());   // an answer came: waits unless it is kept below (with no network nothing is held back)
                 if (r.status != 200 || valid(MiniJson.parse(r.text())) == null) return;
+                if (good != null && !good.good(MiniJson.parse(r.text()), DataHost.fromDoor(r))) return;
                 if (DataHost.stale(r, f)) return;   // the copy at data.urtv.tv may be older than the one kept
                 File dir = f.getParentFile();
                 if (!dir.isDirectory() && !dir.mkdirs()) return;

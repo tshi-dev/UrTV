@@ -484,6 +484,14 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- R-1890 «مقترحات»: six videos of our own list; opened by the home's button only -->
+        <activity
+            android:name=".VideosActivity"
+            android:exported="false"
+            android:label="مقترحات"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- 4.4 «نسخة احتياطية»: save the settings to a file or the phone and take them back (always through «راح يتغيّر»); opened from the screensaver's
              settings row and by the phone page's /api/restore, behind the same signature permission as PhoneActivity; asks for the PIN itself -->
         <activity
