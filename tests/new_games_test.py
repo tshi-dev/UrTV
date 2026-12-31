@@ -90,6 +90,9 @@ check("night: a refused choice, or one that is being changed, holds the night op
 fh, ch, od = src("ForeheadActivity.java"), src("CharadesActivity.java"), src("OddOneActivity.java")
 check("link: the captains come from LinkCaptains, and whoever saw the key gets no words to touch for the rest of the round", "caps.settle(" in lk and "caps.tell(s);" in lk and lk.index("caps.knows(s)) phones.room.hold(") < lk.index("GamePhoneRoom.KEYS") and "caps.round(nth, names.length);" in lk)
 check("R-1844: charades: whoever acted may guess now, so the phone that takes over gets another word, never the one that was on the first phone", "if (s != actor) { game.pause(); game.fresh(); toActor(s); return; }" in ch)
+check("R-1870: charades: from the remote to the phones, before the clock or in the middle of a word: the first phone may be a guesser's, so it gets another word",
+      "game.resume(); if (onPhones()) game.fresh();" in ch and ch.index("if (onPhones()) game.fresh();") < ch.index("if (!game.clockRunning()) { pass(); return; }"))
+check("R-1870: forehead: the remote hands the phones its points and its time, never its word, and that word counts as seen", "r.words = game.recent();" in ch and "r.word =" not in ch and "carried.seen(recent)" in fh)
 check("forehead, charades: the turn goes past a phone that is not there (PhoneTurn), and past the one that has it when it does not come", "turns.next(mine, game.round())" in fh and "turns.gone(seat, now) && playerSeat() != seat" in fh and "turns.next(mine, nth / step)" in ch and "turns.gone(actor, now)" in ch and "phones.room.left(actor)" in ch)
 check("odd-one: «العب من جديد» goes on at once only when nobody has left; else the room opens again and nobody who is gone is dealt a word", "if (onPhones() && phones.room.active() == phones.room.count()) { begin(" in od)
 gu = src("GuessActivity.java")
