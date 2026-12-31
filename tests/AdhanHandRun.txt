@@ -22,7 +22,7 @@ public class AdhanHandRun {
     }
     static class Log { static void i(String a, String b) { } }
     static class Prefs { static final int SOURCE_ADHAN = 3; int vol = -1, lvl = -1; boolean m; void setSavedTvMuted(boolean b) { m = b; } boolean savedTvMuted() { return m; }
-        void setSavedTvVolume(int v) { vol = v; } int savedTvVolume() { return vol; } void setAdhanLevel(int v) { lvl = v; } int adhanLevel() { return lvl; } }
+        void setSavedTvVolume(int v) { vol = v; } int savedTvVolume() { return vol; } void setAdhanLevel(int v) { lvl = v; } void tvIsBack() { m = false; vol = lvl = -1; } int adhanLevel() { return lvl; } }
     AudioManager audio = new AudioManager();
     Prefs prefs = new Prefs();
     int source = Prefs.SOURCE_ADHAN, savedVolume = -1, adhanLevel = -1, volumePercent = 30;
@@ -118,6 +118,12 @@ public class AdhanHandRun {
         out("an adhan as the TV from the start: nothing is set", heard == 10 && m.audio.level == 10 && !m.audio.muted, heard, m.audio.level);
         m = tv(10, false); m.audio.stock = true; m.begins(30); m.audio.muted = true; boolean theirs = !ourZero; m.ends();
         out("a mute of theirs in an adhan of 30 is theirs, and stays", theirs && m.audio.muted && !ourZero, theirs, m.audio.muted);
+
+        // ---- R-1833: Android ends the process in the middle; the next start gives the TV back what it had
+        for (boolean old : new boolean[] {false, true}) for (int own : new int[] {30, 0}) for (boolean was : new boolean[] {false, true}) {
+            m = tv(10, was); m.audio.stock = !old; m.audio.eight = old; m.begins(own); recovered(m.audio, m.prefs); still_ = m.audio.muted; m.audio.muted = false;
+            out((old ? "Android 8, " : "") + "ended by Android in an adhan at " + own + (was ? "%, a muted TV: muted again" : "%: not muted") + ", its own 10, nothing left to give back", still_ == was && m.audio.level == 10 && m.prefs.vol == -1 && m.prefs.lvl == -1 && !m.prefs.m, still_, m.audio.level, m.prefs.vol);
+        }
 
         // ---- R-1736: Android 8, which refuses a level of 0, and a level where it stands at 0
         m = tv(10, false); m.audio.eight = true; m.begins(0); silent = m.audio.muted; m.cut(); between = m.audio.level; still_ = m.audio.muted; m.goesOn(); again = m.audio.muted ? 0 : m.audio.level; m.ends();

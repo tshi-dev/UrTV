@@ -31,7 +31,7 @@ def method(name):
 
 
 check("R-1701: a new player starts with no dry spell of the last one", "rebufferStart = 0;" in src.split("private void startUrl(String url) {")[1].split("wish.newPlayer()")[0])
-NAMES = ["playItem", "nextLater", "playOwn", "playSurahById", "playSurah", "playSurahAgain", "playAdhan", "prepareAdhanPause", "leaveAdhan", "finishAdhan", "onNetworkBack", "playbackStarted", "next", "setSleep", "fadeOut", "startAtLevel", "levelFirst", "resume", "hushOurs"]
+NAMES = ["playItem", "nextLater", "playOwn", "playSurahById", "playSurah", "playSurahAgain", "playAdhan", "prepareAdhanPause", "leaveAdhan", "finishAdhan", "onNetworkBack", "playbackStarted", "next", "setSleep", "fadeOut", "startAtLevel", "levelFirst", "resume"]
 NAMES += [n for n in ("again", "awake") if re.search(r"\n    private \w+ " + n + r"\(", src)]
 check("the person's own press on the list starts with nothing held against an item", re.search(r"case ACTION_PLAY_ITEM: laterTried\.clear\(\); playItem\(", src))
 cmd = src.split("@Override public int onStartCommand(")[1].split("\n    }\n")[0]

@@ -161,6 +161,7 @@ jobs:
             urtv-extras.apk
             urtv-rescue.apk
             version.txt
+          preserve_order: true   # one after another, version.txt last: a TV never reads the new number beside an old file
           make_latest: true
 
       # and every build kept under its own tag (v4.3.N: the version and the build; the release is titled «UrTV 4.3.2 (build N)», so no two titles match): APK_TAG=v4.3.N optimize/install.sh all (the older ones are v3.N)
@@ -195,5 +196,6 @@ jobs:
             urtv-extras.apk
             urtv-rescue.apk
             version.txt
+          preserve_order: true   # as apk-latest
           prerelease: true
           make_latest: false

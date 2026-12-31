@@ -7,7 +7,7 @@ Run: bash tests/run.sh regressions       (the same as: python3 tests/regressions
      python3 tests/regressions/run.py --no-browser   (skips the .mjs: for a quick local pass; CI never uses it)
      python3 tests/regressions/run.py --rest   (what the full tests/run.sh does not run by name itself: the gate's tests and any
                                                guard missing from it; the full run calls this, so nothing runs twice)"""
-import re, subprocess, sys, time
+import os, re, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,6 +35,14 @@ def files():
     return own + named
 
 
+def fonts(f):
+    """The fonts tests/run.sh gives this file (FONTS= or WEBFONTS= before its node): the same here. Without them the page is measured
+    in whatever stand-in the machine has, so a test green in the full run could be red in the gate (31 Dec: islam_look, link_phone_page)"""
+    m = re.search(r"^(FONTS|WEBFONTS)=.* node " + re.escape(f) + r"(?:\s|$)", (ROOT / "tests/run.sh").read_text(encoding="utf-8"), re.M)
+    d = ROOT / "assets/fonts"
+    return {m.group(1): str(d)} if m and (d / "Thmanyah-Regular.woff2").exists() else {}
+
+
 def main():
     fs = files()
     if "--rest" in sys.argv:
@@ -51,7 +59,7 @@ def main():
             continue
         cmd = {"py": ["python3"], "mjs": ["node"], "sh": ["bash"]}[f.rsplit(".", 1)[1]] + [f]
         t = time.time()
-        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env={**os.environ, **fonts(f)})
         ok = r.returncode == 0
         print(f"{'PASS' if ok else 'FAIL'} {f} ({time.time() - t:.0f} s)")
         if not ok:

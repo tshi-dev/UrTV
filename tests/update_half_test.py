@@ -105,6 +105,9 @@ check("R-1734 a part that is missing comes from the home's own release: its own 
 check("R-1734 the setup never puts the test channel's add-on on a person's TV", "NEXT_BASE" not in si)
 check("R-1735 the card that now really comes is not used up during the setup or under the kickoff's sheet", "UpdateNotice.Card card = kids || quiet || askStock || KickoffOverlay.showing() || sa.urtv.home.setup.SetupHold.on() ? null :" in main)
 check("R-1734 the beta that got a «لاحقاً» and is on the TV all the same is not held back any more", "no <= sa.urtv.home.BuildConfig.VERSION_CODE ? -1 : no" in pu)
+yml = text(ROOT / ".github/workflows/android.yml") if "ROOT" in globals() else open(".github/workflows/android.yml", encoding="utf-8").read()
+check("R-1837 the release's files go up one after another, version.txt last: a TV never reads the new number beside an old file",
+      len(re.findall(r"urtv-rescue\.apk\n +version\.txt\n +preserve_order: true", yml)) == 2 == yml.count("            version.txt\n"))
 check("the order stays: the screensaver first, the home last",
       re.search(r"contains\(SAVER\).*contains\(EXTRAS\).*contains\(RESCUE\).*contains\(LAUNCHER\)", text(HOME / "phone/UpdateOrder.java"), re.S) is not None)
 sys.exit(1 if failed else 0)

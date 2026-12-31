@@ -99,7 +99,7 @@ STUBS["sa/urtv/home/Strip"] = """package sa.urtv.home; import android.view.View;
   View nudge = new View(); Object couch; int scrollY; boolean resumed = true, over, nudgeIsUpdate, nudgeIsFinish, nudgeIsLost; int[] nudgeBeside = new int[4]; final HomeNudgeRule.Read lostRead = new HomeNudgeRule.Read();
   class Scroll { int getScrollY() { return scrollY; } } Scroll scroll = new Scroll();
   static int dp(int k) { return k; } void wireNudge() { }
-  static class Words extends View { public boolean hasFocus() { return false; } CharSequence getText() { return ""; } } final Words nudgeCard = new Words(), nudgeLater = new Words(); final boolean was = false, lostWas = false; final String asked = ""; long nudgeFreshAt;   // R-1829: whose question it is, tests/home_cards_test.py
+  static class Words { boolean focus; String text = ""; boolean hasFocus() { return focus; } CharSequence getText() { return text; } } final Words nudgeCard = new Words(), nudgeLater = new Words(); long nudgeFreshAt;   // R-1829, R-1835: the bar's two buttons (the rule itself: home_cards_test)
   void lineAway(int y) { }   // R-1755: the cleaning's line, tests/tv_clean_test.py
   public String toString() { return "update " + nudgeIsUpdate + ", finish " + nudgeIsFinish + ", " + nudge.getVisibility(); }
   void scroll(int y) { scrollY = y; nudgeAway(y); }
@@ -110,7 +110,7 @@ STUBS["sa/urtv/home/Strip"] = """package sa.urtv.home; import android.view.View;
 """ + "\n".join(l.replace("private static long", "private long") for l in main.split("\n") if re.match(r"    private (static long updateCard\w+ = -1|long updateCard\w+ = -1|final HomeNudgeRule.Read cardRead|boolean cardCounted|final Runnable cardLater)\b", l)) + "\n" + "\n".join(method(main, h) for h in ("    private boolean nudgeBelow(", "    private void nudgeAway(", "    private void lostSeen(", "    private boolean updateStripOn(", "    private void updateSeen(", "    private void cardLook(", "    private void cardCount(")) + """
   UpdateNotice.Card finishCard(UpdateNotice.Card card, long nowMs) { String left = UpdateFinish.line(this, nowMs); nudgeIsFinish = left != null; return nudgeIsFinish ? new UpdateNotice.Card(left, updateCardOnScreen) : card; }
   void tick() { resumed = true; long nowMs = Tv.now;
-""" + lines_with("lostRead.look(false", "UpdateFinish.onScreen(this, false", "cardRead.look(false") + """
+""" + lines_with("boolean was = nudge", "final String asked = ", "final boolean lostWas = ") + "\n" + lines_with("lostRead.look(false", "UpdateFinish.onScreen(this, false", "cardRead.look(false") + """
     if (over) { nudge.setVisibility(View.GONE); return; }
     UpdateNotice.Card card = finishCard(UpdateNotice.card(this, updateCardOnScreen, nowMs), nowMs); boolean askUpdate = card != null, show = askUpdate;
 """ + lines_with("updateCardDue = ", "nudgeIsUpdate = askUpdate;") + "\n" + shows + " } }"

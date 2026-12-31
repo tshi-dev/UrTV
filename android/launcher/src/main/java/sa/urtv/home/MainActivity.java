@@ -5110,6 +5110,7 @@ public class MainActivity extends Activity {
         if (cutWords) handler.postDelayed(cutsOver, sa.urtv.home.setup.HomeState.CUTS_MS - upMs + 500);
         nudgeIsRemote = (remoteAsk || cutWords) && !remoteKeyed;   // 4.4 (R-594): a mouse, and no key ever: the same bar and place, its own words and page
         askStock |= nudgeIsRemote;
+        final boolean lostWas = nudgeIsLost;
         nudgeIsLost = lost != 0 && !askStock && !kids && !quiet && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHold.on();   // R-1440: before everything but a home that does not open
         askStock |= nudgeIsLost;   // the same place in the order
         UpdateNotice.Card card = kids || quiet || askStock || KickoffOverlay.showing() || sa.urtv.home.setup.SetupHold.on() ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
@@ -5187,7 +5188,7 @@ public class MainActivity extends Activity {
             nudgeLater.setTextColor(GlassPaint.focusColors(l.text, l.onFocus));
         }
         nudge.setVisibility(!show ? View.GONE : nudgeBelow(scroll == null ? 0 : scroll.getScrollY()) ? View.INVISIBLE : View.VISIBLE);
-        if (was && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && !asked.contentEquals(nudgeCard.getText())) nudgeFreshAt = SystemClock.uptimeMillis();   // R-1829: another question under the same hand: an OK meant for the one before is no answer to it
+        if (was && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && (lostWas != nudgeIsLost || !asked.contentEquals(nudgeCard.getText()))) nudgeFreshAt = SystemClock.uptimeMillis();   // R-1829: another question under the same hand: an OK meant for the one before is no answer to it. R-1835: two questions say «كمّل», the update's and the home's
         lostSeen();
         updateSeen();
         if (couch != null) { couch.row(); wireFocus(); }

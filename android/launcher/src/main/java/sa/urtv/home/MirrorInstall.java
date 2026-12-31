@@ -123,9 +123,9 @@ final class MirrorInstall {
             if (!PlayerUpdate.installOk(expectCode, v, installedCode(c))) return S.t("ما لقينا نسخة تناسب هذا التلفزيون");
         }
         String published = SuggestedApps.parseSha(fetch(urls[1], 4096));
-        if (published == null) return S.t("ما قدرنا ننزّله. جرّب مرة ثانية");
+        if (published == null) return S.t("ما قدرنا ننزّله. تأكد من الإنترنت وجرّب مرة ثانية");
         String sha = download(urls[0], f);
-        if (sha == null) return S.t("ما قدرنا ننزّله. جرّب مرة ثانية");
+        if (sha == null) return S.t("ما قدرنا ننزّله. تأكد من الإنترنت وجرّب مرة ثانية");
         int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_SIGNATURES : PackageManager.GET_SIGNATURES;
         PackageInfo info = c.getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), flags);
         Set<String> signers = new HashSet<>();

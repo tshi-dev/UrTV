@@ -310,7 +310,33 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     public static boolean carryOurZero() { return ourZero; }
     private static volatile boolean ourZero;
     /** the TV was muted before the adhan that sounds now, which unmuted it for its own time */
-    public static boolean carryMutedBefore(Context c) { return new Prefs(c).savedTvMuted(); }
+    /** the TV was muted before the adhan that is on, and is muted again after it. R-1834: not when they turned the volume meanwhile: they chose to hear it, as at the adhan's own end */
+    public static boolean carryMutedBefore(Context c) {
+        Prefs p = new Prefs(c);
+        try {
+            AudioManager a = p.savedTvMuted() ? (AudioManager) c.getSystemService(AUDIO_SERVICE) : null;
+            return a != null && AdhanVolume.muteAgain(true, AdhanVolume.restore(p.savedTvVolume(), p.adhanLevel(), a.getStreamVolume(AudioManager.STREAM_MUSIC), a.isStreamMute(AudioManager.STREAM_MUSIC)));
+        } catch (RuntimeException e) { return true; }   // the TV did not answer: what was written down
+    }
+
+    /** R-1833: Android ended this process in the middle of an adhan or a preview: the TV has its own volume and mute back as the home starts, not only when something is played again (hours later, or never). */
+    public static void recover(Context c) {
+        Prefs p = new Prefs(c);
+        if (p.savedTvVolume() < 0 || source != Prefs.SOURCE_NONE) return;   // nothing owed, or an adhan of this very process: its own end gives it back
+        AudioManager a = (AudioManager) c.getSystemService(AUDIO_SERVICE);
+        if (a != null) recovered(a, p);
+        sa.urtv.home.MuteKeep.ours(c, "adhan_recovered");
+    }
+
+    private static void recovered(AudioManager audio, Prefs p) {
+        int level = p.adhanLevel();
+        boolean mutedNow = audio.isStreamMute(AudioManager.STREAM_MUSIC), theirs = AdhanVolume.theirMute(mutedNow, level, false);
+        int to = AdhanVolume.restore(p.savedTvVolume(), level, audio.getStreamVolume(AudioManager.STREAM_MUSIC), mutedNow);
+        boolean mute = AdhanVolume.muteAgain(p.savedTvMuted() || theirs, to);
+        if (to >= 0) try { audio.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0); } catch (RuntimeException e) { Log.i("UrTVAdhan", "adhan volume: the TV refused the level " + to); }
+        if (mute || mutedNow && !theirs) try { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, mute ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0); } catch (RuntimeException e) { Log.i("UrTVAdhan", "adhan volume: the TV refused the mute"); }
+        p.tvIsBack();
+    }
     public static boolean carryOurPlaying() { return playing || buffering; }
 
     static int currentSource() { return source; }
