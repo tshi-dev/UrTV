@@ -105,7 +105,12 @@ public final class MuteKeep {
      */
     public static void ours(Context c, String why) {
         oursAt = SystemClock.elapsedRealtime();
-        try { Log.i(TAG, "mute keep stage=ours why=" + why + " muted_now=" + muted(c) + " vol=" + volume(c)); } catch (RuntimeException ignored) { }
+        try {
+            boolean m = muted(c);
+            int v = volume(c);
+            if (!m && v > 0) level = v;   // R-1857: Android's own word of it comes later, and a mute of ours right after this would have kept the adhan's level
+            Log.i(TAG, "mute keep stage=ours why=" + why + " muted_now=" + m + " vol=" + v);
+        } catch (RuntimeException ignored) { }
     }
 
     private static AudioManager audio(Context c) { return (AudioManager) c.getSystemService(Context.AUDIO_SERVICE); }
@@ -134,6 +139,7 @@ public final class MuteKeep {
         final boolean first = "first_start".equals(why), late = "sleep_mute".equals(why);
         final boolean before = sa.urtv.home.tilawah.MusicService.carryMutedBefore(c);   // as the word comes: the end of that adhan mutes the TV and forgets this, on the thread we are on now
         final boolean zero = sa.urtv.home.tilawah.MusicService.carryOurZero();   // R-1739: an adhan at 0% mutes the TV by itself: that is not the family's mute
+        final int after = sa.urtv.home.tilawah.MusicService.carryLevelAfter(c);   // R-1856: the level the adhan that is on gives back at its end: what the TV wakes at
         final int mine;
         synchronized (MuteKeep.class) { mine = first || late ? wake : ++wake; }   // nothing of the wake before may run into this sleep
         final boolean told = toldMuted;   // R-1789: what Android has said of the mute until now, and when it came: a slow TV answers us only after its next wake, and has unmuted itself by then
@@ -150,7 +156,7 @@ public final class MuteKeep {
                 boolean owed = stillOwed && !first;   // for every word of this sleep, the TV's own late mute too
                 boolean live = !zero && muted(c), mutedNow = live || !zero && !first && told && (mine != wake || !"shutdown".equals(why) && NetGateAndroid.displayOn(c));   // asked first, then: is that sleep over already?
                 boolean tv = mutedNow && (MuteKeepRule.sleepMute(then, offAt) || live && MuteKeepRule.sleepMute(mutedAt, offAt)), m = mutedNow && !tv || owed || before;   // tv: it muted itself to sleep (R-1728); the last: the adhan unmuted a muted TV for its own time
-                sp.edit().putBoolean("muted", m).putInt("vol", owed ? sp.getInt("vol", -1) : zero || m && !mutedNow ? -1 : realLevel(c, mutedNow)).putBoolean("has", true).putBoolean("done", false).putBoolean("asleep", !"first_start".equals(why)).commit();
+                sp.edit().putBoolean("muted", m).putInt("vol", owed ? sp.getInt("vol", -1) : zero || m && !mutedNow ? -1 : mutedNow && after > 0 ? after : realLevel(c, mutedNow)).putBoolean("has", true).putBoolean("done", false).putBoolean("asleep", !"first_start".equals(why)).commit();
                 Log.i(TAG, "mute keep stage=remember why=" + why + " muted=" + m + (tv ? " (the TV muted itself to sleep)" : "") + (owed ? " (still owed)" : ""));
             }
         });
