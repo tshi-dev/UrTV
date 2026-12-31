@@ -80,10 +80,11 @@ public final class GameEngineTest {
             !GameRelease.nativeOn(rel("{\"v\":1,\"games\":{\"" + held0 + "\":{\"a\":\"now\"}}}"), held0, true, 5) && !GameRelease.nativeOn(rel("{\"v\":1,\"games\":{\"" + held0 + "\":{\"native\":\"yes\",\"a\":\"now\"}}}"), held0, true, 5)
             && rel("{\"v\":1,\"games\":{\"" + held0 + "\":{\"native\":true,\"a\":\"now\"}},\"defs\":{\"" + held0 + "\":{}},\"bdefs\":{\"" + held0 + "\":\"00\"}}").defs.isEmpty()
             && rel("{\"v\":1,\"games\":{\"" + held0 + "\":{\"native\":true,\"a\":\"now\"}},\"defs\":{\"" + held0 + "\":{}},\"bdefs\":{\"" + held0 + "\":\"00\"}}").bdefs.isEmpty());
-        boolean allHeld = GameRegistry.HELD.length == 0;
+        boolean allHeld = GameRegistry.HELD.length == 1 && GameRegistry.held("penalty");
         for (String h : GameRegistry.HELD) allHeld &= GameRegistry.byId(h) != null;
-        check("held games: every id of the list is a game (the list is empty now), and none of the games shown from the start (or «packs») is held, whatever the file says",
+        check("held games: every id of the list is a game («ركلات الترجيح» is the one now, until the owner opens it), it opens by the file alone, and none of the games shown from the start (or «packs») is held, whatever the file says",
             allHeld && !GameRegistry.held("quiz") && !GameRegistry.held("khanat") && !GameRegistry.held("missing-word") && !GameRegistry.held("odd-one") && !GameRegistry.held("charades") && !GameRegistry.held("letter-hive") && !GameRegistry.held("word5") && !GameRegistry.held("domino") && !GameRegistry.held("night") && !GameRegistry.held("packs")
+            && !GameRelease.heldOn(null, "penalty", true, 5) && GameRelease.heldOn(rel("{\"v\":1,\"games\":{\"penalty\":{\"native\":true,\"a\":\"now\"}}}"), "penalty", false, 5)
             && !GameRelease.heldOn(ha, held0, true, 5) && !GameRelease.heldOn(rel("{\"v\":1,\"games\":{\"one\":{\"native\":true,\"a\":\"now\"}}}"), "one", true, 5) && !GameRelease.heldOn(hr, "quiz", true, 5) && !GameRelease.heldOn(hr, "packs", true, 5));
     }
 

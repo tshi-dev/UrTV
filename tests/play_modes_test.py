@@ -26,7 +26,7 @@ def strings(name, text):
 reg = src("GameRegistry.java")
 games = [(m.group(1), m.group(2), m.group(3), m.group(4) == "true") for m in re.finditer(r'new Game\("([^"]+)", "([^"]+)", "[^"]*", "(\w+)", (true|false), (?:true|false)\)', reg)]
 phone_list, remote_way, secret = strings("PHONE_GAMES", reg), strings("REMOTE_WAY", reg), strings("SECRET", reg)
-check("the registry is read: 22 rows (21 games and «حزم المحتوى»)", len(games) == 22 and games[-1][0] == "packs", [g[0] for g in games])
+check("the registry is read: 23 rows (22 games and «حزم المحتوى»)", len(games) == 23 and games[-1][0] == "packs", [g[0] for g in games])
 GAMES = [g for g in games if g[0] != "packs"]
 def remote(gid, phones_only): return gid in remote_way if phones_only else gid in phone_list   # GameRegistry.remote, the same rule
 
@@ -40,6 +40,7 @@ SECRET_PHONE = {
     "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, S.both(() -> colour(team)), game.keyString()", "if (s == captains[team - 1])"]),
     "night": ("NightActivity.java", ["cards[p] = phones.room.card(p, GamePhoneRoom.HOLD, names[p], word,", "secret(i, roleWord(i), roleNote(i),"]),
     "draw": ("DrawActivity.java", ["if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.p(\"ارسم\"), w.text(en)"]),
+    "penalty": ("PenaltyActivity.java", ["cards[s] = phones.room.card(now[s], GamePhoneRoom.PICK,", 'S.t("اختاروا من جوالاتكم")', "game.choose(s, p)) taken(s)"]),   # what was chosen: only in the rules (penalty_test.py, PenaltyRoomTest.java)
     "author": ("AuthorActivity.java", ['S.p("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك")', 'S.p("الإجابة لك؟ اختر أي اسم، وما ينحسب")']),
 }
 SECRET_REMOTE = {
@@ -49,6 +50,7 @@ SECRET_REMOTE = {
     "forehead": ("ForeheadActivity.java", ['putExtra("behind", true)']),   # the word is on the TV for the describers, the guesser's back is to it
     "liar": ("LiarActivity.java", ["handOver(names[p], game.liarIs(p) ?"]),
     "link": ("LinkActivity.java", ['handOver(together() ? S.t("الكابتن")', 'S.t("كابتن %s", t), null, null, () ->', "if (screen == Screen.KEY) { if (age() >= KEY_MS) turn(); return; }", "if (!paused && screen == Screen.KEY && (!onPhones() || caps.in(phones.room))) turn();", "case KEY:\n                if (back) turn();"]),
+    "penalty": ("PenaltyActivity.java", ['S.t("غطّوا الريموت بيدكم")', "else go(Screen.CHOOSE);   // the same for every key"]),   # the secret is a key, not a word: the hand covers it, the TV shows nothing of it
 }
 
 for gid, name, act, phones_only in GAMES:

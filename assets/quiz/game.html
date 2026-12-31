@@ -50,6 +50,10 @@ html:not(.sm) body:before{content:"";position:fixed;top:0;left:0;width:100%;heig
 .nb1{padding:0 22px;display:flex;flex-direction:column;align-items:center;flex:1;width:100%}
 .nb1>*{margin-top:12px}.mid{justify-content:center}
 .ttl{font-size:36px;font-weight:700;line-height:1.35;text-align:center;overflow-wrap:anywhere;padding-bottom:4px;white-space:pre-line}.ttl.lg{font-size:28px;line-height:1.5}.ttl.vs{font-size:24px}
+.gk{position:relative;display:flex;align-items:center;width:100%;min-height:96px;border-radius:28px;overflow:hidden;color:#fff;background:#2F6DB0}.gk.s1{background:#B5402E}.gk .man{align-self:flex-end;width:92px;margin:4px 6px 0;flex:none}.gk b{flex:1;min-width:0;font-size:34px;line-height:1.4;overflow-wrap:anywhere;padding:0 12px 6px}.gk .bx{flex:none;width:72px;height:72px;margin:12px;border-radius:22px;background:#F2A93B;padding:7px}.gk svg,.gp svg{display:block;width:100%;height:auto}
+.gl{direction:ltr;display:flex;width:100%;flex:1;min-height:210px;max-height:400px;border:9px solid #fff;border-bottom:0;padding:9px 3px 0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 1px,transparent 1px 17px),repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,transparent 1px 17px),rgba(11,17,48,.5)}
+.gp{flex:1;min-width:0;margin:0 4px;border-radius:22px 22px 0 0;background:rgba(51,69,143,.85);color:#fff;font-size:76px;font-weight:700;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;touch-action:manipulation}.gp svg{width:70px;max-width:92%;visibility:hidden}.gp[aria-checked="true"]{background:#FBF8F1;color:#16140F}.gp[aria-checked="true"] svg{visibility:visible}
+@media (max-height:640px){.gk{min-height:76px}.gk .man{width:70px}.gk .bx{width:56px;height:56px;margin:9px}.gp{font-size:56px}.gp svg{width:50px}}
 .sml{font-size:20px;line-height:1.45;text-align:center;color:#fff}
 .go2{display:flex;align-items:center;justify-content:center;width:100%;min-height:72px;padding:6px 14px 10px;border-radius:24px;background:#FBF8F1;color:#16140F;font-size:28px;font-weight:700;line-height:1.3;box-shadow:0 5px 0 rgba(0,0,0,.28);text-align:center;touch-action:manipulation}
 .go2.g{background:#F2A93B}.go2.k{background:#16140F;color:#fff}.go2:active{transform:translateY(3px)}.go2[disabled]{opacity:.45}.nw{white-space:nowrap}.go2.on[disabled]{opacity:1;background:#F2A93B;box-shadow:0 0 0 5px #fff}
@@ -415,6 +419,21 @@ function pickCard(c, got) {
   go.disabled = got != null || picked.v == null; go.addEventListener('click', function () { if (picked.v != null) send(picked.v); });
   scr('card-pick', [sadu(), h('div', 'nb1' + (n > 4 ? ' pk' : ''), [h('div', 'ttl', c.text), list, h('div', 'push', [go, holdBox(x.my.t, null, x.h, true, null, x.my.n)])])]); whole(list);
 }
+/* «ركلات الترجيح»: where the ball goes, or where the keeper stands. 1 is on the left, as on the TV. Once it is sent the page shows nothing of the choice. */
+function starAt(x, y, k, t) { var d = ''; for (var i = 0; i < 16; i++) { var a = i * Math.PI / 8 + t, q = i % 2 ? .7 * k : k; d += (i ? 'L' : 'M') + (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); } return d + 'Z'; }
+function ballPic() { var d = starAt(50, 50, 17, 0), c = 'gb' + (++uid); for (var i = 0; i < 5; i++) { var a = (i * 72 - 90) * Math.PI / 180; d += starAt(50 + Math.cos(a) * 41, 50 + Math.sin(a) * 41, 13, a); } return sv('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }, [sv('clipPath', { id: c }, [sv('circle', { cx: 50, cy: 50, r: 46 })]), sv('circle', { cx: 50, cy: 50, r: 46, fill: '#FBF8F1', stroke: '#16140F', 'stroke-width': 3 }), sv('path', { d: d, fill: '#24357F', 'clip-path': 'url(#' + c + ')' }), sv('circle', { cx: 50, cy: 50, r: 7, fill: '#F2A93B' })]); }
+function glovePic() {
+  var g = function (c, w) { return sv('g', { fill: c, stroke: c, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, [[-19, -17, 14, -13], [-6.5, -27, 14.5, -4], [7, -27, 14.5, 4], [19.5, -19, 13.5, 13]].map(function (f) { return sv('path', { d: 'M' + f[0] + ' ' + f[1] + 'V9', 'stroke-width': f[2] + w, transform: 'rotate(' + f[3] + ' ' + f[0] + ' 6)' }); }).concat(sv('path', { d: 'M-22 26C-40 20-46 6-42 0C-37-6-30 2-20 8ZM-27 4C-28-4 28-4 27 4C29 26 25 38 19 44L-19 44C-25 38-29 26-27 4Z' }))); };
+  return sv('svg', { viewBox: '-50 -44 100 108', 'aria-hidden': 'true' }, [sv('rect', { x: -23, y: 38, width: 46, height: 22, rx: 7, fill: '#F2A93B', stroke: '#16140F', 'stroke-width': 3 }), g('#16140F', 6), g('#FBF8F1', 0), sv('path', { d: 'M-18 9C-18 5 18 5 18 9C19 24 16 32 12 36L-12 36C-16 32-19 24-18 9Z', fill: '#F2A93B' })]);
+}
+function goalCard(c, got) {
+  var x = c.x, me = st.me || {}, pic = x.goal === 'k' ? glovePic : ballPic; look('game'); if (!picked || picked.id !== c.id) picked = { id: c.id, v: null };
+  var top = h('div', 'gk s' + x.side, [man(me.p, 'n'), h('b', null, me.n), h('div', 'bx', pic())]);
+  if (got != null) { picked = null; scr('card-goal', [sadu(), h('div', 'nb1', [top, h('div', 'msg', [h('div', 'big', S.ready), h('div', 'dim', S.hidden)]), h('div', 'push', leaveBtn())])]); return; }
+  var go = h('button', 'go2 g', S.ready, { type: 'button', id: 'kick' }), box = h('div', 'gl', c.acts.map(function (a) { return h('button', 'gp', [pic(), h('span', null, c.opts[a])], { type: 'button', role: 'radio', 'data-v': a, 'aria-label': c.opts[a], 'aria-checked': String(a === picked.v) }); }), { role: 'radiogroup', 'aria-label': c.text });
+  radios(box, '.gp', function (v) { picked.v = +v; go.disabled = false; }); go.disabled = picked.v == null; go.addEventListener('click', function () { if (picked && picked.v != null) send(picked.v); });
+  scr('card-goal', [sadu(), h('div', 'nb1', [top, h('div', 'ttl', c.text), box, h('div', 'push', [go, leaveBtn()])])]);
+}
 /** every name whole under its face, smaller when it is long */
 function whole(list) { list.querySelectorAll('span').forEach(function (s) { fitLine(s, 16); if (s.scrollWidth > s.clientWidth) s.style.letterSpacing = '-.7px'; if (s.scrollWidth > s.clientWidth) { s.style.letterSpacing = ''; s.classList.add('wrp'); } }); }
 function holdCard(c, got) {
@@ -592,6 +611,7 @@ function cardScreen() {
   if (c.kind === 'tiles') return tilesCard(c, got);
   if (c.kind === 'hold') return holdCard(c, got);
   if (c.kind === 'say') return sayCard(c, got);
+  if (c.kind === 'pick' && c.x && c.x.goal) return goalCard(c, got);
   if (c.kind === 'pick' && c.x && c.x.who) return pickCard(c, got);
   if (c.kind === 'vote' && c.x && c.x.who) return facesCard(c, got);
   if (c.x && c.x.lk) return c.kind === 'keys' ? linkPoint(c) : linkKey(c, got);

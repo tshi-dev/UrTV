@@ -651,6 +651,7 @@ python3 tests/reciter_test.py   # «من القارئ؟»: its table of verses, 
 python3 tests/who_said_test.py   # «من قالها؟»: the bundled bank whole, how each kind is asked, never the same question before the others, the four places, and the respect rules by source (docs/GAMES-WHO-SAID.md)
 python3 tests/play_pick_test.py   # 4.4 «وش نلعب؟»: which game suits the people in the room (the rule and the games' facts run as they are), its box in the row and its page
 python3 tests/small_reads_test.py   # R-1688: a volume key during the count, a notice of two sentences, a phone back while the rules are open
+python3 tests/penalty_test.py   # «ركلات الترجيح»: the rules on a JVM; a phone that reads every message of the real room learns nothing of a choice before both are ready; what moves and what is hidden
 python3 tests/play_modes_test.py   # the owner's rule of 1 Dec 2026: every game on phones, «نلعب بالريموت» only for a game with a remote way, a secret on its player's own phone only (docs/games/PLAY-MODES.md)
 python3 tests/switch_points_test.py   # R-920 to R-924: the points, names and place in the round stay when a game goes from the phones to one remote or back, in all 18 games
 python3 tests/home_people_test.py   # «أرقام البيت»: the people of the home and their numbers: percent, runs, a new name, a double, a guest, from zero, the rooms; off by default, nothing leaves the TV
@@ -733,6 +734,7 @@ node tests/new_day_page.test.mjs   # R-767: the TV's date put right while the sc
 node tests/tvports_page.test.mjs   # the packaged page with simulated webOS and Tizen keys
 node tests/howto_phone.test.mjs   # «طريقة اللعب» on the phones: the small «!», its three moving steps, the whole rules, gone when the question comes or the TV has no such file
 node tests/howto_pages.test.mjs   # the same panel for every game and every kind of the engine, picture by picture, ar + en: one size and place, nothing cut, no sentence mark on the wrong side
+node tests/penalty_phone_page.test.mjs   # «ركلات الترجيح» on the phone: the goal card in a browser against the real room, small phones, 200% text, both languages, and an older page's plain buttons
 node tests/game_phone_page.test.mjs   # The party games' phone page (assets/quiz/game.html) in a real browser against the REAL room and server (tests/
 python3 tests/game_bundle_test.py   # the games' bundled data and its checks
 python3 tests/game_packs_test.py   # the games' packs

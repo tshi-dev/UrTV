@@ -24,4 +24,5 @@ reciter | 4.4 | the owner's OK, 23 Dec 2026
 who-said | 4.4 | the owner's OK, 23 Dec 2026; its 149 sayings read by a second checker
 maths | 4.4 | the owner's OK, 23 Dec 2026
 logic | 4.4 | the owner's OK, 23 Dec 2026
+penalty | pending | «ركلات الترجيح»: held back (GameRegistry.HELD); the look chosen by the owner 30 Dec 2026, the release waits for the owner
 packs | always | «حزم المحتوى»: not a game, the packs screen (the owner, 18 Nov)

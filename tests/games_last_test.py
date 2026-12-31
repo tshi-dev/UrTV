@@ -124,6 +124,7 @@ for g in games:   # the keys of an end page are the ones that end in its three b
     if g in ("GamePacksActivity", "PartyActivity", "ChoiceActivity", "QuizActivity"): continue
     if re.search(r"keyEnd\(back, ok, dx, this::start", c): shared += 1; continue
     if g == "LetterHiveActivity": ends_with_finish(g, c[c.index("default:"):c.index("private int nearestFree")]); continue   # its end has one button, another round (the owner's drawing): the setup is the game's first page, Back and the list lead to it
+    if g == "PenaltyActivity": ends_with_finish(g, c[c.index("if (screen == Screen.END)"):]); continue   # its end has two buttons, again and the games (the approved picture)
     at = [m.start() for m in re.finditer(r"finish\(\);", c) if "Screen.SETUP" in c[m.start() - 170:m.start()] and "if (back)" in c[max(0, m.start() - 700):m.start()]]
     if not at: bad.append((g, "its end page's keys were not found")); continue
     before = c[max(0, at[-1] - 700):at[-1]]; ends_with_finish(g, before[before.rindex("if (back)"):])

@@ -98,7 +98,7 @@ final class GuestsRule {
         {"page:EngineGameActivity", PARTLY, "a game"}, {"page:ForeheadActivity", PARTLY, "a game"}, {"page:AuthorActivity", PARTLY, "a game"}, {"page:ClosestActivity", PARTLY, "a game"},
         {"page:LiarActivity", PARTLY, "a game"}, {"page:EmojiActivity", PARTLY, "a game"}, {"page:LinkActivity", PARTLY, "a game"}, {"page:NightActivity", PARTLY, "a game"},
         {"page:GuessActivity", PARTLY, "a game"}, {"page:DrawActivity", PARTLY, "a game"}, {"page:QuranVerseActivity", PARTLY, "a game"}, {"page:QuranReciterActivity", PARTLY, "a game"},
-        {"page:WhoSaidActivity", PARTLY, "a game"}, {"page:MathActivity", PARTLY, "a game"}, {"page:LogicActivity", PARTLY, "a game"}, {"page:OddOneActivity", PARTLY, "a game"},
+        {"page:WhoSaidActivity", PARTLY, "a game"}, {"page:MathActivity", PARTLY, "a game"}, {"page:LogicActivity", PARTLY, "a game"}, {"page:PenaltyActivity", PARTLY, "a game"}, {"page:OddOneActivity", PARTLY, "a game"},
         {"page:CharadesActivity", PARTLY, "a game"}, {"page:LetterHiveActivity", PARTLY, "a game"}, {"page:Word5Activity", PARTLY, "a game"}, {"page:DominoActivity", PARTLY, "a game"},
         // ---- the home's top row
         {"pill:inputs", STAYS, "the TV's inputs"}, {"pill:tasks", HIDDEN, "tasks"}, {"pill:tilawah", STAYS, "Quran and adhan"}, {"pill:center", STAYS, "the control centre"}, {"pill:clean", HIDDEN, "for the owner"},

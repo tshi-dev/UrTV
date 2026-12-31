@@ -2928,3 +2928,29 @@
 انكشفت! نقطتين لـ	Found! 2 points to
 ما انكشفت! نقطة لـ	Not found! 1 point to
 الدور الجاي: %s	Next: %s
+ركلات الترجيح	Penalty Kicks
+واحد يشوت وواحد يحرس، ولا أحد يعرف اختيار الثاني	One shoots, one keeps, and neither knows the other’s pick
+واحد يشوت وواحد يحرس: ادخلوا أهداف أكثر من الثاني.	One shoots, one keeps: score more goals than the other.
+كل واحد يختار من جواله. شخصين، أو فريقين لين 12 جوال.	Everyone chooses on their own phone. Two people, or two teams of up to 12 phones.
+هدف: نقطة للي يشوت. صدّة: لا أحد ياخذ شي.	Goal: a point for the shooter. Save: nobody gets anything.
+خمس ركلات لكل طرف. وإذا تعادلتوا: ركلة زيادة لكل طرف، لين يسجّل واحد وما يسجّل الثاني.	Five kicks each side. Still even? One more each, until one scores and the other doesn’t.
+المرمى ثلاثة أماكن: 1 و2 و3. واللي عليه الكرة يختار وين تروح، والحارس يختار وين يوقف.	The goal has three places: 1, 2 and 3. The shooter picks where the ball goes, the keeper picks where to stand.
+التلفزيون يقول مين جاهز بس، وما يقول وش اختار.	The TV only says who is ready, never what was picked.
+نفس المكان: صدّة. مكان ثاني: هدف. وبعد كل ركلة تتبادلون.	Same place: a save. Another place: a goal. You swap after every kick.
+بريموت واحد: يسار 1، واختيار 2، ويمين 3. غطّوا الريموت بيدكم.	With one remote: left is 1, OK is 2, right is 3. Hide the remote with your hand.
+في الفريقين، كل ركلة للي بعده في الفريق.	In two teams, each kick goes to the next person of the team.
+المرمى ثلاثة أماكن، وواحد يشوت وواحد يحرس	A goal with three places: one shoots, one keeps
+كل واحد يختار مكان في جواله	Each picks a place on their phone
+نفس المكان؟ صدّة. مكان ثاني؟ هدف	Same place? A save. Another? A goal
+يسار 1، واختيار 2، ويمين 3. وغطّوا الريموت	Left 1, OK 2, right 3. Hide the remote
+اللعبة تاخذ لين %s لاعب	Up to %s can play
+وين يوقف الحارس؟	Where does the keeper stand?
+وين تروح الكرة؟	Where does the ball go?
+جاهز	Ready
+هدف!	Goal!
+صدّة!	Saved!
+الحارس	Keeper
+التسديد	Shooter
+اختاروا من جوالاتكم	Pick on your phones
+غطّوا الريموت بيدكم	Hide the remote with your hand
+مرة ثانية	Play again

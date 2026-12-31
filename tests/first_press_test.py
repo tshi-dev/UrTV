@@ -34,6 +34,7 @@ GAMES = {
     "forehead": ("Forehead", "turn", ["middle(", "room.lit(", "room.others("]), "author": ("Author", "all", ["moment("]), "closest": ("Closest", "all", []), "liar": ("Liar", "all", ["moment(", "room.replied("]),
     "emoji": ("Emoji", "all", []), "link": ("Link", "turn", ["speaks("]), "night": ("Night", "all", ["room.replied("]), "draw": ("Draw", "turn", ["drawer(", "room.lit("]), "quran-verse": ("QuranVerse", "all", []),
     "reciter": ("QuranReciter", "all", []), "who-said": ("WhoSaid", "all", ["fastest("]), "maths": ("Math", "all", []), "logic": ("Logic", "all", []),
+    "penalty": ("Penalty", "all", ['S.t("دور %s", name(t))', "phones.room.reply(now[s], cards[s])"]),   # the two who have this kick choose at the same time, unseen; with one remote the name stands over the goal
 }
 ids = re.findall(r'new Game\("([^"]+)"', src("GameRegistry")); ids = [i for i in ids if i != "packs"]   # the packs row is storage, not a game
 check("R-1351: every game of the registry has its row here: a new game says who may answer and where the name stands", set(ids) == set(GAMES), set(ids) ^ set(GAMES))

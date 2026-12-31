@@ -31,7 +31,7 @@ reg = src("GameRegistry.java")
 games = {m.group(1): (m.group(2), m.group(3) == "true") for m in re.finditer(r'new Game\("([^"]+)", "[^"]+", "[^"]*", "(\w+)", (true|false), (?:true|false)\)', reg)}
 def strings(name): return re.findall(r'"([^"]+)"', re.search(r"static final String\[\] " + name + r" = \{([^}]*)\};", reg).group(1))
 both = [g for g, (_, phones) in games.items() if g != "packs" and (g in strings("REMOTE_WAY") if phones else g in strings("PHONE_GAMES"))]
-check("eighteen games have both ways", len(both) == 18, both)
+check("nineteen games have both ways", len(both) == 19, both)
 def body(t, head):
     i = t.index(head); d = 0
     for k in range(t.index("{", i), len(t)):

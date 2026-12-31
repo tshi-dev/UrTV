@@ -37,6 +37,7 @@ final class GameRegistry {
         new Game("who-said", "من قالها؟", "كلمة مشهورة أو بيت شعر، مين قائلها؟", "WhoSaidActivity", true, true),
         new Game("maths", "سباق الحساب", "مين يحسب أسرع؟", "MathActivity", true, true),
         new Game("logic", "ألغاز المنطق", "فكّروا قبل لا يسبقكم غيركم", "LogicActivity", true, true),
+        new Game("penalty", "ركلات الترجيح", "واحد يشوت وواحد يحرس، ولا أحد يعرف اختيار الثاني", "PenaltyActivity", true, true),
         new Game("packs", "حزم المحتوى", "حجم اللي حمّلتوه للألعاب، تخلّونه أو تحذفونه", "GamePacksActivity", false, true),
     };
 
@@ -53,6 +54,7 @@ final class GameRegistry {
             case "domino": return new int[] {2, 4};
             case "odd-one": case "author": case "night": return new int[] {3, 10};
             case "link": case "draw": case "liar": return new int[] {2, 10};
+            case "penalty": return new int[] {2, 12};
             default: return null;
         }
     }
@@ -63,7 +65,7 @@ final class GameRegistry {
      */
     static int minutes(String id) {
         switch (id) {
-            case "quiz": case "missing-word": case "word5": case "closest": case "emoji": case "quran-verse": case "who-said": case "maths": return 5;
+            case "quiz": case "missing-word": case "word5": case "closest": case "emoji": case "quran-verse": case "who-said": case "maths": case "penalty": return 5;
             case "odd-one": case "charades": case "letter-hive": case "forehead": case "night": case "draw": case "reciter": case "logic": return 10;
             case "khanat": case "domino": case "liar": case "link": return 15;
             case "author": return 20;
@@ -74,11 +76,11 @@ final class GameRegistry {
      * can small ones play it: it has words or questions for them (its row «للأطفال», the easy sums) or needs none (the dominoes), and nobody has to type, or to keep a secret that they read alone.
      * «بدون كلام» stays: a word for children is short, and whoever sits beside them whispers it.
      */
-    static final String[] SMALL = {"quiz", "missing-word", "charades", "letter-hive", "word5", "domino", "forehead", "closest", "emoji", "maths"};
+    static final String[] SMALL = {"quiz", "missing-word", "charades", "letter-hive", "word5", "domino", "forehead", "closest", "emoji", "maths", "penalty"};
     static boolean small(String id) { for (String g : SMALL) if (g.equals(id)) return true; return false; }
 
     /** the games that can be played with the phones (every game that has a phone mode: «الأسرع», the party games and the older games' phase 1): the list's tag and the «بالجوالات» filter use this list, so every game with the phone picture stays when the list is filtered; a game whose phone mode is added later goes here */
-    static final String[] PHONE_GAMES = {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino", "forehead", "author", "closest", "liar", "emoji", "link", "night", "draw", "quran-verse", "reciter", "who-said", "maths", "logic"};
+    static final String[] PHONE_GAMES = {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino", "forehead", "author", "closest", "liar", "emoji", "link", "night", "draw", "quran-verse", "reciter", "who-said", "maths", "logic", "penalty"};
     /** the engine games (GameReleaseStore) are played with phones, and their ids in the hub start with «e:» */
     static boolean inPhones(String id) { if (id.startsWith("e:")) return true; return inPhonesList(id); }
     private static boolean inPhonesList(String id) { for (String g : PHONE_GAMES) if (g.equals(id)) return true; return false; }
@@ -109,11 +111,12 @@ final class GameRegistry {
         {"who-said", "كلمة مشهورة أو بيت شعر أو مثل، وتعرفون من قائلها من بين أربعة أسماء.", "كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه.", "كل واحد لحاله: أول صح 3، الثاني 2، والباقي 1. الفرق: نقطة لكل فريق صح. الخطأ ما ينقص شي.", "بعد آخر سؤال يفوز الأعلى. بالريموت وعند التعادل: سؤال زيادة لكل فريق متعادل.", "اختاروا الجوالات أو الريموت، وفريقين أو كل واحد لحاله، ثم اضغطوا ابدأ. واللي لحاله يلعب ويحفظ أفضل نتيجة له.", "بعدها اختاروا وش تبون: كلمات سعودية، شعر، أمثال، من العالم، أو خلطة من كل شي.", "الكلمة تطلع على التلفزيون، والأسماء الأربعة على الجوالات. والمثل نسأل عن أول من يقال إنه قاله.", "بالريموت كل سؤال لفريق: زر اختيار مرة يعلّم الجواب، ومرة ثانية يؤكده.", "بعد الجواب يطلع الاسم الصحيح ومعلومة قصيرة عن الكلمة."},
         {"maths", "احسب المسألة قبل الباقين.", "كل واحد يكتب الجواب بلوحة الأرقام في جواله، ويكفي جوال واحد.", "بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الغلط ما يخصم شي.", "بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك.", "اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد.", "بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده.", "اختاروا المستوى (سهل، متوسط، صعب) والوقت، أو العبوا بدون وقت."},
         {"logic", "فكّروا وحلّوا اللغز قبل الباقين.", "كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد.", "بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الغلط ما يخصم شي.", "بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك.", "اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد.", "بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده.", "الألغاز: من الأطول أو الأقصر، العدد التالي، العدد المختلف، والأعمار."},
+        {"penalty", "واحد يشوت وواحد يحرس: ادخلوا أهداف أكثر من الثاني.", "كل واحد يختار من جواله. شخصين، أو فريقين لين 12 جوال.", "هدف: نقطة للي يشوت. صدّة: لا أحد ياخذ شي.", "خمس ركلات لكل طرف. وإذا تعادلتوا: ركلة زيادة لكل طرف، لين يسجّل واحد وما يسجّل الثاني.", "المرمى ثلاثة أماكن: 1 و2 و3. واللي عليه الكرة يختار وين تروح، والحارس يختار وين يوقف.", "التلفزيون يقول مين جاهز بس، وما يقول وش اختار.", "نفس المكان: صدّة. مكان ثاني: هدف. وبعد كل ركلة تتبادلون.", "بريموت واحد: يسار 1، واختيار 2، ويمين 3. غطّوا الريموت بيدكم.", "في الفريقين، كل ركلة للي بعده في الفريق."},
     };
     /** the how-to row of a game (see HOWTO), or null when it has none */
     static String[] howto(String id) { for (String[] r : HOWTO) if (r[0].equals(id)) return r; return null; }
-    /** the games of this list that are held back: the hub shows one only when the release file (GameReleaseStore.nativeOn) has turned it on for this TV's group. None now: all of them are ready */
-    static final String[] HELD = {};
+    /** the games of this list that are held back: the hub shows one only when the release file (GameReleaseStore.nativeOn) has turned it on for this TV's group. Now: «ركلات الترجيح», until the owner says yes to it */
+    static final String[] HELD = {"penalty"};
     /** the game cannot be played without phones (the tile and the setup page say «جوال», every other game says «ريموت»): «الأسرع» and the party games, every game of the engine */
     static boolean needsPhones(String id) {
         if (id == null) return false;
@@ -124,14 +127,14 @@ final class GameRegistry {
     /** how a game can be played, for the tile's tag: 0 one remote only, 1 the remote or phones (the player chooses on the setup page), 2 phones only */
     static int way(String id) { return needsPhones(id) ? (remoteWay(id) ? 1 : 2) : inPhones(id) ? 1 : 0; }
     /** the party games that also have a one-remote way (they ask «كيف تلعبون؟», and their room has «نلعب بالريموت»; docs/GAMES-REMOTE.md) */
-    static final String[] REMOTE_WAY = {"quiz", "forehead", "closest", "liar", "emoji", "link", "quran-verse", "reciter", "who-said", "maths", "logic"};
+    static final String[] REMOTE_WAY = {"quiz", "forehead", "closest", "liar", "emoji", "link", "quran-verse", "reciter", "who-said", "maths", "logic", "penalty"};
     static boolean remoteWay(String id) { for (String g : REMOTE_WAY) if (g.equals(id)) return true; return false; }
     /** the game can be played with ONE remote (docs/games/PLAY-MODES.md): an older game (it has «كيف تلعبون؟» with «ريموت واحد») or a party game of REMOTE_WAY. These, and only these, have
      *  «نلعب بالريموت» in their phone room (their activity overrides GameActivity.remoteWay; tests/play_modes_test.py keeps the two the same). «حزم المحتوى» is not a game. */
     static boolean remote(String id) { Game g = byId(id); return g != null && (g.phones ? remoteWay(id) : inPhonesList(id)); }
     /** the games where a player holds something the others must not see (a word, a role, a hand, who wrote what): on phones it is on that player's phone only, never on the TV;
-     *  with one remote it goes round behind «غطّوا عيونكم» (the kit's hand-over) or a cover, or the game has no remote way (docs/games/PLAY-MODES.md) */
-    static final String[] SECRET = {"odd-one", "charades", "domino", "forehead", "liar", "link", "night", "draw", "author"};
+     *  with one remote it goes round behind «غطّوا عيونكم» (the kit's hand-over) or a cover, or the game has no remote way, or the choice is one press that the TV never shows («ركلات الترجيح») (docs/games/PLAY-MODES.md) */
+    static final String[] SECRET = {"odd-one", "charades", "domino", "forehead", "liar", "link", "night", "draw", "author", "penalty"};
     static boolean secret(String id) { for (String g : SECRET) if (g.equals(id)) return true; return false; }
     static boolean held(String id) { for (String g : HELD) if (g.equals(id)) return true; return false; }
 
