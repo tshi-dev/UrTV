@@ -24,6 +24,19 @@ final class GameLetters {
         if (most <= 1f) return;
         Map<String, List<TextView>> rows = new HashMap<>();
         collect(root, rows);
+        grow(rows, most);
+    }
+
+    /** R-1762: … of the views that came anew on a page whose other words have grown already (they would grow twice) */
+    static void grow(List<View> fresh, String sit) {
+        float most = SitSize.words(sit);
+        if (most <= 1f) return;
+        Map<String, List<TextView>> rows = new HashMap<>();
+        for (View v : fresh) one(v, rows);
+        grow(rows, most);
+    }
+
+    private static void grow(Map<String, List<TextView>> rows, float most) {
         for (List<TextView> row : rows.values()) {
             float f = most;
             for (TextView v : row) f = Math.min(f, room(v, f));
@@ -32,16 +45,17 @@ final class GameLetters {
     }
 
     private static void collect(ViewGroup g, Map<String, List<TextView>> rows) {
-        for (int i = 0; i < g.getChildCount(); i++) {
-            View v = g.getChildAt(i);
-            if (v instanceof ViewGroup) { collect((ViewGroup) v, rows); continue; }
-            ViewGroup.LayoutParams p = v.getLayoutParams();
-            if (!(v instanceof TextView) || p == null || p.width <= 0 || p.height <= 0 || ((TextView) v).length() == 0) continue;   // a word with a box of its own only
-            String key = Math.round(((TextView) v).getTextSize()) + "|" + p.height;
-            List<TextView> row = rows.get(key);
-            if (row == null) rows.put(key, row = new ArrayList<TextView>());
-            row.add((TextView) v);
-        }
+        for (int i = 0; i < g.getChildCount(); i++) one(g.getChildAt(i), rows);
+    }
+
+    private static void one(View v, Map<String, List<TextView>> rows) {
+        if (v instanceof ViewGroup) { collect((ViewGroup) v, rows); return; }
+        ViewGroup.LayoutParams p = v.getLayoutParams();
+        if (!(v instanceof TextView) || p == null || p.width <= 0 || p.height <= 0 || ((TextView) v).length() == 0) return;   // a word with a box of its own only
+        String key = Math.round(((TextView) v).getTextSize()) + "|" + p.height;
+        List<TextView> row = rows.get(key);
+        if (row == null) rows.put(key, row = new ArrayList<TextView>());
+        row.add((TextView) v);
     }
 
     /** the largest step up to {@code most} at which the word stands in its box with the lines it had; its size is as it was after */

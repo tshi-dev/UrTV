@@ -157,5 +157,8 @@ else:
             for line in r.stdout.splitlines():
                 if line.startswith(("PASS ", "FAIL ")): n += 1; check(line[5:], line.startswith("PASS "))
             check("every case ran", n == 24 and r.returncode == 0, (n, r.stderr[-900:]))
+known = re.findall(r'"([a-z][\w.]+)"', read(HOME / "StockHome.java").split("KNOWN = {")[1].split("};")[0])
+queries = read(ROOT / "android/launcher/src/main/AndroidManifest.xml").split("<queries>")[1].split("</queries>")[0]
+check("R-1763: every maker's home we know by name is named in the manifest too: from Android 11 one that is off is not seen otherwise", len(known) > 20 and all(f'<package android:name="{k}" />' in queries for k in known), [k for k in known if f'"{k}"' not in queries])
 print("no stock home: " + ("ok" if not failed else f"{failed} failed"))
 sys.exit(1 if failed else 0)

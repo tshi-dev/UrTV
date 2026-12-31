@@ -114,7 +114,7 @@ check("R-1364: ◀ ▶ go on from the notice strip to the row of buttons and bac
       "if ((row == pillRow || row == nudge) && couch == null) {" in side and "overTheEnd(row == nudge, right)" in side and "NudgeFit.toward(fromStrip, barLeft, right)" in side and "NudgeFit.door(x, can, right)" in side
       and "nudgeCard.setNextFocusUpId(first == nudgeCard ? nudgeCard.getId() : pill0);" in main and "nudgeLater.setNextFocusUpId(first == nudgeCard ? nudgeLater.getId() : pill0);" in main)
 check("R-1366: «the TV did not start the add-on» is asked of a second look, from a new answer, and looked at again while it stands; nothing runs behind another app",
-      "HomeNudgeRule.stuckSays(stuckSince, fresh || nudgeIsExtras, upMs)" in main and "HomeNudgeRule.stuckLookIn(stuckSince, fresh, says, upMs)" in main and "boolean askExtras = stuckStill(kids, upMs) && " in main and "Extras.ask(() -> { if (this.resumed" in main
+      "HomeNudgeRule.stuckSays(stuckSince, fresh || nudgeIsExtras, upMs)" in main and "HomeNudgeRule.stuckLookIn(stuckSince, fresh, says, wanted, upMs)" in main and "boolean askExtras = stuckStill(kids, extrasWanted, upMs) && extrasWanted;" in main and "Extras.ask(() -> { if (this.resumed" in main
       and "handler.removeCallbacks(stuckLook);" in main.split("protected void onPause()", 1)[1][:3000])
 clear = main.split("private void keepNudgeClear()", 1)[1].split("\n    }\n", 1)[0]
 check("R-978: the strip takes the way that fits between the open row and the greeting, the weather or «tvOS»'s temperature, and is never pushed back over the buttons; the same words keep the way they took",
