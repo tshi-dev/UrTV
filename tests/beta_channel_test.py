@@ -66,7 +66,7 @@ check("it refuses when the source holds another build than the one asked for", "
 check("the source is apk-next (default) or apk-latest, nothing else (4.3.4: so beta TVs also get what everyone gets)", "default: apk-next" in wf and "- apk-latest" in wf and 'case "$SRC" in apk-next|apk-latest)' in wf)
 check("it publishes the APKs and version.txt to apk-beta, version.txt last", "urtv-screensaver.apk" in wf and "urtv-home.apk" in wf and wf.rindex("next/version.txt") > wf.rindex('"${apks[@]}"') and "apk-beta" in wf)
 check("R-288 (4.4 review D-F1): promote-beta copies EVERY .apk the source holds (not a fixed list), requires home, screensaver and extras there, and uploads version.txt last",
-      "--pattern '*.apk'" in wf and "--pattern 'version.txt'" in wf and "for f in urtv-screensaver.apk urtv-home.apk urtv-extras.apk version.txt" in wf
+      "--pattern '*.apk'" in wf and "--pattern 'version.txt'" in wf and "for f in urtv-screensaver.apk urtv-home.apk urtv-extras.apk urtv-rescue.apk version.txt" in wf
       and 'apks=(next/*.apk)' in wf and wf.rindex("next/version.txt") > wf.rindex('"${apks[@]}"'))
 check("R-288: after uploading it checks apk-beta holds every asset name of the source and fails the job otherwise; it deletes nothing",
       "comm -23 source-assets.txt beta-assets.txt" in wf and "apk-beta lacks" in wf and wf.index("apk-beta lacks") > wf.rindex("next/version.txt") and "exit 1" in wf.split("apk-beta lacks")[1][:40]
@@ -79,7 +79,7 @@ if shutil.which("python3"):
         doc = yaml.safe_load(wf)
         check("it is valid YAML: the release gate on the source build's commit, then the one job that promotes, only after it (docs/dev/RELEASE.md)",
               set(doc["jobs"]) == {"source", "gate", "promote"} and doc["jobs"]["gate"].get("uses") == "./.github/workflows/regressions.yml"
-              and doc["jobs"]["promote"].get("needs") == "gate")
+              and doc["jobs"]["promote"].get("needs") == ["source", "gate"])
     except ImportError:
         if os.environ.get("CI"): check("PyYAML is installed in CI (the workflow guard needs it)", False, "pip install pyyaml")
         else: print("SKIP yaml: not installed")
