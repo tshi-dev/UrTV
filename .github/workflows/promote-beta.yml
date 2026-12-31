@@ -35,6 +35,7 @@ jobs:
       sha: ${{ steps.sha.outputs.sha }}
     env:
       GH_TOKEN: ${{ github.token }}
+      WANT: ${{ inputs.build }}
       SRC: ${{ inputs.source }}
     steps:
       - id: sha
@@ -44,6 +45,12 @@ jobs:
           case "$SRC" in apk-next|apk-latest) ;; *) echo "::error::source is apk-next or apk-latest"; exit 1;; esac
           sha="$(gh release view "$SRC" --repo "$GITHUB_REPOSITORY" --json body --jq .body | grep -oE '\b[0-9a-f]{40}\b' | tail -n1 || true)"
           [ -n "$sha" ] || { echo "::error::$SRC's notes name no commit: nothing to check, nothing promoted"; exit 1; }
+          # R-1861: the build asked for, before the half hour of the gate: a wrong number is said in seconds (the job `promote` looks again: the release may be replaced meanwhile)
+          want="$(printf '%s' "$WANT" | tr -d '[:space:]')"; want="${want#3.}"   # as version.txt writes it, «3.512», or 512 alone
+          ver="$(gh release download "$SRC" --repo "$GITHUB_REPOSITORY" --pattern version.txt --output - | tr -d '[:space:]')"
+          if [ "${ver#*.}" != "$want" ] && ! { [ ${#want} -ge 7 ] && [[ "$sha" == "${want,,}"* ]]; }; then
+            echo "::error::$SRC holds build ${ver#*.} (from $sha), not '$want'. Nothing was promoted."; exit 1
+          fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "$SRC was built from $sha"
 
@@ -55,24 +62,25 @@ jobs:
     secrets: inherit
 
   promote:
-    needs: gate
+    needs: [source, gate]
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
       WANT: ${{ inputs.build }}
       SRC: ${{ inputs.source }}
+      SHA: ${{ needs.source.outputs.sha }}   # the commit the gate passed
     steps:
       - name: Check what the source release holds is the build asked for
         run: |
           set -euo pipefail
           case "$SRC" in apk-next|apk-latest) ;; *) echo "::error::source is apk-next or apk-latest"; exit 1;; esac
-          want="$(printf '%s' "$WANT" | tr -d '[:space:]')"
+          want="$(printf '%s' "$WANT" | tr -d '[:space:]')"; want="${want#3.}"
           case "$want" in
             *[!0-9a-fA-F]*|'') echo "::error::the build is a number or a commit sha (hex), nothing else"; exit 1;; esac
           mkdir -p next
           # EVERY .apk the source holds (a file the TVs update from must exist at apk-beta too: R-288, the add-on's file was missing there) and version.txt
           gh release download "$SRC" --repo "$GITHUB_REPOSITORY" --dir next --pattern '*.apk' --pattern 'version.txt'
-          for f in urtv-screensaver.apk urtv-home.apk urtv-extras.apk version.txt; do [ -s "next/$f" ] || { echo "::error::$SRC has no $f"; exit 1; }; done
+          for f in urtv-screensaver.apk urtv-home.apk urtv-extras.apk urtv-rescue.apk version.txt; do [ -s "next/$f" ] || { echo "::error::$SRC has no $f"; exit 1; }; done
           ls next | sort > source-assets.txt
           echo "$SRC holds: $(tr '\n' ' ' < source-assets.txt)"
           ver="$(tr -d '[:space:]' < next/version.txt)"
@@ -83,21 +91,23 @@ jobs:
           elif [ ${#want} -ge 7 ] && printf '%s' "$body" | grep -qi "${want}"; then ok=1
           else ok=0; fi
           [ "$ok" = 1 ] || { echo "::error::$SRC holds build ${ver#*.}, not '$want'. Nothing was promoted: the test build was replaced, or the number is wrong."; exit 1; }
-          echo "NOTE=$(printf '%s' "$body" | head -n1)" >> "$GITHUB_ENV"
+          # R-1862: the gate passed one commit; another build under the same name since then has not been looked at
+          printf '%s' "$body" | grep -q "$SHA" || { echo "::error::$SRC was replaced while the checks ran: it is not from $SHA any more. Nothing was promoted."; exit 1; }
+          # the whole notes of the source under one line of ours (R-1860: only their first line, a heading, stood in the middle of a sentence)
+          { echo "Beta build ${ver}, promoted from ${SRC} by the owner after approving it. The same signed files, not rebuilt."; echo; printf '%s\n' "$body"; } > beta-notes.md
           echo "VER=$ver" >> "$GITHUB_ENV"
 
       - name: Copy the files as they are to the apk-beta release
         run: |
           set -euo pipefail
-          if gh release view apk-beta --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release edit apk-beta --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --title "Beta ${VER}" --notes "Beta build ${VER}, promoted from ${SRC} by the owner after approving it. The same signed files, not rebuilt. ${NOTE}"
-          else
-            gh release create apk-beta --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "Beta ${VER}" --notes "Beta build ${VER}, promoted from ${SRC} by the owner after approving it. The same signed files, not rebuilt. ${NOTE}"
-          fi
+          gh release view apk-beta --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create apk-beta --repo "$GITHUB_REPOSITORY" --target "$SHA" --prerelease --latest=false --title "Beta ${VER}" --notes-file beta-notes.md
           # version.txt last: a TV that reads it finds the APKs already there (every .apk the source holds, nothing deleted)
           apks=(next/*.apk)
           gh release upload apk-beta --repo "$GITHUB_REPOSITORY" --clobber "${apks[@]}"
           gh release upload apk-beta --repo "$GITHUB_REPOSITORY" --clobber next/version.txt
+          # the name and the notes after the files: an upload that failed must not leave the new name over the old build
+          gh release edit apk-beta --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --title "Beta ${VER}" --notes-file beta-notes.md
           # apk-beta must now hold every asset name the source holds, or the job fails (R-288)
           gh release view apk-beta --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | sort > beta-assets.txt
           missing="$(comm -23 source-assets.txt beta-assets.txt | tr '\n' ' ')"
