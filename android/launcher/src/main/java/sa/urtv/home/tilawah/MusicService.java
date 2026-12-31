@@ -318,12 +318,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         } catch (RuntimeException e) { return true; }   // the TV did not answer: what was written down
     }
 
-    /** R-1856: the level the TV has back when the adhan (or preview) that is on ends; -1: none is on, or they turned it themselves */
-    public static int carryLevelAfter(Context c) {
-        Prefs p = new Prefs(c);
-        AudioManager a = p.savedTvVolume() < 0 ? null : (AudioManager) c.getSystemService(AUDIO_SERVICE);
-        return a == null ? -1 : AdhanVolume.restore(p.savedTvVolume(), p.adhanLevel(), a.getStreamVolume(AudioManager.STREAM_MUSIC), a.isStreamMute(AudioManager.STREAM_MUSIC));
-    }
+    /** R-1856: the level a muted TV has back when the adhan (or preview) that is on ends (AdhanVolume.restore: with a mute it is always the one kept); -1: none is on. Our own note alone: the TV is not asked, this is on the main thread as it shuts down (R-1893) */
+    public static int carryLevelAfter(Context c) { return new Prefs(c).savedTvVolume(); }
 
     /** R-1833: Android ended this process in the middle of an adhan or a preview: the TV has its own volume and mute back as the home starts, not only when something is played again (hours later, or never). */
     public static void recover(Context c) {

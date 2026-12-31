@@ -128,7 +128,7 @@ public class ForeheadActivity extends PartyActivity {
         if (was == ForeheadGame.Phase.COUNT && game.phase == ForeheadGame.Phase.PLAY) { sendWord(); rest(S.p("وصّفوا الكلمة بدون ما تقولوها")); go(Screen.PLAY); return; }
         if (game.phase == ForeheadGame.Phase.TURN_END) { sync(); play(QuizSound.CHIME); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.TURN_END); return; }
         if (screen != Screen.PLAY) return;
-        if (away(seat) && phones.room.active() > 0) { int left = seat; seat = playerSeat(); if (seat != left) { game.fresh(); rest(S.p("وصّفوا الكلمة بدون ما تقولوها")); sendWord(); phones.room.lit(seat); redraw(); } }   // the turn goes on with another phone, and the others are told whose (R-1761)
+        if (away(seat) && phones.room.active() > 0 && playerSeat() != seat) { game.handOver(); ready(); return; }   // the turn goes on with another phone: the others are told whose (R-1761), and its holder, who looks at it, puts it on the forehead first (R-1894)
         if (changed) { sync(); sendWord(); redraw(); } else setTime();
     }
 

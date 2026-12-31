@@ -109,6 +109,7 @@ public final class MuteKeep {
             boolean m = muted(c);
             int v = volume(c);
             if (!m && v > 0) level = v;   // R-1857: Android's own word of it comes later, and a mute of ours right after this would have kept the adhan's level
+            if (!m && ("adhan_volume_back".equals(why) || "adhan_zero_over".equals(why))) ourMuteAt = -3000;   // R-1892: our 0% is over: a mute from here on is somebody else's, the TV's on its way to sleep
             Log.i(TAG, "mute keep stage=ours why=" + why + " muted_now=" + m + " vol=" + v);
         } catch (RuntimeException ignored) { }
     }
@@ -139,7 +140,7 @@ public final class MuteKeep {
         final boolean first = "first_start".equals(why), late = "sleep_mute".equals(why);
         final boolean before = sa.urtv.home.tilawah.MusicService.carryMutedBefore(c);   // as the word comes: the end of that adhan mutes the TV and forgets this, on the thread we are on now
         final boolean zero = sa.urtv.home.tilawah.MusicService.carryOurZero();   // R-1739: an adhan at 0% mutes the TV by itself: that is not the family's mute
-        final int after = sa.urtv.home.tilawah.MusicService.carryLevelAfter(c);   // R-1856: the level the adhan that is on gives back at its end: what the TV wakes at
+        final int after = sa.urtv.home.tilawah.MusicService.carryLevelAfter(c);   // R-1856: the level the adhan that is on gives back at its end: what the TV wakes at. As the word comes: its end forgets it
         final int mine;
         synchronized (MuteKeep.class) { mine = first || late ? wake : ++wake; }   // nothing of the wake before may run into this sleep
         final boolean told = toldMuted;   // R-1789: what Android has said of the mute until now, and when it came: a slow TV answers us only after its next wake, and has unmuted itself by then

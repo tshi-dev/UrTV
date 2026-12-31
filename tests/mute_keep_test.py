@@ -57,6 +57,9 @@ check("R-1727: «asleep» is on the disk from the sleep to the wake",
       '.putBoolean("asleep", !"first_start".equals(why)).commit();' in keep and '.putBoolean("asleep", false).apply();' in woke and 'woke(app, "missed");' in keep)
 check("every mute of ours says so before it (its word may come first)", all(re.search(r"ourMute\(\);\s+\w*\.?\w*(?:\(app\))?\.?adjustStreamVolume\(AudioManager\.STREAM_MUSIC, AudioManager\.ADJUST_(?:MUTE|TOGGLE_MUTE)", (HOME / f).read_text(encoding="utf-8"))
       for f in ("MuteKeep.java", "UpdateCarry.java", "phone/PhoneActions.java", "tilawah/MusicService.java")))
+service = (HOME / "tilawah/MusicService.java").read_text(encoding="utf-8")
+check("R-1893: the level under an adhan is our own note: no question to the TV on the main thread as it sleeps or shuts down, and nothing there that can end the home",
+      "public static int carryLevelAfter(Context c) { return new Prefs(c).savedTvVolume(); }" in service and "} catch (RuntimeException e) { return true; }" in service.split("public static boolean carryMutedBefore(")[1][:700])
 if not shutil.which("javac"):
     print("SKIP mute keep rule: no javac here")
     sys.exit(1 if failed else 0)
