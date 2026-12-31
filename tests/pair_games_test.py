@@ -37,6 +37,11 @@ check("draw for two: the word is on the TV only when the turn is over", "word()"
 check("draw for two: a game that was cut short, or that one phone left, is not a result to keep", "two.finish(); twoEnd(false)" in two and "two.finish(); twoEnd(false)" in draw[draw.index("onEndRound"):draw.index("onEndRound") + 120])
 duo = liar[liar.index("---- two people"):liar.index("@Override protected void onTick")]
 check("liar for two: which story is made up is never on the TV before the answer: the rules give -1 until then, and with one remote it is chosen behind the hand-over", "return phase == Phase.REVEAL ? invented : -1" in (G / "liar/LiarPair.java").read_text(encoding="utf-8") and "handOver(names[two.teller()], null, null," in duo)
+tick = duo[duo.index("private void twoTick()"):duo.index("private void twoKey(")]
+check("R-1845: liar for two: a phone that left is seen on every screen, also while the stories are told", 0 < tick.index("if (onPhones() && (away(0) || away(1))) { two.finish(); over(); return; }") < tick.index("if (screen == Screen.TELL)"))
+check("R-1845: liar for two: while the secret is chosen only the phone that chooses counts: silent for a minute, the card with «كمّلوا بالريموت» comes by itself, and goes when the phone is back (GameActivity.anyPhone)",
+      "@Override protected int[] phonesHere() { int[] in = super.phonesHere(); if (in != null && two != null && screen == Screen.DEAL && !phones.room.connected(two.teller())) in[1] = 0; return in; }" in duo)
+check("R-1845: liar for two: from the remote to the phones in the middle of the guess: its time starts then", "else if (screen == Screen.VOTE) { mark(); twoGuessCards(); }" in liar)
 check("«طريقة اللعب» puts the form for two aside while it shows a round, and back", "two = null; game = new DrawGame(3, 1)" in draw and "two = pair;" in draw and "two = null; tellMs = 60_000" in liar and "two = pair;" in liar)
 check("neutral words: nobody is «نورة تسأل» or «كشفتها»: the TV does not know who is a man and who is a woman", not re.search("تسأل وتخمّن|كشفتها|ولها نقط|وله نقط", draw + liar))
 print("OK" if not failed else f"{failed} FAILED"); sys.exit(1 if failed else 0)

@@ -71,7 +71,7 @@ public class LiarActivity extends PartyActivity {
     @Override protected String placeFor(int i) { return i < names.length ? names[i] : null; }
     @Override protected void onSwitched(String[] seats) {
         if (seats != null) { names = seats; who = cast(seats.length, true); }
-        if (two != null) { sel = 0; if (screen == Screen.DEAL) twoPick(); else if (screen == Screen.TELL) twoTellCards(); else if (screen == Screen.VOTE) twoGuessCards(); else if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); return; }
+        if (two != null) { sel = 0; if (screen == Screen.DEAL) twoPick(); else if (screen == Screen.TELL) twoTellCards(); else if (screen == Screen.VOTE) { mark(); twoGuessCards(); } else if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); return; }
         if (screen == Screen.DEAL) deal(); else if (screen == Screen.TELL) tellCards(); else if (screen == Screen.VOTE) { sel = 0; voteCards(); } else if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون"));
     }
 
@@ -149,15 +149,18 @@ public class LiarActivity extends PartyActivity {
         go(Screen.REVEAL);
     }
     private void twoNext() { two.next(); twoPick(); }
+    /** nothing goes on before the one who tells has chosen, and that is on their phone alone: while it is silent the round counts as one with no phone (GameActivity.anyPhone) */
+    @Override protected int[] phonesHere() { int[] in = super.phonesHere(); if (in != null && two != null && screen == Screen.DEAL && !phones.room.connected(two.teller())) in[1] = 0; return in; }
     private void twoTick() {
+        if (screen == Screen.END || screen == Screen.SETUP || screen == Screen.LOBBY) return;
+        if (onPhones() && (away(0) || away(1))) { two.finish(); over(); return; }   // one alone cannot go on
         long age = age();
         if (screen == Screen.TELL) {
             if (bar != null) bar.set(Math.max(0, tellMs - age));
             if (tellMs > 0 && age >= tellMs) { if (onPhones()) twoGuess(); else guideOver(); }
             return;
         }
-        if (!onPhones() || screen == Screen.END || screen == Screen.SETUP || screen == Screen.LOBBY) return;
-        if (away(0) || away(1)) { two.finish(); over(); return; }   // one alone cannot go on
+        if (!onPhones()) return;
         if (screen == Screen.DEAL) { int a = phones.room.reply(two.teller()); if (a >= 0) twoChose(a); }
         else if (screen == Screen.VOTE) { if (bar != null) bar.set(Math.max(0, VOTE_MS - age)); if (phones.room.replied(two.other()) || age >= VOTE_MS) twoReveal(); }
         else if (screen == Screen.REVEAL && age >= REVEAL_MS) twoNext();
