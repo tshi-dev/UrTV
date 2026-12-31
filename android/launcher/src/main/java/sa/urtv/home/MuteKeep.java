@@ -56,8 +56,8 @@ public final class MuteKeep {
                     if (i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) != AudioManager.STREAM_MUSIC) return;
                     boolean m = i.getBooleanExtra("android.media.EXTRA_STREAM_VOLUME_MUTED", false);
                     toldMuted = m;
-                    if (!m) off(() -> realLevel(app, muted(app)));
                     long now = SystemClock.elapsedRealtime();
+                    if (!m) off(() -> { realLevel(app, muted(app)); unmuted(app, now); });
                     if (!m) mutedAt = 0; else if (now - ourMuteAt >= 3000) mutedAt = now; else if (stands > 0) mutedAt = stands;   // not a level of ours: the TV may mute itself right after one
                     if (m) remember(app, "sleep_mute");   // R-1728: the word came after «the screen is off»: the record is put right
                     Log.i(TAG, "mute changed: muted=" + m + " uptime_ms=" + SystemClock.elapsedRealtime() + " by=" + (SystemClock.elapsedRealtime() - oursAt < 3000 ? "us" : "not us (the system, the TV or another app)"));
@@ -173,6 +173,23 @@ public final class MuteKeep {
         });
     }
 
+    /**
+     * R-1920: they unmuted a TV that is on: the mute of its last sleep is over on the disk too, for a pulled plug says no word of a sleep or a shutdown. Not the TV's own unmute at a wake
+     * (while its checks run and the mute is not given back yet), not in a sleep, not an adhan that unmutes a muted TV for its own time.
+     */
+    private static void unmuted(Context app, long at) {
+        synchronized (STATE) {
+            SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            if (!sp.getBoolean("muted", false) || sp.getBoolean("asleep", false) || offAt != 0 || !sp.getBoolean("done", false) && at <= wakeEnds) return;
+            if (sa.urtv.home.tilawah.MusicService.carryMutedBefore(app) || muted(app)) return;
+            sp.edit().putBoolean("muted", false).apply();
+            Log.i(TAG, "mute keep stage=remember why=unmuted muted=false");
+        }
+    }
+
+    /** until when the checks of the last wake run. Under STATE */
+    private static long wakeEnds;
+
     private static void woke(final Context app, final String why) {
         final int mine;
         synchronized (MuteKeep.class) { mine = ++wake; }
@@ -184,6 +201,7 @@ public final class MuteKeep {
             synchronized (STATE) {   // after a check of the older wake that still runs: its «done» must not stand for this one
                 offAt = 0;
                 wokeAt = at;
+                wakeEnds = at + window;
                 if (mine != wake) return;
                 app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("done", false).putBoolean("asleep", false).apply();   // a new wake: at most once for it
                 Log.i(TAG, "mute keep stage=wake why=" + why + " uptime_ms=" + at + " window_ms=" + window + " muted_now=" + muted(app));

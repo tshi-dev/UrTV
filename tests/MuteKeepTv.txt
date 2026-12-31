@@ -143,6 +143,8 @@ public class MuteKeepTv {
         idle();
     }
     static void mute(boolean m) throws Exception { if (TV.muted == m) return; TV.muted = m; say(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(m)); }
+    /** the power comes back: the TV starts with sound, whatever it was */
+    static void boots() throws Exception { SystemClock.now = 20_000; NetGateAndroid.on = true; TV.muted = false; process(); }
     static void word(boolean m) throws Exception { say(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(m)); }
     static void dark() throws Exception { NetGateAndroid.on = false; say(new Intent("off")); }
     /** the end of an adhan that finds the TV muted: the volume goes back and the mute stays (MusicService.adhanVolumeBack) */
@@ -223,6 +225,12 @@ public class MuteKeepTv {
         story("R-1899: they mute it by our remote, the same: muted", true, 1, () -> { pass(9_000); k[0] = (Class<?>) keep; k[0].getMethod("ourMute").invoke(null); mute(true); pass(60_000); remute(k[0]); word(false); word(true); pass(161); dark(); pass(60_000); wake(); pass(40_000); });
         for (int order = 0; order < 3; order++) { final int o = order; story("R-1899: they muted the TV, an adhan with sound ends as the TV mutes itself to sleep (order " + o + "): muted, theirs is given back", true, 1, () -> { mute(true); pass(9_000); mute(false); ours("adhan_unmute"); pass(2_100); k[0] = (Class<?>) keep;
             TV.muted = true; if (o < 2) word(true); ours("adhan_volume_back"); k[0].getMethod("ourMute").invoke(null); k[0].getMethod("muteStays", long.class).invoke(null, 0L); ours("adhan_remute"); if (o == 1) { word(false); word(true); } pass(182); dark(); if (o == 2) word(true); pass(60_000); wake(); pass(40_000); }); }
+        // ---- R-1920: they unmute the TV, and its plug is pulled (no word of a sleep or a shutdown): the mute of the evening before is over
+        story("R-1920: muted over a sleep, unmuted by them, the plug is pulled: sound", false, 0, () -> { mute(true); pass(9_000); sleep(421); pass(60_000); wake(); pass(60_000); mute(false); pass(20_000); TV.mutes = 0; dies(); boots(); pass(80_000); });
+        story("R-1920: unmuted by them right after we gave the mute back: sound", false, 0, () -> { mute(true); pass(9_000); sleep(421); pass(60_000); wake(); pass(5_000); mute(false); pass(20_000); TV.mutes = 0; dies(); boots(); pass(80_000); });
+        story("R-1920: muted over a sleep and left so, the plug is pulled: muted", true, 1, () -> { mute(true); pass(9_000); sleep(421); pass(60_000); wake(); pass(60_000); TV.mutes = 0; dies(); boots(); pass(80_000); });
+        story("R-1920: the TV's own unmute 35 s after its start is no word of theirs: muted", true, 1, () -> { mute(true); pass(9_000); sleep(421); dies(); SystemClock.now = 20_000; NetGateAndroid.on = true; process(); pass(35_000); mute(false); pass(60_000); });
+        story("R-1920: an adhan unmutes the TV for its own time, the plug is pulled in it: muted", true, 1, () -> { mute(true); pass(9_000); sleep(421); pass(60_000); wake(); pass(60_000); TV.mutes = 0; MusicService.before = true; TV.muted = false; ours("adhan_unmute"); word(false); pass(9_000); MusicService.before = false; dies(); boots(); pass(80_000); });
         // ---- R-1780: the TV's audio service answers late, and the word of the sleep comes meanwhile
         story("our process starts after a wake nobody told it of, the TV answers late, they mute it and turn it off meanwhile; it ends in that sleep: wakes muted", true, 1, () -> {
             sleep(421); dies(); pass(60_000); NetGateAndroid.on = true; TV.muted = false; TV.lateForSoundOnly = true; answers(true); process(); Thread.sleep(100); TV.muted = true; tell(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(true)); pass(3_000);
