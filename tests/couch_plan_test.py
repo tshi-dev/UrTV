@@ -118,6 +118,10 @@ check("the focus on the tray does not dim the scene", "fadeGlow(1f);" in main[ma
 bar, card, down = r("PillBar.java"), r("HomeCard.java"), r("SceneDownload.java")
 cut = lambda s, a, b: s[s.index(a):s.index(b, s.index(a))]
 check("a button that leaves the row: the others are shaped at once, before the home looks for one that can take the focus", "settle();" in cut(bar, "void onViewRemoved(", "/** the home's material") and "settle();" in cut(bar, "void onMeasure(", "}"))
+gives = cut(bar, "private void gives(", "/** «الملعب»") if bar.index("private void gives(") < bar.index("/** «الملعب»") else cut(bar, "private void gives(", "/** …and is gone")
+check("R-1923: the date gives way to the open row as soon as it has its place, also when the look was chosen with the row open; one place sets it, and the one before is let go",
+      "v.addOnLayoutChangeListener(dateLaid)" in gives and "date.removeOnLayoutChangeListener(dateLaid)" in gives and "aside();" in cut(bar, "OnLayoutChangeListener dateLaid", "/** …and is gone")
+      and bar.count("date = v;") == 1 and "gives(date);" in cut(bar, "void couch(CouchGlass", "/** «الملعب»") and "this.date = date" not in bar and "gives(null)" in bar)
 check("a card that is not on the screen has no focus target, and its arrows lead nowhere (Android 8.0 goes round for ever)", card.count("getVisibility() == View.VISIBLE) l.add(") == 3 and "if (want == View.GONE) pointNowhere(v);" in card)
 none = cut(card, "private void noCards()", "private void applyUrl(")
 check("R-1389: no page can be made (no WebView on this TV, or its renderer keeps dying): no card is counted, so no empty glass stands beside the home's message",
