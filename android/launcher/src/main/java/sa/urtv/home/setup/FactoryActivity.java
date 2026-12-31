@@ -50,6 +50,7 @@ public class FactoryActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        sa.urtv.home.Digits.init(this);   // R-1853: the counts in the person's own digits, also when this page is the first to open
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);   // a screen that sleeps mid-wait shows no «Allow USB debugging?» (the tester's build 266)
         // 4.4 (the owner: «ONE BOX for everything»): the same box as the setup's (sa.urtv.home.Box): one size, the page's title fixed, the rest scrolls inside
         look = GlassSource.look(this);

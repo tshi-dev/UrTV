@@ -28,6 +28,7 @@ check("R-1852: «كل الطرق» does not begin with the old menu alone", "ا�
 said = shown(fac)
 check("R-1853: no word of the factory page is a developer's", not [x for x in said if re.search(r"\badb\b|تصريحات|قائمة الخصائص", x)], [x for x in said if "adb" in x])
 check("R-1853: no word of the setup's own lists on its pages", not [x for x in shown(act) if re.search("القائمة الآمنة|قائمة المجتمع|الميزات المحمية", x)])
+check("R-1853: the page's counts are in the person's own digits", "Digits.init(this);" in part(fac, "protected void onCreate("))
 pair = part(fac, "private void pairPage(")
 check("R-1854: the pairing page says first that the TV is on no network; the network is asked off the screen's thread", 0 < pair.index("if (offline)") < pair.index("if (needAddon)") and "LanAddress" not in pair and fac.index("offline = LanAddress.find() == null") < fac.index("pairPage(needAddon, offline)"))
 check("R-1855: «مو الحين» closes the page, beside the install button, which keeps the focus", inst.index("side.addView(button,") < inst.index('S.t("مو الحين")') < inst.index("later.setOnClickListener(v -> finish());") < inst.index("side.addView(later,") < inst.index("box.focusFirst(button);"))
