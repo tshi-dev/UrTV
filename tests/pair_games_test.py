@@ -33,7 +33,9 @@ check("the row «اللاعبين» of «واحد يكذب» begins with 2 now, 
 two = draw[draw.index("---- two people"):draw.index("@Override protected void onTick")]
 check("draw for two: a guess that came in the last moment is read before the time is over or the word changes (R-1607)", two.index("if (twoRead()") < two.index("age >= roundMs") and "else if (onPhones() && !twoRead()) twoNext(" in draw)
 check("draw for two: a word that came right in the last moment is the one the TV shows, no new one is dealt after the time", "if (!two.another() || roundMs > 0 && age() >= roundMs) twoReveal();" in two)
-check("draw for two: the word is on the TV only when the turn is over", "word()" not in two[two.index("private void drawTwo"):two.index('hints(S.t("اختيار"), S.t("كلمة ثانية")')])
+check("draw for two: the word is on the TV only when the turn is over", "word()" not in two[two.index("private void drawTwo"):two.index('hints(S.t("اختيار"), two.lastWord() ?')])
+check("R-1849: draw for two: on the last word of a turn with no time OK is «اكشف الكلمة», it brings no other word; and the count on the phone is in the phone's own digits",
+      'two.lastWord() ? S.t("اكشف الكلمة") : S.t("كلمة ثانية")' in two and 'S.p("كلمات عرفتوها: %s", phoneNum(two.known))' in two)
 check("draw for two: a game that was cut short, or that one phone left, is not a result to keep", "two.finish(); twoEnd(false)" in two and "two.finish(); twoEnd(false)" in draw[draw.index("onEndRound"):draw.index("onEndRound") + 120])
 duo = liar[liar.index("---- two people"):liar.index("@Override protected void onTick")]
 check("liar for two: which story is made up is never on the TV before the answer: the rules give -1 until then, and with one remote it is chosen behind the hand-over", "return phase == Phase.REVEAL ? invented : -1" in (G / "liar/LiarPair.java").read_text(encoding="utf-8") and "handOver(names[two.teller()], null, null," in duo)

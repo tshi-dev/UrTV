@@ -27,6 +27,8 @@ public final class DrawPair {
     private boolean won;
     /** the word on the paper is done (they have it, or want another one): true when another one may come, false when the turn is over */
     public boolean another() { won = false; return phase == Phase.DRAW && (timed || out < WORDS); }
+    /** no other word comes after this one: the turn has no time and has had its words */
+    public boolean lastWord() { return !timed && out >= WORDS; }
     public void endTurn() { if (phase == Phase.DRAW) phase = Phase.REVEAL; }
     public void next() { if (phase != Phase.REVEAL) return; round++; out = 0; won = false; word = ""; alt = ""; phase = round >= rounds() ? Phase.END : Phase.DRAW; }
     public void finish() { phase = Phase.END; }

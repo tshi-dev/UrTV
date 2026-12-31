@@ -112,7 +112,7 @@ public class DrawActivity extends PartyActivity {
     }
     private void twoReveal() {
         ink = phones.room.strokes(two.drawer()); two.endTurn(); keep();
-        for (int i = 0; i < DrawPair.PLAYERS; i++) phoneSay(i, S.p("الكلمة: %s", word()), S.p("كلمات عرفتوها: %s", num(two.known)), "", null, null, two.drawer(), GamePeople.CALM);
+        for (int i = 0; i < DrawPair.PLAYERS; i++) phoneSay(i, S.p("الكلمة: %s", word()), S.p("كلمات عرفتوها: %s", phoneNum(two.known)), "", null, null, two.drawer(), GamePeople.CALM);
         go(Screen.REVEAL);
     }
     /** `whole`: played to its end, so it is a result to keep */
@@ -133,7 +133,7 @@ public class DrawActivity extends PartyActivity {
             speaks(S.t("الرسم عند"), names[d], who[d][0], GamePeople.THINK, playerColour(d), 1920 - LEFT - ROOM, 84, ROOM, 226); line(S.t("التخمين عند %s", names[1 - d]), 58, GameLook.WHITE, 372, 90);
             root.addView(card(num(two.known), 190, GameLook.GOLD, 300, 260, 1), at(300, 260, LEFT + (ROOM - 300) / 2, 500)); line(S.t("كلمات عرفتوها"), 50, GameLook.WHITE, 778, 80);
             if (roundMs > 0) time(1920 - LEFT - ROOM, ROOM, 922, roundMs); else line(S.t("الكلمة %s من %s", num(two.out), num(DrawPair.WORDS)), 44, GameLook.LAMP, 880, 70);
-            hints(S.t("اختيار"), S.t("كلمة ثانية"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
+            hints(S.t("اختيار"), two.lastWord() ? S.t("اكشف الكلمة") : S.t("كلمة ثانية"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
         }
         line(S.t("الكلمة"), 50, GameLook.LAMP, 92, 80); root.addView(card(word(), 110, GameLook.GOLD, ROOM, 230, 2), at(ROOM, 230, LEFT, 176));
         line(S.t("كلمات عرفتوها: %s", num(two.known)), 58, GameLook.WHITE, 470, 90);

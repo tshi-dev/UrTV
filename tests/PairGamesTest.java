@@ -25,8 +25,9 @@ final class PairGamesTest {
         g.endTurn(); check("draw for two: nothing counts after the time", g.phase == DrawPair.Phase.REVEAL && !g.last() && !g.guess(1, "باب"));
         g.next(); check("draw for two: then they change places, the points stay", g.phase == DrawPair.Phase.DRAW && g.drawer() == 1 && g.guesser() == 0 && g.known == 17 && g.word.isEmpty() && g.last());
         g.setWord("شمس", "Sun"); check("draw for two: the other one guesses now", !g.guess(1, "شمس") && g.guess(0, "شمس")); g.endTurn(); g.next(); check("draw for two: then it is over", g.phase == DrawPair.Phase.END && g.known == 18);
-        DrawPair n = new DrawPair(2, false); int out = 0; do { n.setWord("كلمة", ""); out++; } while (n.another());
+        DrawPair n = new DrawPair(2, false); int out = 0; boolean said = true; do { n.setWord("كلمة", ""); out++; said &= n.lastWord() == (out == DrawPair.WORDS); } while (n.another()); DrawPair clock = new DrawPair(1, true); for (int i = 0; i < 9; i++) clock.setWord("كلمة", "");
         check("draw for two without a time: a turn is five words, so it has an end; two turns each are four", out == DrawPair.WORDS && out == 5 && n.rounds() == 4);
+        check("draw for two: the fifth word is the last one, and only without a time (R-1849)", said && !clock.lastWord());
         n.endTurn(); n.next(); n.setWord("كلمة", ""); check("draw for two: the next turn has its own five", n.out == 1 && n.another());
     }
 
