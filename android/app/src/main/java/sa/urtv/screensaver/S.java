@@ -61,6 +61,8 @@ final class S {
 
     /** Between two parts of one line: «، » with Arabic, ", " with English (4.4: no «·» or «•» on a screen) */
     static String sep() { return en() ? ", " : "، "; }
+    /** between two names that belong together: «سعد ونورة», "Saad and Noura" */
+    static String and() { return en() ? " and " : " و"; }
 
     /** the setting as it is saved now (a service or receiver that shows words calls it before t) */
     static void init(Context c) {

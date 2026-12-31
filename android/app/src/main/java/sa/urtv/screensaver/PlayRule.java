@@ -94,6 +94,11 @@ final class PlayRule {
         if (sides != null && people > 1 && sides.picked > most) GameChips.lend(sides, Math.max(0, most));
     }
 
+    /** two people in the room and nobody else: `phones` that came in, `told` how many they said they are in «وش نلعب؟» (0: nobody asked). Two teams of one are no teams (R-1841, R-1843). */
+    static boolean pair(int phones, int told) { return phones == 2 && told <= 2; }
+    /** the row «الفرق» or «اللعب» for two people who said so: its chip `to`, only for this time */
+    static void forTwo(GameChips c, int people, int to) { if (people == 2) GameChips.lend(c.get("teams"), to); }
+
     // ---------------------------------------------------------------- the evening
 
     static final class Evening {

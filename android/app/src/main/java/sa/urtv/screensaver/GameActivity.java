@@ -828,6 +828,10 @@ public abstract class GameActivity extends Activity {
         if (i.getBooleanExtra(PlayRule.ONE_REMOTE, false) && c.get("phones") != null && c.picked("phones") != 0) { c.get("phones").picked = 0; GamePrefs.saveChips(this, id(), c.save()); }
         PlayRule.suit(c, people, num(people), i.getBooleanExtra(PlayRule.LITTLE, false));
     }
+    /** how many they said they are in «وش نلعب؟»; 0: this game was opened from the list */
+    protected final int told() { return getIntent() == null ? 0 : getIntent().getIntExtra(PlayRule.PEOPLE, 0); }
+    /** the phones in the room are two people (PlayRule.pair) */
+    protected final boolean pairIn() { return phones != null && PlayRule.pair(phones.room.count(), told()); }
     /** the tag's words for `GameRegistry.way`: «ريموت», «ريموت أو جوالات», «جوالات» (one quiet outlined style on the list's tile and on the setup page) */
     static String wayWord(int way) { return way == 2 ? S.t("جوالات") : way == 1 ? S.t("ريموت أو جوالات") : S.t("ريموت"); }
     /** the first row of the older games, «كيف تلعبون؟»: one remote or the phones; kept per game like every chip (add it before `remembered`) */
@@ -1626,9 +1630,11 @@ public abstract class GameActivity extends Activity {
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }
     /** the best result of someone who played alone, kept on this TV: saves `v` when it beats the old one and says so; null for a first try with nothing */
-    protected final String bestLine(String variant, int v, String words) {
-        String k = id() + "." + variant; int old = GamePrefs.best(this, k); if (v > old) { GamePrefs.setBest(this, k, v); return S.t("أفضل نتيجة لك!"); }
-        return old <= 0 ? null : S.t("أفضل نتيجة لك: %s", words != null ? words : num(old));
+    protected final String bestLine(String variant, int v, String words) { return bestLine(variant, v, words, false); }
+    /** `us`: said to two people who played together */
+    protected final String bestLine(String variant, int v, String words, boolean us) {
+        String k = id() + "." + variant; int old = GamePrefs.best(this, k); if (v > old) { GamePrefs.setBest(this, k, v); return us ? S.t("أفضل نتيجة لكم!") : S.t("أفضل نتيجة لك!"); }
+        String o = words != null ? words : num(old); return old <= 0 ? null : us ? S.t("أفضل نتيجة لكم: %s", o) : S.t("أفضل نتيجة لك: %s", o);
     }
 
     /** a bar that empties with the time, red in its last five seconds with the tick sound */
