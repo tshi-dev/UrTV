@@ -39,7 +39,7 @@ public class MathActivity extends AskActivity {
     private MathGame.Question q() { return ((MathGame) game).question(); }
     @Override protected QuizRoom.Q now() { return new QuizRoom.Q(sum(q()), new String[0], 0); }
     @Override protected String answer() { return shown(q().answer); }
-    @Override protected void send(int seat) { MathGame.Question q = q(); phones.room.card(seat, GamePhoneRoom.TEXT, "", sum(q), said(seat, q.ar + "  " + q.en), new String[] {S.p("الجواب")}, null, 1); }   // self = 1: the phone shows a number pad
+    @Override protected void send(int seat) { MathGame.Question q = q(); phones.room.card(seat, GamePhoneRoom.TEXT, "", sum(q), said(seat, en ? q.en : q.ar), new String[] {S.p("الجواب")}, null, 1); }   // self = 1: the phone shows a number pad
     @Override protected String wrote(int p) { MathGame g = (MathGame) game; return g.gave(p) ? shown(g.givenBy(p)) : null; }
     @Override protected QuizRoom.Q showQ(boolean bare) { return script(super.showQ(bare)); }
     @Override protected QuizRoom.Q showNext() { return script(super.showNext()); }

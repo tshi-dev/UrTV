@@ -28,7 +28,6 @@ public final class PairCommandShapes {
         "appops set P APP_AUTO_START default N> /dev/null",
         "appops set P ASSOC_START default N> /dev/null",
         "appops set P AUTO_START allow N> /dev/null; appops set P APP_AUTO_START allow N> /dev/null; cmd appops set P AUTO_START allow N> /dev/null; cmd appops set P APP_AUTO_START allow N> /dev/null; appops set P ASSOC_START allow N> /dev/null; cmd appops set P ASSOC_START allow N> /dev/null; appops write-settings N> /dev/null; true",
-        "appops set P AUTO_START allow N> /dev/null; appops set P ASSOC_START allow N> /dev/null; appops write-settings N> /dev/null",
         "appops set P AUTO_START default N> /dev/null",
         "appops set P REQUEST_INSTALL_PACKAGES allow",
         "appops set P REQUEST_INSTALL_PACKAGES default",

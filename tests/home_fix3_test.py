@@ -53,7 +53,7 @@ check("2. the home step is never skipped for old failures; «تراجع» and an
       "HomeFails.givenUp" not in eng and "clearFile(HomeFails.FILE);" in eng[eng.index("Result undo()"):] and "clearOldFails(app);" in hook
       and "sa.urtv.home.BuildConfig.VERSION_CODE" in hook)
 check("3. TCL: AUTO_START and ASSOC_START allowed for the add-on and written to disk at once (appops write-settings), in the app and in dock.sh",
-      "ASSOC_START allow 2> /dev/null; appops write-settings" in eng and "sh.run(EXTRAS_APPOPS);" in eng
+      "EXTRAS_APPOPS = SetupPrep.allowStart(sa.urtv.home.ExtrasWords.PACKAGE);" in eng and 'ASSOC_START allow 2> /dev/null; appops write-settings 2> /dev/null; true"' in text(ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupPrep.java") and "sh.run(EXTRAS_APPOPS);" in eng
       and "appops set sa.urtv.extras ASSOC_START allow 2> /dev/null; appops write-settings" in text(ROOT / "optimize/dock.sh"))
 check("4. the result page says, in Arabic, who holds Home and whether the add-on's watch runs (read only: the default home, Android's running services)",
       'role.setText(!ours ? S.t("الشاشة الأصلية للتلفزيون") : failed ? S.t("ما خلص تبديلها") : S.t("تلفزيونك"));' in act and 'S.t("إضافات تلفزيونك شغّالة، وهي اللي ترجّعك لتلفزيونك من زر الرئيسية")' in act

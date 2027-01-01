@@ -47,7 +47,14 @@ public class ClosestActivity extends AskActivity {
         String unit = item().unit(en); phones.room.card(seat, GamePhoneRoom.TEXT, "", phoneText(), said(seat, unit.isEmpty() ? "" : S.p("الوحدة: %s", unit)), new String[] {unit.isEmpty() ? S.p("رقم") : unit}, null, 1);
     }
     @Override protected String wrote(int p) { Long g = ((ClosestGame) game).guessOf(p); return g == null ? null : groups(g); }
-    @Override protected String told(int f, boolean alone) { return f < 0 ? alone ? S.t("بعيد هالمرة") : S.t("ما أحد أجاب") : alone ? S.t("قريب، نقطة لك") : S.t("الأقرب: %s", names[f]); }
+    @Override protected String told(int f, boolean alone) { return f < 0 ? alone ? S.t("بعيد هالمرة") : S.t("ما أحد أجاب") : alone ? S.t("قريب، نقطة لك") : S.t("الأقرب: %s", nearest(f)); }
+    /** R-1940: everyone who came as near as the nearest (a team once); three and more are one word */
+    private String nearest(int f) {
+        int top = 0; for (int p = 0; p < game.players(); p++) top = Math.max(top, game.gained(p));
+        List<String> v = new ArrayList<>(); v.add(names[f]);
+        for (int p = 0; p < game.players(); p++) if (top > 0 && game.gained(p) == top && !v.contains(names[side(p)])) v.add(names[side(p)]);
+        return v.size() == 1 ? v.get(0) : v.size() == 2 ? v.get(0) + (en ? " and " : " و") + v.get(1) : S.t("%s متعادلين", DigitsText.convert(String.valueOf(v.size()), latin));
+    }
     /** 9372610 -> 9,372,610 or ٩٬٣٧٢٬٦١٠ */
     private String groups(long v) {
         String s = String.valueOf(v), out = "";

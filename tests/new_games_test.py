@@ -115,8 +115,8 @@ check("quran-verse: the text comes only from the verified mushaf file (shared/ve
 check("reciter: shown for everyone since the terms of mp3quran were read (docs/GAMES-QURAN.md), playable without phones; its own test is reciter_test.py",
       "QuranReciterActivity" in manifest and 'new Game("reciter", "من القارئ؟"' in reg and '"QuranReciterActivity", true, true)' in reg and '"reciter"' not in reg.split("HELD = {")[1].split("}")[0] and "clips(" not in src("games/quran/QuranItems.java"))
 ma = src("MathActivity.java")
-check("maths: made by code, no bank; the numbers are typed on a number pad (a text card, self = 1) with the task in both languages, the sum on the TV is the same in both; with one remote there are four answers",
-      "MathGame.generate(" in ma and ", null, 1)" in ma and 'q.ar + "  " + q.en' in ma and "MathGame.options(q.answer, rnd)" in ma and "GameBundles" not in ma)
+check("maths: made by code, no bank; the numbers are typed on a number pad (a text card, self = 1) with the task in the TV's language, the sum on the TV is the same in both; with one remote there are four answers",
+      "MathGame.generate(" in ma and ", null, 1)" in ma and 'en ? q.en : q.ar' in ma and "MathGame.options(q.answer, rnd)" in ma and "GameBundles" not in ma)
 lo = src("LogicActivity.java")
 check("logic: made by code plus a bundled hand-written bank, nothing from the bank repeats on this TV; the TV and the phones show the puzzle in the TV's language (each puzzle has both); the options are a pick card",
       "LogicItems.generate(" in lo and 'GameBundles.load(this, "logic")' in lo and "GamePrefs.remember(this, id(), r)" in lo and "LogicItems.side(s, en)" in lo and "GamePhoneRoom.PICK" in lo)

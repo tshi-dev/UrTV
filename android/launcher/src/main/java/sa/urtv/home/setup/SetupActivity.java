@@ -246,6 +246,8 @@ public class SetupActivity extends Activity {
         // beside the words: the one thing to do before, the consent, «ابدأ»
         LinearLayout side = SideCol.fresh(page);
         usbShown = usbOn();
+        devShown = devOn();
+        opener = null;
         side.addView(usbPanel(), right(dp(8)));
         start = button(S.t("ابدأ"));
         start.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(false); } });
@@ -258,7 +260,7 @@ public class SetupActivity extends Activity {
         // «ابدأ» has the focus once the screen is laid out (asked before that, the TV's first OK only put the focus on it: nothing happened)
         final TextView again = refocusLang ? lang : null;
         refocusLang = false;
-        page.focusFirst(agreed ? start : consent);   // 4.4: long words are read first (Box)
+        page.focusFirst(!agreed ? consent : opener != null ? opener : start);   // 4.4: long words are read first (Box)
         if (again != null) page.scroll.post(new Runnable() { public void run() { again.requestFocus(); } });   // on the language again after it changed; the box still leads to the tick box, never back here
         SetupRunner.End e = r.end();
         if (e != null && e != dismissed) say(S.tv(e.text), e.bad ? RED : GOLD);
@@ -271,6 +273,27 @@ public class SetupActivity extends Activity {
         catch (RuntimeException e) { return false; }
     }
     private boolean usbShown;
+
+    /** R-1938: «خيارات المطوّر» are open on this TV already (the seven presses are done) */
+    private boolean devOn() {
+        try { return android.provider.Settings.Global.getInt(getContentResolver(), android.provider.Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1; }
+        catch (RuntimeException e) { return false; }
+    }
+    private boolean devShown, usbAsked, opening;
+    private TextView opener;
+
+    /** R-1938: the very page of the next step: «حول» with the build number, then «خيارات المطوّر»; a TV without it: its settings */
+    private void openUsb() {
+        if (opening) return;
+        opening = true;
+        final String page = devOn() ? android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS : android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS;
+        SetupGate.tvSettings(this, new Runnable() { @Override public void run() {
+            opening = false;
+            for (String a : new String[] {page, android.provider.Settings.ACTION_SETTINGS})
+                try { startActivity(new android.content.Intent(a)); return; } catch (RuntimeException e) { }   // none here, or not ours to open: the next
+            note(S.t("افتح إعدادات التلفزيون بالريموت، وامش على الخطوات."));
+        } }, new Runnable() { @Override public void run() { opening = false; } });
+    }
 
     /** the way to «تصحيح USB» on this TV alone (DevWay); every other maker's is one press away (DEV_HELP). Already on: «جاهزين» */
     private View usbPanel() {
@@ -285,7 +308,12 @@ public class SetupActivity extends Activity {
         p.addView(text(S.t("قبلها خطوة وحدة"), 17, "Medium", TEXT), right(0));
         p.addView(text(maker.isEmpty() ? S.t("شغّل تصحيح USB في تلفزيونك") : S.t("شغّل تصحيح USB في تلفزيونك %s", S.tv(maker)), 14, "Regular", DIM), right(dp(8)));
         String[] steps = DevWay.steps(maker, android.os.Build.VERSION.SDK_INT, googleTv());
-        for (int i = 0; i < steps.length; i++) p.addView(numbered(i + 1, digits(S.tv(steps[i])), 14), right(dp(8)));
+        if (!devShown) for (int i = 0; i < steps.length; i++) p.addView(numbered(i + 1, digits(S.tv(steps[i])), 14), right(dp(8)));   // R-1938: the seven presses done, only the line over them is left to do
+        opener = button(devShown ? S.t("افتح خيارات المطوّر") : S.t("افتح صفحة حول"));
+        small(opener);
+        opener.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openUsb(); } });
+        LinearLayout both = row();
+        both.addView(opener, new LinearLayout.LayoutParams(-2, -2));
         final TextView ways = quiet(S.t("ما لقيتها؟ كل الطرق"));
         small(ways);
         ways.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
@@ -297,7 +325,10 @@ public class SetupActivity extends Activity {
         } });
         longerBy = ways;
         longerLabel = S.t("ما لقيتها؟ كل الطرق");
-        p.addView(ways, right(0));
+        LinearLayout.LayoutParams beside = new LinearLayout.LayoutParams(-2, -2);
+        beside.setMarginStart(dp(8));
+        both.addView(ways, beside);
+        p.addView(both, right(0));
         return p;
     }
 
@@ -1043,6 +1074,13 @@ public class SetupActivity extends Activity {
             note(S.t("علّم المربع أول، وبعدها نبدأ الإعداد."));
             return;
         }
+        if (!undoIt && !mode.equals("wifi") && !usbOn() && !usbAsked) {   // R-1938: a run now would only end with «USB is off». Once: a TV that says it wrongly still starts at the second press
+            usbAsked = true;
+            if (!mode.equals("start")) { dismissed = SetupRunner.get().end(); show(); }
+            if (opener != null) opener.requestFocus();
+            note(S.t("شغّل تصحيح USB أول، وبعدها نبدأ الإعداد."));
+            return;
+        }
         // with a family PIN set, the PIN first
         SetupGate.guard(this, new Runnable() { @Override public void run() { goAfterPin(undoIt); } }, new Runnable() { @Override public void run() { } });
     }
@@ -1103,10 +1141,11 @@ public class SetupActivity extends Activity {
             @Override public void run() { runOnUiThread(new Runnable() { @Override public void run() { show(); } }); }
         });
         SetupRunner.get().screenShown();   // the home need not open this screen again
-        if (mode.equals("start") && usbOn() != usbShown) {   // back from the TV's settings: the page says so
+        if (mode.equals("start") && (usbOn() != usbShown || devOn() != devShown)) {   // back from the TV's settings: the page says so
             mode = "";
             SetupRunner.End e = SetupRunner.get().end();
-            if (!usbShown && e != null && e.text.startsWith("تصحيح USB مطفأ")) dismissed = e;   // it is on now: the line that says it is off goes
+            usbAsked = false;
+            if (!usbShown && usbOn() && e != null && e.text.startsWith("تصحيح USB مطفأ")) dismissed = e;   // it is on now: the line that says it is off goes
         }
         show();   // a run started before this screen was opened (or while it was closed) is shown as it is now
         if (endLook != null) endLook.run();   // the result page came back: its rows as they are now

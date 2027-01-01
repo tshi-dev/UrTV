@@ -145,6 +145,12 @@ check("«خمّن الكلمة»: a second «إدخال» from the phones within
       "if (k == Word5Keys.ENTER) { if (remote || !justWarned()) enterGuess(); return; }" in w5c and "maybe = game.typing(); maybeAt = System.currentTimeMillis();" in w5c and "WARN_MS = 1500" in w5c and "game.typing().equals(maybe) && System.currentTimeMillis() - maybeAt < WARN_MS" in w5c)
 voice = src("ReciterVoice.java")
 check("«من القارئ؟»: a clip that fails is tried once more after 2 s and only then given up (and deleted)", "if (gate.failed()) { h.removeCallbacks(again); h.postDelayed(again, RETRY_MS); return; } broken = true;" in voice and "RETRY_MS = 2000" in voice)
+pk = src("games/reciter/ReciterPack.java")
+check("R-1939: «من القارئ؟»: a player that is still getting ready is not asked how long its clip is (error -38 threw a good clip away), and what 4.4 called bad has a second chance",
+      voice.index("if (mp == null || mp != ready) return 0;") < voice.index("mp.getDuration()") and "ready = p; m.start();" in voice and "mp = ready = null;" in voice and 'case "bad2": ids(bad' in pk and '\\nbad2:"' in pk and 'case "bad":' not in pk)
+ca = src("ClosestActivity.java")
+check("R-1940: «أقرب رقم»: two who are equally near are both named, each team once; «سباق الحساب» tells the phone what to do in the TV's one language",
+      'S.t("الأقرب: %s", nearest(f))' in ca and "!v.contains(names[side(p)])" in ca and "game.gained(p) == top" in ca and "said(seat, en ? q.en : q.ar)" in src("MathActivity.java"))
 
 qg = code(src("QuizGamesActivity.java"))
 check("R-1342: the games page is built again when the language changed behind it: its sides follow the words", "super.onResume(); if (rtl != Dir.rtl()) { recreate(); return; }" in qg and "rtl = Dir.rtl(); root.setLayoutDirection(Dir.layout());" in qg)

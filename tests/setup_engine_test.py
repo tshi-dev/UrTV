@@ -60,6 +60,7 @@ check("R-1000: an EMPTY list of services (Android 8 and 9, after an app with suc
 check("R-1000: ... a list that is empty for a moment only is asked again: the undo takes ours out and the person's other service stays", got.get("E8o") == "E8o com.example.keys/.Svc", got.get("E8o"))
 check("R-1021: a key mapper and a reader are on already: ours goes beside them, both stay", got.get("E8k") == "E8k DONE true", got.get("E8k"))
 check("R-1497: the add-on is waited for before it is turned off and on again: a loaded TV binds it after more than 2.5 s", got.get("B11") == "B11 DONE", got.get("B11"))
+check("R-1937: TCL's three auto-start ops are allowed for the add-on, before its service is turned on (a TCL of Android 11 refused to bind it)", got.get("B11ops") == "B11ops true allow allow allow", got.get("B11ops"))
 check("R-1497: Android 11 holds ours back 5 s after the Home key: one press, looked at again; a newer Android is judged as before", got.get("H11") == "H11 true presses=1 newer=false presses=3", got.get("H11"))
 check("R-1000: ... a TV that says nothing at all: refused as before, not one setting written", got.get("E8m") == "E8m FAILED com.example.keys/.Svc puts=0", got.get("E8m"))
 check("F58 (R-1002): WebView 58, what the first Android 8 brings, takes our screensaver", got.get("F58") == "F58 DONE", got.get("F58"))

@@ -927,9 +927,8 @@ final class SetupEngine {
     // ---- 4.4: the Home key, checked the person's way; the add-on's Home watch where the stock home keeps the key ------------------
 
     static final String EXTRAS_A11Y = "extras-a11y.txt";
-    /** 4.4 (step 88 T3): the add-on may start and be bound at boot on TCL (AUTO_START, ASSOC_START), written to disk now (write-settings); quiet elsewhere */
-    static final String EXTRAS_APPOPS = "appops set " + sa.urtv.home.ExtrasWords.PACKAGE + " AUTO_START allow 2> /dev/null; appops set " + sa.urtv.home.ExtrasWords.PACKAGE
-        + " ASSOC_START allow 2> /dev/null; appops write-settings 2> /dev/null";
+    /** 4.4 (step 88 T3): the add-on may start and be bound at boot on TCL, written to disk now (write-settings); quiet elsewhere. R-1937: all three ops, as for our two apps */
+    static final String EXTRAS_APPOPS = SetupPrep.allowStart(sa.urtv.home.ExtrasWords.PACKAGE);
     /** stock, stockPkg, holder while the Home watch is being set up (the switch is armed, the role is ours, the stock home still wins the key) */
     private String[] watchFor;
 
@@ -1137,11 +1136,12 @@ final class SetupEngine {
         if (had == null || had.trim().isEmpty()) store.put(EXTRAS_A11Y, "list=" + list + "\nswitch=" + sw + "\n");
         String now = WatchList.with(list, svc);
         if (now == null) return failed("قائمة تسهيل الاستخدام في هذا التلفزيون فيها ما لا نرسله، فما غيّرناها.");
+        // TCL's boot manager (TclAppBoot): after a restart it refused to bind the add-on («callee doesn't have OP_AUTO_START», step 88 T3). All its ops allowed,
+        // then written to disk at once: AppOps flushes only about 30 minutes later, so a restart before that lost them (3 of 3 boots with this)
+        // R-1937: and before the service is turned on: a TCL of Android 11 refused the first bind, and Android does not ask again by itself
+        sh.run(EXTRAS_APPOPS);
         sh.run("settings put secure enabled_accessibility_services '" + now + "'");
         sh.run("settings put secure accessibility_enabled 1");
-        // TCL's boot manager (TclAppBoot): after a restart it refused to bind the add-on («callee doesn't have OP_AUTO_START», step 88 T3). Both ops allowed,
-        // then written to disk at once: AppOps flushes only about 30 minutes later, so a restart before that lost them (3 of 3 boots with this)
-        sh.run(EXTRAS_APPOPS);
         for (int i = 0; i < 3; i++) {
             if (boundWithin(BIND_MS)) return done("إضافات تلفزيونك شغّالة.");
             if (i == 2) break;

@@ -162,7 +162,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         names = raw = in; had = new int[in.length]; game = open(in.length, 0, planned); score = new GameScore(in.length); who = cast(in.length, true); ask();
     }
     /** the side of a phone: a team, or the person */
-    private int side(int p) { return team ? p % names.length : p; }
+    final int side(int p) { return team ? p % names.length : p; }
     private boolean plays(int p) { return drawn == null || drawn[side(p)]; }
     private boolean won(int p) { return score.last[side(p)] > 0; }
 

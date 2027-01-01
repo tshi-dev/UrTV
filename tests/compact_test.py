@@ -150,7 +150,7 @@ check("the PIN page, the markets' dialogs and the sleep timer are as wide as the
 check("R-692: an empty line takes no room on the setup's page (it made the page longer than its box, and the words had a focus nobody saw)",
       "private void detail(String t) { detail.setText(t); detail.setVisibility(t.isEmpty() ? View.GONE : View.VISIBLE); }" in sa and sa.count("detail.setText(") == 1 and "page.content.addView(detail, right(0));\n        detail.setVisibility(View.GONE);" in sa)
 check("R-692: after the language changes the focus is on its button, and DOWN still leads to the tick box or «ابدأ»",
-      "page.focusFirst(agreed ? start : consent);" in sa and "again.requestFocus();" in sa and sa.index("page.focusFirst(agreed ? start : consent);") < sa.index("again.requestFocus();"))
+      "page.focusFirst(!agreed ? consent : opener != null ? opener : start);" in sa and "again.requestFocus();" in sa and sa.index("page.focusFirst(!agreed ? consent : opener != null ? opener : start);") < sa.index("again.requestFocus();"))
 check("R-692: with large letters: what is said stands over «ابدأ», the tick brings «ابدأ» into view, and a longer column shows an arrow and a faded edge",
       sa.index("side.addView(note, right(dp(8)));") < sa.index("side.addView(start, right(0));") and "start.requestRectangleOnScreen(" in sa
       and "s.setVerticalScrollBarEnabled(false);" in side and "s.canScrollVertically(1) ? View.VISIBLE : View.INVISIBLE" in side and "s.setVerticalFadingEdgeEnabled(true);" in side)
@@ -164,7 +164,7 @@ lr = text(HOME / "setup/RescueActivity.java")
 check("R-694: while a setup runs, «إلغاء» has the focus on the rescue's page: a stray OK never ends the setup", "first = getIntent().getBooleanExtra(BUSY, false) ? no : back;" in lr and ".putExtra(BUSY, SetupRunner.get().running());" in lr
       and 'android:process=":rescue"' in text(ROOT / "android/launcher/src/main/AndroidManifest.xml").split('".setup.RescueActivity"')[1][:400])   # its page is in another process: there SetupRunner knows of no run
 check("R-694: a stopped setup read back from the disk (no kind) has «ابدأ» too; the details say the button by the name it has; «USB is off» goes once it is on",
-      "if ((full || r.kind() == null) && e.bad) {" in sa and sa.count("undo.getText())") == 4 and "زر التراجع" not in sa and "if (!usbShown && e != null && e.text.startsWith(" in sa)
+      "if ((full || r.kind() == null) && e.bad) {" in sa and sa.count("undo.getText())") == 4 and "زر التراجع" not in sa and "if (!usbShown && usbOn() && e != null && e.text.startsWith(" in sa)
 page_src = text(ROOT / "src/template.html")
 check("R-696: Back and the arrows close the quick view's question with it; the installer names today's button",
       "function mpBack(){" in page_src and page_src.split("function mpBack(){")[1].split("if(MP.qv){ MP.qv = null;")[0].count("MP.ask = MP.note = '';") == 1 and "if(arrow) MP.ask = MP.note = '';" in page_src and "arrow = /^Arrow/.test(k)" in page_src and "«جهّز كل شي»" not in text(ROOT / "optimize/install.sh"))

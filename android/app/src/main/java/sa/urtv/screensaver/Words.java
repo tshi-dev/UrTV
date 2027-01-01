@@ -585,6 +585,7 @@ final class Words {
         S.n("قبل %s ساعات"), S.n("قبل %s ساعة"),
         S.n("%s، والبطاقات مثله"),
         S.n("%s، ما يشتغل بدون إضافات تلفزيونك"),
+        S.n("%s متعادلين"),
     };
 
     private static volatile WordMatch match;

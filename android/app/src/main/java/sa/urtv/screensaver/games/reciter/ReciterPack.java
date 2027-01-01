@@ -62,7 +62,7 @@ public final class ReciterPack {
                 case "next": ids(next, v, byId); break;
                 case "played": ids(played, v, byId); break;
                 case "used": ids(used, v, byId); break;
-                case "bad": ids(bad, v, byId); break;
+                case "bad2": ids(bad, v, byId); break;   // R-1939: "bad" of 4.4 had good clips in it: every one of them has a second chance
                 case "on": accepted = v.contains("a"); paused = v.contains("p"); keep = v.contains("k"); break;
                 case "at": try { lastUsed = Long.parseLong(v); } catch (NumberFormatException e) { lastUsed = 0; } break;
                 default: break;
@@ -79,7 +79,7 @@ public final class ReciterPack {
     }
     private void save() {
         dir.mkdirs();
-        final String t = "pack:" + String.join(" ", pack) + "\nnext:" + String.join(" ", next) + "\nplayed:" + String.join(" ", played) + "\nused:" + String.join(" ", used) + "\nbad:" + String.join(" ", bad)
+        final String t = "pack:" + String.join(" ", pack) + "\nnext:" + String.join(" ", next) + "\nplayed:" + String.join(" ", played) + "\nused:" + String.join(" ", used) + "\nbad2:" + String.join(" ", bad)
             + "\non:" + (accepted ? "a" : "") + (paused ? "p" : "") + (keep ? "k" : "") + "\nat:" + lastUsed + "\n";
         disk.execute(() -> write(state(), t.getBytes(StandardCharsets.UTF_8)));
     }

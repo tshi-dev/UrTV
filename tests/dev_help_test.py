@@ -29,8 +29,16 @@ check("beside the start's words, before «ابدأ»: the way of THIS TV alone, 
       and "DevWay.maker(android.os.Build.MANUFACTURER, android.os.Build.BRAND)" in panel and "DevWay.steps(maker, android.os.Build.VERSION.SDK_INT, googleTv())" in panel
       and panel.index('quiet(S.t("ما لقيتها؟ كل الطرق"))') < panel.index("قبل البدء") < panel.index("longer.addView(text(devHelp(), 14"))
 check("USB debugging on already: only «جاهزين» instead; the page is made again when the person comes back from the TV's settings", panel.index("if (usbShown) {") < panel.index('S.t("جاهزين")') < panel.index("return p;") < panel.index("DevWay.maker(")
-      and 'if (mode.equals("start") && usbOn() != usbShown) {' in act and 'mode = "";' in act.split("usbOn() != usbShown) {")[1][:120] and "Settings.Global.ADB_ENABLED, 0) == 1" in act)
+      and 'if (mode.equals("start") && (usbOn() != usbShown || devOn() != devShown)) {' in act and 'mode = "";' in act.split("devOn() != devShown)) {")[1][:120] and "Settings.Global.ADB_ENABLED, 0) == 1" in act)
 check("the rescue app: the same way of this TV, every way behind its button", "DevWay.maker(Build.MANUFACTURER, Build.BRAND)" in res and "DevWay.steps(maker, Build.VERSION.SDK_INT, googleTv())" in res and "all.setVisibility(View.GONE);" in res and "'DevWay.java'" in read("android/rescue/build.gradle"))
+go = act.split("private void go(final boolean undoIt) {")[1].split("\n    }\n")[0]
+opn = act.split("private void openUsb() {")[1].split("\n    }\n")[0]
+gate = read("android/launcher/src/main/java/sa/urtv/home/SetupGate.java")
+check("R-1938: «ابدأ» with USB debugging off starts nothing the first time: a line says what is missing and the focus goes to the button that opens it; «تراجع» and the wait for the Wi-Fi are never held",
+      'if (!undoIt && !mode.equals("wifi") && !usbOn() && !usbAsked) {' in go and go.index("!agreed") < go.index("!usbAsked") < go.index("SetupGate.guard(") and "opener.requestFocus();" in go and "return;" in go.split("!usbAsked")[1])
+check("R-1938: the button opens the very page: «حول», and «خيارات المطوّر» once they are open; else the TV's settings; behind the lock of the TV's settings",
+      opn.index("devOn() ? android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS : android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS") < opn.index("SetupGate.tvSettings(") < opn.index("startActivity(") and "android.provider.Settings.ACTION_SETTINGS}" in opn
+      and "ParentalPolicy.targets(ParentalPolicy.PILL_TV_SETTINGS" in gate and opn.count("opening = false;") == 2)
 way = read("android/launcher/src/main/java/sa/urtv/home/setup/DevWay.java")
 check("each word of the ways is in the table (S.n)", all('S.n("' + w + '")' in act for w in set(re.findall(r'"([^"]*[\u0600-\u06ff][^"]*)"', way))))
 check("each line is marked (S.n) and shown through S.tv", "append(S.tv(line))" in act and all('S.n("' + l + '")' in act for l in setup))

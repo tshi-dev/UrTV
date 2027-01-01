@@ -159,6 +159,13 @@ final class SetupPrep {
         return low.contains("no operations") ? "default" : "unknown";
     }
 
+    /** every one of TCL's ops for a package, then to the disk at once; an op this build does not know says nothing. The add-on's too (R-1937: it had no APP_AUTO_START) */
+    static String allowStart(String p) {
+        return "appops set " + p + " AUTO_START allow 2> /dev/null; appops set " + p + " APP_AUTO_START allow 2> /dev/null; cmd appops set " + p
+            + " AUTO_START allow 2> /dev/null; cmd appops set " + p + " APP_AUTO_START allow 2> /dev/null; appops set " + p + " ASSOC_START allow 2> /dev/null; cmd appops set " + p
+            + " ASSOC_START allow 2> /dev/null; appops write-settings 2> /dev/null; true";
+    }
+
     /** autostart.sh's assoc(): TCL's second op (ASSOC_START): allow, ignore…, or none when this build has no such op. */
     String assoc(String pkg) throws IOException {
         String o = tv.text("appops get " + pkg + " ASSOC_START 2>&1");
@@ -195,9 +202,7 @@ final class SetupPrep {
             if (b.length() > 0) store.put(AUTOSTART, b.toString());
         }
         for (String p : present) {
-            tv.run("appops set " + p + " AUTO_START allow 2> /dev/null; appops set " + p + " APP_AUTO_START allow 2> /dev/null; cmd appops set " + p
-                + " AUTO_START allow 2> /dev/null; cmd appops set " + p + " APP_AUTO_START allow 2> /dev/null; appops set " + p + " ASSOC_START allow 2> /dev/null; cmd appops set " + p
-                + " ASSOC_START allow 2> /dev/null; appops write-settings 2> /dev/null; true");
+            tv.run(allowStart(p));
         }
         String line = "", bad = "", silent = "";
         for (String p : present) {

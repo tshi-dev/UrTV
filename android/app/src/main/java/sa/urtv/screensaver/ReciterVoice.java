@@ -20,7 +20,7 @@ import sa.urtv.screensaver.games.reciter.VerseGate;
 final class ReciterVoice {
     private static final int AGAIN_MS = 1500, RETRY_MS = 2000;
     private final Context app; private final AudioManager am; private final Handler h = new Handler(Looper.getMainLooper()); private final VerseGate gate = new VerseGate();
-    private final AudioFocusRequest focus; private MediaPlayer mp; private File file; private boolean held, adhan, asleep, broken, closed; private int asked;
+    private final AudioFocusRequest focus; private MediaPlayer mp, ready; private File file; private boolean held, adhan, asleep, broken, closed; private int asked;
     private static final AudioAttributes HOW = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
 
     ReciterVoice(Context c) {
@@ -43,7 +43,8 @@ final class ReciterVoice {
     /** how much of the verse was heard, 0 to 1 */
     float progress() {
         if (gate.state() == VerseGate.State.OVER) return 1;
-        try { return mp == null || mp.getDuration() <= 0 ? 0 : Math.min(1f, mp.getCurrentPosition() / (float) mp.getDuration()); } catch (IllegalStateException e) { return 0; }
+        if (mp == null || mp != ready) return 0;   // R-1939: a player still getting ready answers a question with error -38, and its good clip was thrown away
+        try { return mp.getDuration() <= 0 ? 0 : Math.min(1f, mp.getCurrentPosition() / (float) mp.getDuration()); } catch (IllegalStateException e) { return 0; }
     }
 
     private void ask() {
@@ -71,14 +72,14 @@ final class ReciterVoice {
         try {
             final MediaPlayer p = mp = new MediaPlayer();
             p.setAudioAttributes(HOW); p.setDataSource(file.getPath());
-            p.setOnPreparedListener(m -> { if (mp == p) m.start(); });
+            p.setOnPreparedListener(m -> { if (mp == p) { ready = p; m.start(); } });
             p.setOnCompletionListener(m -> { if (mp == p) { gate.over(); drop(); } });
             p.setOnErrorListener((m, w, e) -> { if (mp == p) fail(); return true; });
             p.prepareAsync();
         } catch (Exception e) { fail(); }
     }
     private void fail() { drop(); if (gate.failed()) { h.removeCallbacks(again); h.postDelayed(again, RETRY_MS); return; } broken = true; gate.idle(); }
-    private void drop() { MediaPlayer p = mp; mp = null; if (p != null) try { p.release(); } catch (RuntimeException ignored) { /* gone already */ } }
+    private void drop() { MediaPlayer p = mp; mp = ready = null; if (p != null) try { p.release(); } catch (RuntimeException ignored) { /* gone already */ } }
     private void changed(int what) {
         if (closed) return;
         if (what == AudioManager.AUDIOFOCUS_GAIN) { held = true; if (gate.gain()) ask(); return; }

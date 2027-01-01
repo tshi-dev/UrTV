@@ -791,8 +791,12 @@ public class SetupEngineRun {
         SetupEngine.Result keys8 = engine(k8, new Mem(), new Dead(), new ArrayList<>()).enableWatch();
         line("E8k " + keys8.status + " " + k8.settings.get(A11Y).equals("com.example.keys/.Svc:com.other.reader/com.other.reader.Talk:" + OURS));
         // R-1497: a loaded TV binds the add-on after more than 2.5 s; and Android 11 holds ours back for 5 s after the Home key: looked at again before the next press
-        FakeTv b11 = tv(); b11.installed.add("sa.urtv.extras"); b11.slowBind = 6;
+        FakeTv b11 = tv(); b11.installed.add("sa.urtv.extras"); b11.slowBind = 6; b11.autoStartOps = true;
         line("B11 " + engine(b11, new Mem(), new Dead(), new ArrayList<>()).enableWatch().status);
+        // R-1937: TCL's three auto-start ops for the add-on, all of them and before its service goes on
+        int opsAt = -1, onAt = -1;
+        for (int i = 0; i < b11.log.size(); i++) { String l = b11.log.get(i); if (opsAt < 0 && l.contains("sa.urtv.extras") && l.contains("AUTO_START allow")) opsAt = i; if (onAt < 0 && l.startsWith("settings put secure enabled_accessibility_services")) onAt = i; }
+        line("B11ops " + (opsAt >= 0 && opsAt < onAt) + " " + b11.appops.get("sa.urtv.extras/AUTO_START") + " " + b11.appops.get("sa.urtv.extras/APP_AUTO_START") + " " + b11.appops.get("sa.urtv.extras/ASSOC_START"));
         FakeTv h11 = tv(); h11.sdk = "30"; h11.holdsHome = true; h11.roleHolder = "sa.urtv.home";
         boolean opens11 = engine(h11, new Mem(), new Dead(), new ArrayList<>()).homeKeyOpensOurs();
         FakeTv h14 = tv(); h14.holdsHome = true; h14.roleHolder = "sa.urtv.home";

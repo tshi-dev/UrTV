@@ -277,6 +277,8 @@ final class SetupReport {
         else {
             List<String> st = new ArrayList<>();
             for (String pk : SetupPrep.OURS) if (installed != null && installed.contains(pk)) st.add(pk + " " + prep.state(pk));
+            String ex = sa.urtv.home.ExtrasWords.PACKAGE;   // R-1937: the add-on too: without it Home opens the TV's own home
+            if (installed != null && installed.contains(ex)) { String as = prep.assoc(ex); st.add(ex + " " + prep.state(ex) + (as.equals("allow") || as.equals("none") ? "" : "/assoc-" + as)); }
             out.add("Auto-start (TCL): " + (st.isEmpty() ? "our apps are not installed" : String.join(", ", st)));
         }
         if (installed != null && disabled != null) {

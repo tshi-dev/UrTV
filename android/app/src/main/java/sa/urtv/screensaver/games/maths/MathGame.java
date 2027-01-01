@@ -13,7 +13,7 @@ import sa.urtv.screensaver.games.closest.ClosestGame;
 /**
  * «سباق الحساب» (no Android, tests/NewGamesTest.java): quick mental arithmetic, made by code (always right, endless, no bank). Everyone types the answer on their phone
  * (a number pad); the first right answer scores 3, the second 2, every other right answer 1 (someone alone: 1 for each); a wrong answer costs nothing. On the one remote the answer is picked from four. Three levels. A question is the same in both
- * languages: the expression in digits, with a short instruction in Arabic and in English that the TV shows together. docs/GAMES-NEW.md.
+ * languages: the expression in digits, with a short instruction in the language of the TV. docs/GAMES-NEW.md.
  */
 public final class MathGame implements AskRound {
     public static final int MIN_PLAYERS = 1, MAX_PLAYERS = 8;
