@@ -136,6 +136,15 @@ check("R-1936 beside the panel the scenes and the cards go on, and stop when the
 check("R-1936 the glass is the photo's again when a scene leaves it, and the app's name finds its place when the panel closes",
       "else photoGlassAgain();" in main and "GlassSource.update(this, b, key); readGlassBackdrop();" in body(main, "    private void photoGlassAgain() {") and "if (!open) placeName();" in main)
 
+# R-1942: beside the panel the home is drawn at 0.61 of its size; a place read from the window there is brought back to the whole home before the home's sums use it
+whole = body(main, "    private void whole(int[] at) {")
+check("R-1942 the place is taken from the smaller home's own corner and made whole again, and nothing changes on the whole home",
+      "if (k == 1f || k <= 0f) return;" in whole and "at[0] = Math.round((at[0] - r[0]) / k) + root.getLeft();" in whole and "at[1] = Math.round((at[1] - r[1]) / k) + root.getTop();" in whole)
+check("R-1942 the app's name, the tray's top, the buttons' end, the greeting, the date and the words' shade are measured so",
+      "whole(a); whole(h); whole(t);" in body(main, "    private void placeZoomName(View f) {") and all("whole(at);" in body(main, "    private " + m) for m in
+      ("int dockTopInWindow() {", "int pillBarBottom() {", "int[] greetLinesBeside(int top, int bottom) {", "void shadeWords(long ms) {"))
+      and main.count("date.getLocationInWindow(at);\n            whole(at);") == 2)
+
 # ---- 4.4 beta 2 (the owner, «with a protective way»): each item its own switch, off by default and after an update (a key never stored before)
 for key, getter in (("uiPanel", "uiPanel"), ("uiUndo", "uiUndo"), ("uiSmooth", "uiSmooth")):
     check(f"«{getter}»: a switch, off unless turned on (sp.getBoolean(\"{key}\", false))", f'boolean {getter}() {{ return sp.getBoolean("{key}", false); }}' in prefs)

@@ -482,6 +482,16 @@ public class MainActivity extends Activity {
         if (Ram.low(this)) { root.setScaleX(s); root.setScaleY(s); whole.run(); return; }
         root.animate().scaleX(s).scaleY(s).setDuration(Motion.MS).setInterpolator(Motion.ease()).withEndAction(whole).start();
     }
+    /** R-1942: beside the panel the whole home is smaller, and every place in the window with it: a place as it is on the whole home, which is what the home's own sums are made of */
+    private void whole(int[] at) {
+        View root = findViewById(android.R.id.content);
+        float k = root == null ? 1f : root.getScaleY();
+        if (k == 1f || k <= 0f) return;
+        int[] r = new int[2];
+        root.getLocationInWindow(r);
+        at[0] = Math.round((at[0] - r[0]) / k) + root.getLeft();
+        at[1] = Math.round((at[1] - r[1]) / k) + root.getTop();
+    }
     /** the window's own ground while the panel is open (null: closed); one place, as the ground itself may be none */
     private android.graphics.drawable.Drawable[] asideGround;
     /** R-1936: paused, but whole on the screen beside «المظهر»: its scenes and its cards go on as in front */
@@ -1017,6 +1027,7 @@ public class MainActivity extends Activity {
         if (tray == null || tray.getHeight() == 0) return 0;
         int[] at = new int[2];
         tray.getLocationInWindow(at);
+        whole(at);
         return Math.round(at[1] - tray.getTranslationY());   // its resting place (a lowered tray comes back before anything above it moves)
     }
 
@@ -1032,6 +1043,7 @@ public class MainActivity extends Activity {
             View v = col.getChildAt(i);
             if (v.getVisibility() != View.VISIBLE || v.getWidth() == 0 || v == date || v == zoneLine || v == prayerLine || v == clock.getParent()) continue;
             v.getLocationInWindow(at);
+            whole(at);
             if (at[1] >= bottom || at[1] + v.getHeight() <= top) continue;
             if (u == null) u = new int[] {at[0], at[1], at[0] + v.getWidth(), at[1] + v.getHeight()};
             else { u[0] = Math.min(u[0], at[0]); u[1] = Math.min(u[1], at[1]); u[2] = Math.max(u[2], at[0] + v.getWidth()); u[3] = Math.max(u[3], at[1] + v.getHeight()); }
@@ -1089,6 +1101,7 @@ public class MainActivity extends Activity {
         if (pillBar == null || pillBar.getVisibility() != View.VISIBLE || pillBar.getHeight() == 0) return 0;
         int[] at = new int[2];
         pillBar.getLocationInWindow(at);
+        whole(at);
         return at[1] + pillBar.getHeight();
     }
 
@@ -6443,6 +6456,7 @@ public class MainActivity extends Activity {
         f.getLocationInWindow(a);
         hero.getLocationInWindow(h);
         tray.getLocationInWindow(t);
+        whole(a); whole(h); whole(t);
         float centre = a[0] + f.getWidth() * f.getScaleX() / 2f;   // the tile grows about its centre
         float words = (fixed ? zoomName.getPaint().measureText(zoomName.getText().toString()) : zoomName.getMeasuredWidth()) / 2f + bar(24);   // R-1087: a long name under a tile at the edge stays whole on the screen
         zoomName.setX(Math.max(words, Math.min(hero.getWidth() - words, centre - h[0])) - (fixed ? zoomName.getLayoutParams().width : zoomName.getMeasuredWidth()) / 2f);   // its place on the screen, whichever side it starts from
@@ -6760,9 +6774,11 @@ public class MainActivity extends Activity {
         float k = 1920f / getResources().getDisplayMetrics().widthPixels;
         int[] at = new int[2], page = new int[2];
         hero.getLocationInWindow(page);   // the home's first screen, wherever the page is scrolled to now
+        whole(page);
         for (TextView t : sport != null ? new TextView[] {sport.words, sport.prayer, sport.clock} : new TextView[] {greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) {
             if (t.getVisibility() != View.VISIBLE || !(t.getParent() instanceof View) || t.getWidth() == 0 || t.length() == 0) continue;
             t.getLocationInWindow(at);
+            whole(at);
             int l = Math.round((at[0] - page[0]) * k), top = Math.round((at[1] - page[1]) * k), air = Math.round(t.getHeight() * k / 6f);
             lines.add(new WordsPlan.Line(l, top + air, l + Math.round(t.getWidth() * k), top + Math.round(t.getHeight() * k) - air, t.getCurrentTextColor(), t == clock || sport != null && t == sport.clock ? WordsPlan.DIGITS : WordsPlan.WORDS));
         }
@@ -7377,6 +7393,7 @@ public class MainActivity extends Activity {
             int[] box = ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl());
             int[] at = new int[2];
             date.getLocationInWindow(at);
+            whole(at);
             float x0 = at[0] - date.getTranslationX(), y0 = at[1] - date.getTranslationY();   // where the date is laid out, before any move
             dx = (box[0] + box[2]) / 2f - date.getWidth() / 2f - x0;
             // LAYOUT.md §2 (the supervisor, round 1: «بتوقيت الرياض» ran into the digits): the whole stack under the date (the zone, the prayer line) ends
@@ -7403,6 +7420,7 @@ public class MainActivity extends Activity {
             int[] box = ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl());
             int[] at = new int[2];
             date.getLocationInWindow(at);
+            whole(at);
             float y0 = at[1] - date.getTranslationY();
             float room = box[1] - bar(12) - (pillBarBottom() + bar(16));
             if (stackH > 0 && y0 + dy < pillBarBottom() + bar(16)) {   // the stack would reach the panel: closer to the digits first, then smaller
