@@ -682,8 +682,18 @@ final class Prefs {
     String partsOff() { return Parts.clean(sp.getString("partsOff", "")); }
     boolean partOff(String id) { return Parts.off(partsOff(), id); }
     /** one part off or on; its own settings are never touched, so on brings it back as it was */
-    void setPartOff(String id, boolean off) { sp.edit().putString("partsOff", Parts.with(partsOff(), id, off)).apply(); }
-    void setPartsOff(String list) { sp.edit().putString("partsOff", Parts.clean(list)).apply(); }
+    void setPartOff(String id, boolean off) { sp.edit().putString("partsOff", Parts.with(partsOff(), id, off)).putString("partsByLook", Parts.with(partsByLook(), id, false)).apply(); }
+    void setPartsOff(String list) { sp.edit().putString("partsOff", Parts.clean(list)).remove("partsByLook").apply(); }
+    /** R-1935: the parts the look that is on turned on for itself (Parts.forLook); they are off again when it is left, unless the person set them since */
+    private String partsByLook() { return sp.getString("partsByLook", ""); }
+    /**
+     * R-1935: a look is never shown without what it is made of. The start «رَحب» turns the cards and the matches off; «الملعب» or «إسلامي» chosen after it came
+     * as the usual home with no cards. Choosing the look is the yes to its parts. Called with the look written, under LOOK_LOCK (the caller's).
+     */
+    void partsForLook() {
+        String[] now = Parts.forLook(partsOff(), partsByLook(), lookKey());
+        if (!now[0].equals(partsOff()) || !now[1].equals(partsByLook())) sp.edit().putString("partsOff", now[0]).putString("partsByLook", now[1]).apply();
+    }
     /** «ابدأ بـ» was answered (or skipped with «خلّه مثل ما هو»): it never shows by itself again, it stays in «الشكل ← ابدأ من جديد» */
     boolean startSeen() { return sp.getBoolean("startSeen", false); }
     void setStartSeen() { sp.edit().putBoolean("startSeen", true).apply(); }
@@ -699,7 +709,7 @@ final class Prefs {
         setStartSeen();
         if (st[4] == null) return;   // «خلّه مثل ما هو»; and «الوضع البسيط», which the home holds (StartActivity opens its page)
         if (!st[3].isEmpty()) setPreset(st[3]);
-        sp.edit().putString("partsOff", Parts.clean(st[4])).putString("start", key).apply();
+        sp.edit().putString("partsOff", Parts.clean(st[4])).remove("partsByLook").putString("start", key).apply();
         lookChanged();
     }
 
@@ -2046,7 +2056,7 @@ final class Prefs {
     void setCombo(String key) {
         String[] c = combo(key);
         if (c == null) return;
-        synchronized (LOOK_LOCK) { rememberLook(); keepMine(key); comboNow(c, key); putMine(key, true); }
+        synchronized (LOOK_LOCK) { rememberLook(); keepMine(key); comboNow(c, key); putMine(key, true); partsForLook(); }
         lookChanged();
     }
     private void comboNow(String[] c, String key) {
@@ -2097,6 +2107,7 @@ final class Prefs {
                 sp.edit().putString("presetApplied", presetNow()).apply();
             } else if (!noCards) sp.edit().remove("homePanelHidden").apply();
             putMine(key, cards);
+            partsForLook();
         }
         lookChanged();
     }
@@ -2123,6 +2134,7 @@ final class Prefs {
         // «إسلامي» was «الصلوات» with the prayers alone until 29 Dec 2026: on a TV that has it so, untouched, nothing grows by itself; OK on it does
         boolean older = "family".equals(key) && "prayerrow".equals(homePanel()) && sp.getString("presetApplied", "").contains("cards=prayerrow\n");
         if (noCards || older || !key.equals(lookKey())) { setPreset(key, noCards); return; }
+        synchronized (LOOK_LOCK) { String off = partsOff(); partsForLook(); if (!off.equals(partsOff())) lookChanged(); }   // R-1935: the look that is on, chosen again, gets its parts too
         for (String line : sp.getString("presetApplied", "").split("\n")) if (line.startsWith("layout=") && changedFields().contains("layout")) { setLookPart("layout", line.substring(7)); return; }
     }
     /** the cards the person had on that look, which come back with it; null: none kept, or it is the look that is on */
@@ -2301,6 +2313,7 @@ final class Prefs {
             boolean full = sp.contains("presetBefore");
             keepMine("");
             lookPut(prev);
+            partsForLook();
             if (full && !sp.contains("presetBefore") && sp.getBoolean("homePanelNever", false) && homePanels().isEmpty()) sp.edit().remove("homePanel").apply();   // back at the usual look with no card ever chosen: as «شكلك المعتاد» leaves it (R-1014)
             sp.edit().putString("lookPrev", now).putLong("lookPrevAt", System.currentTimeMillis()).apply();
         }
@@ -2325,7 +2338,8 @@ final class Prefs {
         }
         if (!key.equals(lookKey())) for (String line : sp.getString(MINE + key, "").split("\n")) { int eq = line.indexOf('='); if (eq > 0 && !line.startsWith("layout=")) v.put(line.substring(0, eq), line.substring(eq + 1)); }   // R-774
         if (!key.equals(lookKey()) && firstCards(key, parseHomePanels(v.get("cards")))) v.put("cards", COUCH_CARDS);
-        return new String[] {v.get("layout"), v.get("bg"), v.get("clock"), v.get("apps"), v.get("appearance"), v.get("cards")};
+        return new String[] {v.get("layout"), v.get("bg"), v.get("clock"), v.get("apps"), v.get("appearance"), v.get("cards"),
+            null, "family".equals(key) ? "1" : "0", Parts.forLook(partsOff(), partsByLook(), key)[0]};   // R-1936: what the home's page is told beside them: no glass of its own, «إسلامي»'s own order, the parts that are off in it
     }
 
     /** did «الإضاءة» change since the home was last told (kept in our own file; never told means dark, the default) */

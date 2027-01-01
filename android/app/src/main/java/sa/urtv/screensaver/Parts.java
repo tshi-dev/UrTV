@@ -91,6 +91,19 @@ final class Parts {
         return b.toString();
     }
 
+    /** R-1935: the parts a ready look (or mix) is made of: without them it is another home than its name and its picture say */
+    static final String[][] LOOKS = {
+        {"sport", "cards,matches"}, {"sport-night", "cards,matches"}, {"family", "cards,prayer"}, {"calm", "cards,prayer"}, {"couch-prayers", "cards,prayer"},
+    };
+
+    /** {the parts off, the parts this look turned on} once {@code look} is on: the ones the look before had turned on ({@code byLook}) are off again first */
+    static String[] forLook(String partsOff, String byLook, String look) {
+        String off = clean(partsOff), on = "";
+        for (String[] p : ALL) if (has(byLook, p[0])) off = with(off, p[0], true);
+        for (String[] l : LOOKS) if (l[0].equals(look)) for (String id : l[1].split(",")) if (has(off, id)) { off = with(off, id, false); on = with(on, id, true); }
+        return new String[] {off, on};
+    }
+
     /** the part a settings row goes with, or null */
     static String partOfRow(String row) { for (String[] r : ROWS) if (r[0].equals(row)) return r[1]; return null; }
 

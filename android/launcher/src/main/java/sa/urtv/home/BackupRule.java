@@ -48,7 +48,7 @@ public final class BackupRule {
     private static final Map<String, Character> SAVER_KEYS = keys(
         "s", "accent appearance appsAlign appsStyle asr albumFit albumMode albumSize bar barAt cardCorner cardSize cardStyle cd cdMore cdName cityCountry cityLat cityLon cityName cityTz"
             + " cardsPlace clockFace clockSize design digits favBar focusStyle formStyle goldCard glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
-            + " homePanelHidden homePanelMine khatma khatmaPast lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
+            + " homePanelHidden homePanelMine khatma khatmaPast lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff partsByLook photoMinutes"
             + " pillsHidden prayerAdj prayerMethod preset presetCombo presetBefore presetApplied presetMine_* settingsStyleBefore lookKept_* quoteEvery sceneStay settingsStyle sideCards sit iconLook cardGlass barGlass roomClock roomBar roomIcons cardsLine cardsWere slot stkChg stkPage taraweehAt verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
         "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone fridayKahf greeting hijriShown iftarCannon homeOursOn homePanelNever homeRows homeSame"

@@ -130,6 +130,15 @@ final class ConfigSnapshot {
         return c;
     }
 
+    /** R-1936: the same with what the cards' page is told of a look only tried (HomeCardChoice.tried) and its cards; a copy, never saved */
+    ConfigSnapshot tried(String islam, String off, String cards) {
+        if (islam == null && off == null) return this;
+        ConfigSnapshot c = with(new ConfigSnapshot(HomeCardChoice.tried(fragment, islam, off), greetingOn, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, stale, placeTicket));
+        c.lookId = "";
+        if (cards != null) c.homePanels = cards;
+        return c;
+    }
+
     /** R-1561: the look that was «tvOS», from an app of the betas (or kept from one): the one look, with what that one had. The app itself moves its settings once (its OneLook) */
     private static ConfigSnapshot oneLook(ConfigSnapshot c) {
         if (!RoomPlan.OLD.equals(c.homeLayout)) return c;

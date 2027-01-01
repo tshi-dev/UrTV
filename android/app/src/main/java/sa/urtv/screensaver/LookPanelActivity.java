@@ -145,7 +145,7 @@ public final class LookPanelActivity extends Activity {
             CouchStyle.focus(v, has, CouchStyle.SEC_SCALE);
             if (has) rest(prefs.pickKey(key).equals(key) ? () -> preview(prefs.lookOf(key)) : this::previewOff);   // a mix on this look: the home as it is
         });
-        c.setOnClickListener(v -> { ui.removeCallbacksAndMessages(null); prefs.chooseLook(prefs.pickKey(key), false); previewing = false; build(); });
+        c.setOnClickListener(v -> { ui.removeCallbacksAndMessages(null); prefs.chooseLook(prefs.pickKey(key), false); kept(); build(); });
         return c;
     }
 
@@ -197,7 +197,7 @@ public final class LookPanelActivity extends Activity {
                 CouchStyle.focus(v, has, CouchStyle.SEC_SCALE);
                 if (has) rest(() -> { String[] p = new String[7]; p[part == GLASS ? 6 : part] = value; preview(p); });
             });
-            c.setOnClickListener(v -> { ui.removeCallbacksAndMessages(null); if (part == GLASS) prefs.setCardGlass(value); else prefs.setLookPart(PARTS[part], value); previewing = false; openPart = -1; build(); });
+            c.setOnClickListener(v -> { ui.removeCallbacksAndMessages(null); if (part == GLASS) prefs.setCardGlass(value); else prefs.setLookPart(PARTS[part], value); kept(); openPart = -1; build(); });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
             lp.setMargins(cs.px(0.25f), cs.px(0.375f), cs.px(0.25f), 0);
             choices.addView(c, lp);
@@ -245,8 +245,16 @@ public final class LookPanelActivity extends Activity {
     private void preview(String[] p) {
         previewing = true;
         Intent i = new Intent(PREVIEW).setPackage("sa.urtv.home").putExtra("on", true)
-            .putExtra("layout", p[0]).putExtra("bg", p[1]).putExtra("clock", p[2]).putExtra("apps", p[3]).putExtra("light", p[4]).putExtra("cards", p[5]).putExtra("glass", p.length > 6 ? p[6] : null);
+            .putExtra("layout", p[0]).putExtra("bg", p[1]).putExtra("clock", p[2]).putExtra("apps", p[3]).putExtra("light", p[4]).putExtra("cards", p[5]).putExtra("glass", p.length > 6 ? p[6] : null)
+            .putExtra("islam", p.length > 7 ? p[7] : null).putExtra("off", p.length > 8 ? p[8] : null);
         try { sendBroadcast(i, Prefs.LOOK_PERMISSION); } catch (RuntimeException ignored) { }
+    }
+
+    /** R-1936: OK: the home beside the panel reads the saved look at once, also with «تبديل الشكل بدون وميض» off (then Prefs tells it nothing, and the preview stood there until Back) */
+    private void kept() {
+        previewing = false;
+        if (prefs.uiSmooth()) return;
+        try { sendBroadcast(new Intent(Prefs.LOOK_CHANGED).setPackage("sa.urtv.home"), Prefs.LOOK_PERMISSION); } catch (RuntimeException ignored) { }
     }
 
     private void previewOff() {

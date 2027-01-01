@@ -42,6 +42,14 @@ final class HomeCardChoice {
         {"stocks", "markets"}, {"tasks", "tasks"}, {"adhkar", "duas"},
     };
 
+    /** R-1936: the settings' line as a look only tried would make it: «إسلامي»'s own order ("1", "0") and the parts off in it; null each: as it is */
+    static String tried(String frag, String islam, String off) {
+        if (frag == null) return null;
+        if (islam != null) frag = frag.replaceAll("(^|&)islam=[^&]*", "") + ("1".equals(islam) ? "&islam=1" : "");
+        if (off != null) frag = frag.replaceAll("(^|&)off=[^&]*", "") + (off.isEmpty() ? "" : "&off=" + off);
+        return frag;
+    }
+
     /** the cards without those of the parts that are off («البطاقات» off: none); "none" when nothing is left */
     /** a part named in the fragment's «&off=» (4.4 «أجزاء UrTV»); here so this file compiles on its own (PartsHome uses it too) */
     static boolean partOffIn(String frag, String id) {

@@ -117,6 +117,30 @@ public final class LooksKeepRun {
     done("a TV of the early «شكل كنبة» keeps its cards, its screensaver and its light");
   }
 
+  /** R-1935: a look chosen brings the parts it is made of, and takes them back when it is left */
+  static void parts(SaverCardsRun.SP sp, Context c) {
+    Prefs p = fill(sp, c);
+    p.applyStart("couch");
+    is("the start رَحب", p.partsOff(), "matches,cards");
+    p.chooseLook("sport", false); is("sport has its parts", p.partsOff(), "");
+    p.chooseLook("family", false); is("then family: the matches are off again", p.partsOff(), "matches");
+    p.chooseLook("calm", false); is("calm", p.partsOff(), "matches");
+    p.chooseLook("couch", false); is("back on رَحب: as the start left it", p.partsOff(), "matches,cards");
+    p.chooseLook("sport", false); p.restorePreviousLook(); is("the look before, put back", p.partsOff(), "matches,cards");
+    p.setCombo("sport-night"); is("a mix too", p.partsOff(), "");
+    p.setPreset("tv"); is("and the usual look", p.partsOff(), "matches,cards");
+    p.chooseLook("sport", false); p.setPartOff("cards", false); p.chooseLook("tv", false);
+    is("a part the person set since stays as they set it", p.partsOff(), "matches");
+    p.chooseLook("sport", false); p.setPartOff("matches", true); is("turned off on the look itself: off", p.partsOff(), "matches");
+    p.chooseLook("sport", false); is("the look chosen again: whole", p.partsOff(), "");
+    p = fill(sp, c, "partsOff", "prayer,markets", "preset", "tv");
+    p.chooseLook("family", false); is("family brings the prayers, never the markets", p.partsOff(), "markets");
+    String[] seen = p.lookOf("sport"); is("the preview of sport says the same", seen[8] + "|" + seen[7], "prayer,markets|0");
+    p.applyStart("sport"); is("a start sets its own parts", p.partsOff(), "markets,games,duas");
+    p.chooseLook("tv", false); is("and they stay", p.partsOff(), "markets,games,duas");
+    done("parts: a look is never shown without what it is made of, and leaves them as they were");
+  }
+
   public static void main(String[] a) throws Exception {
     final SaverCardsRun.SP sp = new SaverCardsRun.SP();
     final File files = new File(a[1]);
@@ -137,6 +161,8 @@ public final class LooksKeepRun {
       String v = f[2].replace("\\n", "\n").replace("\\t", "\t").replace("\\\\", "\\");
       old.put(f[0], f[1].equals("Boolean") ? (Object) Boolean.valueOf(v) : f[1].equals("Integer") ? (Object) Integer.valueOf(v) : f[1].equals("Long") ? (Object) Long.valueOf(v) : v);
     }
+    parts(sp, c);
+    sp.m.clear();
     // the update from 4.3.8, before any look is touched
     sp.m.putAll(old);
     Prefs p = new Prefs(c);

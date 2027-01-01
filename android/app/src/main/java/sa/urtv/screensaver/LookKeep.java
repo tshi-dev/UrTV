@@ -223,6 +223,7 @@ final class LookKeep {
             p.keepMine("");
             h.now = read(p);   // with what the person's own home got from it
             put(p, was.look);
+            p.partsForLook();   // R-1935
             h.swap(was, at);
             h.now = read(p);
             save(p, h);

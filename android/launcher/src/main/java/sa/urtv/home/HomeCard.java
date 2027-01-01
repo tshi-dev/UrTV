@@ -542,7 +542,10 @@ final class HomeCard {
     boolean coming() { return resumed && !hidden && web == null && appliedGen != refreshGen; }
     private volatile String previewLayout, previewCards;
     /** 4.5 «المظهر»: the layout and the cards a look under the focus would give (null: the saved ones); the next refresh shows them */
-    void preview(String layout, String cards) { previewLayout = layout; previewCards = cards; }
+    void preview(String layout, String cards) { previewLayout = layout; previewCards = cards; previewIslam = previewOff = null; }
+    private volatile String previewIslam, previewOff;
+    /** R-1936: and what the page is told beside them (HomeCardChoice.tried) */
+    void previewSays(String islam, String off) { previewIslam = islam; previewOff = off; }
 
     /** 4.5 HomeLook: the last refresh's url is in place and its page has drawn (or there is no page): the cover over a change of look may go */
     boolean settled() { return appliedGen == refreshGen && !loading && (web == null || web.getAlpha() >= 1f); }
@@ -735,6 +738,7 @@ final class HomeCard {
             if (previewLayout != null) layout = previewLayout;   // 4.5 «المظهر»'s preview: what is under the focus, never saved
             if (RoomPlan.OLD.equals(layout)) layout = RoomPlan.KEY;   // R-1561: the look that was «tvOS» is the one look (ConfigSnapshot.oneLook)
             if (previewCards != null) panel = previewCards;
+            if (previewIslam != null || previewOff != null) frag = HomeCardChoice.tried(frag != null ? frag : sp.getString("frag", null), previewIslam, previewOff);   // after the line was remembered: never saved
             // 4.4 «أجزاء UrTV»: the cards of a part that is off are left out (their choice is kept in the settings for when it is on), and the football
             // home is the usual one while «المباريات والأندية» is off
             String partsFrag = frag != null ? frag : sp.getString("frag", "");

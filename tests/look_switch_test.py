@@ -121,6 +121,19 @@ check("the home moves aside while the panel is open (one transform of its root, 
 check("its receiver asks for the same permission", "registerReceiver(lookPanel, pf2, LOOK_PERMISSION, null, Context.RECEIVER_EXPORTED)" in main and "unregisterReceiver(lookPanel)" in main)
 check("the settings open it from the first row of «المظهر» («المظهر على الرئيسية»)", 'row("المظهر على الرئيسية"' in st and "LookPanelActivity.open(SettingsActivity.this)" in st)
 
+# R-1936: a look tried in the panel is whole: the page is told of it, the home beside it goes on as in front, and OK is read at once whatever «uiSmooth» says
+choice = (HOME / "HomeCardChoice.java").read_text(encoding="utf-8")
+check("R-1936 the cards' page is told what the look itself is (its own order, the parts off), after the saved line was remembered",
+      '.putExtra("islam", p.length > 7 ? p[7] : null).putExtra("off", p.length > 8 ? p[8] : null)' in panel and "homeCard.previewSays(p[7], p[8]);" in main
+      and ".tried(lookPreview[7], lookPreview[8], lookPreview[5]);" in main and "static String tried(String frag, String islam, String off)" in choice
+      and card.index('.putString("frag", frag)') < card.index("frag = HomeCardChoice.tried("))
+check("R-1936 OK tells the home at once, also with «uiSmooth» off", panel.count("kept();") == 2 and "if (prefs.uiSmooth()) return;" in body(panel, "    private void kept() {"))
+check("R-1936 beside the panel the scenes and the cards go on, and stop when the home is left", "private boolean beside() { return shown && asideGround != null; }" in main
+      and "if (resumed || beside()) homeCard.refresh();" in main and "if (resumed || beside()) ownStart();" in main and "if (resumed || beside()) sceneHome.start();" in main
+      and "if (sceneHome != null) sceneHome.stop();" in body(main, "    protected void onStop() {"))
+check("R-1936 the glass is the photo's again when a scene leaves it, and the app's name finds its place when the panel closes",
+      "else photoGlassAgain();" in main and "GlassSource.update(this, b, key); readGlassBackdrop();" in body(main, "    private void photoGlassAgain() {") and "if (!open) placeName();" in main)
+
 # ---- 4.4 beta 2 (the owner, «with a protective way»): each item its own switch, off by default and after an update (a key never stored before)
 for key, getter in (("uiPanel", "uiPanel"), ("uiUndo", "uiUndo"), ("uiSmooth", "uiSmooth")):
     check(f"«{getter}»: a switch, off unless turned on (sp.getBoolean(\"{key}\", false))", f'boolean {getter}() {{ return sp.getBoolean("{key}", false); }}' in prefs)

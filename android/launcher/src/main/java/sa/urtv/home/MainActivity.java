@@ -398,7 +398,7 @@ public class MainActivity extends Activity {
         final ConfigSnapshot before = lastCfg;
         final Runnable apply = () -> {
             updateClock(cfg);
-            if (resumed) homeCard.refresh();   // not in front: onResume refreshes it, and the new page shows from its first frame (HomeCard)
+            if (resumed || beside()) homeCard.refresh();   // not in front: onResume refreshes it, and the new page shows from its first frame (HomeCard)
             applyClean();
             wireFocus();
             if (pkg != null) { focusPkgAfter = pkg; applyPendingFocus(); }
@@ -435,10 +435,11 @@ public class MainActivity extends Activity {
         @Override public void onReceive(Context c, Intent i) {
             if (LOOK_PANEL.equals(i.getAction())) { aside(i.getBooleanExtra("open", false)); if (!i.getBooleanExtra("open", false)) previewEnd(); return; }
             if (!i.getBooleanExtra("on", false)) { previewEnd(); return; }
-            String[] p = {i.getStringExtra("layout"), i.getStringExtra("bg"), i.getStringExtra("clock"), i.getStringExtra("apps"), i.getStringExtra("light"), i.getStringExtra("cards"), i.getStringExtra("glass")};
+            String[] p = {i.getStringExtra("layout"), i.getStringExtra("bg"), i.getStringExtra("clock"), i.getStringExtra("apps"), i.getStringExtra("light"), i.getStringExtra("cards"), i.getStringExtra("glass"), i.getStringExtra("islam"), i.getStringExtra("off")};
             if (java.util.Arrays.equals(p, lookPreview)) return;
             lookPreview = p;
             homeCard.preview(p[0], p[5]);
+            homeCard.previewSays(p[7], p[8]);   // R-1936
             GlassStyle.previewGlass(p[6]);   // R-1420
             ConfigSnapshot saved = ConfigSnapshot.known();
             if (saved != null) showPreview(saved);
@@ -475,6 +476,7 @@ public class MainActivity extends Activity {
         if (open && asideGround == null) { asideGround = new android.graphics.drawable.Drawable[] {window.getBackground()}; GlassSource.behindBox(this, window); }
         Runnable whole = () -> {
             if (!open && asideGround != null) { window.setBackground(asideGround[0]); asideGround = null; }
+            if (!open) placeName();   // R-1936: its place was measured on the smaller home too
             if (!open) { nudgeFitOf = null; keepNudgeClear(); }   // R-1016: a notice measured on the smaller home is measured again
         };
         if (Ram.low(this)) { root.setScaleX(s); root.setScaleY(s); whole.run(); return; }
@@ -482,6 +484,8 @@ public class MainActivity extends Activity {
     }
     /** the window's own ground while the panel is open (null: closed); one place, as the ground itself may be none */
     private android.graphics.drawable.Drawable[] asideGround;
+    /** R-1936: paused, but whole on the screen beside «المظهر»: its scenes and its cards go on as in front */
+    private boolean beside() { return shown && asideGround != null; }
     /** the panel is 700 of 1920 at the start side's other end; the home, scaled, keeps 40 px (of 1920) from its own edge */
     static final float ASIDE_SCALE = 0.6146f, ASIDE_MARGIN = 40f / 1920f;
 
@@ -530,6 +534,9 @@ public class MainActivity extends Activity {
         shown = false;
         if (backLayer != null) backLayer.left();
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
+        if (couch != null) couch.stop();   // R-1936: started beside the panel, after onPause
+        if (tv != null) tv.stop();
+        if (sceneHome != null) sceneHome.stop();
         away = true;
         if (!isChangingConfigurations()) updateCardOnScreen = -1;   // R-1826: another screen is over the home: the card «فيه تحديث لـ …» was passed by
         if (guests != null && guestsAside) guestsFront(true);   // back from an app: the guests' screen again
@@ -7106,6 +7113,17 @@ public class MainActivity extends Activity {
         Drawable d = wallFront.getDrawable();
         if ("scenes".equals(cfg.homeBg)) sceneFrom = last != null ? last : d instanceof BitmapDrawable ? ((BitmapDrawable) d).getBitmap() : null;   // for the scene layer sceneTick makes now
         else if (!photo) nextWallpaper();
+        else photoGlassAgain();
+    }
+
+    /** R-1936: the home's own photo was there all along, but the glass of the other screens and of «الملعب»'s cards was made from the scene that has just left */
+    private void photoGlassAgain() {
+        final Bitmap b = wallKept;
+        final String key = wallKeptKey;
+        Drawable d = wallFront.getDrawable();
+        if (b == null || key == null || loader.isShutdown() || !(d instanceof BitmapDrawable) || ((BitmapDrawable) d).getBitmap() != b) return;
+        final int gen = wallGen;
+        loader.execute(() -> { if (gen == wallGen && !b.isRecycled()) { GlassSource.update(this, b, key); readGlassBackdrop(); } });
     }
 
     /** «tvOS» (LAYOUT.md §11): its views, the page's one card, the apps a step down in the tray's own cells (their first row looks in at the screen's foot) */
@@ -7221,7 +7239,7 @@ public class MainActivity extends Activity {
             if (on) { handler.removeCallbacks(rotateWallpaper); wallGen++; }   // no other photo; the one that shows stays, with its clock, until the first scene is whole (couchPhotos)
             else { for (ImageView w : new ImageView[] {wallBack, wallFront}) w.setVisibility(View.VISIBLE); nextWallpaper(); }   // under the scene, which leaves once the photo and its clock are whole (CouchStage.wall)
         }
-        if (resumed) ownStart();
+        if (resumed || beside()) ownStart();
     }
 
     /** «tvOS»'s minute: its clock and its temperature (none under «الوضع البسيط»), and the page is asked again where its words are */
@@ -7287,7 +7305,7 @@ public class MainActivity extends Activity {
         liftDate(bigClock);
         wallBack.setVisibility(show);
         wallFront.setVisibility(show);
-        if (on) { sceneHome.setTime(clock.getText()); if (resumed) sceneHome.start(); }
+        if (on) { sceneHome.setTime(clock.getText()); if (resumed || beside()) sceneHome.start(); }
     }
 
     /**
@@ -7436,7 +7454,7 @@ public class MainActivity extends Activity {
             return;
         }
         if (cfg != null) chosenLayout = cfg.homeLayout;
-        if (lookPreview != null && cfg != null) cfg = cfg.withLook(lookPreview[0], lookPreview[1], lookPreview[2], lookPreview[3], lookPreview[4]);   // 4.5 «المظهر»: what is under the focus, never saved
+        if (lookPreview != null && cfg != null) cfg = cfg.withLook(lookPreview[0], lookPreview[1], lookPreview[2], lookPreview[3], lookPreview[4]).tried(lookPreview[7], lookPreview[8], lookPreview[5]);   // 4.5 «المظهر»: what is under the focus, never saved
         cfg = nightTick(simple(cfg));
         lastCfg = cfg;   // «مركز التحكم»'s «الأذان والإقامة» reads the times from it
         long ms = System.currentTimeMillis();
