@@ -9,10 +9,10 @@ public class LookCrashKeys {
     @Implementation protected void loadUrl(String u) { super.loadUrl(u); WebViewClient c = getWebViewClient(); if (c != null) new Handler(Looper.getMainLooper()).postDelayed(() -> { c.onPageFinished(me, u); c.onPageCommitVisible(me, u); }, 30); }
     @Implementation protected void evaluateJavascript(String js, ValueCallback<String> to) { if (to != null) new Handler(Looper.getMainLooper()).post(() -> to.onReceiveValue(js.contains("fsRects") ? "\"mt,40,100,400,200,x\"" : js.contains("liveRect") ? "\"10,10,200,120\"" : "\"\"")); } }
   /** the settings app's answer */
-  static volatile String layout = "football", cards = "tasks,stocks", place = "side";
+  static volatile String layout = "football", cards = "tasks,stocks", place = "side", bg = "photos", face = "glass";
   public static class Settings extends ContentProvider {
     public boolean onCreate() { return true; } public String getType(Uri u) { return null; } public Uri insert(Uri u, ContentValues v) { return null; } public int delete(Uri u, String s, String[] a) { return 0; } public int update(Uri u, ContentValues v, String s, String[] a) { return 0; }
-    public Cursor query(Uri u, String[] p, String s, String[] a, String o) { if (!u.getPathSegments().isEmpty()) return null; MatrixCursor m = new MatrixCursor(new String[] {"fragment", "home_panel", "home_panels", "home_layout", "cards_place", "home_bg", "home_clock", "appearance", "room"}); m.addRow(new Object[] {"city=x&lat=24.71&lon=46.67&tz=Asia/Riyadh", cards.split(",")[0], cards, layout, place, "photos", "glass", "dark", ""}); return m; } }
+    public Cursor query(Uri u, String[] p, String s, String[] a, String o) { if (!u.getPathSegments().isEmpty()) return null; MatrixCursor m = new MatrixCursor(new String[] {"fragment", "home_panel", "home_panels", "home_layout", "cards_place", "home_bg", "home_clock", "appearance", "room"}); m.addRow(new Object[] {"city=x&lat=24.71&lon=46.67&tz=Asia/Riyadh", cards.split(",")[0], cards, layout, place, bg, face, "dark", ""}); return m; } }
 
   static void say(String k, Object v) { System.out.println("\nSAY\t" + k + "\t" + v); }
   static Context app() { return RuntimeEnvironment.getApplication(); }
@@ -54,6 +54,14 @@ public class LookCrashKeys {
   @Test public void unseen() throws Exception { place = "row"; start("classic"); away(); field("greetingLine").set(home, null); say("unseen", choose("couch") + " " + get("cleanAsked"));
     MainActivity was = home; k.recreate(); home = k.get(); settle(); say("unseen-again", (home != was) + " " + shows() + " " + get("cleanAsked")); try { away(); } catch (RuntimeException e) { }
     field("greetingLine").set(home, null); say("unseen-twice", choose("couch") + " " + get("cleanAsked") + " " + shows()); }
+
+  static String clock() throws Exception { return ((View) get("clock")).getVisibility() == View.VISIBLE ? "clock" : "hidden"; }
+  static String to(String look, String b, String f, String c) throws Exception { bg = b; face = f; cards = c; choose(look); tick(1500); return clock(); }
+  /** R-1944: the big glass clock hid the header's; whatever look took the big one away, a look with the usual clock shows its digits */
+  void clockBack(String b, String n) throws Exception { place = "row"; cards = "none"; bg = b; face = "glass"; start("classic"); tick(1500); String first = clock(); to("couch", b, "glass", "none"); say(n + "-couch", first + " " + to("classic", "photos", "plain", "prayers,fasting"));
+    to("couch", b, "glass", "none"); to("football", b, "glass", "nextmatch"); say(n + "-sport", to("classic", "photos", "plain", "prayers,fasting")); say(n + "-big", to("classic", b, "glass", "none")); }
+  @Test public void clockphotos() throws Exception { clockBack("photos", "clockphotos"); }
+  @Test public void clockscenes() throws Exception { clockBack("scenes", "clockscenes"); }
 
   public static void main(String[] scenes) { boolean ok = true; for (String m : scenes) { org.junit.runner.Result r = new org.junit.runner.JUnitCore().run(org.junit.runner.Request.method(LookCrashKeys.class, m)); ok &= r.wasSuccessful(); for (org.junit.runner.notification.Failure f : r.getFailures()) say("threw " + m, f.getTrace().replace('\n', ' ').replace('\t', ' ')); } System.exit(ok ? 0 : 1); }
 }

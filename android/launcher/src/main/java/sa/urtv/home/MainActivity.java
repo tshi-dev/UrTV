@@ -7281,6 +7281,7 @@ public class MainActivity extends Activity {
         boolean glass = glassClock(cfg.homeClock, homeCard != null && homeCard.shownCards() > 0, homeCard != null && homeCard.inRow());
         if (sport != null) glass = false;   // «الملعب» has its clock in the top line, and its cards where the glass one stands
         photoGlassTick(cfg, !on && glass);
+        if (!glass && clock.getVisibility() != View.VISIBLE) { clock.setVisibility(View.VISIBLE); liftDate(false); }   // R-1944: a big clock hid it, and the layer that had that clock went another way (into «رَحب» or «الملعب»)
         if (!on && sceneHome == null && !scenesOn) return;   // the home as it was (the default): nothing of the scenes is made, read, timed or downloaded
         if (on && sceneHome == null && nightGen >= 0 && wallFront.getDrawable() instanceof BitmapDrawable) sceneFrom = ((BitmapDrawable) wallFront.getDrawable()).getBitmap();   // the morning after «صور ليلية»: over its photo
         if (on && sceneHome == null) {   // chosen: the layer is made now, over the photos and under the dimming and the scrims

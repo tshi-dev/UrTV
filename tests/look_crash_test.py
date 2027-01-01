@@ -29,6 +29,7 @@ if not shutil.which("javac") or not (robo / "launcher/cls").is_dir():
 WANT = {"shown": {"shown": "lives couch", "shown-minute": "lives couch"}, "quiet": {"quiet": "lives couch"}, "unseen": {"unseen": "lives true", "unseen-again": "true couch false", "unseen-twice": "lives false couch"}}
 for place, cards, up in (("side", 2, 1), ("row", 2, 0), ("one", 2, 0), ("none", 0, -1)):   # ▲ from an app: the column's lowest card, else the first; with no cards the top row
     WANT[place] = {place + "-before": "football true 0", place: "lives", place + "-back": f"couch {cards}", place + "-up": str(up), place + "-again": "lives", place + "-sport": "football"}
+for kind in ("clockphotos", "clockscenes"): WANT[kind] = {kind + "-couch": "hidden clock", kind + "-sport": "clock", kind + "-big": "hidden"}   # R-1944
 jars = [(robo / "cp").read_text().strip()] if (robo / "cp").is_file() else [str(j) for j in sorted((robo / "jars").glob("*.jar"))]
 sdk = Path(os.environ["ANDROID_HOME"]) / "platforms/android-34/android.jar"
 offline = ["unshare", "-rn"] if shutil.which("unshare") and subprocess.run(["unshare", "-rn", "true"], capture_output=True).returncode == 0 else []   # nothing in these scenes may ask the internet
@@ -45,5 +46,5 @@ with tempfile.TemporaryDirectory() as tmp:
 said = dict(l.split("\t")[1:3] for l in out.splitlines() if l.startswith("SAY\t"))
 for scene, want in WANT.items():
     got = {k: said.get(k) for k in want}
-    check(("R-1925" if scene == "unseen" else "R-1924") + " the real home: " + scene, got == want, f"{got} {said.get('threw ' + scene, '')[:300]}")
+    check(("R-1925" if scene == "unseen" else "R-1944" if scene.startswith("clock") else "R-1924") + " the real home: " + scene, got == want, f"{got} {said.get('threw ' + scene, '')[:300]}")
 sys.exit(1 if failed else 0)

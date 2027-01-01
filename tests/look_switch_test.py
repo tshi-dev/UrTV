@@ -145,6 +145,12 @@ check("R-1942 the app's name, the tray's top, the buttons' end, the greeting, th
       ("int dockTopInWindow() {", "int pillBarBottom() {", "int[] greetLinesBeside(int top, int bottom) {", "void shadeWords(long ms) {"))
       and main.count("date.getLocationInWindow(at);\n            whole(at);") == 2)
 
+# R-1944: the header's clock comes back whichever way the big one left, before the tick may end early
+tick = body(main, "    private void sceneTick(ConfigSnapshot cfg) {")
+back = "if (!glass && clock.getVisibility() != View.VISIBLE) { clock.setVisibility(View.VISIBLE); liftDate(false); }"
+check("R-1944 no big clock: the header's clock is shown, before the home without scenes ends the tick", back in tick
+      and tick.index("if (sport != null) glass = false;") < tick.index("photoGlassTick(cfg, !on && glass);") < tick.index(back) < tick.index("if (!on && sceneHome == null && !scenesOn) return;"))
+
 # ---- 4.4 beta 2 (the owner, «with a protective way»): each item its own switch, off by default and after an update (a key never stored before)
 for key, getter in (("uiPanel", "uiPanel"), ("uiUndo", "uiUndo"), ("uiSmooth", "uiSmooth")):
     check(f"«{getter}»: a switch, off unless turned on (sp.getBoolean(\"{key}\", false))", f'boolean {getter}() {{ return sp.getBoolean("{key}", false); }}' in prefs)
