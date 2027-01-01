@@ -122,6 +122,13 @@ public final class HomeWatchRun {
         int late = 0;
         for (int ms : HomeWatch.LOOKS_MS) if (ms >= 5_500) late++;
         check("R-705: Android 11 and older hold a maker's home back for 5 s after Home: two looks come after that", late >= 2 && HomeWatch.LOOKS_MS[0] <= 1_500);
+        HomeWatch inst = new HomeWatch(), asks = new HomeWatch();
+        boolean gone1 = inst.missed(false, true, true, false, home, 1_000), gone2 = inst.missed(gone1, false, false, true, frame, 1_100);
+        check("R-1945: ours was to be brought while it was being installed: the TV's home is still in front, also through its nameless windows", gone1 && gone2 && inst.missed(gone2, false, true, true, home, 1_200));
+        check("R-1945: another page of that home, an app before it, or no bringing at all: nothing is brought after the install",
+              !inst.missed(gone2, false, false, true, who, 1_200) && !inst.missed(gone2, false, false, false, frame, 1_200) && !inst.missed(false, false, true, true, home, 1_200));
+        asks.aside(1_000);
+        check("R-1945: the person asked for the TV's home: it stays after the install too", !asks.missed(true, false, true, true, home, 1_200));
         HomeWatch pins = new HomeWatch(), person = new HomeWatch();
         int brought = 0;
         for (int i = 0; i < 20 && !pins.paused(100_000 + i * 2_200L); i++) if (pins.untold(true, true, true, lx, pk, 100_000 + i * 2_200L) && pins.lookBring(100_000 + i * 2_200L)) brought++;

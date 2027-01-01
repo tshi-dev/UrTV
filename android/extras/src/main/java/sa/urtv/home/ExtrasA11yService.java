@@ -371,6 +371,8 @@ public class ExtrasA11yService extends AccessibilityService {
      * again, so the TV stayed on its own home until the first Home press. {@code starting}: no word yet since we started; {@code early}: its home came meanwhile and is still in front
      */
     private boolean starting, early;
+    /** R-1945: ours was to be brought over the TV's home, and that home is still in front as far as we were told (HomeWatch.missed) */
+    private boolean missed;
 
     /** the screen is on (a screensaver counts): our home is never brought to the front of a TV that sleeps, some wake up for it */
     private boolean screenOn() {
@@ -444,7 +446,10 @@ public class ExtrasA11yService extends AccessibilityService {
                 android.net.Uri d = i == null ? null : i.getData();
                 if (d == null || !HOME_PKG.equals(d.getSchemeSpecificPart())) return;
                 Log.i("UrTVWatch", "home installed again catch judged again");
+                if (watch.leftAlone(System.currentTimeMillis())) missed = false;   // before the pause is let go
                 watch.reset();
+                main.removeCallbacks(afterInstall);
+                main.postDelayed(afterInstall, REARM_MS);
                 if (olderYes) { starting = true; olderOver(); trusted(); }   // the new home may know the question; R-668: the TV's home that comes before its answer is looked at again after it
                 main.removeCallbacks(rearm);
                 main.postDelayed(rearm, REARM_MS);
@@ -461,6 +466,11 @@ public class ExtrasA11yService extends AccessibilityService {
 
     /** after our home's install: the windows of the install have come and gone */
     static final long REARM_MS = 1_500;
+    /** R-1945 (the owner's TV, build 797 by adb): the TV's home came while ours was being installed, the two bringings went to a home that was not there, and it stayed in front. Once more now */
+    private final Runnable afterInstall = () -> {
+        if (running != this || !missed || lastPkg == null || !stockPackages.contains(lastPkg)) return;
+        if (!watch.leftAlone(System.currentTimeMillis()) && mayTake() && watchOn(this) && (wanted(this) || oursChosen()) && bringOurs(27)) { missed = false; lookLater(); }
+    };
     private final Runnable rearm = () -> { askTrust(0); filterKeys(); refreshRole(); };
 
     /** beta 2: our home's answer to «do you hold the HOME role» (ExtrasWords.ROLE_*), asked off the main thread; null until it answered */
@@ -509,8 +519,8 @@ public class ExtrasA11yService extends AccessibilityService {
         try {   // R-730: as onKeyEvent: anything unexpected ends with this window, never with the service
             boolean keyboard = pinWatch.on() && keyboard(pkg);
             if (guess && !keyboard) { guess = false; if (android.os.SystemClock.elapsedRealtime() >= TV_START_MS) toldOurs = false; }   // R-1038: hours on HDMI with no window told: then nothing is taken for ours
-            boolean wasEarly = early, same = pkg.equals(lastPkg);
-            if (!keyboard) { lastPkg = pkg; early = false; toldOurs = HomeWatch.toldOurs(toldOurs, pkg, cls, HOME_PKG, SAVER_PKG, stockPackages); }
+            boolean wasEarly = early, wasMissed = missed, same = pkg.equals(lastPkg);
+            if (!keyboard) { lastPkg = pkg; early = missed = false; toldOurs = HomeWatch.toldOurs(toldOurs, pkg, cls, HOME_PKG, SAVER_PKG, stockPackages); }
             String before = prevPkg;   // 4.4 R2g: the app in front before this window (kept in memory only, never logged)
             if (!stockPackages.contains(pkg)) prevPkg = pkg;
             long t = System.currentTimeMillis();
@@ -555,6 +565,7 @@ public class ExtrasA11yService extends AccessibilityService {
             boolean bring = homeScreen && watch.decide(on, pkg, cls, stockHomes, chosen || wantedNow, now, fight);
             if (trust.ranOut(android.os.SystemClock.elapsedRealtime())) starting = true;   // R-628: it came after a long sleep, before the screen's own word
             early = HomeWatch.early(wasEarly, starting && !bring && !watch.leftAlone(now), homeScreen, same, cls);   // R-1941
+            missed = watch.missed(wasMissed, bring, homeScreen, same, cls, now);   // R-1945
             if (!homeScreen && on && (chosen || wantedNow) && !watch.paused(now) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {
                 broughtAgain = true;   // R-616: the stock home's own notice, put over ours right after our bring (Android TV Home's first-days dialogs): nobody asked for it; once
                 if (bringOurs(22)) return;
@@ -728,6 +739,7 @@ public class ExtrasA11yService extends AccessibilityService {
             case 23: Log.i("UrTVWatch", "came over ours counted"); break;
             case 25: Log.i("UrTVWatch", "stock home found by a look brought again"); break;
             case 26: Log.i("UrTVWatch", "stock window without a name"); break;
+            case 27: Log.i("UrTVWatch", "home installed brought once more"); break;
             case 24: Log.i("UrTVWatch", "came over an app a press not counted"); break;
             default: Log.i("UrTVWatch", "wanted=no"); break;
         }
@@ -816,7 +828,7 @@ public class ExtrasA11yService extends AccessibilityService {
     }
 
     /** R-629: the person opens the TV's own home from our crash page: the watch leaves it there (HomeWatch.aside) */
-    static void standAside() { ExtrasA11yService s = running; if (s != null) s.main.post(() -> { s.early = s.toldOurs = false; s.watch.aside(System.currentTimeMillis()); }); }
+    static void standAside() { ExtrasA11yService s = running; if (s != null) s.main.post(() -> { s.early = s.missed = s.toldOurs = false; s.watch.aside(System.currentTimeMillis()); }); }
 
     static void setWatch(Context c, boolean on) { c.getSharedPreferences("extras", MODE_PRIVATE).edit().putBoolean("watch", on).apply(); }
 

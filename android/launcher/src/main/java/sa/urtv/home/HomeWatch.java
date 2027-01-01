@@ -121,6 +121,12 @@ final class HomeWatch {
      */
     static boolean early(boolean was, boolean waiting, boolean homeScreen, boolean same, String cls) { return waiting && (homeScreen || was && same && nameless(cls)); }
 
+    /**
+     * R-1945: ours was to be brought over the TV's home ({@code bring}) and no other window came since: that home is still in front. While our home is being installed again there is nothing to
+     * bring, and the TV's home gives no new window afterwards; so ours is brought once more when the install is over. Another page of that home, an app, or a home the person asked for ends it.
+     */
+    boolean missed(boolean was, boolean bring, boolean homeScreen, boolean same, String cls, long now) { return bring || was && same && (homeScreen || nameless(cls)) && !leftAlone(now); }
+
     /** the look found {@code top} in front though as far as we were told ({@link #toldOurs}) ours is: the TV's home nobody told us about; never while the person asked for it */
     boolean untold(boolean on, boolean oursChosen, boolean toldOurs, String top, Set<String> stockPackages, long now) {
         return on && oursChosen && toldOurs && top != null && stockPackages.contains(top) && now >= openingUntil && now >= pausedUntil;
