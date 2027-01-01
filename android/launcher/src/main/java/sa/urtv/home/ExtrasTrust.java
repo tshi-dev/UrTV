@@ -18,6 +18,9 @@ public final class ExtrasTrust {
         return ExtrasWords.PACKAGE.equals(providerPackage) && providerDigest != null && !providerDigest.isEmpty() && providerDigest.equals(ownDigest);
     }
 
+    /** the rule alone: an app with the add-on's name is there and is not signed as this home is; several signers or none that can be read count as somebody else's */
+    public static boolean foreign(boolean installed, String theirDigest, String ownDigest) { return installed && ownDigest != null && !ownDigest.equals(theirDigest); }
+
     /** the app that answers the add-on's authority now is the add-on, signed as this home is */
     public static boolean ok(Context c) {
         try {
@@ -30,9 +33,13 @@ public final class ExtrasTrust {
     }
 
     /** an app with the add-on's name is on the TV and somebody else signed it (also when it is turned off): it is never offered to the person nor woken */
-    public static boolean foreign(Context c) {
-        String theirs = SignDigest.of(c, ExtrasWords.PACKAGE), own = SignDigest.of(c, c.getPackageName());
-        return theirs != null && own != null && !theirs.equals(own);
+    public static boolean foreign(Context c) { return foreign(installed(c), SignDigest.of(c, ExtrasWords.PACKAGE), SignDigest.of(c, c.getPackageName())); }
+
+    /** the add-on on the TV is ours for certain: only then is its service written into the TV's list (A11yHeal, UpdateCarry) */
+    public static boolean ours(Context c) { return trusted(ExtrasWords.PACKAGE, SignDigest.of(c, ExtrasWords.PACKAGE), SignDigest.of(c, c.getPackageName())); }
+
+    private static boolean installed(Context c) {
+        try { return c.getPackageManager().getPackageInfo(ExtrasWords.PACKAGE, 0) != null; } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) { return false; }
     }
 
     /** one call into the add-on's provider, only when its owner is trusted; null when it is not installed, not trusted, or does not answer */

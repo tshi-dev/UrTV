@@ -95,7 +95,7 @@ public final class A11yHeal extends BroadcastReceiver {
     public static boolean listed(Context c) { return A11yList.has(read(c, LIST), TYPE); }
 
     /** 4.4: we may write the list (WRITE_SECURE_SETTINGS, granted with Family DNS): then a refused or lost bind is healed by us, else the person turns it off and on */
-    static boolean canHeal(Context c) { return c.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED && !ExtrasTrust.foreign(c); }
+    static boolean canHeal(Context c) { return c.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED && ExtrasTrust.ours(c); }
 
     /** Our service is in the list AND Android runs it (bound): the carry's accessibility stage is done only then. */
     static boolean listedAndBound(Context c) {
@@ -119,6 +119,7 @@ public final class A11yHeal extends BroadcastReceiver {
             String d = A11yList.decide(listed, sw, running, canWrite);
             Log.i(TAG, "check " + why + ": listed=" + listed + " switch=" + sw + " running=" + running + " -> " + d);
             if (!A11yList.HEAL.equals(d)) return;
+            if (!ExtrasTrust.ours(c)) { Log.w(TAG, "check " + why + ": the add-on is not ours, left as it is"); return; }   // F218: signed by somebody else, or not readable now
             if (!"1".equals(sw)) Settings.Secure.putInt(c.getContentResolver(), SWITCH, 1);
             if (!running) {   // the same list again, through a change Android listens to: ours out for a moment, then the list exactly as it was
                 Settings.Secure.putString(c.getContentResolver(), LIST, A11yList.without(list, TYPE, SLEEP));

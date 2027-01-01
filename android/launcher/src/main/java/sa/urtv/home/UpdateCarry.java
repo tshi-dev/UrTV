@@ -96,6 +96,7 @@ public final class UpdateCarry {
         rec.saved = sp.getString("a11y", "");
         rec.ui = sp.getBoolean("ui", true); rec.frontDone = sp.getBoolean("frontDone", false); rec.frontTries = sp.getInt("frontTries", 0);
         if (!sp.contains("hadOurs")) rec.hadOurs = A11yList.has(rec.saved, A11yHeal.TYPE) || A11yList.has(rec.saved, A11yHeal.SLEEP);   // the older record
+        if (ExtrasTrust.foreign(c)) rec.a11yDone = true;   // F218: an add-on signed by somebody else is never put back, nor is the person told to turn it on
         final AudioManager audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         A11yList.carryStep(rec, new A11yList.Tv() {
             @Override public int versionCode() { return BuildConfig.VERSION_CODE; }
@@ -129,6 +130,7 @@ public final class UpdateCarry {
             @Override public boolean bound() { return A11yHeal.listedAndBound(c); }
             @Override public boolean canWrite() { return c.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED; }
             @Override public boolean write(String list) {
+                if (!ExtrasTrust.ours(c)) return false;   // F218: not known to be ours now: tried again later
                 try {
                     boolean a = Settings.Secure.putString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, list);
                     boolean b = Settings.Secure.putInt(c.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);

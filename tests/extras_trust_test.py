@@ -27,6 +27,9 @@ for f in sorted(H.rglob("*.java")):
         offenders.append(f.name + " (the authority's address)")
 check("no code but ExtrasTrust asks the add-on's authority directly (Extras and PairRoute go through ExtrasTrust.call)", not offenders, offenders)
 tr = rd(H / "ExtrasTrust.java")
+heal, carry = rd(H / "A11yHeal.java").split("static void check(")[1], rd(H / "UpdateCarry.java")
+check("F218: the heal and the carry after an update write the TV's list only for an add-on that is ours", 0 < heal.index("if (!ExtrasTrust.ours(c))") < heal.index("Settings.Secure.put")
+      and "if (!ExtrasTrust.ours(c)) return false;" in carry.split("public boolean write(")[1][:120] and "if (ExtrasTrust.foreign(c)) rec.a11yDone = true;" in carry)
 check("ExtrasTrust.ok: resolveContentProvider of the authority, the owner's package and its certificate against the home's own (SignDigest)",
       "resolveContentProvider(ExtrasWords.EXTRAS_AUTHORITY" in tr and "SignDigest.of(c, pkg)" in tr and "SignDigest.of(c, c.getPackageName())" in tr and "if (!ok(c)) return null;" in tr)
 check("the pairing and the shell of the setup go through it (PairRoute.call, Extras.call)", "ExtrasTrust.call(c, method, arg, extras)" in rd(H / "setup/PairRoute.java") and "ExtrasTrust.call(c, method, arg, extras)" in rd(H / "Extras.java"))
@@ -44,6 +47,8 @@ public final class Run {
         c("another app that declares the authority: not trusted", !ExtrasTrust.trusted("com.evil.app", "ab12", own));
         c("the add-on's name with another certificate: not trusted", !ExtrasTrust.trusted("sa.urtv.extras", "ff00", own));
         c("no certificate readable (null or empty): not trusted", !ExtrasTrust.trusted("sa.urtv.extras", null, own) && !ExtrasTrust.trusted("sa.urtv.extras", "", ""));
+        c("F218: an add-on with another certificate, several or none readable is somebody else's", ExtrasTrust.foreign(true, "ff00", own) && ExtrasTrust.foreign(true, null, own));
+        c("F218: ours, or none on the TV, is not", !ExtrasTrust.foreign(true, own, own) && !ExtrasTrust.foreign(false, null, own));
         c("nobody owns the authority: not trusted", !ExtrasTrust.trusted(null, null, own));
         c("the home's own certificate unreadable: not trusted", !ExtrasTrust.trusted("sa.urtv.extras", "ab12", null));
     }
@@ -62,5 +67,5 @@ public final class Run {
         for line in out:
             n, res = line.rsplit("\t", 1)
             check(n, res == "ok")
-        check("every check ran", len(out) == 6, len(out))
+        check("every check ran", len(out) == 8, len(out))
 sys.exit(1 if failed else 0)
