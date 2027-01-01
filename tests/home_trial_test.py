@@ -27,7 +27,7 @@ check("every stage after the switch has the way out for a mouse", re.search(r'S\
 check("the screensaver does not start over it", "PowerManager.SCREEN_BRIGHT_WAKE_LOCK" in read("SetupService.java"))   # the setup's service holds the screen for the whole run (fix7_test: no window flag of its own)
 check("every new user is offered the trial in the setup (the owner, 22 Dec 2026), or a downloaded UrTV never becomes the home; a TV of home-keep.txt is answered before it", "public boolean trialOffered(boolean tested) { return true; }" in host
       and "p.trial = !may && c.host.trialOffered(p.tested) && !c.engine.keepsOwnHome();" in runner and trial.index("c.engine.home()") < trial.index("h.trialOffered("))
-check("the setup's home step: a TV that did not prove itself goes to the trial, never to the switch", re.search(r'if \(!c\.engine\.trust\(\)\.mayTake\(\)\) return HomeTrial\.LIVE\.run\(c\);\s*SetupEngine\.Result r = c\.engine\.home\(\);', runner))
+check("the setup's home step: a TV that did not prove itself goes to the trial, never to the switch", re.search(r'if \(!c\.engine\.trust\(\)\.mayTake\(\)\) return held\(c, HomeTrial\.LIVE\.run\(c\)\);\s*SetupEngine\.Result r = c\.engine\.home\(\);', runner))
 plan = re.findall(r'new Def\("([a-z-]+)"', runner[runner.index("static List<Def> fullPlan()"):])
 check("what changes more of the TV than our apps comes after the home step", plan.index("home") < min(plan.index(x) for x in ("safe", "community", "tweaks", "extras")) and plan.index("screensaver") < plan.index("home"), plan)
 check("... and waits when the remote did not prove itself", all(re.search(rf'new Def\("{x}", true, c -> !?proved\(c\)', runner) for x in ("safe", "community", "tweaks")) and 'HomeTrust.State.FAILED ? waits()' in runner)

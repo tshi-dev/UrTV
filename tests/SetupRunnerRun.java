@@ -26,6 +26,9 @@ public class SetupRunnerRun {
         String dropOn;              // 4.3.3: the first command containing this drops the connection (IOException), while drops are left
         final List<Boolean> wanted = new ArrayList<>();   // 4.4: what the add-on was told (homeWanted)
         public void homeWanted(boolean w) { wanted.add(w); }
+        boolean googleStart;        // R-1934: Android 12+ with Google TV's own home on: it takes Home back at the next start unless the add-on is on
+        public boolean watchOpen() { return googleStart && !tv.extrasBound(); }
+        boolean noExtras;           // the add-on cannot be downloaded
         int drops;
         int lateBy, lateAt;         // R-1037: TV Bro's install says nothing for a minute (the line is lost) and is there this many sleeps later
         String latePkg;
@@ -106,6 +109,7 @@ public class SetupRunnerRun {
             return new SetupInstall.Apks() {
                 public SetupInstall.Apk download(String url) {
                     downloads.add(url);
+                    if (noExtras && url.endsWith("urtv-extras.apk")) return null;
                     String pkg = url.endsWith("urtv-screensaver.apk") ? "sa.urtv.screensaver" : url.endsWith("urtv-extras.apk") ? "sa.urtv.extras" : url.contains("tv-bro") ? "com.phlox.tvwebbrowser" : url.contains("SmartTube") ? "org.smarttube.stable" : "x";
                     final byte[] bytes = pkg.getBytes(java.nio.charset.StandardCharsets.UTF_8);
                     return new SetupInstall.Apk(pkg, 200, new java.util.HashSet<>(java.util.Collections.singleton(pkg.startsWith("sa.") ? apkSig : "cd".repeat(32))), bytes.length,
@@ -811,6 +815,18 @@ public class SetupRunnerRun {
         SetupRunner r35d = new SetupRunner();
         go(r35d, h35, SetupRunner.Kind.UNDO, new SetupRunner.Options());
         line("R35d " + states(r35d) + " listed=" + t35.settings.getOrDefault("secure/enabled_accessibility_services", "none") + " switch=" + t35.settings.getOrDefault("secure/accessibility_enabled", "none"));
+        // 35f. R-1934 (a Skyworth): Home opens ours today, but this TV takes it back at its next start: the setup itself turns the add-on on. 35g: it cannot be downloaded, 35h: it never binds: the home step stays done. 35i: another TV: nothing of it
+        for (String kx : new String[] {"f", "g", "h", "i"}) {
+            SetupEngineRun.FakeTv tv35 = SetupEngineRun.tv(); SetupEngineRun.Mem m35x = new SetupEngineRun.Mem(); Host hx = new Host(tv35, m35x);
+            hx.googleStart = !"i".equals(kx); hx.noExtras = "g".equals(kx); if ("h".equals(kx)) tv35.refuseBinds = 99;
+            SetupRunner rx = new SetupRunner();
+            go(rx, hx, SetupRunner.Kind.FULL, new SetupRunner.Options());
+            String stx = states(rx); StringBuilder saidx = new StringBuilder(); for (SetupRunner.Line l : rx.linesSince(0)) saidx.append(l.text).append('\n');
+            String one = "R35" + kx + " " + stx.substring(stx.indexOf("home:"), stx.indexOf(",", stx.indexOf("home:"))) + " bound=" + tv35.extrasBound() + " role=" + tv35.roleHolder + " stockOff=" + tv35.off.contains(tv35.stockPkg)
+                + " said=" + saidx.toString().contains(SetupRunner.HOLDS) + " told=" + hx.wanted + " after=" + stx.contains("after:DONE");
+            if ("f".equals(kx)) { SetupRunner u = new SetupRunner(); go(u, hx, SetupRunner.Kind.UNDO, new SetupRunner.Options()); one += " undo=" + states(u) + "/" + tv35.settings.getOrDefault("secure/enabled_accessibility_services", "none"); }
+            line(one);
+        }
         // 35e. 4.4 (step 88 T8): «تراجع» on a TV whose add-on was turned on elsewhere (dock.sh, an older build: nothing recorded): ours leaves the list, the TV's other service stays; the add-on hears «wanted no»
         SetupEngineRun.FakeTv t35e = SetupEngineRun.tv(); SetupEngineRun.Mem m35e = new SetupEngineRun.Mem(); Host h35e = new Host(t35e, m35e);
         t35e.settings.put("secure/enabled_accessibility_services", "com.example.keys/.Svc:" + sa.urtv.home.ExtrasWords.SERVICE);

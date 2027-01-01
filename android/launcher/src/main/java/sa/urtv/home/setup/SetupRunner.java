@@ -105,6 +105,8 @@ final class SetupRunner {
         default void freshKey() { }
         /** 4.4: «إضافات تلفزيونك» learns whether the person's chosen home is ours (its watch then works without the HOME role); quiet without it */
         default void homeWanted(boolean wanted) { }
+        /** R-1934: this TV takes Home back at its start, and the add-on that holds it there is not on */
+        default boolean watchOpen() { return false; }
         /** 4.4, the home trial (HomeTrial): may it be offered on this TV ({@code tested}: its firmware is on tested-tvs.txt); no = the TV keeps its own home */
         default boolean trialOffered(boolean tested) { return false; }
         /** the trial goes on for at most {@code ms}; then the rescue comes by itself, also when this process is gone. False: it could not be set */
@@ -239,6 +241,28 @@ final class SetupRunner {
         return fullPlan();
     }
 
+    /** R-1934: said before the add-on is set up on a TV that takes Home back at its start */
+    static final String HOLDS = "هذا التلفزيون يرجّع شاشته الأصلية لما يشتغل: نشغّل إضافات تلفزيونك عشان يبقى تلفزيونك.";
+
+    /**
+     * R-1934 (4.4.1, a Skyworth; R-1445 was a TCL): Home is ours now and the remote proved it, but Google TV's own home from Android 12 on takes it back at the next start of the TV. The end page
+     * only offered the add-on that holds it there, and who passed that page lost UrTV after one night. Now the add-on is part of this step. What does not work out changes nothing: Home works
+     * today, and the end page still offers it. Our home only, by the person's own switch (HOME_WANTED); «تراجع» takes the add-on away again (SetupInstall.remember, EXTRAS_A11Y).
+     */
+    static SetupEngine.Result held(Context c, SetupEngine.Result r) {
+        if (r.status != SetupEngine.Status.DONE || !c.engine.trust().mayTake() || !"1".equals(String.valueOf(c.store.get(SetupEngine.HOME_WANTED)).trim()) || !c.host.watchOpen()) return r;
+        try {
+            c.out.line(HOLDS);
+            SetupEngine.Result add = install(c).addon();
+            SetupEngine.Result on = add.status == SetupEngine.Status.DONE ? c.engine.enableWatch() : add;
+            if (on.status == SetupEngine.Status.DONE) c.host.homeWanted(true);
+            else c.out.line(on.message);
+        } catch (IOException | RuntimeException e) {   // the home step is done: nothing here may undo it
+            c.out.line("ما قدرنا نشغّل إضافات تلفزيونك الآن، ونعرضها عليك في آخر الإعداد.");
+        }
+        return r;
+    }
+
     /**
      * The whole setup, in optimize/run.sh's order but for 4.4's rule (first what cannot hurt, then the home, and only when the remote proved itself the rest), with TCL's auto-start before the home switch and after the screensaver is installed (it only covers
      * apps that are on the TV: on a TV with only the home app the screensaver arrives in install-saver). The precheck and the backup are gates: when
@@ -257,7 +281,7 @@ final class SetupRunner {
         p.add(new Def("home", false, c -> {
             if (!c.engine.trust().mayTake() && !c.host.trialOffered(c.engine.testedFirmware())) return HomeTrial.LIVE.run(c);   // 4.4: nothing is switched here: nothing to ask
             if (c.engine.askWifi()) throw new Paused();   // before anything of the switch: the person is asked once, the run resumes here
-            if (!c.engine.trust().mayTake()) return HomeTrial.LIVE.run(c);   // 4.4: the remote has not proved itself on our home: only the trial switches
+            if (!c.engine.trust().mayTake()) return held(c, HomeTrial.LIVE.run(c));   // 4.4: the remote has not proved itself on our home: only the trial switches
             SetupEngine.Result r = c.engine.home();
             if (c.engine.watchPending()) {   // 4.4: the stock home keeps the Home key (Google TV): «إضافات تلفزيونك» installed and turned on over this adb, then the key checked again
                 SetupEngine.Result add = install(c).addon();
@@ -271,7 +295,7 @@ final class SetupRunner {
                 if (on.status == SetupEngine.Status.DONE && r.status != SetupEngine.Status.DONE && c.engine.wizardHoldsHome()) r = c.engine.wizardHome(c.host.homeCatchOn());
             }
             c.runner.wantScreen();   // the stock home and then ours come in front: our home opens this screen again
-            return r;
+            return held(c, r);
         }));
         // 4.4: only after our home may be the TV's home (the remote proved itself, or ours was Home before): whatever changes more of the TV than our two apps
         // the extra apps: a new user's went off inside the trial (clearApps); outside it only a firmware of tested-tvs.txt loses any

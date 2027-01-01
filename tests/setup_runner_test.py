@@ -253,4 +253,11 @@ check("R35c: it never binds: «ما قدرنا نخلي زر الرئيسية ي
 check("R35e (4.4, step 88 T8): «تراجع» takes the add-on out of the list even when it was turned on elsewhere (nothing recorded), keeps the TV's other service and the switch, and clears «wanted»",
       got.get("R35e") == "R35e listed=com.example.keys/.Svc switch=1 wanted=", got.get("R35e"))
 check("R35d: «تراجع» turns the add-on's service off again (the TV had none: the list and the switch as they were)", got.get("R35d") == "R35d undo:DONE listed=none switch=none", got.get("R35d"))
+# R-1934: a Google TV of Android 12 and later takes Home back at its next start: the add-on that holds it is part of the setup, and its failure never undoes the home step
+check("R35f: Home opens ours and the TV would take it back at its start: the add-on is installed and turned on, told «wanted»; «تراجع» takes it away again",
+      got.get("R35f") == "R35f home:DONE bound=true role=sa.urtv.home stockOff=false said=true told=[true] after=true undo=undo:DONE/none", got.get("R35f"))
+check("R35g, R35h: it cannot be downloaded, or never binds: the home step stays done, ours stays Home, nothing of the TV goes off",
+      got.get("R35g") == "R35g home:DONE bound=false role=sa.urtv.home stockOff=false said=true told=[] after=true" and got.get("R35h") == "R35h home:DONE bound=false role=sa.urtv.home stockOff=false said=true told=[] after=true", (got.get("R35g"), got.get("R35h")))
+check("R35i: any other TV: no add-on, no word of it", got.get("R35i") == "R35i home:DONE bound=false role=sa.urtv.home stockOff=false said=false told=[] after=true", got.get("R35i"))
+check("R35: after the remote's trial and after the plain switch alike", runner.count("return held(c, ") == 2)
 sys.exit(1 if failed else 0)
