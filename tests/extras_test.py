@@ -56,7 +56,7 @@ check("R-632: an older home (no such provider in the installed app, ours, turned
       "old = pi == null && olderHome();" in ask and "older || said && b.getBoolean(ExtrasWords.TAKE)" in ask and "if (!said) olderOver();" in ask and "{ olderOver(); trusted();" in ask
       and "p.applicationInfo.enabled" in ask and "own.equals(SignDigest.of(this, HOME_PKG))" in ask and "MATCH_DISABLED_COMPONENTS" in ask and "if (olderYes) { starting = true; olderOver(); trusted(); }" in svc)
 check("R-610: the TV's own home that came before our home's first word is looked at again when the word comes, once, and only while it is still in front",
-      "if (said) { if (early && mayTake() && watchOn(this) && (wanted(this) || oursChosen())) bringOurs(21); starting = early = false; }" in svc and "early = HomeWatch.early(wasEarly, starting && !bring && !watch.paused(now), homeScreen, same, cls);" in svc
+      "if (said) { if (early && !watch.leftAlone(System.currentTimeMillis()) && mayTake() && watchOn(this) && (wanted(this) || oursChosen())) bringOurs(21); starting = early = false; }" in svc and "early = HomeWatch.early(wasEarly, starting && !bring && !watch.leftAlone(now), homeScreen, same, cls);" in svc
       and "boolean wasEarly = early, same = pkg.equals(lastPkg);\n            if (!keyboard) { lastPkg = pkg; early = false; toldOurs = HomeWatch.toldOurs(" in svc and "starting = true;" in svc.split("void onServiceConnected()")[1][:1600])
 words, ext, bridge, act = text(HOME / "ExtrasWords.java"), text(HOME / "Extras.java"), text(HOME / "ExtrasBridge.java"), text(HOME / "ExtrasActivity.java")
 gradle = text(ROOT / "android/extras/build.gradle")

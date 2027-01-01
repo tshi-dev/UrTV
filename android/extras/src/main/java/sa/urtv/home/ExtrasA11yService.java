@@ -288,7 +288,7 @@ public class ExtrasA11yService extends AccessibilityService {
                 if (!said) olderOver();
                 olderYes = older;
                 trusted();
-                if (said) { if (early && mayTake() && watchOn(this) && (wanted(this) || oursChosen())) bringOurs(21); starting = early = false; }
+                if (said) { if (early && !watch.leftAlone(System.currentTimeMillis()) && mayTake() && watchOn(this) && (wanted(this) || oursChosen())) bringOurs(21); starting = early = false; }
                 if (said && toldOurs && lastPkg != null && stockPackages.contains(lastPkg)) lookLater();   // R-1038: a slow start: the looks were over before this yes came
                 trustLater(said, again);
             });
@@ -554,7 +554,7 @@ public class ExtrasA11yService extends AccessibilityService {
             boolean fight = before == null || before.equals(HOME_PKG);   // 4.4 R2g: the stock home over OUR home is a fight; over another app, the person's press
             boolean bring = homeScreen && watch.decide(on, pkg, cls, stockHomes, chosen || wantedNow, now, fight);
             if (trust.ranOut(android.os.SystemClock.elapsedRealtime())) starting = true;   // R-628: it came after a long sleep, before the screen's own word
-            early = HomeWatch.early(wasEarly, starting && !bring && !watch.paused(now), homeScreen, same, cls);   // R-1941
+            early = HomeWatch.early(wasEarly, starting && !bring && !watch.leftAlone(now), homeScreen, same, cls);   // R-1941
             if (!homeScreen && on && (chosen || wantedNow) && !watch.paused(now) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {
                 broughtAgain = true;   // R-616: the stock home's own notice, put over ours right after our bring (Android TV Home's first-days dialogs): nobody asked for it; once
                 if (bringOurs(22)) return;

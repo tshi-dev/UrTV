@@ -152,6 +152,19 @@ public final class LooksKeepRun {
     done("parts: a look is never shown without what it is made of, and leaves them as they were");
   }
 
+  /** R-1943: the look that is on, tried in the panel, is the home as OK on it leaves it: the person's own cards and order, only its layout its own */
+  static void triedNow(SaverCardsRun.SP sp, Context c) {
+    Prefs p = fill(sp, c, "homePanel", "stocks");
+    p.setPreset("couch"); p.setLookPart("cards", "cuppath,fasting"); p.setLookPart("clock", "plain");
+    String[] v = p.lookOf("couch"); is("رَحب on, tried: the person's cards", v[5], "cuppath,fasting"); is("and clock", v[2], "plain");
+    p.setLookPart("layout", "classic"); is("its own layout comes back, as with OK", p.lookOf("couch")[0], "couch");
+    p.chooseLook("couch", false); v = p.lookOf("couch");
+    is("OK on it changes nothing that was seen", v[0] + " " + v[2] + " " + v[5], p.homeLayout() + " " + p.homeClock() + " " + p.homePanel());
+    String other = p.lookOf("family")[5]; p.chooseLook("family", false); is("another look tried is what OK on it makes", other, p.homePanel());
+    is("رَحب from there: the person's cards still", p.lookOf("couch")[5], "cuppath,fasting");
+    done("the look that is on, tried in the panel, keeps what the person changed");
+  }
+
   public static void main(String[] a) throws Exception {
     final SaverCardsRun.SP sp = new SaverCardsRun.SP();
     final File files = new File(a[1]);
@@ -172,7 +185,7 @@ public final class LooksKeepRun {
       String v = f[2].replace("\\n", "\n").replace("\\t", "\t").replace("\\\\", "\\");
       old.put(f[0], f[1].equals("Boolean") ? (Object) Boolean.valueOf(v) : f[1].equals("Integer") ? (Object) Integer.valueOf(v) : f[1].equals("Long") ? (Object) Long.valueOf(v) : v);
     }
-    parts(sp, c);
+    parts(sp, c); triedNow(sp, c);
     sp.m.clear();
     // the update from 4.3.8, before any look is touched
     sp.m.putAll(old);

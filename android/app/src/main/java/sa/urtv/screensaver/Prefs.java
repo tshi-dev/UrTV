@@ -2135,10 +2135,11 @@ final class Prefs {
         }
         if (b.length() == 0) sp.edit().remove(MINE + at).apply(); else sp.edit().putString(MINE + at, b.toString()).apply();
     }
+    private boolean olderFamily(String key) { return "family".equals(key) && "prayerrow".equals(homePanel()) && sp.getString("presetApplied", "").contains("cards=prayerrow\n"); }
     /** OK on a look: the one that is on keeps all the person changed, and gets its own layout back when that was changed (R-774) */
     void chooseLook(String key, boolean noCards) {
         // «إسلامي» was «الصلوات» with the prayers alone until 29 Dec 2026: on a TV that has it so, untouched, nothing grows by itself; OK on it does
-        boolean older = "family".equals(key) && "prayerrow".equals(homePanel()) && sp.getString("presetApplied", "").contains("cards=prayerrow\n");
+        boolean older = olderFamily(key);
         if (noCards || older || !key.equals(lookKey())) { setPreset(key, noCards); return; }
         synchronized (LOOK_LOCK) { String off = partsOff(); partsForLook(); if (!off.equals(partsOff())) lookChanged(); }   // R-1935: the look that is on, chosen again, gets its parts too
         for (String line : sp.getString("presetApplied", "").split("\n")) if (line.startsWith("layout=") && changedFields().contains("layout")) { setLookPart("layout", line.substring(7)); return; }
@@ -2335,10 +2336,12 @@ final class Prefs {
     String[] lookOf(String key) {
         java.util.Map<String, String> v = new java.util.HashMap<>();
         for (String f : PRESET_FIELDS) v.put(f, presetField(f));
-        String before = sp.getString("presetBefore", null);
+        boolean kept = key.equals(lookKey()) && !"tv".equals(key) && !olderFamily(key);   // R-1943: the look that is on, as OK on it leaves it (chooseLook): all the person changed stays, only its own layout comes back
+        if (kept) for (String line : sp.getString("presetApplied", "").split("\n")) if (line.startsWith("layout=")) v.put("layout", line.substring(7));
+        String before = kept ? null : sp.getString("presetBefore", null);
         if (before != null) for (String line : before.split("\n")) { int eq = line.indexOf('='); if (eq > 0) v.put(line.substring(0, eq), line.substring(eq + 1)); }
         int i = java.util.Arrays.asList(PRESETS).indexOf(key);
-        if (i > 0 || (i == 0 && before == null && !"tv".equals(preset()))) for (int k = 0; k < PRESET_FIELDS.length; k++) {
+        if (!kept && (i > 0 || (i == 0 && before == null && !"tv".equals(preset())))) for (int k = 0; k < PRESET_FIELDS.length; k++) {
             String set = lookValue(i, k, v.get(PRESET_FIELDS[k]));
             if (set != null) v.put(PRESET_FIELDS[k], set);
         }

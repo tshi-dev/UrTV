@@ -141,6 +141,8 @@ final class HomeWatch {
     void answering(long now) { openingUntil = now + OPENING_MS; }
 
     boolean paused(long now) { return now < pausedUntil; }
+    /** R-1941: in a pause, or the TV's home coming up is one the person asked for (our own page, a voice answer): not looked at again either when our home's word comes */
+    boolean leftAlone(long now) { return now < pausedUntil || now < openingUntil; }
 
     /**
      * 4.4 beta 2: the person's home is ours: Android's HOME resolver names ours, OR our home says it holds the HOME role. On a Google TV whose own home

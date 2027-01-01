@@ -61,6 +61,6 @@ r = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", 
                    capture_output=True, text=True, encoding="utf-8")
 print(r.stdout.rstrip())
 walks = [l for l in r.stdout.splitlines() if l.startswith(("PASS ", "FAIL "))]
-check("every walk ran", len(walks) == 16 and r.returncode == 0, (len(walks), r.stderr[-900:]))
+check("every walk ran", len(walks) == 17 and r.returncode == 0, (len(walks), r.stderr[-900:]))
 shutil.rmtree(tmp, ignore_errors=True)
 sys.exit(1 if failed or any(l.startswith("FAIL ") for l in walks) else 0)

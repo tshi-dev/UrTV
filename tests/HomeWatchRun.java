@@ -109,6 +109,10 @@ public final class HomeWatchRun {
               u.untold(true, true, HomeWatch.toldOurs(true, tl, "android.widget.FrameLayout", own, saver, tv), tl, tv, 5_000)
               && !u.untold(true, true, HomeWatch.toldOurs(false, tl, "android.widget.FrameLayout", own, saver, tv), tl, tv, 5_000)
               && !u.untold(true, true, HomeWatch.toldOurs(true, tl, tl + ".settings.HomeScreenSettingsActivity", own, saver, tv), tl, tv, 5_000));
+        HomeWatch asked = new HomeWatch(), spoken = new HomeWatch();
+        asked.aside(1_000); spoken.answering(1_000);
+        check("R-1941: the TV's home the person asked for, from our page or by voice, is left alone also when our home's word comes late; afterwards not",
+              asked.leftAlone(1_500) && spoken.leftAlone(1_500) && !spoken.paused(1_500) && !spoken.leftAlone(1_000 + HomeWatch.OPENING_MS) && !new HomeWatch().leftAlone(1_500));
         String frame = "android.widget.FrameLayout", who = lx + ".profile.chooser.ProfileChooserActivity";
         boolean e1 = HomeWatch.early(false, true, true, false, home), e2 = HomeWatch.early(e1, true, false, true, frame), e3 = HomeWatch.early(e2, true, false, true, null);
         check("R-1941: Google TV's home came before our home's word and put a window without a name over itself (pretend TV of 1 Jan 2027): still looked at again when the word comes", e1 && e2 && e3);
