@@ -373,6 +373,7 @@ adhanBar:_Q.get('adhanbar')!=='0',
 iftar:[5,10,15,20,30].includes(+_Q.get('iftar'))?+_Q.get('iftar'):0,
 suhoor:[15,30,45,60].includes(+_Q.get('suhoor'))?+_Q.get('suhoor'):0,
 taraweeh:/^([01]\d|2[0-3]):[0-5]\d$/.test(_Q.get('taraweeh')||'')?_Q.get('taraweeh'):'',
+maghribCount:_Q.get('maghribcount')==='1',
 adhanLead:_Q.get('adhanlead')==='15'?15:10,
 prayerAdj:(a=>a.length===5&&a.every(x=>/^-?\d{1,2}$/.test(x.trim()))?a.map(x=>Math.max(-20,Math.min(20,parseInt(x,10)))):[0,0,0,0,0])(
 (_Q.get('adj')||'').split(',')),
@@ -449,7 +450,7 @@ if(PARTS_OFF.size){
 if(partGone(CONFIG.panel))CONFIG.panel='none';
 if(partGone(CONFIG.panel2))CONFIG.panel2='none';
 CONFIG.cards=CONFIG.cards.filter(k=>!partGone(k));
-if(PARTS_OFF.has('prayer')){CONFIG.iftar=CONFIG.suhoor=0;CONFIG.adhanBar=false;CONFIG.prayerBar=false;CONFIG.sunrise=false;CONFIG.duaAdhan=CONFIG.takbeer=false;CONFIG.nightLine='';if(CONFIG.bar==='prayers')CONFIG.bar='none';}
+if(PARTS_OFF.has('prayer')){CONFIG.iftar=CONFIG.suhoor=0;CONFIG.adhanBar=CONFIG.maghribCount=false;CONFIG.prayerBar=false;CONFIG.sunrise=false;CONFIG.duaAdhan=CONFIG.takbeer=false;CONFIG.nightLine='';if(CONFIG.bar==='prayers')CONFIG.bar='none';}
 if(PARTS_OFF.has('weather')){CONFIG.wxAt='off';CONFIG.wxMore=false;if(CONFIG.bar==='weather')CONFIG.bar='none';if(CONFIG.slot==='weather')CONFIG.slot='none';}
 if(PARTS_OFF.has('matches')){CONFIG.football=false;if(CONFIG.slot==='matches')CONFIG.slot='none';}
 if(PARTS_OFF.has('markets')){CONFIG.mkBar=false;if(CONFIG.slot==='markets')CONFIG.slot='none';}
@@ -471,7 +472,7 @@ const st=document.querySelector('style');
 if(st)st.textContent=st.textContent.replace(/(^|[^-\w])color:#(?:B9AE96|9C9279|B9B09C|CFC6B2|C9BFA8)\b/gi,'$1color:var(--hsub)').replace(/color:#E9E1CE/g,'color:var(--hink)')
 .replace(/#79D6A0/g,'#B4F0CC').replace(/#EE8B70/g,'#FFD9CC').replace(/#C9C1B4/g,'#EEE8DD').replace(/201,193,180/g,'238,232,221').replace(/#B8B0A3/g,'#E3DDD2');
 }
-const SNAP_LOOK=['citynote','cardstyle','panel','panel2','week','clocksize','clockface','adhanbar','adhanlead','iftar','suhoor','taraweeh','yearstrip','national','photos','adj','own','ownmode','packs','ours','gap'];
+const SNAP_LOOK=['citynote','cardstyle','panel','panel2','week','clocksize','clockface','adhanbar','adhanlead','maghribcount','iftar','suhoor','taraweeh','yearstrip','national','photos','adj','own','ownmode','packs','ours','gap'];
 function snapLink(){
 return location.hash.replace(/^#/,'').split('&').filter(kv=>kv&&!SNAP_LOOK.includes(kv.split('=')[0])).join('&');
 }
@@ -1013,7 +1014,7 @@ if(m.every(x=>x>0&&x<=60))['Fajr','Dhuhr','Asr','Maghrib','Isha'].forEach((k,i)=
 }
 try{if(!CONFIG.widget&&window.UrtvNative&&window.UrtvNative.adhan)iqamaMinutes(JSON.parse(window.UrtvNative.adhan()));}catch(e){}
 function adhanLiveTick(){
-if(CONFIG.widget||!(CONFIG.adhanBar||CONFIG.duaAdhan||CONFIG.takbeer||CONFIG.iftar||CONFIG.suhoor||HANDS||MORNING&&MORNING.asks())||!(window.UrtvNative&&window.UrtvNative.adhan))return;
+if(CONFIG.widget||!(CONFIG.adhanBar||CONFIG.maghribCount||CONFIG.duaAdhan||CONFIG.takbeer||CONFIG.iftar||CONFIG.suhoor||HANDS||MORNING&&MORNING.asks())||!(window.UrtvNative&&window.UrtvNative.adhan))return;
 let s=null;
 try{const raw=window.UrtvNative.adhan();s=raw?JSON.parse(raw):null;}catch(e){}
 ADHAN_HIDE=s&&typeof s.hide==='number'?s.hide|0:0;
@@ -1030,7 +1031,7 @@ if(MORNING)MORNING.heard();
 if(CONFIG.duaAdhan)duaDraw();
 }
 function adhanBarText(){
-if(!CONFIG.adhanBar)return'';
+if(!CONFIG.adhanBar)return maghribLine();
 if(IFTAR&&IFTAR.counts()&&!ADHAN_LIVE)return'';
 if(ADHAN_LIVE)return ADHAN_LIVE.name||!adhanHidden(ADHAN_LIVE.prayer)?adhanLiveText():'';
 if(!PRAYERS.length)return'';
@@ -1042,7 +1043,12 @@ if(toAdhan>0&&toAdhan<=CONFIG.adhanLead)return prayerName(x)+' adhan in '+ until
 const gap=x.key==='Dhuhr'&&isFriday()?0:(CONFIG.iqama[x.key]||0);
 if(mins>=at&&mins<at + gap)return prayerName(x)+' iqama in '+ humanRemaining(Math.max(60,Math.ceil(at + gap - mins)*60));
 }
-return'';
+return maghribLine();
+}
+function maghribLine(){
+if(!CONFIG.maghribCount||ADHAN_LIVE||IFTAR&&IFTAR.counts())return'';
+const x=PRAYERS.find(p=>p.key==='Maghrib'),p=riyadhParts(),to=x?x.h*60 + x.mi -(p.h*60 + p.mi + p.s/60):0;
+return to>0&&to<=10?'Adhan '+ prayerName(x)+' in '+ untilAdhan(to):'';
 }
 let AD_SAID='';
 function tickAdhanBar(){

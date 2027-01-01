@@ -39,6 +39,7 @@ public final class MuteKeep {
             app.registerReceiver(new BroadcastReceiver() {
                 @Override public void onReceive(Context c, Intent i) {
                     String a = i.getAction();
+                    if (sa.urtv.home.tilawah.MaghribQuiet.runs()) off(() -> sa.urtv.home.tilawah.MaghribQuiet.screen(app));   // 4.5 «قبل المغرب»: its mute goes before the sleep is remembered, and not on the main thread (R-1780)
                     if (Intent.ACTION_SCREEN_ON.equals(a)) StartApp.on(app); else StartApp.off(app);   // 4.4 «يفتح على طول» hears the same sleep and wake
                     if (Intent.ACTION_SCREEN_ON.equals(a)) woke(app, "screen_on");
                     else {
@@ -152,7 +153,7 @@ public final class MuteKeep {
         final long now = SystemClock.elapsedRealtime();
         final boolean first = "first_start".equals(why), late = "sleep_mute".equals(why);
         final boolean before = sa.urtv.home.tilawah.MusicService.carryMutedBefore(c);   // as the word comes: the end of that adhan mutes the TV and forgets this, on the thread we are on now
-        final boolean zero = sa.urtv.home.tilawah.MusicService.carryOurZero();   // R-1739: an adhan at 0% mutes the TV by itself: that is not the family's mute
+        final boolean zero = sa.urtv.home.tilawah.MusicService.carryOurZero() || sa.urtv.home.tilawah.MaghribQuiet.ours();   // R-1739: an adhan at 0% mutes the TV by itself: that is not the family's mute
         final int after = sa.urtv.home.tilawah.MusicService.carryLevelAfter(c);   // R-1856: the level the adhan that is on gives back at its end: what the TV wakes at. As the word comes: its end forgets it
         final int mine;
         synchronized (MuteKeep.class) { mine = first || late ? wake : ++wake; }   // nothing of the wake before may run into this sleep

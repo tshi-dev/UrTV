@@ -2048,6 +2048,10 @@ public class MainActivity extends Activity {
             case "sport":   // the settings' «بطاقاتك» while the home is «الملعب» (R-1098)
                 handler.postDelayed(() -> sportFromSettings(20), 500);
                 break;
+            case "maghrib":   // 4.5 the settings' «قبل المغرب»: behind the same lock as the adhan's settings
+                if (getResources().getBoolean(R.bool.show_listening))
+                    handler.post(() -> launchGuarded(ParentalPolicy.PILL_LISTEN, new Intent(this, sa.urtv.home.tilawah.MaghribActivity.class), S.t("قبل المغرب")));
+                break;
             case "prayers":   // the settings' «الأذان لكل صلاة»: sound and screen for each of the five, behind the same lock as the adhan's settings
                 if (getResources().getBoolean(R.bool.show_listening))
                     handler.post(() -> launchGuarded(ParentalPolicy.PILL_LISTEN, new Intent(this, sa.urtv.home.tilawah.PrayerSoundActivity.class), S.t("الأذان لكل صلاة")));

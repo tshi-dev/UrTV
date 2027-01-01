@@ -143,6 +143,8 @@ Usage: optimize/music.sh <command> [arguments]
   adhan screen <fajr|dhuhr|asr|maghrib|isha> on|off   that prayer shows on the screen (the bar before and after its adhan, «تنبيه عند الأذان»): on by default; its sound is `adhan prayer <name> silent`
   adhan state <fajr|dhuhr|asr|maghrib|isha> both|sound|screen|none   a prayer's sound and screen together: «صوت وشاشة» / «صوت فقط» / «شاشة فقط» / «لا شيء»
   adhan prayer-volume <fajr|dhuhr|asr|maghrib|isha> <general|tv|0-100>   that prayer's own level (default general)
+  adhan maghrib on | off        before Maghrib: a line in the last ten minutes, and at its minute what plays is paused (default off)
+  adhan maghrib <count|hush|back> on | off   its three parts: the line, the quiet, and that what we paused goes on after it
   adhan iqama <off|chime|aN>    «صوت الإقامة» at the iqama (default off; aN: a sound of «صوتياتي», its number in audio_ids= of music.sh adhan)
   adhan iqama-volume <10-100>   its volume (default 30)
   adhan iqama-notice on | off   «تنبيه الإقامة»: a notice at the iqama, over other apps as the kick-off one (default off)
@@ -246,7 +248,7 @@ PY
         out=$(tv "am broadcast -n sa.urtv.home/.tilawah.MusicReceiver -a sa.urtv.home.GET_PLAYER")
         data=$(printf '%s\n' "$out" | sed -n 's/.*data="\(.*\)"/\1/p' | tail -n 1)
         [ -n "$data" ] || { echo "No status from sa.urtv.home. Is the app installed and the TV reachable?" >&2; exit 1; }
-        printf '%s\n' "$data" | tr '|' '\n' | grep -E '^(adhan=|voice=|fajr_voice=|prayer_sound=|prayer_screen=|quiet=|friday_dhuhr=|adhan_short=|adhan_takbir=|adhan_stopkey=|adhan_saver_only=|adhan_saver_at=|adhan_notice=|adhan_alarm_last=|adhan_live=|adhan_volume=|adhan_volume_tv=|prayer_volume=|iqama=|audio_ids=|adhan_exact=|adhan_next|adhan_last|source=|playing=)'
+        printf '%s\n' "$data" | tr '|' '\n' | grep -E '^(adhan=|voice=|fajr_voice=|prayer_sound=|prayer_screen=|quiet=|friday_dhuhr=|adhan_short=|adhan_takbir=|adhan_stopkey=|adhan_saver_only=|adhan_saver_at=|adhan_notice=|adhan_alarm_last=|adhan_live=|adhan_volume=|adhan_volume_tv=|prayer_volume=|maghrib=|iqama=|audio_ids=|adhan_exact=|adhan_next|adhan_last|source=|playing=)'
         own=$(printf '%s\n' "$data" | tr '|' '\n' | sed -n 's/^own_bytes=//p')
         if [ "${own:-0}" -gt 0 ] 2> /dev/null; then
           echo "own=$((own / 1024)) KB (your own recording; adhan voice own uses it, adhan own-clear removes it)"
@@ -391,6 +393,16 @@ PY
           tv "am broadcast -n sa.urtv.home/.tilawah.MusicReceiver -a sa.urtv.home.ADHAN_VOLUME --ei percent $percent" > /dev/null
           echo "Adhan volume $percent%."
         fi
+        ;;
+      maghrib)   # 4.5: what it does, off until somebody turns it on
+        case "$#:$2:${3:-}" in
+          2:on:) extra="--ez on true";; 2:off:) extra="--ez on false";;
+          3:count:on|3:hush:on) extra="--ez $2 true";; 3:count:off) extra="--ez count false";; 3:hush:off) extra="--ez hush false --ez back false";;
+          3:back:on) extra="--ez back true";; 3:back:off) extra="--ez back false";;
+          *) usage;;
+        esac
+        out=$(tv "am broadcast -n sa.urtv.home/.tilawah.MusicReceiver -a sa.urtv.home.MAGHRIB $extra")
+        case "$out" in *saved*) printf '%s\n' "$out" | grep '^maghrib=';; *) printf '%s\n' "$out" | grep -o 'error: [^"]*' >&2 || echo "Refused: the home app is older than 4.5." >&2; exit 1;; esac
         ;;
       iqama|iqama-volume|iqama-notice)
         [ $# -eq 2 ] || usage

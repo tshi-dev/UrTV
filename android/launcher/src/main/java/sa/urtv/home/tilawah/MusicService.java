@@ -496,6 +496,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         cannonFirst = intent.getBooleanExtra("cannon", false);   // 4.5: only an adhan's own start says it (AdhanReceiver)
         softFirst = intent.getBooleanExtra("soft", false);
         if (intent.getBooleanExtra("phone", false) && source == Prefs.SOURCE_ADHAN && adhanLive) return START_NOT_STICKY;
+        if (ACTION_PLAY_ADHAN.equals(action) || ACTION_PLAY_DUA.equals(action)) MaghribQuiet.adhan(this);   // 4.5 «قبل المغرب»: a mute of ours ends before the adhan reads how the TV stands
         switch (action) { case ACTION_PLAY_SURAH: case ACTION_PLAY_ITEM: case ACTION_PLAY_RADIO: case ACTION_NEXT: case ACTION_PREV: awake(); break; default: break; }
         switch (action) {
             case ACTION_PLAY_SURAH: {   // 4.4: a surah heard half way goes on from its place (SurahPlaces); the next surah after an end starts at 0

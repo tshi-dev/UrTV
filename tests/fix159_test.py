@@ -46,9 +46,12 @@ check("2. …and muted again when the volume goes back (not when the person turn
       and "tvMute();" in back and "audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);" in ms.split("private void tvMute() {")[1].split("\n    }")[0] and "adhan end: re-mute " in back   # step 28b: the result is logged
       and "prefs.setSavedTvMuted(false);" in back)
 unmute = [p.name for p in (ROOT / "android").rglob("*.java") if re.search(r"ADJUST_UNMUTE|ADJUST_TOGGLE_MUTE|setStreamMute", p.read_text(encoding="utf-8"))]
-check("2. nothing else unmutes: only the adhan (MusicService) and the phone's own «كتم» key (PhoneActions)", sorted(unmute) == ["MusicService.java", "PhoneActions.java"], unmute)
+check("2. nothing else unmutes: only the adhan (MusicService), the phone's own «كتم» key (PhoneActions), and 4.5 «قبل المغرب» (MaghribQuiet) the mute it made itself", sorted(unmute) == ["MaghribQuiet.java", "MusicService.java", "PhoneActions.java"], unmute)
+mq = (ROOT / "android/launcher/src/main/java/sa/urtv/home/tilawah/MaghribQuiet.java").read_text(encoding="utf-8")
+give = mq.split("private static boolean giveBack(")[1].split("\n    }")[0]
+check("2. «قبل المغرب» unmutes and gives a level back only behind its own mark", give.index("if (!mine && !sp(c).getBoolean(MINE, false)) return true;") < give.index("ADJUST_UNMUTE") < give.index("setStreamVolume(") and mq.count("ADJUST_UNMUTE") == mq.count("setStreamVolume(") == 1)
 vol = [p.name for p in (ROOT / "android").rglob("*.java") if "setStreamVolume(" in p.read_text(encoding="utf-8")]
-check("2. only the adhan sets the volume", vol == ["MusicService.java"], vol)
+check("2. only the adhan sets the volume, and «قبل المغرب» the one behind its own mute", sorted(vol) == ["MaghribQuiet.java", "MusicService.java"], vol)
 
 cp = text("android/app/src/main/java/sa/urtv/screensaver/ConfigProvider.java")
 act = text(HOME + "phone/PhoneActions.java")

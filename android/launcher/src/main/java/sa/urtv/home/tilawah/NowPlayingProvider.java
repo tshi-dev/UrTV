@@ -83,8 +83,8 @@ public class NowPlayingProvider extends ContentProvider {
             return a;
         }
         if (uri != null && "eid".equals(uri.getLastPathSegment())) {   // 4.5 «العيد» (read only): off, an Eid that was turned off, the day they said it is; the screensaver's copy is its EidMask
-            MatrixCursor a = new MatrixCursor(new String[]{"eid", "school", "videos"});   // «صباح المدرسة»: with it, only that it is on (the screensaver's SchoolMask)
-            a.addRow(new Object[]{sa.urtv.home.EidNow.words(getContext()), sa.urtv.home.SchoolNow.on(getContext()) ? 1 : 0, sa.urtv.home.Videos.here(getContext()) ? 1 : 0});   // R-1890 «مقترحات»: only that there is a list
+            MatrixCursor a = new MatrixCursor(new String[]{"eid", "school", "videos", "maghrib"});   // «صباح المدرسة»: with it, only that it is on (the screensaver's SchoolMask)
+            a.addRow(new Object[]{sa.urtv.home.EidNow.words(getContext()), sa.urtv.home.SchoolNow.on(getContext()) ? 1 : 0, sa.urtv.home.Videos.here(getContext()) ? 1 : 0, MaghribSettings.counts(getContext()) ? 2 : MaghribSettings.on(getContext()) ? 1 : 0});   // R-1890 «مقترحات»: only that there is a list
             return a;
         }
         if (uri != null && "school".equals(uri.getLastPathSegment())) {   // 4.5 «صباح المدرسة»: what the screensaver's page draws this minute, asked in its minutes only

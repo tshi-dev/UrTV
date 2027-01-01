@@ -56,6 +56,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             boolean play = prefs.adhanOn() && AdhanPlan.mayPlay(prefs.adhanSaverOnly(), front) && !silent;
             boolean notice = (prefs.adhanNotice() || asleep == sa.urtv.home.AsleepNow.CARD && heard) && prefs.screenOn(prayer);   // 4.4 beta 4: a prayer set to no screen has no notice either
             boolean cannon = RamadanDay.cannon(context, prefs, play && asleep == sa.urtv.home.AsleepNow.ASIS, prayer, due, now);   // 4.5 «مدفع الإفطار»: once, just before this adhan; never without it
+            if (prayer == PrayerTimes.MAGHRIB) MaghribQuiet.minute(context, due);   // 4.5 «قبل المغرب»: what plays is asked to pause before the adhan takes the sound; off, it does nothing
             if (play) MusicService.adhan(context, voice, null, 0, prayer, cannon, asleep == sa.urtv.home.AsleepNow.SOFT);
             else if (prefs.adhanOn() && silent) Log.i("UrTVAdhan", "adhan silent: this prayer (or this hour) is set to no sound (its time and card stay)");
             else if (prefs.adhanOn()) Log.i("UrTVAdhan", "adhan skipped: another app is in front (saver-only is on)");

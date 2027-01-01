@@ -33,6 +33,8 @@ public final class LinkedRun implements LinkedPhones.Tv {
     public boolean stop(String id) { stops++; return true; }
     public boolean save(Collection<LinkedPhones.Phone> p) { return true; }
     public String lan() { return null; }
+    boolean olderTv; Object said; int asked; String got = "";
+    public Object maghrib(boolean[] ask) { if (olderTv) return "bad"; asked++; got = Arrays.toString(ask); return said; }
 
     static void check(boolean ok) { if (!ok) throw new AssertionError(); }
     String session = "";
@@ -118,6 +120,37 @@ public final class LinkedRun implements LinkedPhones.Tv {
         kids = false;
         System.out.println("PASS JVM the adhan's orders of a linked phone");
     }
+    /** «قبل المغرب» (CONTRACT-45 B2): asking is always answered; what is wrong, whose phone it is and the children's time are ours to say, the rest the TV's */
+    void maghribTest() throws Exception {
+        String who = LinkCrypto.hex(id), get = "{\"maghrib\":{}}", on = "{\"maghrib\":{\"on\":true,\"count\":true,\"hush\":true,\"back\":false}}", off = on.replace("\"on\":true", "\"on\":false");
+        phones = new LinkedPhones(this, actions, room, Collections.singleton(new LinkedPhones.Phone(who, keys, "one")));
+        session = ""; session = (String) result(ask(1, "{\"state\":true}", false)).get("session");
+        Map<String, Object> state = new LinkedHashMap<>(); state.put("on", false); state.put("at", null); said = state;
+        int n = 2;
+        check("no".equals(result(ask(n++, get, false)).get("e")) && asked == 0);   // away, and nobody allowed it
+        check((Boolean) result(ask(n++, get, true)).get("ok") && got.equals("null"));
+        check(phones.change(who, "one", false, true));
+        for (boolean b : new boolean[] {false, true}) {   // an adhan or a private page: the TV is told of it by its own hand (LinkedControl), never refused here
+            busy = b;
+            Map<String, Object> r = result(ask(n++, get, false));
+            check((Boolean) r.get("ok") && r.size() == 2 && ((Map<?, ?>) r.get("maghrib")).containsKey("at") && ((Map<?, ?>) r.get("maghrib")).get("at") == null);
+            check((Boolean) result(ask(n++, off, false)).get("ok") && got.equals("[false, true, true, false]"));
+        }
+        busy = false;
+        int before = asked;
+        for (String wrong : new String[] {"{\"on\":true}", "{\"on\":true,\"count\":false,\"hush\":false,\"back\":false}", "{\"on\":false,\"count\":true,\"hush\":false,\"back\":true}", "{\"on\":1,\"count\":true,\"hush\":true,\"back\":true}",
+            "{\"on\":true,\"count\":true,\"hush\":true,\"back\":true,\"over\":true}", "{\"on\":true,\"count\":true,\"hush\":true,\"over\":true}", "{\"on\":true,\"count\":true,\"hush\":true,\"back\":null}", "true", "[]"})
+            check("bad".equals(result(ask(n++, "{\"maghrib\":" + wrong + "}", false)).get("e")));
+        check("bad".equals(result(ask(n++, "{\"maghrib\":{},\"text\":\"x\"}", false)).get("e")));
+        kids = true;
+        check("busy".equals(result(ask(n++, on, false)).get("e")) && "busy".equals(result(ask(n++, off, false)).get("e")) && asked == before);   // the children's time: only a parent's phone changes it
+        check((Boolean) result(ask(n++, get, false)).get("ok"));
+        kids = false;
+        for (String e : new String[] {"city", "clock", "busy", "failed"}) { said = e; check(e.equals(result(ask(n++, on, false)).get("e"))); }
+        olderTv = true;
+        check("bad".equals(result(ask(n, get, false)).get("e")));
+        System.out.println("PASS JVM the order before Maghrib of a linked phone");
+    }
     void connect(String url) throws Exception {
         socket = new LinkedSocket(url, room, owner, b -> phones.answer(b, false));
         socket.start();
@@ -126,7 +159,7 @@ public final class LinkedRun implements LinkedPhones.Tv {
     }
     public static void main(String[] args) throws Exception {
         LinkedRun tv = new LinkedRun();
-        if (args.length == 0) { tv.test(); new LinkedRun().adhanTest(); return; }
+        if (args.length == 0) { tv.test(); new LinkedRun().adhanTest(); new LinkedRun().maghribTest(); return; }
         tv.connect(args[0]);
         System.out.println(tv.phones.begin());
         BufferedReader input = new BufferedReader(new InputStreamReader(System.in));

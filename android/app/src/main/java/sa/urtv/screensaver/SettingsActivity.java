@@ -1062,6 +1062,9 @@ public class SettingsActivity extends Activity {
         // 4.4 beta 4: the sound and the screen of each of the five prayers apart (the home's screen, behind the same lock)
         row("الأذان لكل صلاة", prayersValue(), R.drawable.ic_settings,
             new Runnable() { public void run() { openHome("prayers"); } });
+        // 4.5 «قبل المغرب»: the home's own page (off until chosen there)
+        row("قبل المغرب", MaghribMask.on(this) ? "مفعّل" : "عدّ قبل الأذان، وهدوء وقته", R.drawable.ic_settings,
+            new Runnable() { public void run() { openHome("maghrib"); } });
         // 4.4 beta 4 (the UI session's tree): the three screens of the تلاوة app that were only reached through «الأذان»: the muezzin, the duas and reminders, and my sounds
         row("أصوات الأذان", "المؤذن، وأذانك من ملف، وصوتياتك", R.drawable.ic_settings, new Runnable() { public void run() { openGroup("أصوات الأذان"); } });
         row("المؤذن", homeValue("adhan_voice", "name", "اختر صوت المؤذن"), R.drawable.ic_settings,

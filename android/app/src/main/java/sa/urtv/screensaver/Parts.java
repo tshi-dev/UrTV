@@ -30,7 +30,7 @@ final class Parts {
 
     /** the settings rows (FocusKey.key, SettingsHub.ROWS) each part takes with it; a row of no part always shows */
     static final String[][] ROWS = {
-        {"الأذان", PRAYER}, {"أصوات الأذان", PRAYER}, {"المؤذن", PRAYER}, {"أذاني من ملف", PRAYER}, {"الأذان لكل صلاة", PRAYER}, {"تنبيه قبل الأذان", PRAYER},
+        {"الأذان", PRAYER}, {"أصوات الأذان", PRAYER}, {"المؤذن", PRAYER}, {"أذاني من ملف", PRAYER}, {"الأذان لكل صلاة", PRAYER}, {"قبل المغرب", PRAYER}, {"تنبيه قبل الأذان", PRAYER},
         {"صوتياتي", PRAYER}, {"رمضان في البيت", PRAYER}, {"دعاء الوسيلة", PRAYER}, {"أوقات الليل", PRAYER}, {"الشروق بعد الفجر", PRAYER}, {"شريط الوقت بين الصلاتين", PRAYER}, {"طريقة الحساب", PRAYER}, {"وقت العصر", PRAYER}, {"تعديل وقت الصلاة", PRAYER},
         {"افتح تلاوة وأذان", TILAWAH}, {"زر تلاوة وأذان", TILAWAH},
         {"مباريات اليوم", MATCHES}, {"الفرق المتابعة", MATCHES}, {"تطبيق المباريات", MATCHES}, {"الدوريات كاملة", MATCHES},

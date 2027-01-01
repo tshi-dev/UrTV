@@ -1332,6 +1332,7 @@ final class Prefs {
             + (hijriShown() ? "" : "&nohijri=1")
             + EidMask.fragment(ctx)   // 4.5 «تهنئة العيد»: off, or the day they said the Eid is (the home's own; nothing is added when there is neither)
             + (videos() ? "&videos=1" : "")   // R-1890 «مقترحات»: a button of the home (its Videos), the page does nothing for it
+            + MaghribMask.fragment(ctx)   // 4.5 «قبل المغرب»: only while its line is on
             + SchoolMask.fragment(ctx)   // 4.5 «صباح المدرسة»: only the word that it is on; its times and its words are asked of the home in their minutes and are in no address
             + "&national=" + national()
             + "&markets=" + join(markets(), ",")

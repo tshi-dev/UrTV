@@ -92,6 +92,9 @@ final class LinkedControl implements LinkedPhones.Tv {
     public String grant() { return Parental.linkGrant(app); }
     public boolean kids() { return Parental.state(app).kids; }
     public boolean busy() { return closed || NowPlaying.adhanLive() || LinkHost.privateScreen() || PinPrompt.showing(); }
+    public Object maghrib(boolean[] ask) {
+        try { return sa.urtv.home.tilawah.MaghribSettings.order(app, ask, busy()); } catch (RuntimeException e) { return "failed"; }
+    }
     public boolean save(Collection<LinkedPhones.Phone> list) { return vault.save(list); }
     public boolean kidsOn() {
         if (closed || !ParentalPolicy.canStartKids(Parental.state(app))) return false;

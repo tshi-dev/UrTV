@@ -62,6 +62,7 @@ final class EidMask {
             boolean row = q.moveToFirst();
             SchoolMask.heard(c, row && q.getColumnIndex("school") >= 0 && q.getInt(q.getColumnIndex("school")) == 1, since);   // «صباح المدرسة» comes with it: one question a minute, not two
             VideosMask.keep(c, row && q.getColumnIndex("videos") >= 0 && q.getInt(q.getColumnIndex("videos")) == 1);   // R-1890 «مقترحات»: the same
+            MaghribMask.keep(c, row && q.getColumnIndex("maghrib") >= 0 ? q.getInt(q.getColumnIndex("maghrib")) : 0);   // 4.5 «قبل المغرب»: the same
             return !row || q.getColumnIndex("eid") < 0 ? "" : q.getString(q.getColumnIndex("eid"));
         } catch (RuntimeException e) {
             return null;

@@ -1949,3 +1949,16 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 اسمه %s، وعنوانه في شبكة بيتك:	Its name is %s. Its network address:
 %s مو متصل بشبكة البيت، فما له عنوان.	%s is not on the home network, so it has no address.
 تبي تلغي سماح جوال؟ في خيارات المطوّر اختر إلغاء تراخيص تصحيح USB، وينلغي السماح للكل.	To take a permission back, choose Revoke USB debugging authorizations in Developer options. It removes them all.
+قبل المغرب	Before Maghrib
+لأذان المغرب، كل يوم. واللي على HDMI والهوائي ما نغيّره	For the Maghrib adhan, every day. We leave HDMI and the aerial as they are
+العد قبل الأذان	Countdown to the adhan
+مفعّل، سطر صغير فوق في آخر ١٠ دقائق، على شاشة UrTV وشاشة التوقف	On. A small line at the top in the last 10 minutes, on the UrTV screen and the screensaver
+هدوء وقت الأذان	Quiet at the adhan
+مفعّل، نوقف اللي شغّال. واللي ما يوقف نكتمه ٤ دقائق إذا الأذان مطفي	On. We pause what is playing. If it will not pause, we mute it for 4 minutes when the adhan is off
+يكمل بعد الأذان	Go on after the adhan
+مفعّل، نكمّل اللي وقفناه بس. وبعض التطبيقات ما تكمل من نفسها	On. We resume only what we paused. Some apps do not resume by themselves
+مفعّل: عدّ قبله، وهدوء وقته	On: a countdown before it, quiet at its time
+مفعّل: عدّ قبله	On: a countdown before it
+مفعّل: هدوء وقته	On: quiet at its time
+اختيار يحدد، ورجوع يرجّعك	OK selects, Back goes back
+وقت التلفزيون غير مضبوط. اضبطه أول	The TV’s time is not set. Set it first

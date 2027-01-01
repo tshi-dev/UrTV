@@ -319,6 +319,7 @@ python3 tests/radio_week_test.py        # 4.4 radio: the stations' troubles of t
 python3 tests/surah_recover_test.py      # 4.4: a surah through ExoPlayer (file buffer, Range resume), on from its place, no loop of prepares
 python3 tests/surah_buffer_test.py   # 4.4 beta 4: a surah's buffer (two hours over a weak link) and its MP3 decoder
 python3 tests/adhan_hand_test.py   # R-1776: an adhan the person turned down or muted goes on so after a cut; the next one is always heard at its level
+python3 tests/maghrib_test.py   # 4.5 «قبل المغرب» (R-1926 to R-1931): our mute never stays, no adhan under it; the real classes over a pretend TV; off it does nothing
 python3 tests/adhan_over_test.py   # R-1782: an adhan, an iqama or a dua that takes the place of a sound the person had muted is heard, at its own or the TV's level
 python3 tests/adhan_level_test.py        # 4.4 «مستوى صوت الأذان»: 0-100 or like the TV, per prayer; «كل الصلوات بصوت عدا الفجر»
 python3 tests/iqama_test.py             # 4.4 «الإقامة»: a sound and a notice at the iqama (off by default; never in kids mode over other apps)
@@ -713,6 +714,7 @@ node tests/phone_watch.test.mjs   # 4.5 «وقت المشاهدة»: its small p
 node tests/sync_cards.test.mjs   # «توحيد المظهر» on the page: the cards in the material's fill, line and ink, readable on a light look
 node tests/guests_page.test.mjs   # 4.5 «وضع الضيوف»: the pages opened with a stripped address draw nothing of the family
 node tests/guests_phone.test.mjs   # 4.5 «وضع الضيوف»: the phone's page for it: the Wi-Fi goes once and nothing of it stays or comes back, the PIN, both languages
+node tests/maghrib_page.test.mjs   # 4.5 «قبل المغرب» on the screensaver: its line in the last ten minutes before Maghrib only
 node tests/friday_place.test.mjs   # 4.5: where a photo was taken, one small line over nothing else; Friday's line in the adhkar card, from Fajr to Maghrib only
 node tests/khatma_card.test.mjs   # 4.5 «ختمة البيت», the card: the counted words, the ring of thirty, names of every kind, a goal gone by never said, every look, Arabic and English
 WEBFONTS="$([ ! -f assets/fonts/Thmanyah-Regular.woff2 ] || echo "$PWD/assets/fonts")" node tests/islam_look.test.mjs   # 4.4 «إسلامي» on the home: every day's ayah whole on one line, the cards of one height, after Isha comes Fajr, no city, no khatma, English, 720p

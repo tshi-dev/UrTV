@@ -44,6 +44,12 @@ final class AdhanBarText {
         return null;
     }
 
+    /** the line before one prayer alone, in its last ten minutes; null else */
+    static String before(long now, long adhan, int i, boolean latin) {
+        double to = (adhan - now) / 60000.0;
+        return to > 0 && to <= BEFORE_MIN ? S.t("أذان %s بعد %s", S.tv(NAMES[i]), minutes((int) Math.ceil(to), latin)) : null;
+    }
+
     /** the hint on the bar while the adhan plays: any key stops it (the default), or only OK on the bar when «إيقاف الأذان بأي زر» is off */
     static final String STOP_OK = S.n("اختيار: إيقاف الأذان"), STOP_ANY = S.n("أي زر يوقف الأذان");
 

@@ -18,6 +18,7 @@ disk:prefs.commit | launcher:MainActivity.onReceive | Parental.pin | baseline 4.
 disk:prefs.commit | launcher:MainActivity.onReceive | Parental.put | baseline 4.3.4: prefs written with commit() on a click or a return (small file, the app's own)
 disk:prefs.commit | launcher:MainActivity.onReceive | Parental.remove | baseline 4.3.4: prefs written with commit() on a click or a return (small file, the app's own)
 disk:prefs.commit | launcher:MainActivity.onReceive | Parental.toggle | baseline 4.3.4: prefs written with commit() on a click or a return (small file, the app's own)
+disk:prefs.commit | launcher:MainActivity.onResume | MaghribQuiet.giveBack | over-reach: MuteKeep calls it inside off(), on the mute-keep thread, and only while a quiet of «قبل المغرب» runs (tests/maghrib_test.py checks the off)
 disk:prefs.commit | launcher:MainActivity.onResume | Parental.pin | baseline 4.3.4: prefs written with commit() on a click or a return (small file, the app's own)
 disk:prefs.commit | launcher:MainActivity.onResume | Parental.put | baseline 4.3.4: prefs written with commit() on a click or a return (small file, the app's own)
 disk:prefs.commit | launcher:MainActivity.onResume | Parental.remove | baseline 4.3.4: prefs written with commit() on a click or a return (small file, the app's own)

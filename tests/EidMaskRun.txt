@@ -49,7 +49,7 @@ public class Cursor {
     private final String v;
     public Cursor(String v) { this.v = v; }
     public boolean moveToFirst() { return true; }
-    public int getColumnIndex(String c) { return v == null || "school".equals(c) || "videos".equals(c) ? -1 : 0; }
+    public int getColumnIndex(String c) { return v == null || "school".equals(c) || "videos".equals(c) || "maghrib".equals(c) ? -1 : 0; }
     public String getString(int i) { return v; }
     public int getInt(int i) { return Integer.parseInt(v); }
     public void close() { }
@@ -63,6 +63,9 @@ public class SystemClock { public static volatile long now = 1_000_000; public s
 === sa/urtv/screensaver/SchoolMask.java
 package sa.urtv.screensaver;
 final class SchoolMask { static void heard(android.content.Context c, boolean on, long since) { } }
+=== sa/urtv/screensaver/MaghribMask.java
+package sa.urtv.screensaver;
+final class MaghribMask { static void keep(android.content.Context c, int state) { } }
 === sa/urtv/screensaver/VideosMask.java
 package sa.urtv.screensaver;
 final class VideosMask { static void keep(android.content.Context c, boolean here) { } }

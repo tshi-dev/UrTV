@@ -904,6 +904,13 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density" />
 
         <activity
+            android:name=".tilawah.MaghribActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/App"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density" />
+
+        <activity
             android:name=".tilawah.DuaActivity"
             android:exported="false"
             android:screenOrientation="landscape"
@@ -913,6 +920,8 @@
         <!-- 4.4: the duas' own alarm (DuaScheduler); nothing outside the app can send it -->
         <receiver android:name=".tilawah.DuaReceiver" android:exported="false" />
         <receiver android:name=".tilawah.IqamaReceiver" android:exported="false" />
+        <!-- 4.5 «قبل المغرب»: its two alarms (the minute, the latest end of its quiet); nothing outside the app can send them -->
+        <receiver android:name=".tilawah.MaghribReceiver" android:exported="false" />
 
         <activity
             android:name=".tilawah.AudioActivity"
@@ -959,6 +968,7 @@
                 <action android:name="sa.urtv.home.FAJR_VOICE" />
                 <action android:name="sa.urtv.home.ADHAN_SHORT" />
                 <action android:name="sa.urtv.home.ADHAN_TAKBIR" />
+                <action android:name="sa.urtv.home.MAGHRIB" />
                 <action android:name="sa.urtv.home.ADHAN_STOPKEY" />
                 <action android:name="sa.urtv.home.ADHAN_SAVERONLY" />
                 <action android:name="sa.urtv.home.ADHAN_NOTICE" />

@@ -18,8 +18,16 @@ with tempfile.TemporaryDirectory() as tmp:
                     str(ROOT / "tests/AdhanBarRun.java")], check=True)
     out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.AdhanBarRun", str(ROOT / "tests/adhan_bar_cases.tsv")],
                          check=True, capture_output=True).stdout
+    # R-1931 (4.5 «قبل المغرب»): one prayer's line alone, in its last ten minutes and never at or after it
+    Path(tmp, "B.java").write_text('package sa.urtv.home; public class B { public static void main(String[] a) { long m = 1_800_000_000_000L; for (long s : new long[] {601, 600, 270, 1, 0, -60}) System.out.print(AdhanBarText.before(m - s * 1000, m, 3, false) + "|"); } }', encoding="utf-8")
+    subprocess.run(["javac", "-encoding", "UTF-8", "-cp", tmp, "-d", tmp, tmp + "/B.java"], check=True)
+    alone = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.B"], check=True, capture_output=True).stdout.decode("utf-8").split("|")
 got = out.decode("utf-8").split("\n")
 failed = 0
+bar = (src / "AdhanBar.java").read_text(encoding="utf-8")
+_ok = alone[0] == alone[4] == alone[5] == "null" and all("المغرب" in x for x in alone[1:4]) and "if (!snap.adhanBarOn) return maghrib(c, snap);" in bar and "return t != null ? t : maghrib(c, snap);" in bar
+print(("PASS " if _ok else "FAIL ") + "adhan bar: «قبل المغرب» has its line alone where the bar is off" + ("" if _ok else f"  -> {alone}"))
+failed += not _ok
 for c, g in zip(cases, got):
     ok = g == c[8]
     print(("PASS " if ok else "FAIL ") + f"adhan bar: {c[9]}" + ("" if ok else f"  -> {g!r}, wanted {c[8]!r}"))

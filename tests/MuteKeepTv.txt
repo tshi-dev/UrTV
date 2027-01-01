@@ -94,6 +94,10 @@ public final class NetGateAndroid { public static boolean on = true; public stat
 === sa/urtv/home/tilawah/MusicService.java
 package sa.urtv.home.tilawah;
 public class MusicService { public static boolean adhan, before, zero; public static int after = -1; public static int carryLevelAfter(android.content.Context c) { return after; } public static boolean carryOurZero() { return zero; } public static boolean carryAdhanActive() { return adhan; } public static boolean carryMutedBefore(android.content.Context c) { return before; } }
+=== sa/urtv/home/tilawah/MaghribQuiet.java
+package sa.urtv.home.tilawah;
+/** off, as it is until somebody turns it on (tests/maghrib_test.py has the real one) */
+public class MaghribQuiet { public static boolean ours() { return false; } public static boolean runs() { return false; } public static void screen(android.content.Context c) { throw new IllegalStateException("asked while off"); } }
 === sa/urtv/home/MuteKeepTv.java
 package sa.urtv.home;
 
