@@ -509,6 +509,7 @@ public class ExtrasA11yService extends AccessibilityService {
         try {   // R-730: as onKeyEvent: anything unexpected ends with this window, never with the service
             boolean keyboard = pinWatch.on() && keyboard(pkg);
             if (guess && !keyboard) { guess = false; if (android.os.SystemClock.elapsedRealtime() >= TV_START_MS) toldOurs = false; }   // R-1038: hours on HDMI with no window told: then nothing is taken for ours
+            boolean wasEarly = early, same = pkg.equals(lastPkg);
             if (!keyboard) { lastPkg = pkg; early = false; toldOurs = HomeWatch.toldOurs(toldOurs, pkg, cls, HOME_PKG, SAVER_PKG, stockPackages); }
             String before = prevPkg;   // 4.4 R2g: the app in front before this window (kept in memory only, never logged)
             if (!stockPackages.contains(pkg)) prevPkg = pkg;
@@ -553,14 +554,14 @@ public class ExtrasA11yService extends AccessibilityService {
             boolean fight = before == null || before.equals(HOME_PKG);   // 4.4 R2g: the stock home over OUR home is a fight; over another app, the person's press
             boolean bring = homeScreen && watch.decide(on, pkg, cls, stockHomes, chosen || wantedNow, now, fight);
             if (trust.ranOut(android.os.SystemClock.elapsedRealtime())) starting = true;   // R-628: it came after a long sleep, before the screen's own word
-            early = starting && homeScreen && !bring && !watch.paused(now);
+            early = HomeWatch.early(wasEarly, starting && !bring && !watch.paused(now), homeScreen, same, cls);   // R-1941
             if (!homeScreen && on && (chosen || wantedNow) && !watch.paused(now) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {
                 broughtAgain = true;   // R-616: the stock home's own notice, put over ours right after our bring (Android TV Home's first-days dialogs): nobody asked for it; once
                 if (bringOurs(22)) return;
             }
             watchLog(fight ? 23 : 24);
             // fixed words only (the log never names a package or a class): which rule matched, then the decision
-            watchLog(stockHomes.contains(pkg + "/" + cls) ? 6 : homeScreen ? 7 : 8);
+            watchLog(stockHomes.contains(pkg + "/" + cls) ? 6 : homeScreen ? 7 : HomeWatch.nameless(cls) ? 26 : 8);
             watchLog(chosen ? (wantedNow ? 9 : 10) : (wantedNow ? 11 : 12));
             watchLog(bring ? 13 : !homeScreen ? 14 : !on ? 15 : !(chosen || wantedNow) ? 16 : watch.paused(now) ? 17 : 18);
             if (bring && bringOurs(21)) {
@@ -726,6 +727,7 @@ public class ExtrasA11yService extends AccessibilityService {
             case 22: Log.i("UrTVWatch", "the app came back after our bring brought again"); break;
             case 23: Log.i("UrTVWatch", "came over ours counted"); break;
             case 25: Log.i("UrTVWatch", "stock home found by a look brought again"); break;
+            case 26: Log.i("UrTVWatch", "stock window without a name"); break;
             case 24: Log.i("UrTVWatch", "came over an app a press not counted"); break;
             default: Log.i("UrTVWatch", "wanted=no"); break;
         }

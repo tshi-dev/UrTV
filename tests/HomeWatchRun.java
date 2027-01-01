@@ -109,6 +109,12 @@ public final class HomeWatchRun {
               u.untold(true, true, HomeWatch.toldOurs(true, tl, "android.widget.FrameLayout", own, saver, tv), tl, tv, 5_000)
               && !u.untold(true, true, HomeWatch.toldOurs(false, tl, "android.widget.FrameLayout", own, saver, tv), tl, tv, 5_000)
               && !u.untold(true, true, HomeWatch.toldOurs(true, tl, tl + ".settings.HomeScreenSettingsActivity", own, saver, tv), tl, tv, 5_000));
+        String frame = "android.widget.FrameLayout", who = lx + ".profile.chooser.ProfileChooserActivity";
+        boolean e1 = HomeWatch.early(false, true, true, false, home), e2 = HomeWatch.early(e1, true, false, true, frame), e3 = HomeWatch.early(e2, true, false, true, null);
+        check("R-1941: Google TV's home came before our home's word and put a window without a name over itself (pretend TV of 1 Jan 2027): still looked at again when the word comes", e1 && e2 && e3);
+        check("R-1941: «who is watching» after it, another package's window, a nameless window with no home before it, or a word that came already: nothing to look at",
+              !HomeWatch.early(e2, true, false, true, who) && !HomeWatch.early(HomeWatch.early(e2, true, false, true, who), true, false, true, frame)
+              && !HomeWatch.early(e1, true, false, false, frame) && !HomeWatch.early(false, true, false, true, frame) && !HomeWatch.early(e1, false, false, true, frame) && !HomeWatch.early(true, false, true, true, home));
         int late = 0;
         for (int ms : HomeWatch.LOOKS_MS) if (ms >= 5_500) late++;
         check("R-705: Android 11 and older hold a maker's home back for 5 s after Home: two looks come after that", late >= 2 && HomeWatch.LOOKS_MS[0] <= 1_500);

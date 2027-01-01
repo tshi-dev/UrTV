@@ -109,8 +109,17 @@ final class HomeWatch {
      */
     static boolean toldOurs(boolean was, String pkg, String cls, String home, String saver, Set<String> stockPackages) {
         if (ours(pkg, cls, home, saver)) return true;
-        return was && stockPackages.contains(pkg) && (cls == null || cls.startsWith("android."));
+        return was && stockPackages.contains(pkg) && nameless(cls);
     }
+
+    /** a window without its own name: a first empty frame, or a part that lies over the page already there */
+    static boolean nameless(String cls) { return cls == null || cls.startsWith("android."); }
+
+    /**
+     * R-610, R-1941: the TV's home came while our home's word was still on its way ({@code waiting}): is it still the one to look at again when the word comes? Yes from its home screen on, also
+     * through the nameless windows that home then puts over itself ({@code same}: of the package in front before). Any page of it with another name ends it («who is watching» after a start), and so does an app.
+     */
+    static boolean early(boolean was, boolean waiting, boolean homeScreen, boolean same, String cls) { return waiting && (homeScreen || was && same && nameless(cls)); }
 
     /** the look found {@code top} in front though as far as we were told ({@link #toldOurs}) ours is: the TV's home nobody told us about; never while the person asked for it */
     boolean untold(boolean on, boolean oursChosen, boolean toldOurs, String top, Set<String> stockPackages, long now) {
