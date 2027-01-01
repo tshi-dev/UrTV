@@ -86,6 +86,7 @@ python3 tests/settings_rows_whole_test.py   # R-836 no row of a settings page en
 python3 tests/settings_one_name_test.py   # R-839 a page has the name of the row that opens it, in both apps; the search still finds the other word
 python3 tests/settings_one_form_test.py   # 4.5 one settings form for every look (Prefs.ONE_FORM): every row and tile of the 4.3.2 hub listed with its new place
 python3 tests/look_switch_test.py   # 4.5 a look applied whole: one write and signal, HomeLook's cover and one fade (a cut when light), undo on failure, no black card, focus kept, «رجّع الشكل السابق»
+python3 tests/look_crash_test.py   # R-1924: from «الملعب» to «رَحب» with its cards on the side the home ended (the real home with URTV_ROBO)
 
 python3 tests/settings_classic_test.py   # 4.4 «شكل كنبة» switches the settings screen too: every row in both layouts (4.3.2 and the side list), search in both, the switch in both
 python3 tests/settings_tree_test.py   # docs/SETTINGS-TREE.md is what the code says now (.github/tools/settings_tree.py)
@@ -150,6 +151,7 @@ python3 tests/home_cards_test.py   # R-1826, R-1827: Home does not use up the up
 python3 tests/update_notice_test.py   # the home offers the update screen when the screensaver is older or a newer build is out
 python3 tests/apk_fetch_test.py   # R-1670, R-1671: the update over a weak line: it goes on from where it stopped, and ten slow minutes are not «stuck»
 python3 tests/update_half_test.py   # R-1550..R-1555: one update for all of UrTV: Android asked not to ask, which app is next, a lost question, «كمّل» on the home
+python3 tests/workflow_steps_test.py   # R-1860 to R-1862, R-1864: the steps that move the beta and the leagues, run over a pretend gh
 python3 tests/update_source_test.py   # R-1800..R-1807: the home by the beta's link: which release brings the rest, how often it is asked, when «كمّل» counts as seen (the real classes over a pretend TV)
 python3 tests/update_optional_test.py   # 4.4 R-288: an optional package whose file is absent at the release (the add-on on apk-beta) is skipped, never counted as behind and never a failed download
 python3 tests/shuffle_test.py   # the photo rotation is shuffled across «صورنا» and the packs
@@ -833,6 +835,8 @@ python3 tests/iftar_khatma_test.py   # 4.5: the iftar's third box: the next part
 python3 tests/page_photo_test.py   # 4.5: a photo behind every new page, clearly there, and every word on it at 4.5 to 1 over photos we ship, in every look; the khatma's page wide and calm
 python3 tests/plain_words_test.py   # 4.5: lines that were read one way and meant another: the countdown in English, the way to the phone's code, a free juz, who «we» is, one name for one thing
 node tests/iftar_page.test.mjs   # 4.5: the same rule and screen on the screensaver, second by second
+python3 tests/phone_tv_side_test.py   # R-1895: the TV's name and home address on the page of the allowed phones: only shown, not for guests or children; no new door, no word on the network
+python3 tests/videos_test.py   # 4.4 «مقترحات» (R-1890, R-1891): six videos of our own list; off until chosen, no row and no button without a list, a bad list keeps the last good one, nothing plays here and nothing is counted
 python3 tests/school_rule_test.py   # 4.5 «صباح المدرسة»: when the page is up, the days without school, the words and the weather's one word; off until chosen, no wrong day, whose words they are
 node tests/school_page.test.mjs   # 4.5: the same page on the screensaver, minute by minute, and its keys
 python3 tests/iftar_cannon_test.py   # 4.5 «مدفع الإفطار»: the sound measured, and the service around it

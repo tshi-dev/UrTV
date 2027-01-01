@@ -176,6 +176,7 @@ public class MainActivity extends Activity {
     private NowCard nowCard;   // «يُتلى الآن»: at the right end of the pills row while a surah or a station is on
     private long nowPausedSince;   // 4.4 beta 4: when the card was first seen paused (NowCardRule), 0 while it plays
     private Pill searchPill;   // 4.3.3 «بحث»: the TV's own search inside the apps (GlobalSearch), off until the settings turn it on
+    private Pill videosPill;   // «مقترحات» (Videos)
     private Pill marketsPill, matchesPill, phonePill, updatePill;   // «تحديث»: an update is worth opening the update screen for (UpdateNotice)   // «الجوال» (C14): the phone remote's page
     private ImageView netIcon;   // C15: the connection in the top row (Wi-Fi, none)   // «الأسواق» and «المباريات»: they take the look like the others («رملي»: they stayed grey, step 28)
     private Pill kidsExitPill;   // 4.4 beta 3 (a user: kids mode had no way out he could see): in the row in centerPill's place while kids mode is on
@@ -216,6 +217,7 @@ public class MainActivity extends Activity {
             clockReads.execute(() -> {
                 ConfigSnapshot.read(app);
                 Extras.askNow();   // 4.4 (QA-6): the add-on's state for the tick's screens, read here, off the UI thread
+                Videos.load(app);   // R-1890 the list of «مقترحات»
                 notices.load(app); doctorFlag.load(app); DoctorOfferStore.keep(app, DoctorOfferRule.fromDoc(doctorFlag.value()));   // 4.4 (QA-10): the notices file and the doctor flag, again only when they changed
                 runOnUiThread(() -> {
                     if (isDestroyed() || !resumed) return;
@@ -301,7 +303,7 @@ public class MainActivity extends Activity {
         FamilyDnsAndroid.status(this);   // first use in this process: undoes a Family DNS check that a crash cut short
         sa.urtv.home.setup.SetupHook.atHomeStart(this);   // a home switch that was cut off is put back (it never throws)
         Digits.init(this);   // the screensaver's «الأرقام» setting, for every number this screen writes
-        { final Context app = getApplicationContext(); clockReads.execute(() -> DeviceDefaults.apply(app)); clockReads.execute(() -> { for (String[] f : HomeDrawn.FILES) app.getSharedPreferences(f[0], MODE_PRIVATE).getAll(); }); }   // the second: our settings files in memory before the first ownSettings(); 4.3.3: this model's published defaults, only where nothing is set (devices.json); 4.4 QA-13: its file is read on a thread
+        { final Context app = getApplicationContext(); clockReads.execute(() -> DeviceDefaults.apply(app)); clockReads.execute(() -> { for (String[] f : HomeDrawn.FILES) app.getSharedPreferences(f[0], MODE_PRIVATE).getAll(); }); clockReads.execute(() -> Videos.warm(app)); }   // the second: our settings files in memory before the first ownSettings(); 4.3.3: this model's published defaults, only where nothing is set (devices.json); 4.4 QA-13: its file is read on a thread
         FavBar.sit = CouchPlan.sit = SitSize.things(S.sit());   // «مكان جلوسك»: before anything of the row is measured; the home is made again when it changes (S.made)
         langBuilt = S.made();   // the language and the size («مكان جلوسك») this screen is built in (updateClock rebuilds it when «اللغة» changes)
         dockApps = loadDock();
@@ -404,8 +406,26 @@ public class MainActivity extends Activity {
             wireFocus();
             if (pkg != null) { focusPkgAfter = pkg; applyPendingFocus(); }
         };
-        if (!shown || homeLook == null) { apply.run(); return; }
+        if (!shown || homeLook == null) { unseenLook(apply, cfg, before); return; }
         homeLook.change(apply, () -> { if (before != null) updateClock(before); }, () -> appsSettled() && (homeCard == null || homeCard.settled()));
+    }
+
+    /** the look the home was built again for after its change threw (unseenLook): once in this process for one look, never in a loop */
+    private static String lookBuiltAgain;
+
+    /**
+     * R-1925: the change while nobody sees the home. One that throws would end the home behind the settings, and what it did until then is half of each look: the home is
+     * built again, whole, in the saved look (as for «الوضع البسيط»). The same look throws again: the look before is put back as HomeLook does, and the home stays.
+     */
+    private void unseenLook(Runnable apply, ConfigSnapshot cfg, ConfigSnapshot before) {
+        try { apply.run(); }
+        catch (RuntimeException e) {
+            android.util.Log.w("UrTVHome", "look change failed out of sight: " + e);
+            if (cleanAsked) return;   // it is being built again already
+            String look = cfg.values();
+            if (!look.equals(lookBuiltAgain)) { lookBuiltAgain = look; cleanAsked = true; recreate(); return; }
+            try { if (before != null) updateClock(before); } catch (RuntimeException ignored) { }
+        }
     }
 
     // «المظهر» (LookPanelActivity, in the screensaver app, see-through over this screen): the home moves aside while it is open, and shows the
@@ -570,7 +590,7 @@ public class MainActivity extends Activity {
         if (RoleNotice.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::roleNotice);   // 4.4 (R-401): a boot found the TV took Home back
         if (sa.urtv.home.setup.SaverKeep.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::saverKeepNotice);   // 4.4 (R-475): the TV reset the screensaver
         checkOverlayOffer();   // 4.4: once, for whoever used «فوق تطبيق آخر» on 4.3.x (the settings and the add-on are asked on a thread)
-        { final Context app = getApplicationContext(); clockReads.execute(() -> { notices.load(app); doctorFlag.load(app); DoctorOfferStore.keep(app, DoctorOfferRule.fromDoc(doctorFlag.value())); }); }   // 4.4 (QA-10): the notices file, off the UI thread
+        { final Context app = getApplicationContext(); clockReads.execute(() -> { notices.load(app); doctorFlag.load(app); DoctorOfferStore.keep(app, DoctorOfferRule.fromDoc(doctorFlag.value())); }); clockReads.execute(() -> Videos.load(app)); }   // 4.4 (QA-10): the notices file, off the UI thread
         sa.urtv.home.phone.PhoneUpdater.homeIsUp(getApplicationContext());   // an update cover waiting in front for this home closes now
         sa.urtv.home.setup.SetupHook.homeUp(this);   // «تخلّص من واجهة المصنع»: this boot's home came up (BootGuard)
         UpdateCarry.homeShown = true;   // the carry-over after our update asks whether our home is in front
@@ -1929,6 +1949,9 @@ public class MainActivity extends Activity {
         // «الجوال» (C14): a round button to the phone remote's page (the QR and the pairing), after «المباريات»
         phonePill = pill(S.t("الجوال"), R.drawable.ic_phone);
         phonePill.setOnClickListener(v -> launchGuarded(ParentalPolicy.OUR_SETTINGS, new Intent(this, PhoneActivity.class), "الجوال"));
+        // R-1890 «مقترحات»: in the row only while it is turned on in the settings and there is a list (Videos.wanted); locked as the app that plays them
+        videosPill = pill(S.t("مقترحات"), R.drawable.ic_videos);
+        videosPill.setOnClickListener(v -> { if (!cleanShown) guarded(ParentalPolicy.TILE, Videos.app(this), S.t("مقترحات"), () -> launch(new Intent(this, VideosActivity.class))); });
         // 4.3.3 «بحث»: in the row only while the settings' «زر البحث» is on and the TV has a search inside the apps (applyQuickPill)
         searchPill = pill(S.t("بحث"), R.drawable.ic_search);
         searchPill.setOnClickListener(v -> {
@@ -3474,7 +3497,7 @@ public class MainActivity extends Activity {
         }
         wireNudge();   // the bar above the top row (when it shows): UP from the buttons reaches it
         final boolean two = couch == null && tv == null && targets.size() == 3;   // «كلاسيكي» with three cards: two beside each other and the third under them, as wide as both (html.widget .mid.n3)
-        int topId = card == null ? upPill().getId() : couch != null && CouchPlan.SIDES.equals(couch.place) ? targets.get(targets.size() - 1).getId() : card.getId();   // a column: up from the apps is its lowest card
+        int topId = card == null ? upPill().getId() : couch != null && CouchPlan.SIDES.equals(couch.place) && !targets.isEmpty() ? targets.get(targets.size() - 1).getId() : card.getId();   // a column: up from the apps is its lowest card. R-1924: none yet while the page of «الملعب» is still the one there
         if (two) topId = targets.get(2).getId();
         if (fMt != null && homeCard.footballTarget(FootballFocus.PK) != null) topId = homeCard.footballTarget(FootballFocus.PK).getId();   // «الملعب» with no team: ▲ from the tray is «اختر فريقك», over it the game
         if (nowCard != null) {   // the «يُتلى الآن» card: down to the cards or the dock, left and up to the pills (right: the end of the row)
@@ -7481,7 +7504,7 @@ public class MainActivity extends Activity {
         applyLook(Look.light(cfg.appearance(), dayBySun(cfg), h * 60 + now.get(Calendar.MINUTE)));
         GlassStyle.Look glassNow = ownLight() ? GlassStyle.of(lookNow, true) : homeGlass();   // «كنبة» in light: dark marks on its light button
         glassNow = nightGlass(glassNow);
-        for (Pill p : new Pill[] {inputsPill, tasksPill, tilawahPill, centerPill, cleanPill, marketsPill, matchesPill, searchPill, phonePill, updatePill, bellPill}) if (p != null) p.look(glassNow);   // «رملي»: its own buttons
+        for (Pill p : new Pill[] {inputsPill, tasksPill, tilawahPill, centerPill, cleanPill, marketsPill, matchesPill, videosPill, searchPill, phonePill, updatePill, bellPill}) if (p != null) p.look(glassNow);   // «رملي»: its own buttons
         if (pillBar != null) pillBar.look(GlassStyle.material(glassNow, lookNow, GlassStyle.QUICK));
         if (nowCard != null) nowCard.look(glassNow);
         for (View v : pills) if (v instanceof Pill) ((Pill) v).look(glassNow);   // and every pill of the row, whatever else is added to it: six buttons, one style (step 28: two stayed grey circles)
@@ -7606,10 +7629,11 @@ public class MainActivity extends Activity {
         for (String k : new String[] {"markets", "matches", "center", "phone", "inputs"}) if (cfg.pillHidden(k)) hiddenQuick.add(k);
         if (cfg.partOff("markets")) hiddenQuick.add("markets");
         if (cfg.partOff("matches")) hiddenQuick.add("matches");
-        applyQuickPill(inputsPill, !hiddenQuick.contains("inputs"), tasksPill, tilawahPill, centerPill, marketsPill, matchesPill, searchPill, phonePill, updatePill);   // «زر المصادر» (4.4)
-        applyQuickPill(marketsPill, !hiddenQuick.contains("markets"), matchesPill, phonePill, updatePill, tilawahPill);
-        applyQuickPill(matchesPill, !hiddenQuick.contains("matches"), phonePill, updatePill, tilawahPill);
+        applyQuickPill(inputsPill, !hiddenQuick.contains("inputs"), tasksPill, tilawahPill, centerPill, marketsPill, matchesPill, videosPill, searchPill, phonePill, updatePill);   // «زر المصادر» (4.4)
+        applyQuickPill(marketsPill, !hiddenQuick.contains("markets"), matchesPill, videosPill, phonePill, updatePill, tilawahPill);
+        applyQuickPill(matchesPill, !hiddenQuick.contains("matches"), videosPill, phonePill, updatePill, tilawahPill);
         applyQuickPill(phonePill, !hiddenQuick.contains("phone"), updatePill, tilawahPill);
+        applyQuickPill(videosPill, !cleanShown && Videos.wanted(this, cfg), searchPill, phonePill, updatePill, tilawahPill);
         applyQuickPill(searchPill, GlobalSearch.wanted(cfg.fragment, Parental.state(this).kids, cleanShown) && GlobalSearch.intent(getPackageManager()) != null, phonePill, updatePill, tilawahPill);   // 4.3.3 «زر البحث»: before «الجوال»
         applyQuickPill(updatePill, !Parental.state(this).kids && guests == null && UpdateNotice.wanted(this), tilawahPill);
         UpdateNotice.checkIfDue(getApplicationContext(), () -> runOnUiThread(() -> { applyQuickPill(updatePill, !Parental.state(this).kids && guests == null && UpdateNotice.wanted(this), tilawahPill); if (resumed) updateHomeNudge(false); if (resumed && nudgeIsFinish) updateHomeNudge(!keyedSinceHome); }));   // 4.4: the card too, as soon as a newer build is known
@@ -7620,7 +7644,7 @@ public class MainActivity extends Activity {
             case PICKS: cleanPill.setLabel(S.t("تنظيف مثل آخر مرة")); break;
             default: cleanPill.setLabel(S.t("تنظيف"));
         }
-        applyQuickPill(cleanPill, cleanPillWanted(), marketsPill, matchesPill, searchPill, phonePill, updatePill, tilawahPill);
+        applyQuickPill(cleanPill, cleanPillWanted(), marketsPill, matchesPill, videosPill, searchPill, phonePill, updatePill, tilawahPill);
         sa.urtv.home.tilawah.AdhanSync.onConfig(this, cfg.placeFragment(), cfg.placeTicket());   // «تعديل وقت الصلاة» changed on the TV: the alarm follows
         updateSleepPill();
         if (iftar != null) iftar.tick(cfg);   // 4.5 «رمضان في البيت»

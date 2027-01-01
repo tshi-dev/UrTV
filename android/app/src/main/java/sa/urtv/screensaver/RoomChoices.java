@@ -57,6 +57,8 @@ final class RoomChoices {
                     final String key = Prefs.PRESETS[i];
                     out.add(new Choice(Prefs.PRESET_NAMES[i], p.presetAbout(key)).now(key.equals(p.preset())).pic("presets/" + key + ".jpg").pick(() -> a.pickLook(key)));
                 }
+                // R-1922: the page with the person's own earlier looks (LooksPage) had no way to it from here; no earlier look yet, no place for it
+                if (!LookKeep.shown(p, System.currentTimeMillis()).isEmpty()) out.add(new Choice("شكلك السابق", "يرجع مثل ما كان، وشكلك الحين ينحفظ").icon(R.drawable.ic_sync).pick(a::looks));
                 break;
             case "home/bg": part(out, a, p, "bg", Prefs.HOME_BGS, BG_NAMES, BG_LINES, p.homeBg()); break;
             case "home/room":

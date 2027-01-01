@@ -1940,3 +1940,12 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 باقي %s مفتوحة	%s are still open
 ما قدرنا نمسح الملفات المؤقتة. جرّب مرة ثانية.	We could not clear the temporary files. Try again.
 ما سكّرنا شي، التلفزيون ما قال لنا وش يشتغل الحين.	Nothing was closed: the TV did not say what is playing now.
+مقترحات	Suggestions
+مقاطع اخترناها لكم، وتفتح في يوتيوب	Videos we picked for you. They open in YouTube
+غيرها	Something else
+ما لقينا يوتيوب على هذا التلفزيون. ركّبه من المتجر وجرّب مرة ثانية	YouTube is not on this TV. Install it from the store and try again
+ما انفتح المقطع. جرّب غيره	The video did not open. Try another
+هذا التلفزيون	This TV
+اسمه %s، وعنوانه في شبكة بيتك:	Its name is %s. Its network address:
+%s مو متصل بشبكة البيت، فما له عنوان.	%s is not on the home network, so it has no address.
+تبي تلغي سماح جوال؟ في خيارات المطوّر اختر إلغاء تراخيص تصحيح USB، وينلغي السماح للكل.	To take a permission back, choose Revoke USB debugging authorizations in Developer options. It removes them all.

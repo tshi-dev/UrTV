@@ -52,7 +52,7 @@ final class GuestsRule {
         {"adj", STAYS, "prayer times"}, {"pm", STAYS, "prayer times"}, {"hijri", STAYS, "date"}, {"nohijri", STAYS, "date"}, {"months", STAYS, "date"}, {"yearstrip", STAYS, "the year's days"},
         {"nline", STAYS, "the night's last third"}, {"gold", STAYS, "the price of gold"}, {"goldcc", STAYS, "the price of gold"}, {"markets", STAYS, "public prices"},
         {"mkstyle", STAYS, "public prices"}, {"mkbar", STAYS, "public prices"}, {"clocksize", STAYS, "look"}, {"clockface", STAYS, "look"}, {"slot", STAYS, "the bottom line; its countdown is an occasion then"},
-        {"clean", STAYS, "the simple mode"}, {"kids", STAYS, "kids mode"},
+        {"clean", STAYS, "the simple mode"}, {"kids", STAYS, "kids mode"}, {"videos", STAYS, "a button of the home"},
         {"eid", STAYS, "the Eid is everybody's; the greeting has no name and no photos of theirs then"}, {"eidoff", STAYS, "an Eid whose greeting was turned off"}, {"eidsaid", STAYS, "the day of the Eid"}, {"takbeer", STAYS, "the Eid's takbeer after the prayer: everybody's"},
         {"asr", STAYS, "prayer times"}, {"ayah", STAYS, "the screensaver's verse"}, {"ng", STAYS, "look"}, {"stocks_page", STAYS, "which parts the markets' page has"},
         // what the home adds to the address of its cards
@@ -75,7 +75,7 @@ final class GuestsRule {
         {"page:SchoolActivity", HIDDEN, "the children's days, their names and when the house leaves"},
         {"page:AsleepActivity", STAYS, "the quiet of the house, nothing of the family"},
         {"page:GuestsActivity", STAYS, "the mode's own page (the family PIN when one is set)"},
-        {"page:AllAppsActivity", STAYS, "the apps"}, {"page:MatchesActivity", STAYS, "matches"}, {"page:ZadhmActivity", STAYS, "an app's page"},
+        {"page:AllAppsActivity", STAYS, "the apps"}, {"page:MatchesActivity", STAYS, "matches"}, {"page:VideosActivity", STAYS, "our list, the same on every TV"}, {"page:ZadhmActivity", STAYS, "an app's page"},
         {"page:tilawah.MainActivity", STAYS, "Quran and adhan"}, {"page:tilawah.SurahActivity", STAYS, "Quran"}, {"page:tilawah.PlayerActivity", STAYS, "Quran"},
         {"page:tilawah.BlackScreenActivity", STAYS, "Quran"}, {"page:tilawah.QuietActivity", STAYS, "adhan"}, {"page:tilawah.PrayerSoundActivity", STAYS, "adhan"},
         {"page:tilawah.AdhanVolumeActivity", STAYS, "adhan"}, {"page:tilawah.IqamaActivity", STAYS, "adhan"}, {"page:tilawah.DuaActivity", STAYS, "adhkar"},
@@ -102,7 +102,7 @@ final class GuestsRule {
         {"page:CharadesActivity", PARTLY, "a game"}, {"page:LetterHiveActivity", PARTLY, "a game"}, {"page:Word5Activity", PARTLY, "a game"}, {"page:DominoActivity", PARTLY, "a game"},
         // ---- the home's top row
         {"pill:inputs", STAYS, "the TV's inputs"}, {"pill:tasks", HIDDEN, "tasks"}, {"pill:tilawah", STAYS, "Quran and adhan"}, {"pill:center", STAYS, "the control centre"}, {"pill:clean", HIDDEN, "for the owner"},
-        {"pill:kidsExit", STAYS, "the way out of kids mode"}, {"pill:markets", HIDDEN, "their shares and what they hold of them"}, {"pill:matches", STAYS, "matches"},
+        {"pill:kidsExit", STAYS, "the way out of kids mode"}, {"pill:markets", HIDDEN, "their shares and what they hold of them"}, {"pill:matches", STAYS, "matches"}, {"pill:videos", STAYS, "our list, the same on every TV"},
         {"pill:phone", HIDDEN, "the phones' names"}, {"pill:search", STAYS, "search"}, {"pill:update", HIDDEN, "for the owner"}, {"pill:bell", HIDDEN, "for the owner"},
         // ---- under and beside the favourites
         {"row:favourites", STAYS, "the apps"}, {"row:apps", STAYS, "the apps"}, {"row:kinds", STAYS, "the apps by kind"}, {"row:watchnext", HIDDEN, "continue watching"},

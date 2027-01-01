@@ -318,12 +318,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         } catch (RuntimeException e) { return true; }   // the TV did not answer: what was written down
     }
 
-    /** R-1856: the level the TV has back when the adhan (or preview) that is on ends; -1: none is on, or they turned it themselves */
-    public static int carryLevelAfter(Context c) {
-        Prefs p = new Prefs(c);
-        AudioManager a = p.savedTvVolume() < 0 ? null : (AudioManager) c.getSystemService(AUDIO_SERVICE);
-        return a == null ? -1 : AdhanVolume.restore(p.savedTvVolume(), p.adhanLevel(), a.getStreamVolume(AudioManager.STREAM_MUSIC), a.isStreamMute(AudioManager.STREAM_MUSIC));
-    }
+    /** R-1856: the level a muted TV has back when the adhan (or preview) that is on ends (AdhanVolume.restore: with a mute it is always the one kept); -1: none is on. Our own note alone: the TV is not asked, this is on the main thread as it shuts down (R-1893) */
+    public static int carryLevelAfter(Context c) { return new Prefs(c).savedTvVolume(); }
 
     /** R-1833: Android ended this process in the middle of an adhan or a preview: the TV has its own volume and mute back as the home starts, not only when something is played again (hours later, or never). */
     public static void recover(Context c) {
@@ -1150,10 +1146,13 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             if (!handMuted && AdhanVolume.hand(level, current, mutedNow) >= 0) { handLevel = current; handFrom = level; }
             int to = AdhanVolume.restore(savedVolume, level, current, mutedNow);
             if (zero) mutedNow = false;
-            if (to >= 0) { tvLevel(to); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
+            long since = mutedNow && !prefs.savedTvMuted() ? sa.urtv.home.MuteKeep.mutedSince() : 0;   // R-1899: before the level, which can end the mute
+            if (to >= 0) { tvLevel(to); sa.urtv.home.MuteKeep.levelBack(to); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
+            else if (level == 0) sa.urtv.home.MuteKeep.ours(this, "adhan_zero_over");   // R-1899: they turned our 0% up: a mute from here on is not ours either
             boolean wasMuted = prefs.savedTvMuted();
             if (AdhanVolume.muteAgain(wasMuted || mutedNow, to)) {
                 tvMute();
+                sa.urtv.home.MuteKeep.muteStays(since);   // 0: the family had muted it before the adhan: this gives them theirs back, whoever muted it meanwhile
                 sa.urtv.home.MuteKeep.ours(this, "adhan_remute");
                 Log.i("UrTVAdhan", "adhan end: re-mute " + (audio.isStreamMute(AudioManager.STREAM_MUSIC) ? "done" : "FAILED (still unmuted)") + ", volume back to " + to);
             } else if (zero) {   // ours, so ours to end (most TVs end it at the level above)

@@ -61,6 +61,7 @@ final class EidMask {
             if (q == null) return GuestsMask.homeHere(c) ? null : "";   // it is here and cannot answer now (it is being updated, or could not start): as it last said
             boolean row = q.moveToFirst();
             SchoolMask.heard(c, row && q.getColumnIndex("school") >= 0 && q.getInt(q.getColumnIndex("school")) == 1, since);   // «صباح المدرسة» comes with it: one question a minute, not two
+            VideosMask.keep(c, row && q.getColumnIndex("videos") >= 0 && q.getInt(q.getColumnIndex("videos")) == 1);   // R-1890 «مقترحات»: the same
             return !row || q.getColumnIndex("eid") < 0 ? "" : q.getString(q.getColumnIndex("eid"));
         } catch (RuntimeException e) {
             return null;

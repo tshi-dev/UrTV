@@ -1,0 +1,59 @@
+package sa.urtv.home;
+import org.junit.*; import org.junit.runner.RunWith; import org.robolectric.*; import org.robolectric.annotation.*; import org.robolectric.android.controller.ActivityController; import org.robolectric.shadows.*;
+import android.app.Activity; import android.content.*; import android.database.*; import android.net.Uri; import android.os.*; import android.view.View; import android.webkit.*; import java.util.*; import java.util.concurrent.*;
+/** R-1924 on the real home (Robolectric): tests/look_crash_test.py compiles and runs it. The screensaver's settings and the cards' page answer from here; nothing asks the internet */
+@RunWith(RobolectricTestRunner.class) @Config(sdk = 34, qualifiers = "ar-rSA-w960dp-h540dp-land-xhdpi", shadows = LookCrashKeys.Page.class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @LooperMode(LooperMode.Mode.PAUSED)
+public class LookCrashKeys {
+  /** a cards' page that loads, and says where the game of «الملعب» and each card are */
+  @Implements(WebView.class) public static class Page extends ShadowWebView { @RealObject WebView me;
+    @Implementation protected void loadUrl(String u) { super.loadUrl(u); WebViewClient c = getWebViewClient(); if (c != null) new Handler(Looper.getMainLooper()).postDelayed(() -> { c.onPageFinished(me, u); c.onPageCommitVisible(me, u); }, 30); }
+    @Implementation protected void evaluateJavascript(String js, ValueCallback<String> to) { if (to != null) new Handler(Looper.getMainLooper()).post(() -> to.onReceiveValue(js.contains("fsRects") ? "\"mt,40,100,400,200,x\"" : js.contains("liveRect") ? "\"10,10,200,120\"" : "\"\"")); } }
+  /** the settings app's answer */
+  static volatile String layout = "football", cards = "tasks,stocks", place = "side";
+  public static class Settings extends ContentProvider {
+    public boolean onCreate() { return true; } public String getType(Uri u) { return null; } public Uri insert(Uri u, ContentValues v) { return null; } public int delete(Uri u, String s, String[] a) { return 0; } public int update(Uri u, ContentValues v, String s, String[] a) { return 0; }
+    public Cursor query(Uri u, String[] p, String s, String[] a, String o) { if (!u.getPathSegments().isEmpty()) return null; MatrixCursor m = new MatrixCursor(new String[] {"fragment", "home_panel", "home_panels", "home_layout", "cards_place", "home_bg", "home_clock", "appearance", "room"}); m.addRow(new Object[] {"city=x&lat=24.71&lon=46.67&tz=Asia/Riyadh", cards.split(",")[0], cards, layout, place, "photos", "glass", "dark", ""}); return m; } }
+
+  static void say(String k, Object v) { System.out.println("\nSAY\t" + k + "\t" + v); }
+  static Context app() { return RuntimeEnvironment.getApplication(); }
+  static java.lang.reflect.Field field(String f) throws Exception { java.lang.reflect.Field x = MainActivity.class.getDeclaredField(f); x.setAccessible(true); return x; }
+  static Object get(String f) throws Exception { return field(f).get(home); }
+  static void tick(long ms) { for (long i = 0; i < ms; i += 20) ShadowLooper.idleMainLooper(20, TimeUnit.MILLISECONDS); }
+  /** what the home reads off the main thread is read, and shown */
+  static void settle() throws Exception { for (int n = 0; n < 6; n++) { ExecutorService io = (ExecutorService) get("clockReads"); if (!io.isShutdown()) { CountDownLatch l = new CountDownLatch(1); io.execute(l::countDown); l.await(5, TimeUnit.SECONDS); } Thread.sleep(20); tick(100); } }
+  static ActivityController<MainActivity> k; static MainActivity home;
+  static void start(String first) throws Exception {
+    ShadowPackageManager pm = Shadows.shadowOf(app().getPackageManager()); android.content.pm.Signature[] ours = {new android.content.pm.Signature("00aa")}; pm.getInternalMutablePackageInfo(app().getPackageName()).signatures = ours;
+    android.content.pm.PackageInfo s = new android.content.pm.PackageInfo(); s.packageName = "sa.urtv.screensaver"; s.signatures = ours; s.applicationInfo = new android.content.pm.ApplicationInfo(); s.applicationInfo.packageName = s.packageName; pm.installPackage(s);
+    android.content.pm.ProviderInfo p = new android.content.pm.ProviderInfo(); p.authority = "sa.urtv.screensaver.config"; p.packageName = s.packageName; p.name = s.packageName + ".ConfigProvider"; p.applicationInfo = s.applicationInfo; pm.addOrUpdateProvider(p);
+    Settings c = new Settings(); c.attachInfo(app(), p); ShadowContentResolver.registerProviderInternal(p.authority, c);
+    for (int i = 0; i < 6; i++) { ComponentName n = new ComponentName("tv.example.app" + i, "tv.example.app" + i + ".Main"); android.content.pm.ActivityInfo ai = pm.addActivityIfNotPresent(n); ai.nonLocalizedLabel = "App " + i; pm.addOrUpdateActivity(ai); IntentFilter f = new IntentFilter(Intent.ACTION_MAIN); f.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER); pm.addIntentFilterForActivity(n, f); }
+    layout = first; k = Robolectric.buildActivity(MainActivity.class).setup(); k.windowFocusChanged(true); home = k.get(); settle(); }
+  static void away() { k.windowFocusChanged(false); k.pause(); k.stop(); }
+  static void back() throws Exception { k.restart(); k.start(); k.resume(); k.windowFocusChanged(true); settle(); }
+  /** OK on a look in the settings: they write it and tell the home */
+  static String choose(String to) throws Exception { layout = to; try { java.lang.reflect.Method m = MainActivity.class.getDeclaredMethod("lookChangedNow"); m.setAccessible(true); m.invoke(home); settle(); return "lives"; } catch (RuntimeException e) { StackTraceElement[] t = e.getStackTrace(); for (StackTraceElement x : t) if (x.getClassName().startsWith("sa.urtv")) return "ended by " + e.getClass().getName() + " in " + x.getMethodName(); return "ended by " + e; } }
+  static String shows() throws Exception { return get("couch") != null ? "couch" : ((HomeCard) get("homeCard")).footballChosen() ? "football" : "classic"; }
+
+  @After public void end() { try { k.pause(); } catch (Throwable t) { } try { k.stop(); } catch (Throwable t) { } try { k.destroy(); } catch (Throwable t) { } }
+
+  /** «الملعب» on the home, the settings in front, «رَحب» with its cards on the side chosen, then back to the home */
+  void fromSport(String at) throws Exception { place = at; start("football"); HomeCard card = (HomeCard) get("homeCard"); say(at + "-before", shows() + " " + (card.footballTarget(FootballFocus.MT) != null) + " " + card.targets().size()); away(); String was = choose("couch"); say(at, was); if (!"lives".equals(was)) return;
+    back(); say(at + "-back", shows() + " " + card.targets().size()); View app = (View) ((List<?>) get("dockCards")).get(0); say(at + "-up", card.targets().indexOf(home.findViewById(app.getNextFocusUpId()))); away(); say(at + "-again", choose("football")); back(); say(at + "-sport", shows()); }
+  @Test public void side() throws Exception { fromSport("side"); }
+  @Test public void row() throws Exception { fromSport("row"); }
+  @Test public void one() throws Exception { fromSport("one"); }
+  @Test public void none() throws Exception { fromSport("none"); }
+  /** the same with the home on the screen, under the settings app's see-through page: behind HomeLook's cover, and the minute that comes after it */
+  @Test public void shown() throws Exception { place = "side"; start("football"); String was = choose("couch"); tick(5000); say("shown", was + " " + shows()); java.lang.reflect.Method m = MainActivity.class.getDeclaredMethod("updateClock"); m.setAccessible(true); try { m.invoke(home); settle(); say("shown-minute", "lives " + shows()); } catch (java.lang.reflect.InvocationTargetException e) { say("shown-minute", "ended by " + e.getCause().getClass().getName()); } }
+
+  /** the settings say nothing to the home unless «تبديل الشكل بدون وميض» is on or the light moved: it finds the new look by itself as the person comes back */
+  @Test public void quiet() throws Exception { place = "side"; start("football"); away(); layout = "couch"; ShadowSystemClock.advanceBy(5, TimeUnit.SECONDS); try { back(); tick(500); say("quiet", "lives " + shows()); } catch (RuntimeException e) { Throwable c = e; while (c.getCause() != null) c = c.getCause(); StringBuilder t = new StringBuilder(); for (StackTraceElement x : c.getStackTrace()) if (x.getClassName().startsWith("sa.urtv.home.MainActivity")) t.append(" ").append(x.getMethodName()).append(":").append(x.getLineNumber()); say("quiet", "ended by " + c.getClass().getName() + t); } }
+
+  /** R-1925: a change that throws behind the settings (a part of the home taken away here): the home lives and is built again in the look chosen, once for one look; the same again: it stays as it was */
+  @Test public void unseen() throws Exception { place = "row"; start("classic"); away(); field("greetingLine").set(home, null); say("unseen", choose("couch") + " " + get("cleanAsked"));
+    MainActivity was = home; k.recreate(); home = k.get(); settle(); say("unseen-again", (home != was) + " " + shows() + " " + get("cleanAsked")); try { away(); } catch (RuntimeException e) { }
+    field("greetingLine").set(home, null); say("unseen-twice", choose("couch") + " " + get("cleanAsked") + " " + shows()); }
+
+  public static void main(String[] scenes) { boolean ok = true; for (String m : scenes) { org.junit.runner.Result r = new org.junit.runner.JUnitCore().run(org.junit.runner.Request.method(LookCrashKeys.class, m)); ok &= r.wasSuccessful(); for (org.junit.runner.notification.Failure f : r.getFailures()) say("threw " + m, f.getTrace().replace('\n', ' ').replace('\t', ' ')); } System.exit(ok ? 0 : 1); }
+}

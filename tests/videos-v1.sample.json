@@ -1,0 +1,12 @@
+{"v": 1, "rev": 1, "updated": "2026-12-31T09:00:00Z", "note": "invented for the tests: no id here is a video", "videos": [
+  {"id": "TESTVIDEO01", "title": "نافورة في حديقة هادية", "title_en": "A fountain in a quiet garden", "minutes": 14, "kind": "nature", "age": 8, "ch": "aa", "weight": 2, "checked": "2026-12-31"},
+  {"id": "TESTVIDEO02", "title": "كيف ينصنع الخبز في فرن حجر", "title_en": "Bread in a stone oven", "minutes": 22, "kind": "food", "age": 8, "ch": "bb", "weight": 1, "checked": "2026-12-31"},
+  {"id": "TESTVIDEO03", "title": "جولة بالقطار بين الجبال", "title_en": "A train between the mountains", "minutes": 60, "kind": "travel", "age": 13, "ch": "cc", "weight": 1, "checked": "2026-12-31"},
+  {"id": "TESTVIDEO04", "title": "طريقة طي طيارة ورقية", "title_en": "Folding a paper plane", "minutes": 7, "kind": "crafts", "age": 8, "ch": "dd", "weight": 1, "checked": "2026-12-31"},
+  {"id": "TESTVIDEO05", "title": "النجوم فوق الصحراء", "title_en": "Stars over the desert", "minutes": 35, "kind": "nature", "age": 8, "ch": "aa", "weight": 1, "checked": "2026-12-31"},
+  {"id": "TESTVIDEO06", "title": "ترتيب مكتبة صغيرة في زاوية من غرفة الجلوس", "title_en": "A small library in a corner of the living room", "minutes": 18, "kind": "home", "age": 13, "ch": "ee", "weight": 3, "checked": "2026-12-31"},
+  {"id": "TESTVIDEO07", "title": "سوق السمك أول الصبح", "title_en": "The fish market at dawn", "minutes": 16, "kind": "travel", "age": 8, "ch": "cc", "weight": 1, "checked": "2026-12-31"},
+  {"id": "TESTVIDEO08", "title": "قطة تكتشف الثلج", "title_en": "A cat finds the snow", "minutes": 5, "kind": "animals", "age": 8, "ch": "ff", "weight": 1, "checked": "2026-12-31"},
+  {"id": "TESTVIDEO09", "title": "زراعة النعناع في البيت", "title_en": "Growing mint at home", "minutes": 11, "kind": "home", "age": 8, "ch": "ee", "weight": 1, "checked": "2026-12-31"},
+  {"id": "TESTVIDEO10", "title": "مقطع لنسخة جاية", "minutes": 9, "kind": "nature", "age": 8, "ch": "gg", "weight": 1, "checked": "2026-12-31", "needs": ["mute"]}
+]}
