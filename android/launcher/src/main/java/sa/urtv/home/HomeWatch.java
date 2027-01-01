@@ -164,8 +164,7 @@ final class HomeWatch {
      * stock home shown by Android meanwhile) are no fight of a firmware: the pause and the counted bursts they left are let go.
      */
     void reset() {
-        pausedUntil = 0;
-        openingUntil = 0;
+        pausedUntil = 0;   // R-1945: openingUntil stays, it is no fight: the TV's home the person asked for (a voice answer, our own page) may still be on its way
         lastBurst = 0;
         java.util.Arrays.fill(brings, 0);
         java.util.Arrays.fill(lookBrings, 0);

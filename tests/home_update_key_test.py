@@ -50,11 +50,16 @@ check("the add-on: our home's ADDED or REPLACED (our package only) lets the watc
       "Intent.ACTION_PACKAGE_ADDED" in wr and "Intent.ACTION_PACKAGE_REPLACED" in wr and "addDataSchemeSpecificPart(HOME_PKG, android.os.PatternMatcher.PATTERN_LITERAL)" in wr
       and "HOME_PKG.equals(d.getSchemeSpecificPart())" in wr and "watch.reset();" in wr and "main.postDelayed(rearm, REARM_MS);" in wr and "REARM_MS = 1_500" in svc
       and "private final Runnable rearm = () -> { askTrust(0); filterKeys(); refreshRole(); };" in svc)
-ai = svc.split("private final Runnable afterInstall = () -> {")[1].split("\n    };\n")[0]
-check("R-1945: the TV's home that came while ours was being installed: ours once more when the install is over, only if that home is still in front and nobody asked for it",
-      "if (watch.leftAlone(System.currentTimeMillis())) missed = false;" in wr and wr.index("missed = false;") < wr.index("watch.reset();") < wr.index("main.postDelayed(afterInstall, REARM_MS);")
-      and "!missed || lastPkg == null || !stockPackages.contains(lastPkg)) return;" in ai and "!watch.leftAlone(" in ai and "mayTake()" in ai and "watchOn(this)" in ai and "(wanted(this) || oursChosen())" in ai and "bringOurs(27)" in ai
-      and "missed = watch.missed(wasMissed, bring, homeScreen, same, cls, now);" in svc and "early = missed = false;" in svc and "s.early = s.missed = s.toldOurs = false; s.watch.aside(" in svc)
+may = svc.split("private boolean mayComeAgain() {")[1].split("\n    }\n")[0]
+ca = svc.split("private void comeAgain() {")[1].split("\n    }\n")[0]
+check("R-1945: the TV's home that came while ours was being installed: ours once more when the install is over, for a minute at most, only if that home is really in front and nobody asked for it",
+      "if (watch.leftAlone(System.currentTimeMillis())) missed = false;" in wr and wr.index("missed = false;") < wr.index("installed = missed;") < wr.index("watch.reset();") < wr.index("main.postDelayed(afterInstall, REARM_MS);")
+      and all(w in may for w in ("running == this", "missed && installed", "< MISSED_MS", "!watch.leftAlone(", "mayTake()", "watchOn(this)", "(wanted(this) || oursChosen())", "screenOn()"))
+      and "MISSED_MS = 60_000" in svc and ca.count("mayComeAgain()") == 2 and "getRootInActiveWindow()" in ca and "stockPackages.contains(front) && bringOurs(27)" in ca
+      and "missed = watch.missed(wasMissed, bring, homeScreen, same, cls, now);" in svc and "early = missed = false;" in svc and "s.early = missed = s.toldOurs = false; s.watch.aside(" in svc)
+check("R-1945: it is not lost when Android binds the add-on anew in the middle of the install, or when our home's word comes late",
+      "private static boolean missed, installed;" in svc and "if (said && missed && installed) comeAgain();" in svc.split("private void askTrust(final int again) {")[1].split("private boolean olderYes;")[0]
+      and "missed" not in svc.split("protected void onServiceConnected() {")[1].split("\n    }\n")[0])
 check("registered when the service connects, let go when it unbinds", "watchReplaced();" in svc.split("protected void onServiceConnected() {")[1].split("\n    }\n")[0]
       and "unregisterReceiver(replaced)" in svc.split("public boolean onUnbind(Intent i) {")[1].split("\n    }\n")[0])
 ev = svc.split("public void onAccessibilityEvent(AccessibilityEvent e) {")[1].split("\n    }\n")[0]

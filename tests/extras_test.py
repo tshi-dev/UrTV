@@ -158,7 +158,7 @@ check("R-705: every coming of our home (by Android's Home too) starts the looks,
       "HomeWatch.ours(pkg, cls, HOME_PKG, SAVER_PKG)) lookLater();" in event and event.count("lookLater();") == 3 and "toldOurs = HomeWatch.toldOurs(toldOurs, pkg, cls," in event
       and "if (stockPackages.isEmpty()) return;" in later and "if (running != this || !toldOurs || !watchOn(this) || !mayTake() || !screenOn()) return;" in look)
 check("R-711: a window of the TV's home without a name starts the looks too when none is waiting (it never puts off the ones that are); a window of it over our home that is still resumed was opened by the person and is left alone; told to stand aside nothing is looked for; our add-on installed anew counts afresh",
-      "else if (toldOurs && stockPackages.contains(pkg) && !main.hasMessages(0, BROUGHT_LOOK)) lookLater();" in event and "askHome(this, ExtrasWords.HOME_FRONT, null, null)" in look and "s.early = s.missed = s.toldOurs = false; s.watch.aside(" in svc
+      "else if (toldOurs && stockPackages.contains(pkg) && !main.hasMessages(0, BROUGHT_LOOK)) lookLater();" in event and "askHome(this, ExtrasWords.HOME_FRONT, null, null)" in look and "s.early = missed = s.toldOurs = false; s.watch.aside(" in svc
       and "out.putBoolean(ExtrasWords.RESULT, Front.is());" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/ExtrasBridge.java").read_text(encoding="utf-8")
       and "registerActivityLifecycleCallbacks(new Front());" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/HomeApp.java").read_text(encoding="utf-8")
       and "java.util.Arrays.fill(lookBrings, 0);" in watch_src.split("void reset() {")[1].split("\n    }")[0])

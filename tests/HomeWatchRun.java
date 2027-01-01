@@ -129,6 +129,10 @@ public final class HomeWatchRun {
               !inst.missed(gone2, false, false, true, who, 1_200) && !inst.missed(gone2, false, false, false, frame, 1_200) && !inst.missed(false, false, true, true, home, 1_200));
         asks.aside(1_000);
         check("R-1945: the person asked for the TV's home: it stays after the install too", !asks.missed(true, false, true, true, home, 1_200));
+        HomeWatch said = new HomeWatch();
+        said.answering(1_000);
+        said.reset();
+        check("R-1945: a voice answer on its way while our home is installed again keeps the TV's home", said.leftAlone(1_500) && !said.leftAlone(1_000 + HomeWatch.OPENING_MS));
         HomeWatch pins = new HomeWatch(), person = new HomeWatch();
         int brought = 0;
         for (int i = 0; i < 20 && !pins.paused(100_000 + i * 2_200L); i++) if (pins.untold(true, true, true, lx, pk, 100_000 + i * 2_200L) && pins.lookBring(100_000 + i * 2_200L)) brought++;
