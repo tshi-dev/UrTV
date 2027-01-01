@@ -1,0 +1,899 @@
+{
+ "updated": "2027-01-01T11:19:50Z",
+ "left_out": [
+  {
+   "lg": "4346",
+   "why": "a champion of another land",
+   "item": "Q2597577",
+   "en": "Real Madrid Club de Fútbol"
+  },
+  {
+   "lg": "4346",
+   "why": "a champion of another land",
+   "item": "Q3078393",
+   "en": "Real Madrid Club de Fútbol"
+  },
+  {
+   "lg": "4328",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4328",
+   "s": "2020",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4331",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4332",
+   "s": "1921-1922",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q1675091",
+    "Q2245619"
+   ]
+  },
+  {
+   "lg": "4332",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4332",
+   "s": "2004-2005",
+   "why": "the title was taken away",
+   "names": [
+    "Juventus FC"
+   ]
+  },
+  {
+   "lg": "4332",
+   "why": "a gap in the seasons",
+   "years": [
+    "1914-1919",
+    "1942-1945"
+   ]
+  },
+  {
+   "lg": "4334",
+   "why": "a season item with no date",
+   "item": "Q1230793"
+  },
+  {
+   "lg": "4334",
+   "why": "a season item with no date",
+   "item": "Q1230794"
+  },
+  {
+   "lg": "4334",
+   "why": "a season item with no date",
+   "item": "Q820023"
+  },
+  {
+   "lg": "4334",
+   "why": "a season item with no date",
+   "item": "Q820070"
+  },
+  {
+   "lg": "4334",
+   "why": "a season item with no date",
+   "item": "Q820076"
+  },
+  {
+   "lg": "4334",
+   "why": "a season item with no date",
+   "item": "Q820305"
+  },
+  {
+   "lg": "4334",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4334",
+   "s": "1992-1993",
+   "why": "the title was taken away",
+   "names": [
+    "Olympique de Marseille"
+   ]
+  },
+  {
+   "lg": "4334",
+   "why": "a gap in the seasons",
+   "years": [
+    "1938-1945"
+   ]
+  },
+  {
+   "lg": "4334",
+   "s": "2019-2020",
+   "why": "scorer sources disagree",
+   "found": {
+    "en": [
+     2,
+     18
+    ],
+    "ar": [
+     1,
+     14
+    ]
+   }
+  },
+  {
+   "lg": "4334",
+   "s": "2024-2025",
+   "why": "scorer sources disagree",
+   "found": {
+    "en": [
+     2,
+     21
+    ],
+    "ar": [
+     1,
+     21
+    ]
+   }
+  },
+  {
+   "lg": "4335",
+   "s": "2014-2015",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q16600574",
+    "Q16972546"
+   ]
+  },
+  {
+   "lg": "4335",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4335",
+   "s": "1936-1937",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4335",
+   "why": "a gap in the seasons",
+   "years": [
+    "1935-1939"
+   ]
+  },
+  {
+   "lg": "4337",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4337",
+   "s": "2019-2020",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4337",
+   "why": "a gap in the seasons",
+   "years": [
+    "1943-1945"
+   ]
+  },
+  {
+   "lg": "4339",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4339",
+   "s": "2021-2022",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4339",
+   "why": "a gap in the seasons",
+   "years": [
+    "2020-2022"
+   ]
+  },
+  {
+   "lg": "4344",
+   "why": "a season item with no date",
+   "item": "Q12640187"
+  },
+  {
+   "lg": "4344",
+   "why": "a season item with no date",
+   "item": "Q16572089"
+  },
+  {
+   "lg": "4344",
+   "s": "2001-2002",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q1937348",
+    "Q4599572"
+   ]
+  },
+  {
+   "lg": "4344",
+   "s": "2001-2002",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q1937348",
+    "Q9684527"
+   ]
+  },
+  {
+   "lg": "4344",
+   "s": "2002-2003",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q1404208",
+    "Q4509482"
+   ]
+  },
+  {
+   "lg": "4344",
+   "s": "2002-2003",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q1404208",
+    "Q18465283"
+   ]
+  },
+  {
+   "lg": "4344",
+   "s": "2003-2004",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q3921717",
+    "Q1155019"
+   ]
+  },
+  {
+   "lg": "4344",
+   "s": "2004-2005",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q2109818",
+    "Q1426338"
+   ]
+  },
+  {
+   "lg": "4344",
+   "s": "2005-2006",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q13417089",
+    "Q1762408"
+   ]
+  },
+  {
+   "lg": "4344",
+   "s": "2006-2007",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q9684539",
+    "Q1636459"
+   ]
+  },
+  {
+   "lg": "4344",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4344",
+   "s": "2006-2007",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4344",
+   "s": "2005-2006",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4344",
+   "s": "2003-2004",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4344",
+   "s": "2002-2003",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4344",
+   "s": "2001-2002",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4344",
+   "s": "2017",
+   "why": "a year between two seasons",
+   "en": "Londrina E.C."
+  },
+  {
+   "lg": "4344",
+   "s": "2016",
+   "why": "a year between two seasons",
+   "en": "Fluminense F.C."
+  },
+  {
+   "lg": "4344",
+   "why": "a gap in the seasons",
+   "years": [
+    "2000-2004",
+    "2004-2007"
+   ]
+  },
+  {
+   "lg": "4346",
+   "s": "2020",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q71819887",
+    "Q96210090"
+   ]
+  },
+  {
+   "lg": "4346",
+   "s": "2027-2028",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q139855045",
+    "Q139750792"
+   ]
+  },
+  {
+   "lg": "4346",
+   "s": "2027-2028",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4480",
+   "s": "2020-2021",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q63088790",
+    "Q99749714"
+   ]
+  },
+  {
+   "lg": "4480",
+   "s": "2028-2029",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4480",
+   "s": "2027-2028",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4480",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4480",
+   "s": "2019",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4480",
+   "s": "2018",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4480",
+   "s": "2017",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4480",
+   "s": "2016",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4480",
+   "s": "2015",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4483",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4483",
+   "why": "a gap in the seasons",
+   "years": [
+    "1928-1930",
+    "1937-1939",
+    "1944-1946",
+    "1949-1951",
+    "1952-1954",
+    "1967-1969"
+   ]
+  },
+  {
+   "lg": "4484",
+   "s": "2015-2016",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q25241688",
+    "Q20635349"
+   ]
+  },
+  {
+   "lg": "4484",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4484",
+   "s": "2015-2016",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4484",
+   "s": "1991-1992",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4484",
+   "why": "a gap in the seasons",
+   "years": [
+    "1990-1992",
+    "2014-2016"
+   ]
+  },
+  {
+   "lg": "4490",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4490",
+   "s": "2021",
+   "why": "the same cup under two seasons",
+   "en": "France men's national association football team"
+  },
+  {
+   "lg": "4490",
+   "s": "2019",
+   "why": "the same cup under two seasons",
+   "en": "POR"
+  },
+  {
+   "lg": "4490",
+   "why": "a gap in the seasons",
+   "years": [
+    "2018-2020",
+    "2020-2022",
+    "2022-2024"
+   ]
+  },
+  {
+   "lg": "4520",
+   "s": "2022-2023",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q113015412",
+    "Q113372338"
+   ]
+  },
+  {
+   "lg": "4520",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4663",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4663",
+   "s": "1985-1986",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4663",
+   "s": "1984-1985",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4663",
+   "s": "1983-1984",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4663",
+   "s": "1982-1983",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4663",
+   "s": "1981-1982",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4663",
+   "s": "1980-1981",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4663",
+   "s": "1979-1980",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4663",
+   "s": "1978-1979",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4663",
+   "s": "1977-1978",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4663",
+   "why": "a gap in the seasons",
+   "years": [
+    "1973-1975",
+    "1976-1986"
+   ]
+  },
+  {
+   "lg": "4668",
+   "s": "1975-1976",
+   "why": "not in the whole list",
+   "names": []
+  },
+  {
+   "lg": "4668",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "2019-2020",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "2007-2008",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1999-2000",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1995-1996",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1994-1995",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1993-1994",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1992-1993",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1991-1992",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1989-1990",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1988-1989",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1986-1987",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1985-1986",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1984-1985",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1982-1983",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1981-1982",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1979-1980",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "s": "1976-1977",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4678",
+   "why": "a gap in the seasons",
+   "years": [
+    "1975-1977",
+    "1978-1980",
+    "1980-1983",
+    "1983-1987",
+    "1987-1996",
+    "1998-2000",
+    "2006-2008"
+   ]
+  },
+  {
+   "lg": "4678",
+   "s": "2023-2024",
+   "why": "scorer sources disagree",
+   "found": {
+    "en": [
+     1,
+     19
+    ],
+    "ar": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "lg": "4678",
+   "s": "2024-2025",
+   "why": "scorer sources disagree",
+   "found": {
+    "en": [
+     1,
+     16
+    ],
+    "ar": [
+     1,
+     20
+    ]
+   }
+  },
+  {
+   "lg": "4719",
+   "why": "a gap in the seasons",
+   "years": [
+    "1967-1969",
+    "1971-1985",
+    "2002-2004"
+   ]
+  },
+  {
+   "lg": "4829",
+   "why": "a season item with no date",
+   "item": "Q141161461"
+  },
+  {
+   "lg": "4829",
+   "s": "1958-1959",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q106298689",
+    "Q2950251"
+   ]
+  },
+  {
+   "lg": "4829",
+   "s": "1960-1961",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q107008229",
+    "Q2950253"
+   ]
+  },
+  {
+   "lg": "4829",
+   "s": "1962-1963",
+   "why": "two Wikidata items for one season",
+   "items": [
+    "Q107072808",
+    "Q2950255"
+   ]
+  },
+  {
+   "lg": "4829",
+   "s": "2012-2013",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4829",
+   "s": "2011-2012",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "4829",
+   "why": "a gap in the seasons",
+   "years": [
+    "1950-1952",
+    "1953-1955",
+    "1966-1972",
+    "1972-1974",
+    "1988-1990"
+   ]
+  },
+  {
+   "lg": "5056",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "5056",
+   "s": "2019-2020",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "5056",
+   "s": "2003-2004",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "5056",
+   "s": "2002-2003",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "5056",
+   "s": "1984-1985",
+   "why": "no source names a champion"
+  },
+  {
+   "lg": "5056",
+   "s": "2021-2022",
+   "why": "scorer sources disagree",
+   "found": {
+    "en": [
+     1,
+     22
+    ],
+    "ar": [
+     1,
+     15
+    ]
+   }
+  },
+  {
+   "lg": "5627",
+   "why": "a season item with no date",
+   "item": "Q140921588"
+  },
+  {
+   "lg": "5627",
+   "why": "a season item with no date",
+   "item": "Q3950877"
+  },
+  {
+   "lg": "5627",
+   "s": "1985-1986",
+   "why": "the whole list names another club",
+   "names": [
+    "Al-Ansar",
+    "Al-Ansar"
+   ]
+  },
+  {
+   "lg": "5627",
+   "s": "1986-1987",
+   "why": "the whole list names another club",
+   "names": [
+    "Al-Kawkab",
+    "Al-Kawkab"
+   ]
+  },
+  {
+   "lg": "5627",
+   "s": "1990-1991",
+   "why": "the whole list names another club",
+   "names": [
+    "Al-Nahda",
+    "Al-Nahda"
+   ]
+  },
+  {
+   "lg": "5627",
+   "s": "1992-1993",
+   "why": "the whole list names another club",
+   "names": [
+    "Al-Nahda",
+    "Al-Nahda"
+   ]
+  },
+  {
+   "lg": "5627",
+   "s": "1998-1999",
+   "why": "the whole list names another club",
+   "names": [
+    "Sdoos",
+    "Sdoos"
+   ]
+  },
+  {
+   "lg": "5627",
+   "s": "2015-2016",
+   "why": "the whole list names another club",
+   "names": [
+    "Al-Mujazzal Club",
+    "Al-Ettifaq"
+   ]
+  },
+  {
+   "lg": "5627",
+   "s": "2019-2020",
+   "why": "scorer sources disagree",
+   "found": {
+    "en": [
+     1,
+     27
+    ],
+    "ar": [
+     1,
+     18
+    ]
+   }
+  },
+  {
+   "lg": "5627",
+   "s": "2025-2026",
+   "why": "scorer sources disagree",
+   "found": {
+    "en": [
+     1,
+     26
+    ],
+    "ar": [
+     3,
+     27
+    ]
+   }
+  },
+  {
+   "lg": "5649",
+   "s": "1964",
+   "why": "not in the whole list",
+   "names": []
+  },
+  {
+   "lg": "5649",
+   "s": "2026-2027",
+   "why": "no source names a champion"
+  }
+ ]
+}
