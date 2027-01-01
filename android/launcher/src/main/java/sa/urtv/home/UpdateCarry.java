@@ -96,7 +96,7 @@ public final class UpdateCarry {
         rec.saved = sp.getString("a11y", "");
         rec.ui = sp.getBoolean("ui", true); rec.frontDone = sp.getBoolean("frontDone", false); rec.frontTries = sp.getInt("frontTries", 0);
         if (!sp.contains("hadOurs")) rec.hadOurs = A11yList.has(rec.saved, A11yHeal.TYPE) || A11yList.has(rec.saved, A11yHeal.SLEEP);   // the older record
-        if (ExtrasTrust.foreign(c)) rec.a11yDone = true;   // F218: an add-on signed by somebody else is never put back, nor is the person told to turn it on
+        if (SignDigest.of(c, ExtrasWords.PACKAGE) != null && ExtrasTrust.foreign(c)) rec.a11yDone = true;   // F218: an add-on signed by somebody else is never put back, nor is the person told to turn it on; a signature that cannot be read now (it is being replaced) is asked again at the next step
         final AudioManager audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         A11yList.carryStep(rec, new A11yList.Tv() {
             @Override public int versionCode() { return BuildConfig.VERSION_CODE; }
