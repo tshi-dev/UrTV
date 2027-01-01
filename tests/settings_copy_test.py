@@ -41,6 +41,9 @@ check("the export says nothing while a fresh install has not asked yet (the home
 check("F137: a settings file the TV lost (its city gone, the kept one there) asks the home too, and the kept city stays",
       'boolean lost = !sp.contains("cityName") && CityKeep.restore(c, sp);' in prefs and "if (!pending && !lost && !SettingsCopyRule.shouldRestore(" in sc
       and "boolean keepOwn = lost || pending || tries > 1;" in sc and "if ((keepOwn || !first.contains(v.getKey())) && SettingsCopyRule.staysOwn(v.getKey(), sp.contains(v.getKey()))) continue;" in sc)
+check("R-1767: the settings' style written by the app itself at the boot of a fresh install gives way to the home's copy, and the person's own never does",
+      "SettingsCopy.guessed(ctx, v);" in prefs.split("String settingsStyle() {", 1)[1].split("\n    }\n", 1)[0] and "SettingsCopy.guessed(ctx, null);" in prefs.split("void setSettingsStyle(", 1)[1].split("\n", 1)[0]
+      and "if (pending(app))" in sc and 'SettingsCopyRule.guess(seen.getString(GUESSED, null), sp.getString("settingsStyle", null))' in sc and "if (guess && SettingsCopyRule.STYLE.contains(v.getKey())) {" in sc)
 check("F138: a home that does not answer is asked again, and its good copy is not written over meanwhile",
       "while (b == null && tries < 4)" in sc and "if (b == null) { noAnswer = true; return; }" in sc and "putBoolean(PENDING, starts < MAX_STARTS)" in sc
       and "int starts = SettingsCopyRule.startsAfter(seen.getInt(STARTS, 0), MAX_STARTS, !noAnswer, notWritten);" in sc and "later = noAnswer || notWritten;" in sc)
@@ -59,5 +62,5 @@ with tempfile.TemporaryDirectory() as tmp:
     if r.returncode == 0:
         r = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.SettingsCopyRun"], capture_output=True, text=True)
         print(r.stdout, end="")
-        failed += r.returncode != 0 or r.stdout.count("PASS ") != 12
+        failed += r.returncode != 0 or r.stdout.count("PASS ") != 13
 sys.exit(1 if failed else 0)

@@ -1849,13 +1849,116 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 اضغط زر الرئيسية، ويفتح لك تلفزيونك	Press the Home button and UrTV opens
 اختر تلفزيونك من القائمة	Choose UrTV from the list
 هذا التلفزيون ممكن يرجّع شاشته الأصلية لما يشتغل. إضافات تلفزيونك ترجّعك لتلفزيونك، وما نحذف منه شي.	This TV may bring its own home back when it starts. UrTV Extras returns you to UrTV, and nothing is removed from the TV.
+تنظيف التلفزيون	Clean the TV
+تنظيف	Clean
+يفضّي مساحة ويسكّر الزايد. ما نحذف أي تطبيق.	Frees space and closes what you don’t need. No app is removed.
+المساحة الفاضية	Free space
+الذاكرة المتاحة	Free memory
+امسح الملفات المؤقتة	Clear temporary files
+لكل التطبيقات. تسجيل دخولك وإعداداتك تبقى.	For every app. Your sign-ins and settings stay.
+سكّر التطبيقات المفتوحة	Close open apps
+التطبيقات الزايدة	Extra apps
+رجّع اللي تبيه.	Turn on any you want back.
+زر في الشاشة الرئيسية	Home screen button
+تنظيف بضغطة وحدة	Clean with one press
+رجّع كل اللي وقفناه	Turn all of them back on
+ترجع التطبيقات زي ما كانت	The apps return as they were
+تصحيح USB مطفي	USB debugging is off
+نحتاجه عشان ننظّف كل التطبيقات. الخطوات قدامك، وتاخذ دقيقة.	It is needed to clean every app. The steps are here and take a minute.
+افتح الخطوات	Open the steps
+امسح ملفات UrTV المؤقتة	Clear UrTV’s temporary files
+للشاشة الرئيسية وشاشة التوقف. صورك وإعداداتك تبقى.	For the home screen and the screensaver. Your photos and settings stay.
+التطبيقات اللي وقفناها ترجعها من هنا لما تشغّل تصحيح USB.	The apps the setup turned off come back from here once USB debugging is on.
+آخر مرة %s	Last time %s
+مطفي	Off
+تطبيق كنا وقفناه رجع يشتغل. يصير بعد تحديث التلفزيون.	An app the setup turned off is on again. This happens after a TV update.
+تطبيقات كنا وقفناها رجعت تشتغل. يصير بعد تحديث التلفزيون.	Some apps the setup turned off are on again. This happens after a TV update.
+لحظات	One moment
+ما فيه شي تسكّر	Nothing was closed
+ما قدرنا نتأكد وش تسكّر	The TV did not say what was closed
+ما فيه ملفات مؤقتة الحين	There are no temporary files now
+مسحنا %s	Cleared %s
+ما فيه تطبيق موقّف	No app is turned off
+نرجّع كل التطبيقات؟	Turn all the apps back on?
+ترجع كلها تشتغل، مثل ما كانت قبل الإعداد.	They all work again, as they were before the setup.
+رجع يشتغل	It is on again
+رجعت كلها تشتغل	They are all on again
+التلفزيون ما رضي يرجّع بعضها. جرّب مرة ثانية.	The TV did not turn some of them on. Try again.
+التلفزيون ما قال لنا. جرّب مرة ثانية.	The TV did not answer. Try again.
+ما فيه شي مفتوح	Nothing is open
+سكّر اللي اخترته	Close the chosen ones
+وقفناها وقت الإعداد. اضغط على اللي تبيه ويرجع يشتغل.	The setup turned these off. Press one and it works again.
+%s جيجابايت	%s GB
+%s ميجابايت	%s MB
+ما فيه شي موقوف	None turned off
+واحد موقوف	1 turned off
+اثنين موقوفة	2 turned off
+%s موقوفة	%s turned off
+سكّرنا تطبيق واحد	Closed 1 app
+سكّرنا تطبيقين	Closed 2 apps
+سكّرنا %s تطبيقات	Closed %s apps
+سكّرنا %s تطبيق	Closed %s apps
+فضينا %s	Freed %s
+المساحة ما تغيّرت	The space did not change
+مسحنا الملفات المؤقتة	Temporary files cleared
+نظّف	Clean
+لحظات، ننظّف الحين	One moment, cleaning
+خلّصنا التنظيف	Cleaning done
+ما قدرنا ننظّف	The TV could not be cleaned
+المساحة قبل	Space before
+المساحة الحين	Space now
+إعداد تلفزيوني شغّال الحين. جرّب بعد ما يخلص.	The setup is running now. Try again when it ends.
+لحظات، ننظّف الحين.	One moment, cleaning.
+حدّث إضافات تلفزيونك، وجرّب مرة ثانية	Update UrTV Extras, then try again
+ما قدرنا نوصل للتلفزيون. تأكد أن تصحيح USB شغّال وجرّب مرة ثانية.	We could not reach the TV. Check that USB debugging is on and try again.
+انقطع الاتصال بالتلفزيون في النص. جرّب مرة ثانية.	The connection to the TV was lost midway. Try again.
+يشتغل الحين	Playing now
+اللي مفتوح يشتغل الحين، ما نسكّره	What is open is playing now, so it stays
+اختر تطبيق أول	Pick an app first
+ما فيه شي مفتوح من اللي اخترته آخر مرة	Nothing you picked last time is open now
+نمسح الملفات المؤقتة ونسكّر اللي اخترته آخر مرة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.	Clears temporary files and closes what you picked last time. You stay signed in, and whatever is playing now is left alone.
+تنظيف الكل	Clean all
+تنظيف مثل آخر مرة	Clean like last time
+مخصّص	Custom
+تفتح القائمة وتختار منها.	Opens the list for you to choose.
+يسكّر كل المفتوح بضغطة وحدة.	Closes every open app with one press.
+يسكّر %s بضغطة وحدة.	Closes %s with one press.
+يسكّر %s بضغطة وحدة، واللي يشتغل الحين يبقى.	Closes %s with one press. What is playing stays.
+تطبيق واحد	1 app
+تطبيقين	2 apps
+%s تطبيقات	%s apps
+%s تطبيق	%s apps
+اختر اللي تبي. تفتحها متى ما بغيت.	Choose some. Open them again any time.
+يسكّر الكل مثل آخر مرة	Closes them all, like last time
+يسكّر اللي اخترته آخر مرة	Closes what you picked last time
+يسكّر المفتوح غير يوتيوب ونتفلكس	Closes all but YouTube and Netflix
+نمسح الملفات المؤقتة ونسكّر كل التطبيقات المفتوحة. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.	Clears temporary files and closes every open app. You stay signed in, and whatever is playing now is left alone.
+نمسح الملفات المؤقتة ونسكّر التطبيقات المفتوحة غير يوتيوب ونتفلكس. تسجيل دخولك يبقى، واللي يشتغل الحين ما نلمسه.	Clears temporary files and closes the open apps, but not YouTube and Netflix. You stay signed in, and whatever is playing now is left alone.
 البطاقات والساعة والشريط	Cards, clock and bar
+باقي واحد مفتوح	1 is still open
+باقي اثنين مفتوحة	2 are still open
+باقي %s مفتوحة	%s are still open
+ما قدرنا نمسح الملفات المؤقتة. جرّب مرة ثانية.	We could not clear the temporary files. Try again.
+ما سكّرنا شي، التلفزيون ما قال لنا وش يشتغل الحين.	Nothing was closed: the TV did not say what is playing now.
 مقترحات	Suggestions
 مقاطع اخترناها لكم، وتفتح في يوتيوب	Videos we picked for you. They open in YouTube
 غيرها	Something else
 ما لقينا يوتيوب على هذا التلفزيون. ركّبه من المتجر وجرّب مرة ثانية	YouTube is not on this TV. Install it from the store and try again
 ما انفتح المقطع. جرّب غيره	The video did not open. Try another
-هذا التلفزيون: %s	This TV: %s
-هذا التلفزيون: %s، وعنوانه في شبكة بيتك %s	This TV: %s. Its address on your home network: %s
-التلفزيون مو متصل بشبكة البيت. وصّله بالواي فاي أو بالكيبل ويطلع عنوانه هنا.	The TV is not connected to your home network. Connect it by Wi-Fi or cable and its address appears here.
-سمحت لجوال من قبل وغيّرت رأيك؟ من خيارات المطوّر اختر إلغاء تراخيص تصحيح USB، ويوقف كل جوال وكمبيوتر سمحت له.	Allowed a phone before and changed your mind? In Developer options choose Revoke USB debugging authorizations. It stops every phone and computer you allowed.
+هذا التلفزيون	This TV
+اسمه %s، وعنوانه في شبكة بيتك:	Its name is %s. Its network address:
+%s مو متصل بشبكة البيت، فما له عنوان.	%s is not on the home network, so it has no address.
+تبي تلغي سماح جوال؟ في خيارات المطوّر اختر إلغاء تراخيص تصحيح USB، وينلغي السماح للكل.	To take a permission back, choose Revoke USB debugging authorizations in Developer options. It removes them all.
+قبل المغرب	Before Maghrib
+لأذان المغرب، كل يوم. واللي على HDMI والهوائي ما نغيّره	For the Maghrib adhan, every day. We leave HDMI and the aerial as they are
+العد قبل الأذان	Countdown to the adhan
+مفعّل، سطر صغير فوق في آخر ١٠ دقائق، على شاشة UrTV وشاشة التوقف	On. A small line at the top in the last 10 minutes, on the UrTV screen and the screensaver
+هدوء وقت الأذان	Quiet at the adhan
+مفعّل، نوقف اللي شغّال. واللي ما يوقف نكتمه ٤ دقائق إذا الأذان مطفي	On. We pause what is playing. If it will not pause, we mute it for 4 minutes when the adhan is off
+يكمل بعد الأذان	Go on after the adhan
+مفعّل، نكمّل اللي وقفناه بس. وبعض التطبيقات ما تكمل من نفسها	On. We resume only what we paused. Some apps do not resume by themselves
+مفعّل: عدّ قبله، وهدوء وقته	On: a countdown before it, quiet at its time
+مفعّل: عدّ قبله	On: a countdown before it
+مفعّل: هدوء وقته	On: quiet at its time
+اختيار يحدد، ورجوع يرجّعك	OK selects, Back goes back
+وقت التلفزيون غير مضبوط. اضبطه أول	The TV’s time is not set. Set it first

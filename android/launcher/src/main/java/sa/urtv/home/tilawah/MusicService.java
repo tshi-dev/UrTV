@@ -496,6 +496,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         cannonFirst = intent.getBooleanExtra("cannon", false);   // 4.5: only an adhan's own start says it (AdhanReceiver)
         softFirst = intent.getBooleanExtra("soft", false);
         if (intent.getBooleanExtra("phone", false) && source == Prefs.SOURCE_ADHAN && adhanLive) return START_NOT_STICKY;
+        if (ACTION_PLAY_ADHAN.equals(action) || ACTION_PLAY_DUA.equals(action)) MaghribQuiet.adhan(this);   // 4.5 «قبل المغرب»: a mute of ours ends before the adhan reads how the TV stands
         switch (action) { case ACTION_PLAY_SURAH: case ACTION_PLAY_ITEM: case ACTION_PLAY_RADIO: case ACTION_NEXT: case ACTION_PREV: awake(); break; default: break; }
         switch (action) {
             case ACTION_PLAY_SURAH: {   // 4.4: a surah heard half way goes on from its place (SurahPlaces); the next surah after an end starts at 0
@@ -1146,10 +1147,13 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             if (!handMuted && AdhanVolume.hand(level, current, mutedNow) >= 0) { handLevel = current; handFrom = level; }
             int to = AdhanVolume.restore(savedVolume, level, current, mutedNow);
             if (zero) mutedNow = false;
-            if (to >= 0) { tvLevel(to); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
+            long since = mutedNow && !prefs.savedTvMuted() ? sa.urtv.home.MuteKeep.mutedSince() : 0;   // R-1899: before the level, which can end the mute
+            if (to >= 0) { tvLevel(to); sa.urtv.home.MuteKeep.levelBack(to); sa.urtv.home.MuteKeep.ours(this, "adhan_volume_back"); }   // else the person turned it themselves: it stays
+            else if (level == 0) sa.urtv.home.MuteKeep.ours(this, "adhan_zero_over");   // R-1899: they turned our 0% up: a mute from here on is not ours either
             boolean wasMuted = prefs.savedTvMuted();
             if (AdhanVolume.muteAgain(wasMuted || mutedNow, to)) {
                 tvMute();
+                sa.urtv.home.MuteKeep.muteStays(since);   // 0: the family had muted it before the adhan: this gives them theirs back, whoever muted it meanwhile
                 sa.urtv.home.MuteKeep.ours(this, "adhan_remute");
                 Log.i("UrTVAdhan", "adhan end: re-mute " + (audio.isStreamMute(AudioManager.STREAM_MUSIC) ? "done" : "FAILED (still unmuted)") + ", volume back to " + to);
             } else if (zero) {   // ours, so ours to end (most TVs end it at the level above)

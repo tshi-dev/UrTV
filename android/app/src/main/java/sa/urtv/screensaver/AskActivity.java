@@ -322,12 +322,20 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     private int face(int p) { return team ? phones.room.look(p) : who[p][0]; }
     private int first() { int f = -1; for (int p = 0; p < game.players(); p++) if (won(p) && game.gained(p) > 0 && (f < 0 || game.gained(p) > game.gained(f))) f = p; return f; }
 
+    /** the names of the ones who are as near as `f`, when there is more than one: a tie is not the first one's */
+    private String level(int f) {
+        if (rightOrWrong() || alone()) return null;
+        List<String> v = new ArrayList<>(); for (int p = 0; p < game.players(); p++) if (won(p) && game.gained(p) == game.gained(f) && !v.contains(names[side(p)])) v.add(names[side(p)]);
+        return v.size() < 2 ? null : v.size() == 2 ? v.get(0) + S.and() + v.get(1) : android.text.TextUtils.join(S.sep(), v);
+    }
+
     private void drawAsk(boolean reveal) {
         QuizRoom.Q q = asked(); boolean typed = typed(), timed = askMs > 0; int f = reveal ? first() : -1; float h = lines() ? 172 : !typed ? 262 : reveal ? 224 : 344, y = 196 + h; String note = reveal ? note(q) : null;   // where the phones write the answer the page has room: the question takes it
         String head = !reveal ? drawn != null ? S.t("سؤال كسر التعادل") : S.t("السؤال %s من %s", num(before + game.index() + 1), num(planned)) : told(f < 0 ? f : side(f), alone());
-        if (f >= 0 && rightOrWrong() && !alone()) fastest(name(f), took[f], face(f), playerColour(f), 96, 58, 1728, 126);
-        else if (f >= 0 && !alone()) speaks("", head, face(f), GamePeople.WON, playerColour(f), 96, 58, 1728, 126);   // the nearest number, not the quickest
-        else root.addView(text(head, fitLine(head, 58, 1400), GameLook.LAMP, true), at(1400, 92, 96, 92));
+        String level = reveal && f >= 0 ? level(f) : null; if (level != null) head = S.t("الأقرب: %s", level);
+        if (f >= 0 && level == null && rightOrWrong() && !alone()) fastest(name(f), took[f], face(f), playerColour(f), 96, 58, 1728, 126);
+        else if (f >= 0 && level == null && !alone()) speaks("", head, face(f), GamePeople.WON, playerColour(f), 96, 58, 1728, 126);   // the nearest number, not the quickest
+        else root.addView(text(head, fitLine(head, 58, level != null ? 1728 : 1400), GameLook.LAMP, true), at(level != null ? 1728 : 1400, 92, 96, 92));
         root.addView(question(this, q, 1728, h), at(1728, h, 96, 196));
         if (!reveal && timed) {
             secs = boxed("", 72, GameLook.WORD); secs.setBackground(round(GameLook.GOLD, 28)); root.addView(secs, atEnd(170, 96, 96, 82));

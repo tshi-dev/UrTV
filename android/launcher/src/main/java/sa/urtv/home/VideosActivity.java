@@ -33,6 +33,7 @@ public class VideosActivity extends MiniPage {
     private final List<Cell> cells = new ArrayList<>();
     private TextView others;
     private volatile int turn;
+    private boolean young;   // the page was made for children
 
     @Override boolean onPhoto() { return true; }
 
@@ -64,7 +65,9 @@ public class VideosActivity extends MiniPage {
 
     @Override protected void onResume() {
         super.onResume();
-        if (!isFinishing() && !Videos.may(this)) finish();   // the time is over, or kids mode came on
+        if (isFinishing()) return;
+        if (!Videos.may(this)) finish();   // the time is over, or kids mode came on
+        else if (young != Videos.children(this)) show(true);
     }
 
     /** another page of them; the focus stays on «غيرها» when it was pressed */
@@ -72,6 +75,7 @@ public class VideosActivity extends MiniPage {
         final int mine = ++turn;
         for (Cell c : cells) root.removeView(c);
         cells.clear();
+        young = Videos.children(this);
         List<VideosRule.Video> page = Videos.next(this);
         if (page.isEmpty()) { finish(); return; }
         for (int i = 0; i < page.size(); i++) {
@@ -79,7 +83,7 @@ public class VideosActivity extends MiniPage {
             cells.add(c);
             root.addView(c, at(CELL_W, CELL_H, Dir.start(), TITLE_EDGE - PAD + (i % 3) * (CELL_W + GAP_X), TOP + (i / 3) * (CELL_H + GAP_Y)));
         }
-        boolean more = VideosRule.allowed(Videos.list(), Videos.children(this)).size() > page.size();
+        boolean more = VideosRule.allowed(Videos.list(), young).size() > page.size();
         others.setVisibility(more ? View.VISIBLE : View.GONE);
         for (int i = 0; i < cells.size(); i++) {   // every arrow has its place
             int next = i % 3 < 2 && i + 1 < cells.size() ? i + 1 : i, before = i % 3 > 0 ? i - 1 : i;
@@ -137,6 +141,7 @@ public class VideosActivity extends MiniPage {
     private void open(VideosRule.Video v) {
         final String app = Videos.app(this);
         if (!Videos.may(this)) { finish(); return; }
+        if (!Videos.may(this, v)) { show(true); return; }   // R-1897: children came while the page stood here
         if (app == null) { Say.make(this, S.t("ما لقينا يوتيوب على هذا التلفزيون. ركّبه من المتجر وجرّب مرة ثانية"), Toast.LENGTH_LONG).show(); return; }
         Parental.guard(this, Parental.adhanFirst(this), S.t("مقترحات"), ParentalPolicy.targets(ParentalPolicy.TILE, app), () -> {
             try {

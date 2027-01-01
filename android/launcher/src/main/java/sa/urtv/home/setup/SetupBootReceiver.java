@@ -15,6 +15,7 @@ public class SetupBootReceiver extends BroadcastReceiver {
         final Context app = context.getApplicationContext();
         final PendingResult pending = goAsync();   // F133: ONE goAsync for the whole boot (a second call returns null): every task holds the same count
         final AsyncCount count = new AsyncCount(pending == null ? null : new Runnable() { @Override public void run() { pending.finish(); } });
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(count::end, SetupRevertReceiver.HOLD_MS);   // R-1764: giving a home back can wait for the TV longer than Android's 60 s for a broadcast
         try {
             count.hold();
             try {

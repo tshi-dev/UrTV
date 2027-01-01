@@ -33,6 +33,8 @@ final class GameScene {
         ctx = c; this.root = root; this.scale = scale; this.on = on; this.moves = moves; this.rtl = rtl; art = new GameArt(c, display, low);
     }
     GameArt art() { return art; }
+    /** the people's pictures for a figure a game puts together itself (the keeper with the gloves, PenaltyArt); null in the simple look, like every call here */
+    GameArt figures() { return on ? art() : null; }
 
     /** the characters' own painter: a picture is read and cut there, never on the screen's thread; one that is there already is shown at once. A test may set `painter` to one that runs at once. */
     static java.util.concurrent.Executor painter; private java.util.concurrent.ExecutorService own; private boolean closed;

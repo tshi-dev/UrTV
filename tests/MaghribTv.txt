@@ -1,0 +1,418 @@
+=== android/content/Context.java
+package android.content;
+public class Context {
+    public static final int MODE_PRIVATE = 0;
+    public static final String AUDIO_SERVICE = "audio", ALARM_SERVICE = "alarm";
+    public static final java.util.List<Object[]> HEARS = new java.util.ArrayList<>();
+    public Context getApplicationContext() { return this; }
+    public Object getSystemService(String s) { return s.equals("audio") ? android.media.AudioManager.TV : android.app.AlarmManager.TV; }
+    public SharedPreferences getSharedPreferences(String n, int m) { return SharedPreferences.DISK.computeIfAbsent(n, k -> new SharedPreferences(k)); }
+    public Intent registerReceiver(BroadcastReceiver r, IntentFilter f) { HEARS.add(new Object[] {r, f}); return null; }
+}
+=== android/content/SharedPreferences.java
+package android.content;
+public class SharedPreferences {
+    public static final java.util.Map<String, SharedPreferences> DISK = new java.util.concurrent.ConcurrentHashMap<>();
+    /** a full disk: nothing is written in this file */
+    public static volatile String full = "";
+    public final java.util.Map<String, Object> m = new java.util.concurrent.ConcurrentHashMap<>();
+    private final String name;
+    public SharedPreferences(String n) { name = n; }
+    public boolean getBoolean(String k, boolean d) { return m.containsKey(k) ? (Boolean) m.get(k) : d; }
+    public int getInt(String k, int d) { return m.containsKey(k) ? (Integer) m.get(k) : d; }
+    public String getString(String k, String d) { return m.containsKey(k) ? (String) m.get(k) : d; }
+    public Editor edit() { return new Editor(); }
+    public class Editor {
+        private final java.util.List<Runnable> todo = new java.util.ArrayList<>();
+        public Editor putBoolean(String k, boolean v) { todo.add(() -> m.put(k, v)); return this; }
+        public Editor putInt(String k, int v) { todo.add(() -> m.put(k, v)); return this; }
+        public Editor putString(String k, String v) { todo.add(() -> m.put(k, v)); return this; }
+        public Editor remove(String k) { todo.add(() -> m.remove(k)); return this; }
+        public boolean commit() { if (full.equals(name)) return false; for (Runnable r : todo) r.run(); return true; }
+        public void apply() { commit(); }
+    }
+}
+=== android/content/Intent.java
+package android.content;
+public class Intent {
+    public static final String ACTION_SCREEN_OFF = "off", ACTION_SCREEN_ON = "on", ACTION_SHUTDOWN = "shutdown";
+    private String a; public final java.util.Map<String, Object> x = new java.util.HashMap<>();
+    public Intent(String a) { this.a = a; }
+    public Intent(Context c, Class<?> k) { }
+    public Intent setAction(String s) { a = s; return this; }
+    public String getAction() { return a; }
+    public Intent putExtra(String k, long v) { x.put(k, v); return this; }
+    public long getLongExtra(String k, long d) { return x.containsKey(k) ? (Long) x.get(k) : d; }
+    public int getIntExtra(String k, int d) { return k.endsWith("STREAM_TYPE") ? 3 : x.containsKey(k) ? (Integer) x.get(k) : d; }
+    public boolean getBooleanExtra(String k, boolean d) { return x.containsKey(k) ? (Boolean) x.get(k) : d; }
+    public Intent muted(boolean m) { x.put("android.media.EXTRA_STREAM_VOLUME_MUTED", m); return this; }
+}
+=== android/content/IntentFilter.java
+package android.content;
+public class IntentFilter {
+    public final java.util.Set<String> a = new java.util.HashSet<>();
+    public IntentFilter() { }
+    public IntentFilter(String s) { a.add(s); }
+    public void addAction(String s) { a.add(s); }
+}
+=== android/content/BroadcastReceiver.java
+package android.content;
+public abstract class BroadcastReceiver {
+    public static class PendingResult { public final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1); public void finish() { done.countDown(); } }
+    public static volatile PendingResult last;
+    public final PendingResult goAsync() { return last = new PendingResult(); }
+    public abstract void onReceive(Context c, Intent i);
+}
+=== android/app/PendingIntent.java
+package android.app;
+import android.content.*;
+public class PendingIntent {
+    public static final int FLAG_NO_CREATE = 1, FLAG_IMMUTABLE = 2, FLAG_UPDATE_CURRENT = 4;
+    public static final java.util.Map<Integer, PendingIntent> ALL = new java.util.concurrent.ConcurrentHashMap<>();
+    public final int request; public Intent i;
+    PendingIntent(int r) { request = r; }
+    public static PendingIntent getBroadcast(Context c, int r, Intent i, int f) {
+        PendingIntent p = ALL.get(r);
+        if (p == null && (f & FLAG_NO_CREATE) != 0) return null;
+        if (p == null) ALL.put(r, p = new PendingIntent(r));
+        if ((f & FLAG_NO_CREATE) == 0) p.i = i;
+        return p;
+    }
+    public void cancel() { ALL.remove(request); }
+}
+=== android/app/AlarmManager.java
+package android.app;
+import android.os.SystemClock;
+/** the alarms of a TV: they outlive the process, not a restart; RTC rings only while the TV is awake */
+public class AlarmManager {
+    public static final int RTC = 1, ELAPSED_REALTIME_WAKEUP = 2;
+    public static final AlarmManager TV = new AlarmManager();
+    public static class A { public int type; public long at; public PendingIntent p; }
+    public final java.util.Map<Integer, A> set = new java.util.concurrent.ConcurrentHashMap<>();
+    public volatile boolean refuses;
+    public void setExactAndAllowWhileIdle(int t, long at, PendingIntent p) { if (refuses) throw new SecurityException("no exact alarm"); A a = new A(); a.type = t; a.at = at; a.p = p; set.put(p.request, a); }
+    public void setAndAllowWhileIdle(int t, long at, PendingIntent p) { A a = new A(); a.type = t; a.at = at; a.p = p; set.put(p.request, a); }
+    public void cancel(PendingIntent p) { set.remove(p.request); }
+}
+=== android/media/AudioAttributes.java
+package android.media;
+public class AudioAttributes { public static final int USAGE_UNKNOWN = 0, USAGE_MEDIA = 1, USAGE_GAME = 14; public int u = 1; public int getUsage() { return u; } }
+=== android/media/AudioPlaybackConfiguration.java
+package android.media;
+public class AudioPlaybackConfiguration { public int u = 1; public AudioAttributes getAudioAttributes() { AudioAttributes a = new AudioAttributes(); a.u = u; return a; } }
+=== android/media/AudioManager.java
+package android.media;
+import sa.urtv.home.tilawah.MusicService;
+public class AudioManager {
+    public static final int STREAM_MUSIC = 3, ADJUST_MUTE = -100, ADJUST_UNMUTE = 100;
+    public static final AudioManager TV = new AudioManager();
+    public volatile boolean muted, film, listens, resumes, fixed, noMute, noUnmute, zeroAfter, broken;
+    public volatile int level = 20, mutes, keys;
+    /** an app the play key wakes although nobody paused it: what must never start by itself */
+    public volatile boolean idler, started;
+    public boolean isVolumeFixed() { return fixed; }
+    public boolean isStreamMute(int s) { if (broken) throw new RuntimeException("audio"); return muted; }
+    public int getStreamVolume(int s) { return muted ? 0 : level; }
+    public void setStreamVolume(int s, int v, int f) { level = v; }
+    public boolean isMusicActive() { return film || MusicService.playing; }
+    public java.util.List<AudioPlaybackConfiguration> getActivePlaybackConfigurations() {
+        if (broken) throw new RuntimeException("audio");
+        java.util.List<AudioPlaybackConfiguration> l = new java.util.ArrayList<>();
+        if (film) l.add(new AudioPlaybackConfiguration());
+        if (MusicService.playing) l.add(new AudioPlaybackConfiguration());
+        AudioPlaybackConfiguration click = new AudioPlaybackConfiguration(); click.u = 13; l.add(click);
+        return l;
+    }
+    public void adjustStreamVolume(int s, int d, int f) {
+        if (d == ADJUST_MUTE) { mutes++; if (!noMute) muted = true; } else if (!noUnmute) { muted = false; if (zeroAfter) level = 0; }
+        for (Object[] h : new java.util.ArrayList<>(android.content.Context.HEARS)) if (((android.content.IntentFilter) h[1]).a.contains("android.media.STREAM_MUTE_CHANGED_ACTION"))
+            ((android.content.BroadcastReceiver) h[0]).onReceive(null, new android.content.Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(muted));
+    }
+    public void dispatchMediaKeyEvent(android.view.KeyEvent e) {
+        if (e.action != 0) return;
+        keys++;
+        if (e.code == android.view.KeyEvent.KEYCODE_MEDIA_PAUSE && film && listens) film = false;
+        else if (e.code == android.view.KeyEvent.KEYCODE_MEDIA_PLAY) { if (MusicService.source != 0) MusicService.playing = true; else if (resumes) film = true; if (idler) started = true; }
+    }
+}
+=== android/view/KeyEvent.java
+package android.view;
+public class KeyEvent { public static final int ACTION_DOWN = 0, ACTION_UP = 1, KEYCODE_MEDIA_PLAY = 126, KEYCODE_MEDIA_PAUSE = 127; public final int action, code; public KeyEvent(int a, int c) { action = a; code = c; } }
+=== android/os/Looper.java
+package android.os;
+public class Looper { public static Looper getMainLooper() { return null; } public void quitSafely() { } }
+=== android/os/HandlerThread.java
+package android.os;
+public class HandlerThread { public HandlerThread(String n) { } public void start() { } public Looper getLooper() { return new Looper(); } }
+=== android/os/SystemClock.java
+package android.os;
+public class SystemClock {
+    public static volatile long now = 9_000_000, base;
+    public static long elapsedRealtime() { return now; }
+    /** the clock on the wall: the real classes' System.currentTimeMillis() is this one here */
+    public static long wall() { return base + now; }
+    public static void sleep(long ms) { }
+}
+=== android/os/Handler.java
+package android.os;
+public class Handler {
+    public static final java.util.concurrent.ConcurrentSkipListMap<Long, java.util.List<Runnable>> DUE = new java.util.concurrent.ConcurrentSkipListMap<>();
+    private final Looper l;
+    public Handler(Looper l) { this.l = l; }
+    public Looper getLooper() { return l; }
+    public boolean postDelayed(Runnable r, long ms) { DUE.computeIfAbsent(SystemClock.now + ms, k -> java.util.Collections.synchronizedList(new java.util.ArrayList<>())).add(r); return true; }
+}
+=== android/util/Log.java
+package android.util;
+public class Log { public static final StringBuffer T = new StringBuffer(); public static int i(String a, String b) { T.append(android.os.SystemClock.now).append(' ').append(b).append('\n'); return 0; } public static int w(String a, String b) { return i(a, b); } }
+=== sa/urtv/home/StartApp.java
+package sa.urtv.home;
+public final class StartApp { public static void on(android.content.Context c) { } public static void off(android.content.Context c) { } public static void started(android.content.Context c) { } }
+=== sa/urtv/home/S.java
+package sa.urtv.home;
+public final class S { public static String t(String s, Object... a) { return s; } }
+=== sa/urtv/home/ZoneFix.java
+package sa.urtv.home;
+public final class ZoneFix { public static java.util.TimeZone zone(String id) { return java.util.TimeZone.getTimeZone(id); } }
+=== sa/urtv/home/PartsHome.java
+package sa.urtv.home;
+public final class PartsHome { public static boolean off; public static boolean off(android.content.Context c, String p) { return off; } }
+=== sa/urtv/home/NetGateAndroid.java
+package sa.urtv.home;
+public final class NetGateAndroid { public static volatile boolean on = true; public static boolean displayOn(android.content.Context c) { return on; } }
+=== sa/urtv/home/MaghribNow.java
+package sa.urtv.home;
+public final class MaghribNow { public static volatile boolean city = true, wrong, front; public static boolean city(android.content.Context c) { return city; } public static boolean clockOff(android.content.Context c) { return wrong; } public static boolean front() { return front; } }
+=== sa/urtv/home/tilawah/Prefs.java
+package sa.urtv.home.tilawah;
+public class Prefs { public static final int SOURCE_NONE = 0, SOURCE_SURAH = 1, SOURCE_ADHAN = 3; }
+=== sa/urtv/home/tilawah/AdhanScheduler.java
+package sa.urtv.home.tilawah;
+public class AdhanScheduler { public static boolean exactAllowed(android.content.Context c) { return !android.app.AlarmManager.TV.refuses; } }
+=== sa/urtv/home/tilawah/Place.java
+package sa.urtv.home.tilawah;
+public class Place { public String tz = "Asia/Riyadh"; public static Place get(android.content.Context c) { return new Place(); } }
+=== sa/urtv/home/tilawah/PrayerTimes.java
+package sa.urtv.home.tilawah;
+public class PrayerTimes {
+    public static final int MAGHRIB = 4, DAY = 86_400_000;
+    /** Maghrib since midnight UTC; a day is a day of the wall clock */
+    public static volatile long maghrib = 14 * 3_600_000L + 50 * 60_000L;
+    public final long[] at = new long[6];
+    private static PrayerTimes of(long day) { PrayerTimes p = new PrayerTimes(); p.at[MAGHRIB] = day * DAY + maghrib; return p; }
+    public static PrayerTimes today(android.content.Context c, Place p) { return of(Math.floorDiv(android.os.SystemClock.wall(), (long) DAY)); }
+    public static PrayerTimes tomorrow(android.content.Context c, Place p) { return of(Math.floorDiv(android.os.SystemClock.wall(), (long) DAY) + 1); }
+}
+=== sa/urtv/home/tilawah/MusicService.java
+package sa.urtv.home.tilawah;
+/** our own player: one source at a time; an adhan reads how the TV stands at its start, unmutes it for its own time and gives the mute back at its end (as the real one does) */
+public class MusicService {
+    public static volatile int source; public static volatile boolean playing, loads, before, wasOurs, hushed;
+    public static boolean carryOurPlaying() { return playing || loads; }
+    public static boolean carryAdhanActive() { return source == 3 && (playing || loads); }
+    public static boolean isPlaying() { return playing; }
+    public static int currentSource() { return source; }
+    public static boolean carryOurZero() { return false; }
+    public static boolean carryMutedBefore(android.content.Context c) { return before; }
+    public static int carryLevelAfter(android.content.Context c) { return -1; }
+    public static void pause(android.content.Context c) { playing = false; }
+    public static void resume(android.content.Context c) { if (source == 1) playing = true; }
+    public static void hush(android.content.Context c) { if (source == 3) wasOurs = false; else playing = false; }
+}
+=== sa/urtv/home/tilawah/MaghribTv.java
+package sa.urtv.home.tilawah;
+
+import android.app.*;
+import android.content.*;
+import android.media.AudioManager;
+import android.os.*;
+import sa.urtv.home.*;
+
+/** For tests/maghrib_test.py: the real MaghribQuiet, MaghribReceiver, MaghribSettings, MaghribRule and MuteKeep over a pretend TV with its own clock. Two things are watched in every second of
+ *  every story: a mute of ours never outlives its four minutes, and an adhan is never under it. */
+public class MaghribTv {
+    static final AudioManager TV = AudioManager.TV;
+    static final Context app = new Context();
+    static final long SEC = 1000, MIN = 60_000, HOUR = 60 * MIN;
+    static int failed;
+    static ClassLoader own;
+    static boolean theirs;       // the mute the person left
+    static long mutedFor;        // how long the TV has been muted against their will
+    static long longest; static String bad = "";
+    static long adhanEnds;
+
+    static Class<?> k(String n) throws Exception { return own.loadClass("sa.urtv.home." + n); }
+    static Object call(String n, String m, Object... a) throws Exception {
+        for (java.lang.reflect.Method x : k(n).getDeclaredMethods()) if (x.getName().equals(m) && x.getParameterCount() == a.length) { x.setAccessible(true); try { return x.invoke(null, a); } catch (java.lang.reflect.InvocationTargetException e) { throw new RuntimeException(e.getCause()); } }
+        throw new IllegalStateException(n + "." + m);
+    }
+    static void process() throws Exception {
+        Context.HEARS.clear(); Handler.DUE.clear();
+        own = new ClassLoader(MaghribTv.class.getClassLoader()) {
+            @Override protected Class<?> loadClass(String n, boolean r) throws ClassNotFoundException {
+                if (!n.startsWith("sa.urtv.home.MuteKeep") && !n.matches("sa\\.urtv\\.home\\.tilawah\\.Maghrib(Quiet|Receiver|Rule|Settings).*")) return super.loadClass(n, r);
+                Class<?> c = findLoadedClass(n);
+                if (c != null) return c;
+                try (java.io.InputStream in = getParent().getResourceAsStream(n.replace('.', '/') + ".class")) { byte[] b = in.readAllBytes(); return defineClass(n, b, 0, b.length); }
+                catch (java.io.IOException e) { throw new ClassNotFoundException(n, e); }
+            }
+            @Override public Class<?> loadClass(String n) throws ClassNotFoundException { return loadClass(n, false); }
+        };
+        call("tilawah.MaghribQuiet", "start", app);   // HomeApp's order
+        call("MuteKeep", "start", app);
+        settle();
+    }
+    /** the process ends, whatever it was doing: its handlers, its sound and its memory go; the disk, the TV and the alarms stay */
+    static void dies() { Context.HEARS.clear(); Handler.DUE.clear(); own = null; MusicService.playing = MusicService.loads = false; MusicService.source = 0; if (adhanEnds > 0) TV.muted = MusicService.before; MusicService.before = false; adhanEnds = 0; }
+    static void settle() throws Exception {
+        for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().startsWith("maghrib-")) t.join(5000);
+        if (own == null) return;
+        java.lang.reflect.Field f = k("MuteKeep").getDeclaredField("ONE"); f.setAccessible(true);
+        ((java.util.concurrent.ThreadPoolExecutor) f.get(null)).submit(() -> { }).get();
+    }
+    static void say(Intent i) throws Exception { for (Object[] h : new java.util.ArrayList<>(Context.HEARS)) if (((IntentFilter) h[1]).a.contains(i.getAction())) ((BroadcastReceiver) h[0]).onReceive(app, i); settle(); }
+    static void ring(PendingIntent p) throws Exception {
+        if (own == null) process();
+        BroadcastReceiver r = (BroadcastReceiver) k("tilawah.MaghribReceiver").getDeclaredConstructor().newInstance();
+        r.onReceive(app, p.i);
+        BroadcastReceiver.last.done.await(5, java.util.concurrent.TimeUnit.SECONDS);
+        settle();
+    }
+    /** seconds go by: alarms, handlers, the adhan's end, and the two watches */
+    static void pass(long ms) throws Exception {
+        for (long end = SystemClock.now + ms; SystemClock.now < end; ) {
+            SystemClock.now += Math.min(500, end - SystemClock.now);
+            for (AlarmManager.A a : new java.util.ArrayList<>(AlarmManager.TV.set.values())) {
+                boolean due = a.type == AlarmManager.RTC ? NetGateAndroid.on && SystemClock.wall() >= a.at : SystemClock.now >= a.at;
+                if (due && AlarmManager.TV.set.remove(a.p.request, a)) ring(a.p);
+            }
+            while (!Handler.DUE.isEmpty() && Handler.DUE.firstKey() <= SystemClock.now) { for (Runnable r : new java.util.ArrayList<>(Handler.DUE.pollFirstEntry().getValue())) r.run(); settle(); }
+            if (adhanEnds > 0 && SystemClock.now >= adhanEnds) adhanOver();
+            watch(Math.min(500, ms));
+        }
+    }
+    static void watch(long ms) {
+        boolean adhan = MusicService.source == 3 && MusicService.playing;
+        if (adhan && TV.muted) bad = "an adhan under a mute at " + SystemClock.now;
+        mutedFor = TV.muted && !theirs ? mutedFor + ms : 0;
+        longest = Math.max(longest, mutedFor);
+    }
+    /** our adhan: MusicService.onStartCommand asks the quiet first, then reads the TV and takes the sound */
+    static void adhan(long loads, long lasts) throws Exception {
+        boolean ours = MusicService.source == 1 && MusicService.playing;
+        call("tilawah.MaghribQuiet", "adhan", app);
+        MusicService.wasOurs = ours;
+        MusicService.before = TV.muted; TV.muted = false;
+        MusicService.source = 3; MusicService.playing = false; MusicService.loads = true;
+        pass(loads);
+        if (MusicService.source != 3) return;
+        MusicService.loads = false; MusicService.playing = true; adhanEnds = SystemClock.now + lasts;
+    }
+    static void adhanOver() {
+        adhanEnds = 0; MusicService.playing = MusicService.loads = false; TV.muted = MusicService.before; MusicService.before = false;
+        if (MusicService.wasOurs) { MusicService.source = 1; MusicService.playing = true; } else MusicService.source = 0;
+    }
+    /** the minute itself, with an adhan: AdhanReceiver pauses first, then starts it */
+    static void maghribWithAdhan(long loads, long lasts) throws Exception { pass(toMaghrib() - 500); SystemClock.now += 500; call("tilawah.MaghribQuiet", "minute", app, due()); adhan(loads, lasts); }
+    static long due() { return Math.floorDiv(SystemClock.wall(), 86_400_000L) * 86_400_000L + PrayerTimes.maghrib; }
+    static long toMaghrib() { return due() - SystemClock.wall(); }
+    static void sleep() throws Exception { NetGateAndroid.on = false; say(new Intent("off")); }
+    static void wake() throws Exception { NetGateAndroid.on = true; say(new Intent("on")); }
+    static void person(boolean m) throws Exception { theirs = m; TV.muted = m; say(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION").muted(m)); }
+    static void boots(boolean keepsMute) throws Exception { dies(); AlarmManager.TV.set.clear(); PendingIntent.ALL.clear(); long wall = SystemClock.wall(); SystemClock.now = 20_000; SystemClock.base = wall + 40_000 - 20_000; NetGateAndroid.on = true; if (!keepsMute) TV.muted = false; TV.film = false; process(); call("tilawah.MaghribReceiver", "schedule", app, new Place()); }
+    static void set(boolean on, boolean count, boolean hush, boolean back) throws Exception { if (!(Boolean) call("tilawah.MaghribSettings", "set", app, on, count, hush, back)) throw new IllegalStateException("not set"); settle(); }
+
+    interface Story { void tell() throws Exception; }
+    static boolean now(boolean b, String what) { if (!b && bad.isEmpty()) bad = what + " at " + SystemClock.now; return b; }
+    static void story(String name, Story s) throws Exception {
+        dies(); SharedPreferences.DISK.clear(); SharedPreferences.full = ""; AlarmManager.TV.set.clear(); AlarmManager.TV.refuses = false; PendingIntent.ALL.clear();
+        TV.muted = TV.listens = TV.resumes = TV.fixed = TV.noMute = TV.noUnmute = TV.zeroAfter = TV.broken = TV.idler = TV.started = false; TV.film = true; TV.level = 20; TV.mutes = TV.keys = 0;
+        NetGateAndroid.on = true; MaghribNow.city = true; MaghribNow.wrong = MaghribNow.front = false; PartsHome.off = false; MusicService.source = 0; MusicService.playing = MusicService.loads = MusicService.before = MusicService.wasOurs = false;
+        PrayerTimes.maghrib = 14 * HOUR + 50 * MIN; theirs = false; mutedFor = longest = 0; bad = ""; android.util.Log.T.setLength(0);
+        SystemClock.now = 9_000_000; SystemClock.base = 20_800L * 86_400_000L + 14 * HOUR + 30 * MIN - SystemClock.now;   // twenty minutes before Maghrib
+        process(); set(true, true, true, true);
+        try { s.tell(); } catch (RuntimeException e) { bad = "threw " + e; }
+        now(longest <= 4 * MIN + 5 * SEC, "muted for " + longest / 1000 + " s");
+        now(TV.muted == theirs, "the TV stands " + (TV.muted ? "muted" : "with sound") + " in the end");
+        now(!SharedPreferences.DISK.containsKey("maghrib") || !SharedPreferences.DISK.get("maghrib").m.containsKey("mine"), "a mark stays");
+        System.out.println((bad.isEmpty() ? "PASS " : "FAIL ") + name + (bad.isEmpty() ? "" : "  -> " + bad + "\n" + android.util.Log.T));
+        if (!bad.isEmpty()) failed++;
+    }
+    static boolean mark() { return SharedPreferences.DISK.containsKey("maghrib") && SharedPreferences.DISK.get("maghrib").m.containsKey("mine"); }
+    /** to the third second of a quiet that muted */
+    static void muted() throws Exception { pass(toMaghrib() + 4 * SEC); now(TV.muted && mark() && AlarmManager.TV.set.containsKey(62), "no mute of ours began"); }
+
+    public static void main(String[] args) throws Exception {
+        // ---- no adhan
+        story("a film that does not pause: muted, and with sound again at four minutes; the level is theirs", () -> { muted(); pass(3 * MIN); now(TV.muted, "over too early"); pass(2 * MIN); now(!TV.muted && TV.film && TV.level == 20, "not back"); pass(20 * MIN); now(TV.mutes == 1 && !AlarmManager.TV.set.containsKey(62), "more than one"); });
+        story("a film that pauses: never muted, and it goes on at four minutes", () -> { TV.listens = TV.resumes = true; pass(toMaghrib() + 5 * SEC); now(!TV.film && !TV.muted, "not paused"); pass(5 * MIN); now(TV.film && TV.mutes == 0, "did not go on"); });
+        story("…with «back» off it stays paused", () -> { set(true, true, true, false); TV.listens = TV.resumes = true; pass(toMaghrib() + 20 * MIN); now(!TV.film && TV.keys == 1, "a key too many"); });
+        story("nothing plays: no key, no mute, nothing starts by itself", () -> { TV.film = false; TV.idler = true; pass(toMaghrib() + 20 * MIN); now(TV.keys == 0 && TV.mutes == 0 && !TV.started, "something was sent"); });
+        story("muted by them before: it stays muted, and no mute of ours", () -> { person(true); pass(toMaghrib() + 20 * MIN); now(TV.mutes == 0, "we muted"); });
+        story("they unmute in it: the quiet is over, no second mute", () -> { muted(); person(false); pass(20 * MIN); now(TV.mutes == 1 && TV.film, "again"); });
+        story("they play it again after our pause: nothing more is sent", () -> { TV.listens = true; pass(toMaghrib() + 10 * SEC); TV.film = true; pass(20 * MIN); now(TV.keys == 1 && TV.mutes == 0 && TV.film, "more was sent"); });
+        story("they open another app in it: sound at once, and no play key later", () -> { muted(); MaghribNow.front = true; pass(6 * SEC); now(!TV.muted, "still muted"); TV.idler = true; pass(20 * MIN); now(!TV.started, "started by itself"); });
+        story("they stop the film under the mute: sound soon after", () -> { muted(); TV.film = false; pass(6 * SEC); now(!TV.muted, "still muted"); });
+        story("once a day: the next evening again, not twice in one", () -> { pass(toMaghrib() + 20 * MIN); now(TV.mutes == 1, "first"); call("tilawah.MaghribReceiver", "schedule", app, new Place()); pass(HOUR); now(TV.mutes == 1, "twice"); pass(23 * HOUR); now(TV.mutes == 2, "not the next evening: " + TV.mutes); });
+        // ---- the mute never stays
+        story("the process ends under the mute and nobody starts it: the alarm takes the mute away by four minutes", () -> { muted(); dies(); pass(5 * MIN); now(!TV.muted && own != null, "the alarm did nothing"); });
+        story("…and the process starts again at once: with sound at once", () -> { muted(); dies(); process(); now(!TV.muted, "still muted"); pass(10 * MIN); now(TV.keys == 1, "something was sent"); });
+        story("the power goes under the mute and the TV keeps mutes: with sound after its start", () -> { muted(); boots(true); now(!TV.muted, "still muted"); pass(10 * MIN); });
+        story("…a TV that starts with sound: no mark stays, and MuteKeep does not mute it", () -> { muted(); boots(false); pass(10 * MIN); now(TV.mutes == 1, "muted again"); });
+        story("they turn the TV off under the mute: it wakes with sound, and nothing goes on", () -> { muted(); TV.idler = true; sleep(); now(!TV.muted, "asleep and muted"); pass(HOUR); wake(); pass(10 * MIN); now(TV.mutes == 1 && !TV.started, "not as they left it"); });
+        story("…the process ends in that very moment: with sound all the same", () -> { muted(); dies(); NetGateAndroid.on = false; pass(5 * MIN); wake0(); pass(10 * MIN); });
+        story("the TV shuts down under the mute: no mute is remembered as theirs", () -> { muted(); NetGateAndroid.on = false; say(new Intent("shutdown")); boots(false); pass(10 * MIN); now(TV.mutes == 1, "muted again"); });
+        story("turned off under the mute: sound at once", () -> { muted(); set(false, true, true, true); now(!TV.muted, "still muted"); pass(10 * MIN); now(TV.keys == 1, "something was sent"); });
+        story("only the quiet is turned off under the mute: sound at once", () -> { muted(); set(true, true, false, false); now(!TV.muted, "still muted"); pass(10 * MIN); });
+        story("turned off while the film waits: nothing is sent any more", () -> { TV.listens = TV.resumes = true; pass(toMaghrib() + 30 * SEC); set(false, true, true, true); pass(10 * MIN); now(!TV.film && TV.keys == 1, "sent"); });
+        story("a TV that will not unmute is asked until it does", () -> { muted(); TV.noUnmute = true; pass(4 * MIN); now(TV.muted && mark(), "the mark is gone"); TV.noUnmute = false; longest = 0; mutedFor = 0; pass(2 * MIN); now(!TV.muted, "not asked again"); });
+        story("…also by a new process, and by the screen", () -> { muted(); TV.noUnmute = true; dies(); process(); now(mark(), "the mark is gone"); TV.noUnmute = false; sleep(); now(!TV.muted, "the screen did not ask"); wake(); pass(5 * MIN); });
+        story("a TV that forgets its level under a mute gets it back", () -> { TV.zeroAfter = true; muted(); pass(5 * MIN); now(TV.level == 20, "level " + TV.level); });
+        story("the TV's audio does not answer in the middle: nothing of ours stays", () -> { muted(); TV.broken = true; pass(5 * SEC); TV.broken = false; longest = 0; mutedFor = 0; pass(2 * MIN); now(!TV.muted, "still muted"); });
+        story("a fixed volume: not muted, no mark", () -> { TV.fixed = true; pass(toMaghrib() + 10 * MIN); now(TV.mutes == 0, "tried"); });
+        story("a TV that does not take the mute: no mark stays", () -> { TV.noMute = true; pass(toMaghrib() + 5 * SEC); now(!mark() && !TV.muted, "a mark"); pass(10 * MIN); now(TV.mutes == 1, "tried again"); });
+        story("no exact alarm: no mute at all", () -> { AlarmManager.TV.refuses = true; pass(toMaghrib() + 10 * MIN); now(TV.mutes == 0, "muted without an end"); });
+        story("a full disk: no mute at all", () -> { SharedPreferences.full = "maghrib"; pass(toMaghrib() + 10 * MIN); now(TV.mutes == 0 && TV.keys == 0, "muted without a mark"); });
+        // ---- the adhan
+        for (long loads : new long[] {0, 1 * SEC, 5 * SEC, 20 * SEC}) for (boolean listens : new boolean[] {true, false})
+            story("our adhan, loading " + loads / 1000 + " s, over a film that " + (listens ? "pauses" : "does not pause") + ": heard, never under a mute, never a mute of ours", () -> { TV.listens = TV.resumes = listens; maghribWithAdhan(loads, 3 * MIN); pass(10 * SEC); now(MusicService.playing && MusicService.source == 3 && !TV.muted, "not heard"); pass(10 * MIN); now(TV.mutes == 0 && TV.film, "after it"); });
+        story("the takbir alone: after it the film goes on, no mute", () -> { TV.listens = TV.resumes = true; maghribWithAdhan(0, 12 * SEC); pass(20 * SEC); now(TV.film && TV.mutes == 0, "not on"); });
+        story("an adhan longer than ten minutes: it sounds to its end", () -> { maghribWithAdhan(0, 12 * MIN); pass(11 * MIN); now(MusicService.playing && !TV.muted, "cut"); pass(5 * MIN); });
+        story("an adhan that never starts: muted only from the end of its loading, and never long", () -> { pass(toMaghrib() - 500); SystemClock.now += 500; call("tilawah.MaghribQuiet", "minute", app, due()); adhan(8 * SEC, 1); pass(20 * MIN); });
+        story("an adhan tried by hand under the mute: heard with sound, and afterwards the TV is not muted", () -> { muted(); adhan(SEC, MIN); pass(30 * SEC); now(!TV.muted && MusicService.playing && !MusicService.before, "not heard, or our mute is taken for theirs"); pass(33 * SEC); now(!MusicService.playing && !TV.muted, "muted after it"); pass(10 * MIN); });
+        story("an adhan under a mute whose process is gone: heard", () -> { muted(); dies(); process(); adhan(SEC, MIN); pass(30 * SEC); now(!TV.muted, "not heard"); pass(5 * MIN); });
+        story("muted by them, an adhan: theirs stays after it", () -> { person(true); maghribWithAdhan(0, MIN); pass(10 * MIN); now(TV.mutes == 0, "we muted"); });
+        story("the screen goes off in the adhan: nothing of ours stays, nothing goes on", () -> { TV.listens = TV.resumes = true; maghribWithAdhan(0, 3 * MIN); pass(20 * SEC); sleep(); pass(10 * MIN); wake(); pass(10 * MIN); now(!TV.film && TV.mutes == 0, "went on"); });
+        // ---- our own player
+        story("our own recitation, no adhan: pauses and goes on, no play key", () -> { TV.film = false; MusicService.source = 1; MusicService.playing = true; pass(toMaghrib() + 5 * SEC); now(!MusicService.playing, "still plays"); pass(5 * MIN); now(MusicService.playing && TV.keys == 0 && TV.mutes == 0, "not on"); });
+        story("…with «back» off it stays paused", () -> { set(true, true, true, false); TV.film = false; MusicService.source = 1; MusicService.playing = true; pass(toMaghrib() + 20 * MIN); now(!MusicService.playing && TV.keys == 0, "went on"); });
+        story("…with «back» off it stays quiet after the adhan too", () -> { set(true, true, true, false); TV.film = false; MusicService.source = 1; MusicService.playing = true; maghribWithAdhan(0, MIN); pass(10 * MIN); now(!MusicService.playing, "went on"); });
+        story("the play key never wakes our own player instead of the film", () -> { TV.listens = TV.resumes = true; pass(toMaghrib() + 30 * SEC); MusicService.source = 1; pass(10 * MIN); now(!MusicService.playing, "ours was woken"); });
+        // ---- the time
+        story("Maghrib moves ten minutes on, before it: only the new minute", () -> { pass(5 * MIN); PrayerTimes.maghrib += 10 * MIN; call("tilawah.MaghribReceiver", "schedule", app, new Place()); pass(toMaghrib() - 5 * SEC); now(TV.mutes == 0, "at the old minute"); muted(); pass(10 * MIN); });
+        story("…and nobody set the alarm again: nothing at the old minute, the new one is set by it", () -> { PrayerTimes.maghrib += 10 * MIN; pass(toMaghrib() - 5 * SEC); now(TV.mutes == 0 && TV.keys == 0, "at the old minute"); muted(); pass(10 * MIN); });
+        story("Maghrib moves while the quiet runs, and after it: no second quiet that day", () -> { muted(); PrayerTimes.maghrib += 2 * MIN; call("tilawah.MaghribReceiver", "schedule", app, new Place()); pass(6 * MIN); PrayerTimes.maghrib += 20 * MIN; call("tilawah.MaghribReceiver", "schedule", app, new Place()); pass(30 * MIN); now(TV.mutes == 1, "twice"); });
+        story("the TV is woken five minutes before: the quiet comes at its minute", () -> { sleep(); pass(toMaghrib() - 5 * MIN); wake(); muted(); pass(10 * MIN); });
+        story("the TV sleeps over Maghrib and is woken two minutes later: nothing that evening", () -> { sleep(); pass(toMaghrib() + 2 * MIN); wake(); pass(HOUR); now(TV.mutes == 0 && TV.keys == 0, "too late"); });
+        story("…also where the alarm comes a minute and a half late to a TV that is on", () -> { long d = due(); pass(toMaghrib() - 1000); SystemClock.now += 91 * SEC; now(!(Boolean) call("tilawah.MaghribQuiet", "minute", app, d), "began"); pass(HOUR); now(TV.mutes == 0 && TV.keys == 0, "too late"); });
+        story("midnight: the alarm after this evening is tomorrow's", () -> { pass(toMaghrib() + 20 * MIN); long a = AlarmManager.TV.set.get(61).at; now(a == due() + 86_400_000L, "not tomorrow"); pass(12 * HOUR); now(AlarmManager.TV.set.get(61).at == a && AlarmManager.TV.set.get(61).type == AlarmManager.RTC, "moved"); });
+        story("no city: nothing", () -> { MaghribNow.city = false; pass(toMaghrib() + 10 * MIN); now(TV.mutes == 0 && TV.keys == 0, "something"); });
+        story("the clock is known to be wrong: nothing", () -> { MaghribNow.wrong = true; pass(toMaghrib() + 10 * MIN); now(TV.mutes == 0 && TV.keys == 0, "something"); });
+        story("the clock jumps an hour on under the mute: its end does not move", () -> { muted(); SystemClock.base += HOUR; pass(5 * MIN); now(!TV.muted, "still muted"); });
+        // ---- the order
+        story("an order: refused without a city, with a wrong clock, or busy, and then nothing is kept; turning off is refused for none of them", () -> { set(false, true, true, true); boolean[] yes = {true, true, true, true}, no = {false, true, true, true};
+            MaghribNow.city = false; now("city".equals(order(yes, false)), "city"); MaghribNow.city = true; MaghribNow.wrong = true; now("clock".equals(order(yes, false)), "clock"); MaghribNow.wrong = false; now("busy".equals(order(yes, true)), "busy");
+            now(!(Boolean) call("tilawah.MaghribSettings", "on", app), "kept"); java.util.Map<?, ?> m = (java.util.Map<?, ?>) order(yes, false); settle(); now(Boolean.TRUE.equals(m.get("on")) && Boolean.FALSE.equals(m.get("over")) && m.get("at").equals(due()) && m.get("zone").equals(180L), "state " + m);
+            MaghribNow.city = false; MaghribNow.wrong = true; m = (java.util.Map<?, ?>) order(no, true); settle(); now(Boolean.FALSE.equals(m.get("on")) && m.containsKey("at") && m.get("at") == null && m.containsKey("zone") && m.get("zone") == null && !AlarmManager.TV.set.containsKey(61), "off " + m);
+            now(m.keySet().toString().equals("[on, count, hush, back, over, at, zone]"), "keys " + m.keySet()); });
+        story("an order on a full disk: «failed», and nothing changed", () -> { set(false, true, true, true); SharedPreferences.full = "tilawah"; now("failed".equals(order(new boolean[] {true, true, true, true}, false)), "kept"); now(!(Boolean) call("tilawah.MaghribSettings", "on", app), "on"); });
+        // ---- off: nothing
+        story("off, as every TV is: no alarm, no file, no key, no mute, over an evening with an adhan, a sleep and a wake", () -> { set(false, true, true, true); SharedPreferences.DISK.remove("maghrib"); SharedPreferences.DISK.get("tilawah").m.clear();
+            call("tilawah.MaghribReceiver", "schedule", app, new Place()); now(AlarmManager.TV.set.isEmpty(), "an alarm"); now(!(Boolean) call("tilawah.MaghribQuiet", "runs"), "runs"); maghribWithAdhan(SEC, MIN); pass(5 * MIN); sleep(); pass(MIN); wake(); pass(HOUR);
+            now(TV.keys == 0 && TV.mutes == 0 && AlarmManager.TV.set.isEmpty() && SharedPreferences.DISK.get("tilawah").m.isEmpty() && (!SharedPreferences.DISK.containsKey("maghrib") || SharedPreferences.DISK.get("maghrib").m.isEmpty()), "something was done"); });
+        System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
+        System.exit(failed == 0 ? 0 : 1);
+    }
+    static Object order(boolean[] a, boolean busy) throws Exception { return call("tilawah.MaghribSettings", "order", app, a, busy); }
+    static void wake0() throws Exception { NetGateAndroid.on = true; if (own == null) process(); else say(new Intent("on")); }
+}

@@ -187,6 +187,11 @@
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
         <activity
+            android:name=".PenaltyActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
+        <activity
             android:name=".EmojiActivity"
             android:exported="false"
             android:screenOrientation="landscape"
@@ -288,6 +293,14 @@
             android:exported="true"
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
+        <!-- R-1450: the same preview, started by our home with the photo it shows; only our home may (our signature) -->
+        <activity
+            android:name=".HomeSaverActivity"
+            android:exported="true"
+            android:permission="sa.urtv.screensaver.READ_CONFIG"
+            android:screenOrientation="landscape"
+            android:theme="@style/FromHome" />
 
         <service
             android:name=".ScreenDream"

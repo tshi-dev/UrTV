@@ -36,6 +36,8 @@ public final class UpdateNoticeRun {
         int[] n = {0};
         check("R-1735 one redirect, never a chain", ReleaseBuild.at(base, u -> { n[0]++; return r(302, "", host); }) == -1 && n[0] == 2);
         check("R-1735 no such release, no answer, no number: not known", ReleaseBuild.at(base, u -> r(404, "", null)) == -1 && ReleaseBuild.at(base, u -> { throw new java.io.IOException("x"); }) == -1 && ReleaseBuild.at(base, u -> r(200, "<html>", null)) == -1);
+        check("R-1765 behind: an app put on by hand is newer than the channel: the others are at the release, nothing is behind for ever", UpdateNoticeRule.behind(310, 305, 305, 305) == 0 && UpdateNoticeRule.behind(305, 310, 0, 305) == 0 && UpdateNoticeRule.behind(305, 305, 310, 305) == 0);
+        check("R-1765 ... what the release does bring forward is still offered, and its card is for the release's build", UpdateNoticeRule.behind(310, 300, 305, 305) == S && UpdateNoticeRule.target(310, 300, 305, 305) == 305 && UpdateNoticeRule.target(310, 300, 0, 0) == 310);
         long d = 24 * h;
         check("4.4 card: something behind and never shown: shown", UpdateNoticeRule.cardDue(S, 305, 0, 0, -1, 10 * d));
         check("4.4 card: shown for this build: not again for 3 days", !UpdateNoticeRule.cardDue(S, 305, 305, 10 * d, -1, 12 * d) && UpdateNoticeRule.cardDue(S, 305, 305, 10 * d, -1, 13 * d));

@@ -46,7 +46,8 @@ check("with kids mode or the family lock nobody is changed, removed or begun fro
       "private boolean latin, full, locked = true" in page and 'if (!locked) { String s = S.t("تعديل")' in page and "if (p == null || locked) { pages(ME); return; }" in page and "if (!locked) { go.run();" in page and "if (n.isEmpty() || locked) return;" in page
       and re.search(r"private void homeNumbers\(\) \{\s*if \(GuestsMask\.on\(this\)\) \{[^}]*return; \}\s*AdGate\.ask\(this, a -> \{\s*if \(!a\.free\)", st) and "free = takka;" in src("AdGate"))
 check("the settings row: on and off, the numbers, from zero after a question", 'row("أرقام البيت", HomeStore.chosen(this)' in st and '"شوف الأرقام", "ابدأ من الصفر", "إيقاف"' in st and 'setTitle("نبدأ أرقام البيت من الصفر؟")' in st)
-check("at most one line at the end of a game: the game's own best result first, else the home's", "if (more != null) endLine(more, 490); else if (homeLine != null) endLine(homeLine, 760);" in game and game.count("endLine(homeLine") == 2)
+check("at most one line at the end of a game: the game's own best result first, else the home's", "if (more != null) endLine(more, 490); else if (homeLine != null) endLine(homeLine, 760);" in game and game.count("endLine(homeLine") == 3
+      and "homeOver(names, s.nobody() ? null : r); if (homeLine != null) endLine(homeLine, 500); return homeLine != null;" in game and "bestLine(" not in src("PenaltyActivity") and src("PenaltyActivity").count("ended(score, names)") == 1)   # the third: a game with its own last screen, which has no best result of its own
 check("a round is counted once, however often its end is drawn, and not again when the people move between the phones and the remote",
       "if (homeDone) return; homeDone = true;" in game and "if (on && !again) { homeDone = homeCut = false; homeLine = null; homeBy.clear(); }" in game and "homeBy.clear(); homeBy.putAll(homeRoom()); phonesPicked(0);" in game)
 closest = src("ClosestActivity")

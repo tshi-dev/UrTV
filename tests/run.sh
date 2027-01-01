@@ -86,6 +86,7 @@ python3 tests/settings_rows_whole_test.py   # R-836 no row of a settings page en
 python3 tests/settings_one_name_test.py   # R-839 a page has the name of the row that opens it, in both apps; the search still finds the other word
 python3 tests/settings_one_form_test.py   # 4.5 one settings form for every look (Prefs.ONE_FORM): every row and tile of the 4.3.2 hub listed with its new place
 python3 tests/look_switch_test.py   # 4.5 a look applied whole: one write and signal, HomeLook's cover and one fade (a cut when light), undo on failure, no black card, focus kept, «رجّع الشكل السابق»
+python3 tests/look_crash_test.py   # R-1924: from «الملعب» to «رَحب» with its cards on the side the home ended (the real home with URTV_ROBO)
 
 python3 tests/settings_classic_test.py   # 4.4 «شكل كنبة» switches the settings screen too: every row in both layouts (4.3.2 and the side list), search in both, the switch in both
 python3 tests/settings_tree_test.py   # docs/SETTINGS-TREE.md is what the code says now (.github/tools/settings_tree.py)
@@ -272,6 +273,8 @@ python3 tests/accounts_keep_test.py   # R-450: no list turns off an account, sig
 python3 tests/home_focus_keep_test.py   # R-451: a rebuild of the favourites and the grid gives the focus back to the same app (by package), never to the first one
 python3 tests/early_keys_test.py   # R-769: a key pressed while the home starts never leaves the focus on the buttons at the top; left and right walk the row once it is there
 python3 tests/saver_opening_test.py   # R-757: the screensaver opens with a soft picture and the real clock; the page is shown when it is finished
+python3 tests/off_as_44_test.py   # R-1692 R-1694 R-1695 a TV updated from 4.4 with nothing chosen stays as it was; the move, the cleaning and the guests together
+python3 tests/home_to_saver_test.py   # R-1450: from the home to the screensaver as one screen: the same photo and clock, nothing waits, any doubt is the start of before
 python3 tests/saver_net_test.py   # R-720 to R-724: the screensaver is never blank: a plain clock when the page cannot, the app ends itself when it is stuck
 python3 tests/dream_hold_test.py   # R-452: the dream asks the launcher on a thread (setupWaiting, setupRunning), never on its main thread
 python3 tests/settings_copy_test.py   # R-453: the home keeps a copy of the screensaver's settings and a fresh install takes it back, once, from our own signed home
@@ -316,6 +319,7 @@ python3 tests/radio_week_test.py        # 4.4 radio: the stations' troubles of t
 python3 tests/surah_recover_test.py      # 4.4: a surah through ExoPlayer (file buffer, Range resume), on from its place, no loop of prepares
 python3 tests/surah_buffer_test.py   # 4.4 beta 4: a surah's buffer (two hours over a weak link) and its MP3 decoder
 python3 tests/adhan_hand_test.py   # R-1776: an adhan the person turned down or muted goes on so after a cut; the next one is always heard at its level
+python3 tests/maghrib_test.py   # 4.5 «قبل المغرب» (R-1926 to R-1931): our mute never stays, no adhan under it; the real classes over a pretend TV; off it does nothing
 python3 tests/adhan_over_test.py   # R-1782: an adhan, an iqama or a dua that takes the place of a sound the person had muted is heard, at its own or the TV's level
 python3 tests/adhan_level_test.py        # 4.4 «مستوى صوت الأذان»: 0-100 or like the TV, per prayer; «كل الصلوات بصوت عدا الفجر»
 python3 tests/iqama_test.py             # 4.4 «الإقامة»: a sound and a notice at the iqama (off by default; never in kids mode over other apps)
@@ -507,6 +511,9 @@ python3 tests/idle_rule_test.py
 python3 tests/google_tv_home_test.py
 python3 tests/wifi_hotspot_test.py
 python3 tests/dev_help_test.py
+python3 tests/setup_reasons_test.py   # R-1850: every reason of a step that did not finish, in plain words and in English
+python3 tests/setup_words_test.py   # R-1851 to R-1855: the words of the setup's end, the factory page and «ثبّت الجزء الثاني»
+python3 tests/workflow_steps_test.py   # R-1860 to R-1864: the steps that move releases and data, run over a pretend gh
 python3 tests/build413_test.py
 python3 tests/report_lists_test.py
 python3 tests/quick_measure_test.py
@@ -647,6 +654,7 @@ python3 tests/reciter_test.py   # «من القارئ؟»: its table of verses, 
 python3 tests/who_said_test.py   # «من قالها؟»: the bundled bank whole, how each kind is asked, never the same question before the others, the four places, and the respect rules by source (docs/GAMES-WHO-SAID.md)
 python3 tests/play_pick_test.py   # 4.4 «وش نلعب؟»: which game suits the people in the room (the rule and the games' facts run as they are), its box in the row and its page
 python3 tests/small_reads_test.py   # R-1688: a volume key during the count, a notice of two sentences, a phone back while the rules are open
+python3 tests/penalty_test.py   # «ركلات الترجيح»: the rules on a JVM; a phone that reads every message of the real room learns nothing of a choice before both are ready; what moves and what is hidden
 python3 tests/play_modes_test.py   # the owner's rule of 1 Dec 2026: every game on phones, «نلعب بالريموت» only for a game with a remote way, a secret on its player's own phone only (docs/games/PLAY-MODES.md)
 python3 tests/switch_points_test.py   # R-920 to R-924: the points, names and place in the round stay when a game goes from the phones to one remote or back, in all 18 games
 python3 tests/home_people_test.py   # «أرقام البيت»: the people of the home and their numbers: percent, runs, a new name, a double, a guest, from zero, the rooms; off by default, nothing leaves the TV
@@ -706,6 +714,7 @@ node tests/phone_watch.test.mjs   # 4.5 «وقت المشاهدة»: its small p
 node tests/sync_cards.test.mjs   # «توحيد المظهر» on the page: the cards in the material's fill, line and ink, readable on a light look
 node tests/guests_page.test.mjs   # 4.5 «وضع الضيوف»: the pages opened with a stripped address draw nothing of the family
 node tests/guests_phone.test.mjs   # 4.5 «وضع الضيوف»: the phone's page for it: the Wi-Fi goes once and nothing of it stays or comes back, the PIN, both languages
+node tests/maghrib_page.test.mjs   # 4.5 «قبل المغرب» on the screensaver: its line in the last ten minutes before Maghrib only
 node tests/friday_place.test.mjs   # 4.5: where a photo was taken, one small line over nothing else; Friday's line in the adhkar card, from Fajr to Maghrib only
 node tests/khatma_card.test.mjs   # 4.5 «ختمة البيت», the card: the counted words, the ring of thirty, names of every kind, a goal gone by never said, every look, Arabic and English
 WEBFONTS="$([ ! -f assets/fonts/Thmanyah-Regular.woff2 ] || echo "$PWD/assets/fonts")" node tests/islam_look.test.mjs   # 4.4 «إسلامي» on the home: every day's ayah whole on one line, the cards of one height, after Isha comes Fajr, no city, no khatma, English, 720p
@@ -729,6 +738,7 @@ node tests/new_day_page.test.mjs   # R-767: the TV's date put right while the sc
 node tests/tvports_page.test.mjs   # the packaged page with simulated webOS and Tizen keys
 node tests/howto_phone.test.mjs   # «طريقة اللعب» on the phones: the small «!», its three moving steps, the whole rules, gone when the question comes or the TV has no such file
 node tests/howto_pages.test.mjs   # the same panel for every game and every kind of the engine, picture by picture, ar + en: one size and place, nothing cut, no sentence mark on the wrong side
+node tests/penalty_phone_page.test.mjs   # «ركلات الترجيح» on the phone: the goal card in a browser against the real room, small phones, 200% text, both languages, and an older page's plain buttons
 node tests/game_phone_page.test.mjs   # The party games' phone page (assets/quiz/game.html) in a real browser against the REAL room and server (tests/
 python3 tests/game_bundle_test.py   # the games' bundled data and its checks
 python3 tests/game_packs_test.py   # the games' packs
@@ -736,6 +746,7 @@ python3 tests/link_rules_test.py   # «الكلمة المخفية»: rules, clu
 FONTS="$PWD/assets/fonts" node tests/link_phone_page.test.mjs   # its captain's and team's phones against the real room
 python3 tests/new_games_test.py   # the new games' rules and screens
 python3 tests/emoji_game_test.py   # the emoji game: levels, choices, languages, old TVs
+python3 tests/pair_games_test.py   # the forms for two people
 python3 tests/game_engine_test.py   # the games engine and its remote release switch (docs/GAME-ENGINE.md, docs/GAMES-RELEASE.md)
 python3 tests/saver_review44_test.py   # 4.4 review fixes in the screensaver app (F12-F15)
 python3 tests/saver_once_test.py   # R-790: the screensaver's page is built once at a start
@@ -815,6 +826,7 @@ python3 tests/outside_room_test.py   # «جوالات من برا البيت ب�
 python3 tests/home_round_test.py
 node tests/play_page.test.mjs   # urtv.tv/play in real browsers against a real party room through the relay (60 ms); SKIP without the website's folder
 node tests/relay_link.test.mjs   # 4.5 the games by phone from any network (docs/LINK.md): the encrypted link against a pretend relay
+python3 tests/link_door_test.py   # 4.5 the door at home for a linked phone (R-1932, R-1933): who may ask to be linked, when and how often; what is announced, only while it is switched on
 node tests/linked.test.mjs   # a phone joined by the site: the real LinkedPhones on a JVM, the relay and the phone's script
 node tests/support_test.mjs   # 4.5 the supporter card (docs/SUPPORT.md): off until the site is online, and only a signed yes for this TV counts
 python3 tests/tv745_test.py   # 4.4 the faults seen on the real TV with build 745 (R-1160 to R-1173)
@@ -837,6 +849,8 @@ node tests/sit_size.test.mjs   # 4.4 «مكان جلوسك» on the page: every 
 python3 tests/calm_icon_test.py   # 4.4 «ألوان الأيقونات»: each app's own mark in one calm colour, off until chosen, a person's own picture never touched
 python3 tests/liquid_glass_test.py   # R-1420..R-1423 «زجاج البطاقات»: the three levels of the cards' glass, read over any photo, made once, one setting for every look
 python3 tests/card_glass_test.py   # R-1387 R-1388: the glass reads its photo once, on its own worker, and trimming lets the picture go
+python3 tests/tv_clean_test.py   # R-1540..R-1549 R-1680..R-1683 «تنظيف التلفزيون»: only what was read is said, what is never closed, off until chosen, no promise of speed
+python3 tests/small_points45_test.py   # R-1768 R-1769: a broken answer keeps the next match, a clock that went back holds up no update check and no alarm, a slow TV's screen in «شاشتك» still comes
 python3 tests/slow_net_test.py   # R-1650 R-1653..R-1656: ten minutes of a station and a surah over 26 kinds of line, by the app's own rules: wait and fill first, then steady
 python3 tests/radio_join_test.py   # R-1651 R-1652: a station's cut connection made again under the player, against a real slow server on this machine, no frame lost or doubled
 python3 tests/last_faults_test.py   # R-1703 R-1704 R-1706 R-1707 R-1708: a second reading on 30 Dec: the waiting reminder, a missing file, an unanswered question about the home, two small lines

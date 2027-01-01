@@ -53,7 +53,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         modeChip(chips, 1);
         chips.add("teams", S.t("اللعب"), new String[] {S.t("كل واحد لحاله"), S.t("فريقين")}, 1).add("sides", S.t("اللعب"), new String[] {S.t("لحالي"), S.t("فريقين"), S.t("%s فرق", num(3)), S.t("%s فرق", num(4))}, 1)
             .add("count", S.t("الأسئلة"), count, 1).add("each", S.t("لكل فريق"), each, 1).add("time", S.t("وقت الجواب"), secs, 1).add("kind", S.t("وش تبون؟"), kinds, WhoSaidGame.ALL);
-        remembered(soundChip(chips));
+        remembered(soundChip(chips)); PlayRule.forTwo(chips, told(), 0);
     }
 
     // ---------------------------------------------------------------- the setup, and what is asked
@@ -90,7 +90,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         ask(null);
     }
     private void beginPhones(String[] in) {
-        boolean team = chips.picked("teams") == 1 && in.length > 1;
+        boolean team = chips.picked("teams") == 1 && in.length > 1 && !pairIn();   // two people are two names, not two teams of one (R-1843)
         if (team) sides(2); else { names = in; people = true; men = new int[in.length][]; for (int i = 0; i < in.length; i++) men[i] = new int[] {phones.room.look(i)}; }
         round(); toPhones(new PhoneChoice(in.length, team ? 2 : 0, Math.min(WhoSaidGame.QUESTIONS[chips.picked("count")], deal.left()), null, 0));
         ask(null);
@@ -176,7 +176,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         int by = host(); boolean end = screen == Screen.END; String key = screen + ":" + game.index + ":" + by; if (key.equals(sent)) return; sent = key;
         for (int p = 0; p < game.players; p++) {
             int s = game.team[p]; String head, words, note = "";
-            if (end) { head = alone() ? S.p("جاوبت %s من %s", num(right), num(total)) : score.rank(s) == 1 && !score.nobody() ? game.teams > 0 ? S.p("فريقكم الأول") : S.p("أنت الأول") : game.teams > 0 ? S.p("خلصت اللعبة") : S.p("مركزك %s", num(score.rank(s))); words = game.teams > 0 ? S.p("نقاط فريقك: %s", num(score.points[s])) : S.p("نقاطك: %s", num(score.points[s])); }
+            if (end) { head = alone() ? S.p("جاوبت %s من %s", num(right), num(total)) : score.rank(s) == 1 && !score.nobody() ? score.tie() ? S.p("تعادل في المركز الأول") : game.teams > 0 ? S.p("فريقكم الأول") : S.p("أنت الأول") : game.teams > 0 ? S.p("خلصت اللعبة") : S.p("مركزك %s", num(score.rank(s))); words = game.teams > 0 ? S.p("نقاط فريقك: %s", num(score.points[s])) : S.p("نقاطك: %s", num(score.points[s])); }
             else { head = who(); note = ar(q.item.about); words = game.sideRight(s) ? game.teams > 0 ? S.p("جواب فريقك صح") : S.p("جوابك صح") : game.sideAnswer(s) < 0 ? S.p("ما فيه جواب") : game.teams > 0 ? S.p("فريقك اختار %s", ar(q.options.get(game.sideAnswer(s)))) : S.p("أنت اخترت %s", ar(q.options.get(game.sideAnswer(s)))); }
             phoneSay(p, head, words, note, p == by ? new String[] {end ? S.p("العب من جديد") : S.p("كمّل")} : null, p == by ? new int[] {GO} : null, p, GamePeople.CALM);
         }
@@ -233,7 +233,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         switch (screen) {
             case SETUP: rows(); setup(chips, S.t("ابدأ")); break;
             case KIND: kinds(); break;
-            case LOBBY: drawPhoneLobby(WhoSaidGame.MIN_PLAYERS, WhoSaidGame.MAX_PLAYERS); if (chips.picked("teams") == 1) legend(); break;
+            case LOBBY: drawPhoneLobby(WhoSaidGame.MIN_PLAYERS, WhoSaidGame.MAX_PLAYERS); if (chips.picked("teams") == 1 && !PlayRule.pair(phones.room.sitting().length, told())) legend(); break;
             case ASK: if (turns != null) turnsAsk(); else phonesAsk(); break;
             case ANSWER: if (turns != null) turnsAnswer(); else phonesAnswer(); break;
             default: endScreen();

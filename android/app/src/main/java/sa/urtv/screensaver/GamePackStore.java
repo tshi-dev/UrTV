@@ -115,14 +115,16 @@ final class GamePackStore {
         java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
         boolean ok = false;
         try {
-            try (java.io.OutputStream o = new java.io.BufferedOutputStream(new FileOutputStream(tmp), 32768)) {
-                java.io.OutputStream sink = new java.io.OutputStream() {
+            try (FileOutputStream f = new FileOutputStream(tmp); java.io.OutputStream o = new java.io.BufferedOutputStream(f, 32768)) {
+                class Sink extends java.io.OutputStream implements Net.Again {
+                    @Override public void again() throws java.io.IOException { o.flush(); f.getChannel().truncate(0).position(0); md.reset(); }   // R-1768: the next address sends it whole
                     @Override public void write(int b) throws java.io.IOException { write(new byte[] {(byte) b}, 0, 1); }
                     @Override public void write(byte[] b, int off, int len) throws java.io.IOException {
                         if (QuizBank.playing) throw new IllegalStateException("a round started")   /* not an IOException: Net would try the next address */;
                         md.update(b, off, len); o.write(b, off, len);
                     }
-                };
+                }
+                Sink sink = new Sink();
                 Net.Reply d = Net.get(BASE + p.id + "/pack.gb", null, 20000, 120000, (int) GamePacks.PACK_MAX, sink);
                 if (d.status != 200) return false;
             }

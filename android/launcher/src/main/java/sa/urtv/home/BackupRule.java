@@ -51,7 +51,7 @@ public final class BackupRule {
             + " homePanelHidden homePanelMine khatma khatmaPast lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
             + " pillsHidden prayerAdj prayerMethod preset presetCombo presetBefore presetApplied presetMine_* settingsStyleBefore lookKept_* quoteEvery sceneStay settingsStyle sideCards sit iconLook cardGlass barGlass roomClock roomBar roomIcons cardsLine cardsWere slot stkChg stkPage taraweehAt verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
-        "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone fridayKahf greeting hijriShown iftarCannon homeOursOn homePanelNever homeRows homeSame"
+        "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone fridayKahf greeting hijriShown homePass iftarCannon homeOursOn homePanelNever homeRows homeSame"
             + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark photoPlace prayerAdjOn prayerBar"
             + " saverAyah searchPill seconds sceneByTime sceneByWeather startSeen sunrise tasksPill tournaments uiPanel uiSmooth uiUndo updateBell watchNext wxMore yearStrip",
         "i", "adhanLead barPercent hijriOffset iftarLead suhoorLead teamCap wallDim surfacePercent*");
@@ -59,7 +59,7 @@ public final class BackupRule {
         "s", "dock apps_order hidden shown names input_names key_app_* sport_hide sport_league",
         "b", "dock_exact games_tile back_saver phone_message phone_message_over_apps sport_prayer_off");
     private static final Map<String, Character> ADHAN_KEYS = keys(
-        "b", "adhan_on adhan_short adhan_stopkey adhan_takbir adhan_notice adhan_saver_only adhan_saver_at adhan_volume_tv friday_dhuhr iqama_notice quiet_on adhan_hear ps_*",
+        "b", "adhan_on adhan_short adhan_stopkey adhan_takbir adhan_notice adhan_saver_only adhan_saver_at adhan_volume_tv friday_dhuhr iqama_notice quiet_on maghrib_on maghrib_count maghrib_hush maghrib_back adhan_hear ps_*",
         "i", "adhan_voice adhan_fajr_voice adhan_volume iqama_volume quiet_adhan quiet_from quiet_to station station_order",
         "s", "reciter reciter_favs iqama_sound iqama_min pp_* pv_*");
     /** «مركز التحكم»: the blocks' order, what is hidden; and the older panel's rows and shape */
@@ -478,7 +478,7 @@ public final class BackupRule {
         {S.n("المفضلة وترتيب التطبيقات"), "dock dock_exact games_tile apps_order hidden shown names input_names favBar"},
         {S.n("أزرار الريموت"), "key_app_* keyApp_* back_saver backSaver backTwice homeExit"},
         {S.n("المباريات والأسواق"), "teams leagues tournaments tournamentsOff teamCap matchApp matchesToday matchBig kickoff* formStyle fbHideDone markets stocks marketsOn mkStyle stkChg stkPage goldCard shows events genres langs minRating"},
-        {S.n("شاشة التوقف"), "design bar barAt wxAt clockSize clockFace panel panel2 slot cd cdMore cdName yearStrip occasion national saverAyah quoteEvery verseKind nightDim nightPics showWeek photoMinutes packsOn packShares oursOn wxMore"},
+        {S.n("شاشة التوقف"), "design bar barAt wxAt clockSize clockFace panel panel2 slot cd cdMore cdName yearStrip occasion national homePass saverAyah quoteEvery verseKind nightDim nightPics showWeek photoMinutes packsOn packShares oursOn wxMore"},
         {S.n("مركز التحكم"), ""},
         {S.n("الأدعية والتذكيرات"), ""},
         {S.n("الألعاب"), ""},

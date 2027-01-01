@@ -39,6 +39,9 @@ import java.util.List;
  *
  * .../nextmatch: one row (line) with the followed teams' next match, none when there is none (the home's «الوضع البسيط»).
  *
+ * .../opening?photo=KEY&w=W&h=H: one row (clock, dark, veil) when the screensaver would open on that photo of the home (R-1450), none when not. With &go=1: no row, the photo is
+ * begun with for the start that is on its way.
+ *
  * .../dreaming: one row (dreaming 1|0), whether the dream or its preview is on the screen (the home's «الأذان على شاشة التوقف فقط»).
  *
  * «تحكم من الجوال» (the launcher's phone control) uses call(), and only with PHONE_SETTINGS (signature, same key):
@@ -84,6 +87,18 @@ public class ConfigProvider extends ContentProvider {
             if (line != null) m.addRow(new Object[] {line});
             return m;
         }
+        if (uri != null && uri.getPathSegments().size() == 1 && "opening".equals(uri.getPathSegments().get(0))) {   // R-1450: would the screensaver open on this photo of the home (?photo=, ?w=, ?h=), and where its clock stands; no row: no
+            MatrixCursor o = new MatrixCursor(new String[] {"clock", "dark", "veil"});
+            String[] row = null;
+            if ("1".equals(uri.getQueryParameter("go"))) {   // the press: the start is on its way, its photo is begun with now
+                try { SaverOpening.early(getContext(), String.valueOf(uri.getQueryParameter("photo")), Integer.parseInt(String.valueOf(uri.getQueryParameter("w")))); } catch (RuntimeException e) { }
+                return o;
+            }
+            try { row = SaverOpening.forHome(getContext(), uri.getQueryParameter("photo"), Integer.parseInt(String.valueOf(uri.getQueryParameter("w"))), Integer.parseInt(String.valueOf(uri.getQueryParameter("h")))); }
+            catch (RuntimeException e) { }   // a question that is none
+            if (row != null) o.addRow(row);
+            return o;
+        }
         if (isOwn(uri)) {
             MatrixCursor o = new MatrixCursor(new String[] {"n", "mode", "rev", "dates", "home", "dark"});
             StringBuilder dates = new StringBuilder();   // «ألبوم صوري»: the day each photo was taken, comma separated, in the list's order, empty where nobody knew; read (a small file each) only when the query asks for it
@@ -123,6 +138,14 @@ public class ConfigProvider extends ContentProvider {
                 throw new SecurityException("the home only");
             Bundle out = new Bundle();
             out.putString("copy", SettingsCopy.export(c));
+            return out;
+        }
+        if ("clear_cache".equals(method)) {   // 4.6 «تنظيف التلفزيون» in the home while debugging is off: this app's temporary files, the same ones as «مسح الملفات المؤقتة»
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            Bundle out = new Bundle();
+            out.putLong("bytes", CacheSweep.clear(SettingsActivity.ownCaches(c)));
             return out;
         }
         if ("clean_mask".equals(method)) {   // 4.4 «الوضع البسيط» was pressed in the home: our copy of it now, not at the next open (CleanMask)

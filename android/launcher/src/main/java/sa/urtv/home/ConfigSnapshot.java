@@ -502,6 +502,8 @@ final class ConfigSnapshot {
     boolean duaAdhan() { return fragment != null && ("&" + fragment + "&").contains("&duaadhan=1&"); }
     int adhanLead() { return fragment != null && (fragment.contains("&adhanlead=15") || fragment.startsWith("adhanlead=15")) ? 15 : 10; }
     boolean backTwice() { return fragment != null && (fragment.contains("&backtwice=1") || fragment.startsWith("backtwice=1")); }
+    /** 4.5 «حركة فتح شاشة التوقف» (R-1692): only when the screensaver says so */
+    boolean homePass() { return fragment != null && ("&" + fragment + "&").contains("&homepass=1&"); }
     Boolean backSaver() { return stale || fragment == null ? null : (fragment.contains("&backsaver=1") || fragment.startsWith("backsaver=1")); }
 
     /** «الأرقام» (Tr.latinDigits: the pages' own rule, so the clock and the cards agree) */

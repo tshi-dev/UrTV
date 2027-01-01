@@ -114,6 +114,10 @@ public final class NewGamesTest {
             g.gained[1] == 3 && g.gained[0] == 2 && g.gained[2] == 0 && g.gained[3] == 0);
         g.next();
         check("closest: the end", g.phase == ClosestGame.Phase.END && g.score[1] == 8);
+        ClosestGame w = new ClosestGame(2, two); w.submit(0, "1010"); w.submit(1, "1500"); w.reveal(); boolean near2 = w.gained[0] == 3 && w.gained[1] == 0; w.next(); w.submit(0, "990"); w.submit(1, "1500"); w.reveal(); int all2 = w.gained[0] + w.gained[1];
+        ClosestGame lv = new ClosestGame(2, two); lv.submit(0, "990"); lv.submit(1, "1010"); lv.reveal(); boolean level = lv.gained[0] == 3 && lv.gained[1] == 3; ClosestGame ex = new ClosestGame(2, two); ex.submit(0, "1000"); ex.submit(1, "1001"); ex.reveal();
+        check("closest: of two people the nearer one alone scores (3, or 5 for the exact number), both when they are as near (R-1842)", near2 && all2 == 3 && level && ex.gained[0] == 5 && ex.gained[1] == 0);
+        ClosestGame th = new ClosestGame(3, two); th.submit(0, "1010"); th.submit(1, "1500"); th.submit(2, "2000"); th.reveal(); check("closest: three people have 3, 2 and 1 as before", th.gained[0] == 3 && th.gained[1] == 2 && th.gained[2] == 1);
         boolean threw = false; try { new ClosestGame(0, two); } catch (IllegalArgumentException e) { threw = true; }
         try { new ClosestGame(11, two); threw = false; } catch (IllegalArgumentException e) { }
         check("closest: one to ten players (one phone is enough, the owner, 23 Dec 2026)", threw && new ClosestGame(1, two).players == 1);

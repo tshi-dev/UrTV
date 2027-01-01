@@ -42,6 +42,13 @@ final class SettingsCopy {
         return app.getSharedPreferences("hub_seen", Context.MODE_PRIVATE).getBoolean(PENDING, false);
     }
 
+    static final String GUESSED = "settings_style_guess";
+    /** R-1767: the settings' style was written by the app itself (Prefs.settingsStyle) while the home's copy is still to come: not a choice of the person's, so the copy may write over it */
+    static void guessed(Context c, String style) {
+        Context app = c.getApplicationContext() != null ? c.getApplicationContext() : c;
+        if (pending(app)) app.getSharedPreferences("hub_seen", Context.MODE_PRIVATE).edit().putString(GUESSED, style).apply();
+    }
+
     /** Prefs' first start on a fresh install: the home's copy is asked for on a thread, once; never on the UI thread */
     static void restoreSoon(Context c, Set<String> ownKeys, boolean lost) {
         final Context app = c.getApplicationContext() != null ? c.getApplicationContext() : c;
@@ -69,7 +76,9 @@ final class SettingsCopy {
                 if (vals == null) return;
                 SharedPreferences sp = app.getSharedPreferences("settings", Context.MODE_PRIVATE);
                 SharedPreferences.Editor e = sp.edit();
+                boolean guess = SettingsCopyRule.guess(seen.getString(GUESSED, null), sp.getString("settingsStyle", null));
                 for (Map.Entry<String, Object> v : vals.entrySet()) {
+                    if (guess && SettingsCopyRule.STYLE.contains(v.getKey())) { e.putString(v.getKey(), String.valueOf(v.getValue())); continue; }
                     if ((keepOwn || !first.contains(v.getKey())) && SettingsCopyRule.staysOwn(v.getKey(), sp.contains(v.getKey()))) continue;
                     Object x = v.getValue();
                     if (x instanceof Boolean) e.putBoolean(v.getKey(), (Boolean) x);

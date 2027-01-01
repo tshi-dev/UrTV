@@ -62,6 +62,9 @@ public final class Videos {
         return !s.kids || app != null && s.allowed.contains(app);
     }
 
+    /** this one, for whoever is before the TV at this moment */
+    static boolean may(Context c, VideosRule.Video v) { return !VideosRule.allowed(java.util.Collections.singletonList(v), children(c)).isEmpty(); }
+
     static String app(Context c) {
         return VideosRule.app(YOUTUBE, Dock.keyApp(c, "youtube"), p -> {
             try { return c.getPackageManager().getApplicationInfo(p, 0).enabled; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; }
@@ -69,6 +72,9 @@ public final class Videos {
     }
 
     private static SharedPreferences prefs(Context c) { return c.getApplicationContext().getSharedPreferences("videos", Context.MODE_PRIVATE); }
+
+    /** as the home starts, off the screen's thread: what the button and the page ask is in memory before them */
+    static void warm(Context c) { prefs(c).getAll(); children(c); }
 
     /** the next page, and it counts as shown */
     static List<VideosRule.Video> next(Context c) {

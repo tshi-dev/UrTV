@@ -855,6 +855,9 @@ public class SettingsActivity extends Activity {
         row("تصميم شاشة التوقف", Prefs.labelOf(Prefs.SAVER_DESIGNS, prefs.design()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickChoice("تصميم شاشة التوقف", Prefs.SAVER_DESIGNS, prefs.design(), v -> prefs.setDesign(v)); } });
         // 4.4 beta 3: Back twice within a second on our home starts the screensaver (off by default, with the screensaver's settings; a single Back is untouched)
+        // 4.5 (R-1692): from our home to the screensaver in one move, off until the person chooses it
+        row("حركة فتح شاشة التوقف", prefs.homePass() ? "مفعّل، صورتك تبقى وساعتك تكبر" : "متوقف", R.drawable.ic_eye,
+            new Runnable() { public void run() { prefs.setHomePass(!prefs.homePass()); render(); } });
         row("رجوع مرتين يفتح شاشة التوقف", prefs.backTwice() ? "مفعّل" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setBackTwice(!prefs.backTwice()); render(); } });
         row("الشريط في الوسط", Prefs.labelOf(Prefs.SAVER_BARS, prefs.bar()), R.drawable.ic_eye,
@@ -1059,6 +1062,9 @@ public class SettingsActivity extends Activity {
         // 4.4 beta 4: the sound and the screen of each of the five prayers apart (the home's screen, behind the same lock)
         row("الأذان لكل صلاة", prayersValue(), R.drawable.ic_settings,
             new Runnable() { public void run() { openHome("prayers"); } });
+        // 4.5 «قبل المغرب»: the home's own page (off until chosen there)
+        row("قبل المغرب", MaghribMask.on(this) ? "مفعّل" : "عدّ قبل الأذان، وهدوء وقته", R.drawable.ic_settings,
+            new Runnable() { public void run() { openHome("maghrib"); } });
         // 4.4 beta 4 (the UI session's tree): the three screens of the تلاوة app that were only reached through «الأذان»: the muezzin, the duas and reminders, and my sounds
         row("أصوات الأذان", "المؤذن، وأذانك من ملف، وصوتياتك", R.drawable.ic_settings, new Runnable() { public void run() { openGroup("أصوات الأذان"); } });
         row("المؤذن", homeValue("adhan_voice", "name", "اختر صوت المؤذن"), R.drawable.ic_settings,
@@ -1178,6 +1184,8 @@ public class SettingsActivity extends Activity {
         // the first screen's last button (SettingsHub.SEARCH): type a word, pick the row, land on it in its section
         row("بحث في الإعدادات", "اكتب كلمة، مثل: صوت، لون، مدينة", R.drawable.ic_search, new Runnable() { public void run() { searchSettings(); } });
         // 4.3.3 «مسح الملفات المؤقتة»: the two apps' caches only (CacheSweep): never the settings, your photos, the packs or the adhan's sounds
+        // 4.6 «تنظيف التلفزيون»: the home's own page (every app's temporary files, the open apps, the ones the setup turned off, the home's button); it asks for the PIN itself
+        row("تنظيف التلفزيون", "يفضّي مساحة ويسكّر التطبيقات المفتوحة", R.drawable.ic_sync, new Runnable() { public void run() { openHomePage("TvCleanActivity"); } });
         row("مسح الملفات المؤقتة", "الصور والبيانات المؤقتة للتطبيقين؛ الإعدادات وصورك والحزم تبقى", R.drawable.ic_sync,
             new Runnable() { public void run() { clearCaches(); } });
         row("أرسل تقرير", "رمز QR يفتح صفحة الإرسال في جوالك", R.drawable.ic_settings,
@@ -1391,7 +1399,7 @@ public class SettingsActivity extends Activity {
     /** the search's rows, without the stocks card's while there is no such card (OK on one found nothing to stand on) */
     private List<String[]> present(List<String[]> found) {
         List<String[]> out = new java.util.ArrayList<>();
-        for (String[] r : found) if (stocksCard() || !r[0].equals("بطاقة الأسهم") && !"بطاقة الأسهم".equals(SettingsHub.groupOf(r[0]))) out.add(r);
+        for (String[] r : found) if ((stocksCard() || !r[0].equals("بطاقة الأسهم") && !"بطاقة الأسهم".equals(SettingsHub.groupOf(r[0]))) && (VideosMask.here(this) || !r[0].equals("مقترحات"))) out.add(r);
         return out;
     }
 
@@ -1447,6 +1455,9 @@ public class SettingsActivity extends Activity {
     private void pickPreset() {
         LooksPage.open(this, prefs, look, pics, font("ThmanyahDisplay-Bold"), font("Thmanyah-Regular"), font("Thmanyah-Medium"), this::pickLook, this::backLook);
     }
+
+    /** the same page from «شاشتك» (RoomChoices): the earlier looks are on its top */
+    void looks() { pickPreset(); }
 
     /** the same page with the focus on one look */
     private void pickPreset(String at) {
@@ -3633,7 +3644,7 @@ public class SettingsActivity extends Activity {
 
     /** «أرسل تقرير»: the home's report screen (a QR code to docs/share with a few lines, nothing personal; ReportActivity). */
     /** this app's caches: its cache folder and the hosted photos kept for the screensaver (PhotoCache); the person's own photos (Own) and the packs (PackStore) are elsewhere */
-    private java.io.File[] ownCaches() { return new java.io.File[] {getCacheDir(), new java.io.File(getFilesDir(), "photos")}; }
+    static java.io.File[] ownCaches(android.content.Context c) { return new java.io.File[] {c.getCacheDir(), new java.io.File(c.getFilesDir(), "photos")}; }
 
     /** the home's cache folder, through its provider (same key): its size, or the sweep; -1 when the home cannot say (not installed, or older) */
     private long homeCache(String method) {
@@ -3648,7 +3659,7 @@ public class SettingsActivity extends Activity {
     /** «مسح الملفات المؤقتة»: says how much the two apps' caches hold, asks, then clears them and says what was freed. The sizes are read off the UI thread. */
     private void clearCaches() {
         new Thread(() -> {
-            final long mine = CacheSweep.size(ownCaches()), home = homeCache("cache_size");
+            final long mine = CacheSweep.size(ownCaches(this)), home = homeCache("cache_size");
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 final long all = mine + Math.max(0, home);
@@ -3659,7 +3670,7 @@ public class SettingsActivity extends Activity {
                 new Dlg(this).setIcon(R.drawable.ic_trash).setTitle("مسح الملفات المؤقتة")
                     .setMessage(conv("بنمسح " + megabytes(all) + " ميغابايت من الصور والبيانات المؤقتة، وتنزل من جديد وقت الحاجة. الإعدادات وصورك وحزم الصور والمشاهد وصوت الأذان تبقى."))
                     .setPositiveButton("امسح", (d, w) -> new Thread(() -> {
-                        final long freed = CacheSweep.clear(ownCaches()) + Math.max(0, homeCache("clear_cache"));
+                        final long freed = CacheSweep.clear(ownCaches(this)) + Math.max(0, homeCache("clear_cache"));
                         runOnUiThread(() -> { if (!isFinishing()) new Dlg(this).setIcon(R.drawable.ic_trash).setTitle("مسح الملفات المؤقتة").setMessage(conv("تم مسح " + megabytes(freed) + " ميغابايت.")).setPositiveButton("تم", null).show(); });
                     }).start())
                     .setNegativeButton("إلغاء", null)

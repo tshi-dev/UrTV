@@ -56,10 +56,13 @@ check("the boot's window is MuteKeepRule.windowFor (from the boot), with its own
 check("R-1727: «asleep» is on the disk from the sleep to the wake",
       '.putBoolean("asleep", !"first_start".equals(why)).commit();' in keep and '.putBoolean("asleep", false).apply();' in woke and 'woke(app, "missed");' in keep)
 check("every mute of ours says so before it (its word may come first)", all(re.search(r"ourMute\(\);\s+\w*\.?\w*(?:\(app\))?\.?adjustStreamVolume\(AudioManager\.STREAM_MUSIC, AudioManager\.ADJUST_(?:MUTE|TOGGLE_MUTE)", (HOME / f).read_text(encoding="utf-8"))
-      for f in ("MuteKeep.java", "UpdateCarry.java", "phone/PhoneActions.java", "tilawah/MusicService.java")))
+      for f in ("MuteKeep.java", "UpdateCarry.java", "phone/PhoneActions.java", "tilawah/MusicService.java", "tilawah/MaghribQuiet.java")))
 service = (HOME / "tilawah/MusicService.java").read_text(encoding="utf-8")
 check("R-1893: the level under an adhan is our own note: no question to the TV on the main thread as it sleeps or shuts down, and nothing there that can end the home",
       "public static int carryLevelAfter(Context c) { return new Prefs(c).savedTvVolume(); }" in service and "} catch (RuntimeException e) { return true; }" in service.split("public static boolean carryMutedBefore(")[1][:700])
+back = service.split("private void adhanVolumeBack()")[1].split("\n    }\n")[0]
+check("R-1899: the adhan's end asks since when the TV is muted before it touches the level, and says so right after its own mute",
+      -1 < back.find("MuteKeep.mutedSince()") < back.find("tvLevel(to); sa.urtv.home.MuteKeep.levelBack(to);") < back.find("tvMute();") < back.find("MuteKeep.muteStays(since)") < back.find('"adhan_remute"'))
 if not shutil.which("javac"):
     print("SKIP mute keep rule: no javac here")
     sys.exit(1 if failed else 0)

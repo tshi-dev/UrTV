@@ -20,6 +20,10 @@ final class LinkedPhones {
         boolean stop(String id);
         boolean save(Collection<Phone> phones);
         String lan();
+        /** the code of a new phone is in front of the person: on the screen, nothing over it, and the screen on */
+        default boolean shown() { return true; }
+        /** «قبل المغرب» (CONTRACT-45 B): null asks, else on, count, hush, back. The whole state, or the one word of a no */
+        default Object maghrib(boolean[] ask) { return "bad"; }
         default String name(String suffix) { return suffix; }
     }
     static final class Phone {
@@ -59,7 +63,7 @@ final class LinkedPhones {
     }
     synchronized void cancel() { candidate = null; offer = null; }
     synchronized boolean offering() {
-        if (tv.elapsed() >= until) cancel();
+        if (offer != null && (tv.elapsed() >= until || !tv.shown())) cancel();
         return offer != null;
     }
     synchronized String code() { return offering() && candidate != null ? candidate.keys.code : null; }
@@ -101,6 +105,7 @@ final class LinkedPhones {
     synchronized byte[] answer(byte[] d, boolean home) {
         if (closed || d.length < 46 || d.length > 4096 || d[0] < 0 || d[0] > 2) return null;
         try {
+            if (home && d[0] == 1) return null;   // an order that waits comes by the site only
             byte[] id = Arrays.copyOfRange(d, 1, 17);
             String who = LinkCrypto.hex(id);
             Phone p = phones.get(who);
@@ -167,6 +172,7 @@ final class LinkedPhones {
             return fail("bad");
         }
         if (!home && !p.away) return fail("no");
+        if (q.size() == 1 && q.get("maghrib") instanceof Map) return maghrib(p, (Map<String, Object>) q.get("maghrib"));   // before the busy line: asking and turning off are never refused for an adhan or a private page
         if (tv.busy()) return fail("busy");
         if (q.size() == 1 && Schema.plainText(q.get("text"), Schema.MAX_TEXT, true)) {
             if (tv.kids()) return fail("busy");
@@ -197,6 +203,19 @@ final class LinkedPhones {
             }
         } else return fail("bad");
         return ok();
+    }
+    private Map<String, Object> maghrib(Phone p, Map<String, Object> m) {
+        boolean[] ask = null;
+        if (!m.isEmpty()) {
+            String[] four = {"on", "count", "hush", "back"};
+            ask = new boolean[4];
+            if (m.size() != 4) return fail("bad");
+            for (int i = 0; i < 4; i++) { if (!(m.get(four[i]) instanceof Boolean)) return fail("bad"); ask[i] = (Boolean) m.get(four[i]); }
+            if (ask[0] && !ask[1] && !ask[2] || ask[3] && !ask[2]) return fail("bad");
+            if (tv.kids() && !parent(p.id)) return fail("busy");
+        }
+        Object r = tv.maghrib(ask);
+        return r instanceof Map ? map("ok", true, "maghrib", r) : fail(r instanceof String ? (String) r : "failed");
     }
     private static boolean volume(String k) { return k.equals("mute") || k.startsWith("vol_"); }
     synchronized boolean repeat() {

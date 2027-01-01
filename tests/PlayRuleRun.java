@@ -31,7 +31,9 @@ final class PlayRuleRun {
         say("only games of so many people, with small ones only games for them, and to people whose switch says no phones never one that needs them", bad.isEmpty(), bad);
         say("whoever they are there is a game, and «غيرها» has another one", nothing.isEmpty(), nothing);
         say("eight and more: only the games that take ten", !PlayRule.fits("maths", 8, false, PlayRule.NEVER) && PlayRule.fits("maths", 7, false, PlayRule.NEVER) && PlayRule.fits("quiz", 8, false, PlayRule.NEVER), "");
-        say("one alone is never offered a game of guessing one another", !PlayRule.fits("odd-one", 1, false, PlayRule.NEVER) && !PlayRule.fits("liar", 2, false, PlayRule.NEVER) && PlayRule.fits("word5", 1, false, PlayRule.NEVER), "");
+        say("one alone is never offered a game of guessing one another", !PlayRule.fits("odd-one", 1, false, PlayRule.NEVER) && !PlayRule.fits("liar", 1, false, PlayRule.NEVER) && !PlayRule.fits("odd-one", 2, false, PlayRule.NEVER) && !PlayRule.fits("author", 2, false, PlayRule.NEVER) && !PlayRule.fits("night", 2, false, PlayRule.NEVER) && PlayRule.fits("word5", 1, false, PlayRule.NEVER), "");
+
+        say("two people are offered «واحد يكذب» with one remote, and «ارسم وخمّن» where phones are there (4.5)", PlayRule.fits("liar", 2, false, PlayRule.REMOTE) && PlayRule.fits("draw", 2, false, PlayRule.PHONES) && !PlayRule.fits("draw", 2, false, PlayRule.REMOTE), "");
 
         // ---- the switch «كيف تلعبون؟», as it stands in the game opened last: no third question
         say("no game was opened yet, or only the packs were: nothing is known", PlayRule.way("", "") == PlayRule.NEVER && PlayRule.way(null, null) == PlayRule.NEVER && PlayRule.way("packs", "") == PlayRule.NEVER, "");
@@ -89,6 +91,14 @@ final class PlayRuleRun {
         GameChips g = new GameChips().add("who", "", new String[] {"لحالي", "فرق", "أفراد"}, 1).add("sides", "", new String[] {"2", "3", "4", "5", "6"}, 2); PlayRule.suit(g, 2, "2", false); String two = now(g); PlayRule.suit(g, 3, "3", false); String three = now(g);
         g = new GameChips().add("who", "", new String[] {"لحالي", "فرق", "أفراد"}, 1).add("sides", "", new String[] {"2", "3", "4", "5", "6"}, 2); PlayRule.suit(g, 6, "6", false); String six = now(g); PlayRule.suit(w, 5, "5", false); w.get("sides").picked = 2; PlayRule.suit(w, 2, "2", false);
         say("never more teams than people", two.equals("who=1;sides=0") && three.equals("who=1;sides=0") && six.equals("who=1;sides=2") && w.picked("sides") == 1, two + " " + three + " " + six + " " + now(w));
+
+        // ---- two people (R-1841, R-1843)
+        String pairs = ""; for (int n = 1; n <= 12; n++) pairs += PlayRule.pair(n, 0) ? "2" : "-";
+        say("two phones are two people; one phone that goes round and three or more are as before", pairs.equals("-2----------"), pairs);
+        say("everyone together: two people take the number of turns each, so both have as many whatever was picked; more people, and two teams, as before (R-1847)", PlayRule.turns(3, true) == 6 && PlayRule.turns(2, true) == 4 && PlayRule.turns(3, false) == 3 && PlayRule.turns(3, true) % 2 == 0, "");
+        say("two phones for more people who said how many they are stay two teams", PlayRule.pair(2, 2) && !PlayRule.pair(2, 3) && !PlayRule.pair(2, 6), "");
+        GameChips p = new GameChips().add("teams", "", new String[] {"2", "3", "4", "كلكم سوا"}, 0); PlayRule.forTwo(p, 2, 3); String told = now(p); GameChips q = new GameChips().add("teams", "", new String[] {"2", "3", "4", "كلكم سوا"}, 0); for (int n : new int[] {0, 1, 3, 4, 8}) PlayRule.forTwo(q, n, 3);
+        say("two who said so begin on «كلكم سوا», and it is not remembered; any other number changes nothing", told.equals("teams=3") && p.save().equals("teams=0") && now(q).equals("teams=0"), told + " " + p.save() + " " + now(q));
 
         // ---- one evening
         long now = 1_800_000_000_000L; PlayRule.Evening e = new PlayRule.Evening(); e.people = 6; e.small = true; e.at = now; e.seen.addAll(Arrays.asList("quiz", "emoji"));

@@ -35,14 +35,14 @@ final class SetupDeadman implements SetupEngine.Deadman {
     private boolean arm(int seconds, int alarm, String word) {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return false;
-        long at = System.currentTimeMillis() + seconds * 1000L;
+        long at = android.os.SystemClock.elapsedRealtime() + seconds * 1000L;   // R-1769: a TV that sets its clock meanwhile neither calls it early nor hours late
         try {
             if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
                 exact = false;   // Android 12 and newer without the exact-alarm permission: it can be minutes late
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent(alarm, word));
+                am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent(alarm, word));
             } else {
                 exact = true;
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent(alarm, word));
+                am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent(alarm, word));
             }
             return true;
         } catch (RuntimeException e) {

@@ -51,7 +51,7 @@ public final class UpdateCarry {
     public static void before(Context c, int expected) {
         try {
             AudioManager audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
-            boolean muted = audio != null && audio.isStreamMute(AudioManager.STREAM_MUSIC) && !sa.urtv.home.tilawah.MusicService.carryOurZero();   // R-1833: the mute of an adhan at 0% is ours: the next start ends it
+            boolean muted = audio != null && !sa.urtv.home.tilawah.MaghribQuiet.ours() && audio.isStreamMute(AudioManager.STREAM_MUSIC) && !sa.urtv.home.tilawah.MusicService.carryOurZero();   // R-1833: the mute of an adhan at 0% is ours: the next start ends it
             int vol = audio == null ? -1 : MuteKeep.realLevel(c, muted);   // a muted stream reads as 0 (#79)
             String list = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
             long gen = System.currentTimeMillis();

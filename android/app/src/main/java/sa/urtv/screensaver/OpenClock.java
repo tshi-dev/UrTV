@@ -136,4 +136,7 @@ final class OpenClock {
         float h = minutes / 60f, most = 0.46f;
         return h >= 23 || h < 5 ? most : h >= 21 ? most * (h - 21) / 2 : h < 7 ? most * (7 - h) / 2 : 0;
     }
+
+    /** R-1758: … over the photo the home shows: with «صور ليلية» it is a dark one already and the page never dims it; {@link #dim} is for the soft copy of an older photo */
+    static float dimPass(String url, int minutes) { return value(url, "nightpics").isEmpty() ? dim(url, minutes) : 0; }
 }

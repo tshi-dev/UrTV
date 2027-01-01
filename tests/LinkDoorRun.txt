@@ -1,0 +1,159 @@
+=== android/app/Activity.java
+package android.app; public class Activity { }
+=== android/content/Context.java
+package android.content;
+public class Context { public static final String CONNECTIVITY_SERVICE = "c", NSD_SERVICE = "n"; public Object getSystemService(String s) { return s.equals("n") ? android.net.nsd.NsdManager.TV : android.net.ConnectivityManager.TV; } }
+=== android/app/Application.java
+package android.app; public class Application extends android.content.Context { }
+=== android/os/SystemClock.java
+package android.os; public class SystemClock { public static volatile long now = 1_000_000; public static long elapsedRealtime() { return now; } }
+=== android/net/Network.java
+package android.net; public class Network { }
+=== android/net/LinkProperties.java
+package android.net; public class LinkProperties { }
+=== android/net/ConnectivityManager.java
+package android.net;
+public class ConnectivityManager { public static final ConnectivityManager TV = new ConnectivityManager(); public static NetworkCallback heard; public static boolean refuses;
+  public static class NetworkCallback { public void onLinkPropertiesChanged(Network n, LinkProperties p) { } public void onLost(Network n) { } }
+  public void registerDefaultNetworkCallback(NetworkCallback c) { if (refuses) throw new SecurityException(); heard = c; } public void unregisterNetworkCallback(NetworkCallback c) { if (heard == c) heard = null; } }
+=== android/net/nsd/NsdServiceInfo.java
+package android.net.nsd; public class NsdServiceInfo { public String name, type; public int port; public final java.util.Map<String, String> words = new java.util.LinkedHashMap<>();
+  public void setServiceName(String s) { name = s; } public void setServiceType(String s) { type = s; } public void setPort(int p) { port = p; } public void setAttribute(String k, String v) { words.put(k, v); } }
+=== android/net/nsd/NsdManager.java
+package android.net.nsd;
+public class NsdManager { public static final int PROTOCOL_DNS_SD = 1; public static final NsdManager TV = new NsdManager(); public static final java.util.Map<RegistrationListener, NsdServiceInfo> SAID = new java.util.LinkedHashMap<>(); public static boolean refuses;
+  public interface RegistrationListener { void onRegistrationFailed(NsdServiceInfo s, int e); void onUnregistrationFailed(NsdServiceInfo s, int e); void onServiceRegistered(NsdServiceInfo s); void onServiceUnregistered(NsdServiceInfo s); }
+  public void registerService(NsdServiceInfo i, int p, RegistrationListener l) { if (refuses) throw new IllegalArgumentException(); SAID.put(l, i); } public void unregisterService(RegistrationListener l) { SAID.remove(l); } }
+=== sa/urtv/home/phone/PhoneNet.java
+package sa.urtv.home.phone; public class PhoneNet { public static volatile byte[] ip; static byte[] home(android.content.Context c) { return ip; } }
+=== sa/urtv/home/phone/PhoneHost.java
+package sa.urtv.home.phone; public class PhoneHost { static Actions linked(android.app.Application a, android.app.Activity b, boolean on) { return null; } static boolean privateScreen() { return true; } }
+=== sa/urtv/home/phone/Door.java
+package sa.urtv.home.phone;
+import java.util.*;
+/** one request as it arrives at the real LinkHost, from any address */
+public class Door {
+    public final LinkHost host; final java.net.InetAddress local;
+    public Door(LinkHost h, byte[] ip) throws Exception { host = h; local = java.net.InetAddress.getByAddress(ip); }
+    public byte[] post(byte[] d, String from, String origin) throws Exception {
+        Map<String, String> h = new HashMap<>(); h.put("origin", origin); h.put("host", local.getHostAddress() + ":" + host.port());
+        java.lang.reflect.Method m = LinkHost.class.getDeclaredMethod("handle", PhoneServer.Request.class, java.net.InetAddress.class, int.class); m.setAccessible(true);
+        PhoneServer.Response r = (PhoneServer.Response) m.invoke(host, new PhoneServer.Request("POST", "/linked", h, Base64.getEncoder().encodeToString(d), from), local, host.port());
+        return r.status == 200 ? Base64.getDecoder().decode(r.body) : null;
+    }
+}
+=== sa/urtv/home/LinkDoorRun.java
+package sa.urtv.home;
+
+import android.net.ConnectivityManager;
+import android.net.nsd.*;
+import android.os.SystemClock;
+import java.net.*;
+import java.util.*;
+import sa.urtv.home.phone.*;
+
+/** For tests/link_door_test.py: the door at home (CONTRACT-45 A): the real LinkHost, LinkedPhones, LinkCrypto, Guard, PhoneServer and LinkAnnounce; the phone here makes its own envelopes. */
+public class LinkDoorRun implements LinkedPhones.Tv {
+    static int failed;
+    static void ok(String n, boolean b) { System.out.println((b ? "PASS " : "FAIL ") + n); if (!b) failed++; }
+    boolean shown = true, full;
+    public long elapsed() { return SystemClock.now; } public long now() { return 1_800_000_000_000L + SystemClock.now; } public boolean kids() { return false; } public boolean pin() { return false; }
+    public boolean busy() { return true; } public boolean kidsOn() { return false; } public boolean stop(String id) { return false; } public boolean save(Collection<LinkedPhones.Phone> p) { return !full; } public String lan() { return null; }
+    public boolean shown() { return shown; }
+
+    static String room = LinkCrypto.hex(LinkCrypto.random(16));
+    LinkedPhones phones = new LinkedPhones(this, null, room, Collections.emptyList());
+    LinkHost host = new LinkHost(new android.app.Application(), null, d -> phones.answer(d, true));
+    Door door; String near, far;
+
+    /** a phone: its id and its key pair; the code it read from the TV */
+    class Phone {
+        byte[] id; final LinkCrypto pair = crypto(); LinkCrypto.Keys keys; byte[] point; int n;
+        /** the TV's side of the keys is the only one written in Java: this phone asks the offer itself for them, as the browser computes the same (tests/linked.test.mjs) */
+        void scan(String url) throws Exception {
+            java.lang.reflect.Field f = LinkedPhones.class.getDeclaredField("offer"); f.setAccessible(true);
+            String mine = pair.offer(room); point = Base64.getUrlDecoder().decode(mine.substring(mine.lastIndexOf('.') + 1));
+            id = Arrays.copyOf(java.security.MessageDigest.getInstance("SHA-256").digest(point), 16);
+            keys = ((LinkCrypto) f.get(phones)).derive(room, id, point);
+        }
+        byte[] ask(int kind, String q, String session) throws Exception {
+            String text = "{\"v\":\"" + LinkCrypto.hex(new byte[16]) + "\",\"n\":" + ++n + ",\"at\":" + now() + ",\"s\":\"" + session + "\",\"q\":" + q + (kind == 1 ? ",\"end\":" + (now() + 86_400_000L) : "") + "}";
+            byte[] iv = LinkCrypto.random(12); javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(javax.crypto.Cipher.ENCRYPT_MODE, new javax.crypto.spec.SecretKeySpec(keys.in, "AES"), new javax.crypto.spec.GCMParameterSpec(128, iv));
+            java.io.ByteArrayOutputStream e = new java.io.ByteArrayOutputStream(); e.write(kind); e.write(id); c.updateAAD(e.toByteArray());
+            if (kind == 2) e.write(point);
+            e.write(iv); e.write(c.doFinal(text.getBytes("UTF-8")));
+            return e.toByteArray();
+        }
+        String hears(byte[] d) throws Exception { return d == null ? null : String.valueOf(((Map<?, ?>) Json.parseEnvelope(LinkCrypto.open(d, keys.out))).get("r")); }
+        String pair(String from) throws Exception { return hears(door.post(ask(2, "{\"pair\":true}", ""), from, "https://urtv.tv")); }
+    }
+    static LinkCrypto crypto() { try { return new LinkCrypto(); } catch (Exception e) { throw new IllegalStateException(e); } }
+    static void later(long ms) { SystemClock.now += ms; }
+
+    void door() throws Exception {
+        byte[] ip = null; int prefix = 0;
+        for (NetworkInterface i : Collections.list(NetworkInterface.getNetworkInterfaces())) for (InterfaceAddress a : i.getInterfaceAddresses())
+            if (ip == null && a.getAddress() instanceof Inet4Address && Guard.privateClient(a.getAddress()) && a.getNetworkPrefixLength() < 31) { ip = a.getAddress().getAddress(); prefix = a.getNetworkPrefixLength(); }
+        if (ip == null) { ok("this computer has an address of a home network to stand the door at", false); return; }
+        PhoneNet.ip = ip;
+        byte[] n = ip.clone(); n[3] ^= 1; near = Guard.text(n); n = ip.clone(); n[0] = (byte) (ip[0] == 10 ? 192 : 10); if (n[0] == (byte) 192) n[1] = (byte) 168; far = Guard.text(n);
+        ok("no door before it is opened", host.port() == 0);
+        host.address(); door = new Door(host, ip);
+        ok("the door stands before a phone asks", host.port() > 0);
+
+        Phone a = new Phone();
+        a.scan(phones.begin());
+        ok("the code is in front: «wait», and the TV has its six digits", String.valueOf(a.pair(near)).contains("e=wait") && a.keys.code.equals(phones.code()));
+        ok("…the same phone may go on by the site, with the same digits", a.hears(phones.answer(a.ask(2, "{\"pair\":true}", ""), false)).contains("e=wait") && a.keys.code.equals(phones.code()));
+        Phone b = new Phone(); b.scan(null);
+        ok("a second phone is not heard while one asks", b.pair(near) == null && a.keys.code.equals(phones.code()));
+        later(1000);
+        ok("from another net: silence", a.pair(far) == null);
+        ok("from another page: silence", door.post(a.ask(2, "{\"pair\":true}", ""), near, "https://example.com") == null);
+        later(1000); shown = false;
+        ok("the code is covered, or the screen is off: silence, and the offer with its key is gone", a.pair(near) == null && phones.code() == null && !phones.offering());
+        shown = true; later(1000);
+        ok("…in front again: still gone, a new code is needed", a.pair(near) == null && !phones.offering());
+
+        Phone c = new Phone(); c.scan(phones.begin()); later(1000);
+        int heard = 0; for (int i = 0; i < 25; i++) if (c.pair(near) != null) heard++;
+        ok("25 in one second from one address: five are heard  [" + heard + "]", heard == 5);
+        later(1000); heard = 0;
+        byte[] m = PhoneNet.ip.clone(); int asked = 0;
+        for (int i = 0; i < 6; i++) { m[3] = (byte) (PhoneNet.ip[3] ^ (i + 1)); for (int k = 0; k < 5; k++) { asked++; if (c.pair(Guard.text(m)) != null) heard++; } }
+        ok(asked + " in one second from six addresses: ten are heard  [" + heard + "]", heard == 10);
+        later(1000);
+        ok("OK on the TV: linked", phones.approve(c.keys.code) && phones.list().size() == 1);
+        ok("the offer is gone, and the phone that was linked still hears its «yes», and only that", "{ok=true}".equals(c.pair(near)) && !phones.offering());
+        shown = false; later(1000);
+        ok("…also when the code's page is left", "{ok=true}".equals(c.pair(near)));
+        ok("a phone that is not linked hears nothing", a.pair(near) == null);
+        ok("linked: the state is answered at home", String.valueOf(c.hears(door.post(c.ask(0, "{\"state\":true}", ""), near, "https://urtv.tv"))).contains("session="));
+        ok("an order that waits never comes this way", door.post(c.ask(1, "{\"kids\":true}", ""), near, "https://urtv.tv") == null && phones.answer(c.ask(1, "{\"kids\":true}", ""), true) == null);
+        later(1000); String said = c.hears(door.post(c.ask(0, "{\"state\":true}", ""), near, "https://urtv.tv")), s1 = said.replaceAll(".*session=([0-9a-f]+).*", "$1"), s2 = c.hears(door.post(c.ask(0, "{\"state\":true}", ""), near, "https://urtv.tv")).replaceAll(".*session=([0-9a-f]+).*", "$1");
+        ok("two state questions at once: the newest session counts, the older one is silent", !s1.equals(s2) && door.post(c.ask(0, "{\"key\":\"ok\",\"at\":\"down\"}", s1), near, "https://urtv.tv") == null && c.hears(door.post(c.ask(0, "{\"key\":\"ok\",\"at\":\"down\"}", s2), near, "https://urtv.tv")).contains("e=busy"));
+        ok("removed on the TV: silence", phones.remove(null) && c.pair(near) == null);
+        int was = host.port(); PhoneNet.ip = null; host.address();
+        ok("the network goes: no door", host.port() == 0);
+        PhoneNet.ip = ip; host.address(); ok("it comes back: a door again", host.port() > 0);
+        host.close(); ok("switched off: no door, and none comes back", host.port() == 0 && host.address() == null && host.port() == 0);
+    }
+    static void announce() {
+        int[] moved = {0}; Map<?, NsdServiceInfo> said = NsdManager.SAID;
+        LinkAnnounce a = new LinkAnnounce(new android.app.Application(), () -> moved[0]++);
+        a.start(); ok("before the door stands nothing is said", said.isEmpty());
+        a.at(4711); NsdServiceInfo i = said.values().iterator().next(); String first = i.name;
+        ok("it says the kind, the port and v=1, and nothing else", said.size() == 1 && i.type.equals("_urtv._tcp") && i.port == 4711 && i.words.toString().equals("{v=1}"));
+        ok("its name is ten letters by chance", first.matches("[a-z]{10}"));
+        a.at(4711); ok("the same door is said once", said.size() == 1 && said.values().iterator().next() == i);
+        a.at(4712); ok("another port: the old one is taken back, a new name", said.size() == 1 && said.values().iterator().next().port == 4712 && !said.values().iterator().next().name.equals(first));
+        ConnectivityManager.heard.onLinkPropertiesChanged(null, null); ConnectivityManager.heard.onLost(null); ok("a change of the network is heard", moved[0] == 2);
+        a.at(0); ok("no door: nothing is said", said.isEmpty());
+        a.at(4713); NsdManager.RegistrationListener l = NsdManager.SAID.keySet().iterator().next(); said.clear(); l.onRegistrationFailed(null, 3); a.at(4713); ok("the TV could not say it: tried again at the next change", said.size() == 1);
+        a.stop(); ok("switched off: taken back, and nothing is listened to", said.isEmpty() && ConnectivityManager.heard == null);
+        a.at(4714); a.start(); ok("…and stays so", said.isEmpty() && ConnectivityManager.heard == null);
+        NsdManager.refuses = ConnectivityManager.refuses = true; LinkAnnounce b = new LinkAnnounce(new android.app.Application(), () -> { }); b.start(); b.at(1); b.stop(); ok("a TV that has no such service: nothing breaks", said.isEmpty());
+    }
+    public static void main(String[] args) throws Exception { new LinkDoorRun().door(); announce(); System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed); System.exit(failed == 0 ? 0 : 1); }
+}

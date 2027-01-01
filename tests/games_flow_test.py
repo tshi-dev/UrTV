@@ -46,7 +46,7 @@ check("the base: the first row, kept per game (a default per game: «ريموت 
 check("the list: no filter, no phones extra, no sentence in the header, the way to play is said in the big scene",
       "filter" not in hub and 'putExtra("phones"' not in hub and "TextView mode" not in hub and "GameRegistry.way(g.id)" in hub)
 check("the registry says how a game can be played: 2 phones only, 1 both (the older games and the party games with a one-remote way: REMOTE_WAY), 0 the remote",
-      "static int way(String id) { return needsPhones(id) ? (remoteWay(id) ? 1 : 2) : inPhones(id) ? 1 : 0; }" in reg and '{"quiz", "forehead", "closest", "liar", "emoji", "link", "quran-verse", "reciter", "who-said", "maths", "logic"}' in reg)
+      "static int way(String id) { return needsPhones(id) ? (remoteWay(id) ? 1 : 2) : inPhones(id) ? 1 : 0; }" in reg and '{"quiz", "forehead", "closest", "liar", "emoji", "link", "quran-verse", "reciter", "who-said", "maths", "logic", "penalty"}' in reg)
 check("the tag's three words", all(w in base for w in ('S.t("جوالات")', 'S.t("ريموت أو جوالات")', 'S.t("ريموت")')))
 lob = base[base.index("protected final void drawPhoneLobby"):]
 check("the room: no «أغلق الغرفة» BUTTON (only the footer names what Back does), no heading, no code box, the address is Latin and the code is inside it",

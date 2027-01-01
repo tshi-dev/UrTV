@@ -55,7 +55,10 @@ check("no receiver, service or boot hook for the phone control in the manifest (
       "PhoneInstallReceiver" in manifest and re.search(r'PhoneInstallReceiver"\s+android:exported="false"', manifest) is not None
       and not re.search(r"Phone(Control|Service|Boot|Server)", manifest), "")
 check("the screen is in the manifest, and nothing says it should start at boot", 'android:name=".PhoneActivity"' in manifest, "")
-check("nothing is advertised on the network (no mDNS / NSD / jmdns / UPnP)", not any(re.search(r"NsdManager|registerService|jmdns|MulticastSocket|SSDP", text(f)) for f in all_java if "/launcher/" in str(f)), "")
+says = [f.name for f in all_java if "/launcher/" in str(f) and re.search(r"NsdManager|registerService|jmdns|MulticastSocket|SSDP", text(f))]
+makes = [f.name for f in all_java if "/launcher/" in str(f) and "new LinkAnnounce(" in text(f)]
+check("nothing is advertised on the network (no mDNS / NSD / jmdns / UPnP) but the linked phones' own door, off until the person switches them on (4.5, CONTRACT-45 A4; tests/link_door_test.py); never this page",
+      says == ["LinkAnnounce.java"] and makes == ["LinkedControl.java"] and not any("LinkAnnounce" in text(f) for f in phone_java), (says, makes))
 check("nothing in the phone code runs a command, a shell, SQL or deletes files",
       not any(re.search(r"Runtime\.getRuntime|ProcessBuilder|\.exec\(|rawQuery|execSQL|pm uninstall|\.uninstall|deletePackage|factory.?reset|\.delete\(\)", text(f).replace("f.delete()", "").replace("file.delete()", "")) for f in phone_java), "")
 check("only the update's own downloaded files are deleted (inside its own folder)", len(re.findall(r"\.delete\(\)", text(PHONE / "PhoneUpdater.java"))) == 1, "")

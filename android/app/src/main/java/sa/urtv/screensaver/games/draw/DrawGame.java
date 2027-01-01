@@ -29,10 +29,13 @@ public final class DrawGame {
 
     /** a guess: true when it is the word (the drawer cannot guess; a player who is right cannot score twice) */
     public boolean guess(int p, String text) {
-        if (phase != Phase.DRAW || p < 0 || p >= players || p == drawer() || right[p] || text == null || text.length() > GUESS_MAX || word.isEmpty()) return false;
-        String n = GuessGame.norm(text);
-        if (n.isEmpty() || !(n.equals(GuessGame.norm(word)) || (!alt.isEmpty() && n.equals(GuessGame.norm(alt))))) return false;
+        if (phase != Phase.DRAW || p < 0 || p >= players || p == drawer() || right[p] || !same(text, word, alt)) return false;
         right[p] = true; order[p] = ++correct; return true;
+    }
+    /** is `text` the word, or its second spelling (the forgiving spelling of GuessGame.norm) */
+    static boolean same(String text, String word, String alt) {
+        if (text == null || text.length() > GUESS_MAX || word.isEmpty()) return false;
+        String n = GuessGame.norm(text); return !n.isEmpty() && (n.equals(GuessGame.norm(word)) || !alt.isEmpty() && n.equals(GuessGame.norm(alt)));
     }
     public boolean isRight(int p) { return right[p]; }
     public boolean allRight() { return correct == players - 1; }

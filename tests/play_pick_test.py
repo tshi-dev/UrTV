@@ -50,15 +50,25 @@ with tempfile.TemporaryDirectory() as tmp:
 act = {m[0]: m[1] for m in re.findall(r'new Game\("([^"]+)", "[^"]+", "[^"]+", "(\w+)"', reg)}
 sources = {i: src(f"{a}.java") + (src("PickActivity.java") if "extends PickActivity" in src(f"{a}.java") else "") for i, a in act.items() if i != "packs"}
 for_kids = {i for i, s in sources.items() if re.search(r'\.add\("(kids|age)"', s)}
-extra = {"maths": "the easy sums", "domino": "no words at all"}   # a level row, or nothing to read
+extra = {"maths": "the easy sums", "domino": "no words at all", "penalty": "three numbers, nothing to read"}   # a level row, or nothing to read
 apart = {"author": "everyone types", "liar": "a secret read alone, and lying well", "draw": "phones only, and words read alone"}   # they have the row, for older children
 small = {i for i, f in facts.items() if f[1]}
 check("small ones are offered a game only where it has something for them", small <= for_kids | set(extra) and (lambda ask: "extends AskActivity" in sources["maths"] and 'add("level", S.t("المستوى"), l, usual())' in ask and "levels()" not in sources["maths"] and 'LEVELS = {"سهل",' in src("QuizPick.java"))(src("AskActivity.java")), small - for_kids - set(extra))
 check("«الكلمة المخفية» is offered to two or three because they play it together against the clock, and it opens so", "MIN_PLAYERS = 4, MIN_TOGETHER = 2" in (APP / "games/link/LinkGame.java").read_text(encoding="utf-8") and 'if (people > 0 && people < LinkGame.MIN_PLAYERS) chips.get("kind").picked = 1;' in sources["link"])
+ch, fo = sources["charades"], sources["forehead"]
+check("two phones do not make two teams of one: «بدون كلام» and «على جبيني» are played together then, with the points of «كلكم سوا», and three or four teams that were picked stay (R-1841)", all('TEAMS[chips.picked("teams")] == 2 && pairIn();' in s and "PlayRule.forTwo(chips, told(), TEAMS.length - 1);" in s and "pair &= screen == Screen.END;" in s for s in (ch, fo))
+      and 'describe, teams(),' in ch and 'putExtra("teams", pair ? TEAMS.length - 1 : chips.picked("teams"))' in fo)
+check("both of two people have as many turns, by the phones and by the remote, however «كلكم سوا» came (picked, lent by «وش نلعب؟», or by itself); a round that is carried over keeps its own number (R-1847)",
+      "private boolean two() { return teams() == 1 && (pair || (onPhones() ? pairIn() : told() == 2)); }" in ch and "PlayRule.turns(CharadesGame.DEFAULT_TURNS, two())" in ch and "c != null ? c.each :" in ch
+      and "PlayRule.turns(ForeheadGame.TURNS[chips.picked(\"turns\")], n == 1 && pairIn())" in fo and "carried != null ? carried.each :" in fo and 'putExtra("turns", PlayRule.turns(ForeheadGame.TURNS[chips.picked("turns")], pair || TEAMS[chips.picked("teams")] == 1 && told() == 2))' in fo)
+check("the best result of «بدون كلام» is kept for as many turns as were played, and is said to all of them (R-1847)", '(game.turns == CharadesGame.DEFAULT_TURNS ? "" : "." + game.turns), score.points[0], null, true)' in ch and "score.points[0], null, true)" in fo)
+rounds = {i: sources[i] for i in ("reciter", "who-said")}
+check("two phones are two names in «من القارئ؟» and «من قالها؟», in the room and in the round (R-1843)", all('chips.picked("teams") == 1 && in.length > 1 && !pairIn();' in s and '!PlayRule.pair(phones.room.sitting().length, told())) legend();' in s and "PlayRule.forTwo(chips, told(), 0);" in s for s in rounds.values()))
 check("a game with a row for small ones that is not offered to them has its reason", for_kids - small == set(apart) - (set(apart) - for_kids), for_kids - small)
 
 
 def first(cls, name, at):   # the number a game starts with: NAME = {a, b, c} of its rules, at the row's first choice
+    if at is None: return int(re.search(r"\b" + name + r" = (\d+)", (APP / f"games/penalty/{cls}.java").read_text(encoding="utf-8")).group(1))   # one number, not a row to choose from
     f = next(p for p in (APP / f"{cls}.java", *APP.glob(f"games/*/{cls}.java")) if p.exists()).read_text(encoding="utf-8")
     return [int(x) for x in re.search(r"\b" + name + r" = \{([^}]*)\}", f).group(1).split(",")][at]
 
@@ -68,7 +78,7 @@ TIMES = {"quiz": (first("QuizPick", "COUNTS", 1), 30), "missing-word": (first("M
          "maths": (first("MathGame", "QUESTIONS", 0), 30), "who-said": (first("WhoSaidGame", "QUESTIONS", 1), 30), "closest": (first("ClosestGame", "QUESTIONS", 0), 45), "logic": (first("EmojiGame", "QUESTIONS", 0), 60),
          "reciter": (first("ReciterGame", "QUESTIONS", 1), 60), "odd-one": (first("OddOneGame", "ROUNDS", 0), 200), "khanat": (first("KhanatActivity", "ROUNDS", 1), first("KhanatActivity", "SECONDS", 1) + 90),
          "author": (first("AuthorGame", "QUESTIONS", 0), first("AuthorGame", "WRITE_SECONDS", 1) + 140), "liar": (first("LiarGame", "ROUNDS", 1), first("LiarGame", "TELL_SECONDS", 1) + 90),
-         "draw": (first("DrawGame", "TURNS", 0) * 4, first("DrawGame", "SECONDS", 1) + 60), "forehead": (first("ForeheadGame", "TURNS", 1) * 2, first("ForeheadGame", "SECONDS", 1) + 40), "charades": (6, first("CharadesGame", "SECONDS", 1) + 40)}
+         "draw": (first("DrawGame", "TURNS", 0) * 4, first("DrawGame", "SECONDS", 1) + 60), "forehead": (first("ForeheadGame", "TURNS", 1) * 2, first("ForeheadGame", "SECONDS", 1) + 40), "penalty": (first("PenaltyGame", "KICKS", None) * 2, 30), "charades": (6, first("CharadesGame", "SECONDS", 1) + 40)}
 NO_COUNT = {"word5", "letter-hive", "domino", "link", "night"}   # they end by what happens: a word found, a line joined, a hand played out, the last wolf
 wrong = {i: (n * s / 60, facts[i][0]) for i, (n, s) in TIMES.items() if round(n * s / 60 / 5) * 5 != facts[i][0]}
 check("the minutes are what the game's own numbers at the start come to, to the nearest five", not wrong and set(TIMES) | NO_COUNT == set(facts), wrong or set(facts) ^ (set(TIMES) | NO_COUNT))

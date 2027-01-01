@@ -59,7 +59,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 3. زر اختيار = صح والكلمة الجاية. ◀ = تخطّي (3 مرات في الدور). ▲ تورّيك الكلمة 3 ثواني. ▼ = مخالفة (في وصّف إذا كانت مفعّلة). / OK = right and the next word. ◀ = skip (3 times a turn). ▲ shows the word for 3 seconds. ▼ = foul (in Describe It, when it is on).
 **بالجوالات** الكلمة تطلع على جوال الممثل بس، وما تطلع على التلفزيون. / The word shows only on the actor's phone, never on the TV.
 **النقاط** نقطة لكل كلمة صح، والمخالفة تنقص نقطة (وما تنزل عن الصفر). / A point for each right word. A foul takes 1 off, never below 0.
-**النهاية** كل فريق يلعب 3 أدوار. التعادل في الصدارة: كلمة واحدة لكل فريق متعادل في 30 ثانية. وإذا لعبتوا كلكم سوا: ثلاثة أدوار، والتلفزيون يحفظ أفضل نتيجة لكم. / Each team plays 3 turns. A tie for first: one word each in 30 seconds. Playing all together: three turns, and the TV keeps your best result.
+**النهاية** كل فريق يلعب 3 أدوار. التعادل في الصدارة: كلمة واحدة لكل فريق متعادل في 30 ثانية. وإذا لعبتوا كلكم سوا: ثلاثة أدوار (وإذا كنتم اثنين: ثلاثة لكل واحد)، والتلفزيون يحفظ أفضل نتيجة لكم. / Each team plays 3 turns. A tie for first: one word each in 30 seconds. Playing all together: three turns, and the TV keeps your best result.
 
 ## 6. خلية الحروف (Letter Hive)
 **الهدف** وصّلوا بين جهتي فريقكم على لوحة الخلية قبل الفريق الثاني. / Connect your team's two sides of the board before the other team.
@@ -122,18 +122,18 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يؤكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
 3. بعد كل سؤال يظهر الرقم الصحيح. ولحالك بالجوال: نقطة إذا كان رقمك قريب. / After each question the right number shows. On your own with a phone: a point when your number is near.
 **بالجوالات** كل واحد يكتب رقمه في جواله، ويكفي جوال واحد. / Everyone types their number on their phone; one phone is enough.
-**النقاط** بريموت واحد: نقطة لأقرب رقم من الأربعة. بالجوالات: الأقرب 3 (5 إذا كان بالضبط)، ثم 2، ثم 1. / One remote: a point for the nearest of the four numbers. Phones: 3 for the nearest (5 if it is exact), then 2, then 1.
+**النقاط** بريموت واحد: نقطة لأقرب رقم من الأربعة. بالجوالات: الأقرب 3 (5 إذا كان بالضبط)، ثم 2، ثم 1. وإذا كنتم اثنين: الأقرب بس. / One remote: a point for the nearest of the four numbers. Phones: 3 for the nearest (5 if it is exact), then 2, then 1. With two people: the nearest only.
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
 ## 12. واحد يكذب (One Is Lying)
 **الهدف** ثلاثة يحكون قصصهم وواحد منهم يكذب. اكشفوه. / Three tell their stories and one of them is lying. Find them.
 **كيف تلعب**
-1. من 3 إلى 10 لاعبين، بريموت واحد أو بالجوالات. / 3 to 10 players, with one remote or with phones.
+1. من 2 إلى 10 لاعبين، بريموت واحد أو بالجوالات. / 2 to 10 players, with one remote or with phones.
 2. التلفزيون يختار ثلاثة وموضوع. كل واحد منهم يشوف سره وحده: يحكي قصة حقيقية أو يكذب. / The TV picks three players and a topic. Each of them sees their secret alone: tell a true story, or lie.
 3. بريموت واحد: الريموت يمر عليهم، والباقين يغطون عيونهم. / One remote: it goes round to them while the others cover their eyes.
-4. يحكون، والباقي يسألون. بعدها الكل يصوّت، حتى اللي حكوا. / They tell, the others ask. Then everyone votes, the tellers too.
+4. يحكون، والباقي يسألون. بعدها الكل يصوّت، حتى اللي حكوا. وإذا كنتم اثنين: واحد يحكي ثلاث قصص ووحدة منها خيال، والثاني يكشفها. / They tell, the others ask. Then everyone votes, the tellers too. With two people: one tells three stories, one of them made up, and the other finds it.
 **بالجوالات** كل واحد يشوف سره في جواله، ويصوّت منه. / Everyone sees their secret on their phone, and votes there.
-**النقاط** اللي يكشف الكذّاب له نقطة. وإذا كشفه أقل من نص اللاعبين، للكذّاب نقطتين. / Finding the liar is 1 point. If fewer than half of the players find them, the liar gets 2.
+**النقاط** اللي يكشف الكذّاب له نقطة. وإذا كشفه أقل من نص اللاعبين، للكذّاب نقطتين. ولاثنين: كشف الخيال نقطتين، وإذا ما انكشف نقطة لمن حكى. / Finding the liar is 1 point. If fewer than half of the players find them, the liar gets 2. For two people: finding the made-up story is 2 points, and if it is not found, whoever told it gets 1.
 **النهاية** بعد آخر جولة يفوز الأعلى نقاطًا. / After the last round the highest score wins.
 
 ## 13. اقرأ الإيموجي (Read the Emoji)
@@ -171,12 +171,12 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 ## 16. ارسم وخمّن (Draw and Guess)
 **الهدف** ارسموا الكلمة بالإصبع، والباقي يخمّنها. / Draw the word with a finger, and the others guess it.
 **كيف تلعب**
-1. من 3 إلى 10 جوالات. الجوال هو القلم، والكلمة على جوال من يرسم وحده. / 3 to 10 phones. The phone is the pen, and the word is only on the phone of whoever draws.
+1. من 2 إلى 10 جوالات. الجوال هو القلم، والكلمة على جوال من يرسم وحده. / 2 to 10 phones. The phone is the pen, and the word is only on the phone of whoever draws.
 2. جوال واحد يستلم كلمة ويرسمها، والرسم يطلع على التلفزيون أول بأول. / One phone gets a word and draws it, and the drawing shows on the TV as it goes.
 3. الباقي يكتبون تخمينهم في جوالاتهم. بدون حروف ولا أرقام في الرسم. / The others type their guesses on their phones. No letters or numbers in the drawing.
-4. يخلص الدور إذا خمّن الكل أو خلص الوقت، وتقدرون تلعبون بدون وقت. / The turn ends when everyone has guessed or the time is over, and you can play without time.
-**النقاط** أول تخمين صح 3، الثاني 2، والباقي 1. ومن يرسم له نقطة عن كل تخمين صح. / 3 for the first right guess, 2 for the second, 1 for the rest. Whoever draws gets a point for each right guess.
-**النهاية** كل واحد يرسم مرة أو مرتين، ويفوز الأعلى. / Everyone draws once or twice, and the highest score wins.
+4. يخلص الدور إذا خمّن الكل أو خلص الوقت، وتقدرون تلعبون بدون وقت. وإذا كنتم اثنين: تلعبون سوا ضد الوقت، وكل كلمة تنعرف تجي بعدها كلمة. / The turn ends when everyone has guessed or the time is over, and you can play without time. With two people: you play together against the time, and each word you get brings the next.
+**النقاط** أول تخمين صح 3، الثاني 2، والباقي 1. ومن يرسم له نقطة عن كل تخمين صح. ولاثنين: كل كلمة نقطة لكم سوا. / 3 for the first right guess, 2 for the second, 1 for the rest. Whoever draws gets a point for each right guess. For two people: each word is a point for you both.
+**النهاية** كل واحد يرسم مرة أو مرتين، ويفوز الأعلى. وإذا كنتم اثنين، التلفزيون يحفظ أفضل نتيجة لكم. / Everyone draws once or twice, and the highest score wins. With two people, the TV keeps your best result.
 
 ## 17. كمّل الآية (Finish the Verse)
 **الهدف** تطلع لكم آية، واختاروا تكملتها من أربعة. / A verse comes up, and you pick its ending from four.
@@ -231,3 +231,15 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **بالجوالات** كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد. / Everyone picks the answer from four on their phone; one phone is enough.
 **النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الغلط ما يخصم شي. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
+
+## 22. ركلات الترجيح (Penalty Kicks)
+**الهدف** واحد يشوت وواحد يحرس: ادخلوا أهداف أكثر من الثاني. / One shoots, one keeps: score more goals than the other.
+**كيف تلعب**
+1. المرمى ثلاثة أماكن: 1 و2 و3. واللي عليه الكرة يختار وين تروح، والحارس يختار وين يوقف. / The goal has three places: 1, 2 and 3. The shooter picks where the ball goes, the keeper picks where to stand.
+2. التلفزيون يقول مين جاهز بس، وما يقول وش اختار. / The TV only says who is ready, never what was picked.
+3. نفس المكان: صدّة. مكان ثاني: هدف. وبعد كل ركلة تتبادلون. / Same place: a save. Another place: a goal. You swap after every kick.
+4. بريموت واحد: يسار 1، واختيار 2، ويمين 3. غطّوا الريموت بيدكم. / With one remote: left is 1, OK is 2, right is 3. Hide the remote with your hand.
+5. في الفريقين، كل ركلة للي بعده في الفريق. / In two teams, each kick goes to the next person of the team.
+**بالجوالات** كل واحد يختار من جواله. شخصين، أو فريقين لين 12 جوال. / Everyone chooses on their own phone. Two people, or two teams of up to 12 phones.
+**النقاط** هدف: نقطة للي يشوت. صدّة: لا أحد ياخذ شي. / Goal: a point for the shooter. Save: nobody gets anything.
+**النهاية** خمس ركلات لكل طرف. وإذا تعادلتوا: ركلة زيادة لكل طرف، لين يسجّل واحد وما يسجّل الثاني. / Five kicks each side. Still even? One more each, until one scores and the other doesn’t.

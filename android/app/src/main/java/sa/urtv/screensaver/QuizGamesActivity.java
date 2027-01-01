@@ -44,6 +44,7 @@ public class QuizGamesActivity extends Activity {
         S.n("من قالها؟"), S.n("كلمة مشهورة أو بيت شعر، مين قائلها؟"),
         S.n("سباق الحساب"), S.n("مين يحسب أسرع؟"),
         S.n("ألغاز المنطق"), S.n("فكّروا قبل لا يسبقكم غيركم"),
+        S.n("ركلات الترجيح"), S.n("واحد يشوت وواحد يحرس، ولا أحد يعرف اختيار الثاني"),
         S.n("حزم المحتوى"), S.n("حجم اللي حمّلتوه للألعاب، تخلّونه أو تحذفونه"),
     };
     /** 4.4 «وش نلعب؟», no game of the registry: a box of the row that asks two things and offers one of them (PlayPickActivity); the settings' row «وش نلعب؟» takes it away */

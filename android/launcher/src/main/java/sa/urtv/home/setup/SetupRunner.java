@@ -75,6 +75,7 @@ final class SetupRunner {
          * measure (a restart and 3 minutes each) only when asked for; by default one quick reading before and one after, no restart, as optimize/run.sh
          */
         boolean fullMeasure;
+        boolean clean;   // 4.6 «نظّف تلفزيونك مرة وحدة»: only when the person ticked it (SetupClean)
     }
 
     /** One connection to the TV with an engine on it (SetupSession on the TV, a fake in the tests). */
@@ -121,6 +122,9 @@ final class SetupRunner {
         default void trialBack() { }
         /** 4.4 (R-409): the setup wizard owns Home here: «إضافات تلفزيونك»'s Home key catch turned on (true when the add-on said on); quiet without it */
         default boolean homeCatchOn() { return false; }
+        /** 4.6: the apps with an icon, the only ones a cleaning may close, and the names in use it leaves; null: they could not be read, and nothing is closed (SetupClean) */
+        default java.util.Collection<String> cleanable() { return java.util.Collections.emptyList(); }
+        default java.util.Collection<String> leaveOpen() { return java.util.Collections.emptyList(); }
         void sleep(int ms) throws IOException;
         long now();
         /** A file of the app's assets (setup/community.txt), null when it is not there. */
@@ -279,13 +283,13 @@ final class SetupRunner {
         p.add(new Def("community", true, c -> !proved(c) ? waits() : c.clearedMore != null ? c.clearedMore : clearBroke(c) ? leftOn() : clearedBefore(c, "community") ? stillOff() : community(c).apply(!c.engine.testedFirmware())));
         p.add(new Def("tweaks", true, c -> proved(c) ? new SetupTweaks(c.shell, c.store, c.out).apply() : waits()));
         p.add(new Def("extras", true, c -> c.engine.trust().state == HomeTrust.State.FAILED ? waits() : install(c).extras(c.options.extras, c.options.picks, c.host)));   // apps the person ticked: they change nothing of the TV's own
-        p.add(new Def("after", true, c -> measureOrGoOn(c, "after")));
+        p.add(new Def("after", true, c -> SetupClean.then(c, measureOrGoOn(c, "after"))));
         p.add(new Def("report", true, c -> report(c)));
         return p;
     }
 
     static final String STAYS = "الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته.",
-        TRIAL = "نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما خلصت التجربة ترجع الشاشة الأصلية وحدها.";
+        TRIAL = "نجرّب الريموت معك كم دقيقة وتلفزيونك هو الشاشة الرئيسية. إذا ما خلصت التجربة ترجع الشاشة الأصلية وحدها.";
     static final String WAITS = "تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت.";
 
     /** first line: «trial» and its number: the extra apps went off in that trial, and the TV's timer was not taken back yet; «ok»: it passed with them off, and the timer is gone. «nothing»: none went off. Second line: the lists that were done («safe», «community»): one that failed or was left is tried again by the next setup */
@@ -363,12 +367,12 @@ final class SetupRunner {
         switch (id) {
             case "precheck": return "فحص التلفزيون";
             case "backup": return "نسخة احتياطية من حالة التلفزيون";
-            case "keep": return "الميزات المحمية";
+            case "keep": return "ميزات التلفزيون المهمة";
             case "before": return "قياس الذاكرة قبل";
             case "grants": return "أذونات تلفزيونك";
-            case "safe": return "القائمة الآمنة";
-            case "community": return "قائمة المجتمع";
-            case "tweaks": return "تسريع التلفزيون";
+            case "safe": return "تطبيقات الإعلانات والتتبّع";
+            case "community": return "التطبيقات الزايدة";
+            case "tweaks": return "ضبط الحركات ومتجر Play";
             case "install-saver": return "تثبيت شاشة التوقف";
             case "screensaver": return "تفعيل شاشة التوقف";
             case "extras": return "TV Bro و SmartTube";
@@ -377,7 +381,7 @@ final class SetupRunner {
             case "after": return "قياس الذاكرة بعد";
             case "report": return "التقرير";
             case "undo": return "التراجع";
-            case "answers": return "أجوبة قائمة المجتمع";
+            case "answers": return "أجوبتك عن التطبيقات الزايدة";
             default: return id;
         }
     }
@@ -394,20 +398,20 @@ final class SetupRunner {
         l.add(tr.apply("نعطي تلفزيونك أذوناته (الموقع، منبّهات الأذان، التحديثات)."));
         boolean clears = p.tested || p.trial;
         if (!clears) l.add(tr.apply(HomeKeep.NOT_TESTED));
-        else if (p.safe < 0) l.add(tr.apply("نوقف تطبيقات القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."));
-        else if (p.safe == 0) l.add(tr.apply("القائمة الآمنة: ما فيه شي منها شغّال في هذا التلفزيون."));
-        else l.add(String.format(java.util.Locale.ROOT, tr.apply("نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."), p.safe));
-        if (clears) l.add(tr.apply("نطابق قائمة المجتمع لطراز تلفزيونك إذا لقيناها، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها."));
+        else if (p.safe < 0) l.add(tr.apply("نوقف تطبيقات الإعلانات والتتبّع والعروض، ونسجّلها عشان ترجع بزر واحد."));
+        else if (p.safe == 0) l.add(tr.apply("ما فيه تطبيقات إعلانات أو تتبّع شغّالة في تلفزيونك."));
+        else l.add(String.format(java.util.Locale.ROOT, tr.apply("نوقف تطبيقات الإعلانات والتتبّع والعروض (عددها %s)، ونسجّلها عشان ترجع بزر واحد."), p.safe));
+        if (clears) l.add(tr.apply("ندوّر على التطبيقات الزايدة في موديل تلفزيونك ونوقفها، واللي نشك فيه نتركه شغّال. بدون إنترنت نتركها كلها."));
         if (p.trial && p.safe != 0) l.add(tr.apply("بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما خلصت التجربة نرجعها كلها وحدنا."));
-        l.add(tr.apply("نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية."));
+        l.add(tr.apply("نخلي الحركات أقصر، ومتجر Play لا يعمل في الخلفية."));
         l.add(tr.apply(p.saverInstalled ? "نحدّث شاشة التوقف إذا فيه نسخة أحدث، ونفعّلها."
             : "نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها."));
         if (p.tcl) l.add(tr.apply("نسمح لتطبيقاتنا بالعمل عند تشغيل التلفزيون (الأذان ووقت المشاهدة بعد إعادة التشغيل)."));
         if (p.homeOurs) l.add(tr.apply("تلفزيونك هو الشاشة الرئيسية أصلاً."));
         else if (p.stays) l.add(tr.apply(STAYS));
         else if (p.trial) l.add(tr.apply(TRIAL));
-        else l.add(tr.apply("نخلي تلفزيونك هي الشاشة الرئيسية. إذا ما اشتغلت خلال 5 دقائق ترجع الأصلية وحدها.")
-            + (p.wifiAsk ? " " + tr.apply("وقبلها نطلب منك نسيان شبكة الواي فاي والاتصال بها من جديد (هذا التلفزيون يحفظها باسم وسيط الإعداد).") : ""));
+        else l.add(tr.apply("نخلي تلفزيونك هو الشاشة الرئيسية. إذا ما اشتغل خلال 5 دقائق ترجع الأصلية وحدها.")
+            + (p.wifiAsk ? " " + tr.apply("وقبلها نطلب منك تنسى شبكة الواي فاي وتتصل بها من جديد (هذا التلفزيون يحفظها في تطبيق من تطبيقات المصنع).") : ""));
         l.add(tr.apply("نكتب تقرير بدون أي معلومة شخصية، وتقدر ترسله برمز QR إذا حبيت."));
         return l;
     }
@@ -476,6 +480,20 @@ final class SetupRunner {
         }
         changed();
         return true;
+    }
+
+    /** 4.6: the box «نظّف تلفزيونك مرة وحدة» of the start screen, said right before {@link #confirm} */
+    synchronized void alsoClean(boolean yes) {
+        if (!awaitingConfirm || confirmed != null) return;
+        if (live != null) live.clean = yes;
+        options.clean = yes;
+    }
+
+    /** R-1743: the one cleaning is about to begin: the choice is used up and written so first, or a restart in the middle would clean again without a press. False: it could not be written */
+    boolean cleanUsed(Context c) {
+        c.options.clean = false;
+        synchronized (this) { options.clean = false; }
+        try { writeState(c.store, c.options, "after", "started"); return true; } catch (IOException e) { return false; }
     }
 
     /** «ابدأ» on the start screen: the run goes on, with or without the extras. False when no run is waiting for it. */
@@ -676,7 +694,7 @@ final class SetupRunner {
         return show;
     }
     synchronized Options options() {
-        Options o = new Options(); o.extras = options.extras; o.answers.putAll(options.answers); o.fullMeasure = options.fullMeasure;
+        Options o = new Options(); o.extras = options.extras; o.answers.putAll(options.answers); o.fullMeasure = options.fullMeasure; o.clean = options.clean;
         o.picks = options.picks == null ? null : new java.util.ArrayList<>(options.picks);
         return o;
     }
@@ -782,6 +800,7 @@ final class SetupRunner {
         Options o = new Options();
         o.extras = !"0".equals(saved.get("extras"));
         o.fullMeasure = "1".equals(saved.get("measure"));   // 4.4: the full measure only when the run was started with it
+        o.clean = "1".equals(saved.get("clean"));
         if (saved.containsKey("picks")) o.picks = sa.urtv.home.SuggestedApps.parse(saved.get("picks"));   // a run saved before 4.3 has none: the first ticks
         synchronized (this) {
             if (running) return false;
@@ -883,7 +902,7 @@ final class SetupRunner {
     /** The pointer and every finished step, written before a step starts and after it ends (all or nothing: FileStore). */
     private void writeState(SetupEngine.Store store, Options o, String at, String phase) throws IOException {
         String auto = readState(store).get("auto");   // how many times a boot resumed this run by itself (kept across the run's writes)
-        StringBuilder b = new StringBuilder("kind=FULL\nextras=" + (o.extras ? "1" : "0") + (o.fullMeasure ? "\nmeasure=1" : "") + (o.picks == null ? "" : "\npicks=" + sa.urtv.home.SuggestedApps.join(o.picks)) + "\nat=" + at + "\nphase=" + phase + "\ntime=" + System.currentTimeMillis() + "\nlive=1\n"
+        StringBuilder b = new StringBuilder("kind=FULL\nextras=" + (o.extras ? "1" : "0") + (o.fullMeasure ? "\nmeasure=1" : "") + (o.clean ? "\nclean=1" : "") + (o.picks == null ? "" : "\npicks=" + sa.urtv.home.SuggestedApps.join(o.picks)) + "\nat=" + at + "\nphase=" + phase + "\ntime=" + System.currentTimeMillis() + "\nlive=1\n"
             + (auto == null || auto.isEmpty() ? "" : "auto=" + auto + "\n"));
         if (offered) b.append("offered=1\n");
         for (Step s : steps()) {
@@ -1119,7 +1138,7 @@ final class SetupRunner {
         String whole = tr.apply(reason);
         if (!whole.equals(reason)) return whole;
         StringBuilder text = new StringBuilder();
-        for (String sentence : reason.split("(?<=\\.) ")) {
+        for (String sentence : SetupWords.parts(reason)) {   // R-1850: in plain words, none of the installer's codes
             if (text.length() > 0) text.append(' ');
             text.append(tr.apply(sentence));
         }
@@ -1207,7 +1226,7 @@ final class SetupRunner {
     static String friendly(String m) {
         String cut = CUT;
         if (m == null) return cut;
-        if (m.startsWith("debugging is off")) return "تصحيح USB مطفأ في التلفزيون. فعّله (خيارات المطوّر ← تصحيح USB) ثم اضغط ابدأ.";
+        if (m.startsWith("debugging is off")) return "تصحيح USB مطفأ في التلفزيون. شغّله من خيارات المطوّر، وبعدها جرّب مرة ثانية.";
         if (AdbClient.cancelled(m)) return CANCELLED_TEXT;
         if (m.contains("permission was not accepted")) return NOT_ACCEPTED_TEXT;   // a prompt left unanswered (e.g. under the screensaver) blocks every later one until adbd restarts: TV test, 30 Oct
         if (m.contains("TLS")) return "هذا التلفزيون يطلب التصحيح اللاسلكي؛ استخدم تصحيح USB العادي.";

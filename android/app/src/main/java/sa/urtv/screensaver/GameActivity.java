@@ -828,6 +828,10 @@ public abstract class GameActivity extends Activity {
         if (i.getBooleanExtra(PlayRule.ONE_REMOTE, false) && c.get("phones") != null && c.picked("phones") != 0) { c.get("phones").picked = 0; GamePrefs.saveChips(this, id(), c.save()); }
         PlayRule.suit(c, people, num(people), i.getBooleanExtra(PlayRule.LITTLE, false));
     }
+    /** how many they said they are in «وش نلعب؟»; 0: this game was opened from the list */
+    protected final int told() { return getIntent() == null ? 0 : getIntent().getIntExtra(PlayRule.PEOPLE, 0); }
+    /** the phones in the room are two people (PlayRule.pair) */
+    protected final boolean pairIn() { return phones != null && PlayRule.pair(phones.room.count(), told()); }
     /** the tag's words for `GameRegistry.way`: «ريموت», «ريموت أو جوالات», «جوالات» (one quiet outlined style on the list's tile and on the setup page) */
     static String wayWord(int way) { return way == 2 ? S.t("جوالات") : way == 1 ? S.t("ريموت أو جوالات") : S.t("ريموت"); }
     /** the first row of the older games, «كيف تلعبون؟»: one remote or the phones; kept per game like every chip (add it before `remembered`) */
@@ -1055,6 +1059,10 @@ public abstract class GameActivity extends Activity {
         boolean[] w = new boolean[won.size()]; for (int i = 0; i < w.length; i++) w[i] = won.get(i);
         HomePeople.Line l = HomeStore.change(this, h -> h.over(countId(), ids.toArray(new String[0]), w, HomeStore.evening()));
         homeLine = l == null ? null : l.kind == HomePeople.Line.RUN ? S.t("%s: %s صح ورا بعض، أطول مرة", l.who.name, num(l.n)) : l.kind == HomePeople.Line.WINS ? S.t("%s: الفوز رقم %s", l.who.name, num(l.n)) : HomePeople.many(l.n) ? S.t("%s: باقي %s جواب وتطلع النسبة", l.who.name, num(l.n)) : S.t("%s: باقي %s أجوبة وتطلع النسبة", l.who.name, num(l.n));
+    }
+    /** the end of a game that draws its own last screen (PenaltyActivity): counted for the people of the home as on the kit's end, and their line at the top; true when there is one */
+    protected final boolean ended(GameScore s, String[] names) {
+        int[] r = new int[s.n]; for (int i = 0; i < r.length; i++) r[i] = s.rank(i); homeOver(names, s.nobody() ? null : r); if (homeLine != null) endLine(homeLine, 500); return homeLine != null;
     }
     /** the one line the end of a game may say, at the end side */
     private void endLine(String s, float w) { TextView t = centered(s, fitLine(s, 42, w - 50), GameLook.WORD, true); t.setSingleLine(true); t.setBackground(round(GameLook.LAMP, 24)); t.setPadding(px(20), 0, px(20), px(8)); root.addView(t, atEnd(w, 88, 96, 96)); }
@@ -1626,9 +1634,11 @@ public abstract class GameActivity extends Activity {
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }
     /** the best result of someone who played alone, kept on this TV: saves `v` when it beats the old one and says so; null for a first try with nothing */
-    protected final String bestLine(String variant, int v, String words) {
-        String k = id() + "." + variant; int old = GamePrefs.best(this, k); if (v > old) { GamePrefs.setBest(this, k, v); return S.t("أفضل نتيجة لك!"); }
-        return old <= 0 ? null : S.t("أفضل نتيجة لك: %s", words != null ? words : num(old));
+    protected final String bestLine(String variant, int v, String words) { return bestLine(variant, v, words, false); }
+    /** `us`: said to two people who played together */
+    protected final String bestLine(String variant, int v, String words, boolean us) {
+        String k = id() + "." + variant; int old = GamePrefs.best(this, k); if (v > old) { GamePrefs.setBest(this, k, v); return us ? S.t("أفضل نتيجة لكم!") : S.t("أفضل نتيجة لك!"); }
+        String o = words != null ? words : num(old); return old <= 0 ? null : us ? S.t("أفضل نتيجة لكم: %s", o) : S.t("أفضل نتيجة لك: %s", o);
     }
 
     /** a bar that empties with the time, red in its last five seconds with the tick sound */

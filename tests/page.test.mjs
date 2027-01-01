@@ -3069,6 +3069,18 @@ for (const panel of ['shows', 'prayers', 'forecast', 'hourly', 'prayerrow', 'nex
       (await slot(o.p)) + ' | ' + (await card(o.p)));
     await o.ctx.close();
   }
+  // R-1768: a first load that never answers is asked slower and slower, to half an hour; the network back asks at once
+  {
+    const o = await session('teams=136013&panel=matches&gap=0', (r) => r.abort());
+    const waits = await o.p.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 50].map(firstRetryMs));
+    check('R-1768: the first load is tried after 15 s, 2, 4, 8, 16 and then each 30 minutes', JSON.stringify(waits) === JSON.stringify([15e3, 12e4, 24e4, 48e4, 96e4, 18e5, 18e5, 18e5]), JSON.stringify(waits));
+    await o.p.waitForTimeout(500);
+    const n = await o.p.evaluate(() => MATCH_FAILS), had = o.seen.length;
+    await o.p.evaluate(() => { MATCH_FAILS = 9; BUSY.matches = false; dispatchEvent(new Event('online')); });
+    await o.p.waitForTimeout(500);
+    check('R-1768: the network is back: asked at once, from the short waits on', n >= 1 && o.seen.length > had && (await o.p.evaluate(() => MATCH_FAILS)) <= 3, n + ' ' + had + ' ' + o.seen.length);
+    await o.ctx.close();
+  }
   // failed: the server answers 429 — not «no games»; later it answers, and the first load is retried after the short wait
   {
     let down = true;

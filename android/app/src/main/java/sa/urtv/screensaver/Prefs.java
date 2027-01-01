@@ -201,7 +201,7 @@ final class Prefs {
     /** R-1561: a TV a beta put on the look «tvOS» (or a backup of such a TV) is moved once to the one look, with what it had (OneLook); any other TV: nothing is written */
     private void oneLook() {
         String prev = sp.getString("lookPrev", null);
-        if (!OneLook.OLD.equals(sp.getString("homeLayout", "")) && !OneLook.OLD.equals(sp.getString("preset", "")) && !sp.contains(MINE + OneLook.OLD) && (prev == null || !prev.contains("=" + OneLook.OLD))) return;
+        if (!OneLook.OLD.equals(sp.getString("homeLayout", "")) && !OneLook.OLD.equals(sp.getString("preset", "")) && !sp.contains(MINE + OneLook.OLD) && (prev == null || !prev.contains("=" + OneLook.OLD)) && !sp.getString("presetBefore", "").contains("layout=" + OneLook.OLD)) return;
         synchronized (LOOK_LOCK) {
             java.util.Map<String, String> v = new java.util.HashMap<>();
             for (String k : new String[] {"homeLayout", "preset", "presetApplied", "presetBefore", "cardsPlace"}) if (sp.contains(k)) v.put(k, sp.getString(k, ""));
@@ -1090,6 +1090,9 @@ final class Prefs {
     String kickoffColumn() { return (kickoff() ? "1" : "0") + "|" + (kickoffWhistle() ? "whistle" : "none") + "|" + (kickoffOver() ? "1" : "0"); }
     void setBackSaver(boolean v) { sp.edit().putBoolean("backSaver", v).apply(); }
     void setBackTwice(boolean v) { sp.edit().putBoolean("backTwice", v).apply(); }
+    /** 4.5 «حركة فتح شاشة التوقف» (R-1450, R-1692; off by default): opened from its button on our home, the photo stays and the clock grows into its place; #homepass=1 only while on */
+    boolean homePass() { return sp.getBoolean("homePass", false); }
+    void setHomePass(boolean v) { sp.edit().putBoolean("homePass", v).apply(); }
 
     /**
      * «أزرار الريموت»: the app each of the remote's YouTube, Netflix and Prime Video keys opens ("" = the key's own app). The home keeps its own
@@ -1303,7 +1306,7 @@ final class Prefs {
             + (lowRam(ctx) ? "&lowram=1" : midRam(ctx) ? "&midram=1" : "")   // a weak TV (a user report on 4.1, lag): the page's slower timers, no seconds, no transitions
             + HomeExit.fragment(homeExit())
             + (occasion() ? "" : "&occasion=0") + (nightDim() ? "" : "&nightdim=0") + (nightPics() ? "&nightpics=" + (cityChosen() ? NightPics.TIMES : NightPics.CLOCK) : "") + (tasksPill() ? "" : "&taskspill=0")
-            + (backSaver() ? "&backsaver=1" : "") + (backTwice() ? "&backtwice=1" : "")
+            + (backSaver() ? "&backsaver=1" : "") + (backTwice() ? "&backtwice=1" : "") + (homePass() ? "&homepass=1" : "")
             + (fbHideDone() ? "&fbhide=1" : "") + (kickoff() ? "" : "&ko=0") + (kickoffGoal() ? "&kogoal=1" : "") + (kickoffEnd() ? "&koend=1" : "") + (dateNum() ? "&datenum=1" : "") + (searchPill() ? "&searchpill=1" : "")   // the football home without the games that ended
             + "&cardstyle=" + cardStyle() + "&ng=1"   // R-1111: the cards' ground without green (the page of the network serves 4.3 too, which does not say it)
             + "&formstyle=" + formStyle()   // review F151: ALWAYS sent (the letters are the default, but an older screensaver app that omitted «dots» as its default must not make a newer page read the letters: a page with no value reads «dots»)
@@ -1329,6 +1332,7 @@ final class Prefs {
             + (hijriShown() ? "" : "&nohijri=1")
             + EidMask.fragment(ctx)   // 4.5 «تهنئة العيد»: off, or the day they said the Eid is (the home's own; nothing is added when there is neither)
             + (videos() ? "&videos=1" : "")   // R-1890 «مقترحات»: a button of the home (its Videos), the page does nothing for it
+            + MaghribMask.fragment(ctx)   // 4.5 «قبل المغرب»: only while its line is on
             + SchoolMask.fragment(ctx)   // 4.5 «صباح المدرسة»: only the word that it is on; its times and its words are asked of the home in their minutes and are in no address
             + "&national=" + national()
             + "&markets=" + join(markets(), ",")
@@ -1890,11 +1894,12 @@ final class Prefs {
             SharedPreferences.Editor e = sp.edit().putString("settingsStyle", v);
             if (couchOn() && !sp.getBoolean("uiOneForm", false)) e.putString("settingsStyleBefore", "buttons");   // the look «كنبة» gave it: «شكلك المعتاد» gives the buttons back, as before
             e.apply();
+            SettingsCopy.guessed(ctx, v);
         }
         return java.util.Arrays.asList(SETTINGS_STYLES).contains(v) ? v : "buttons";
     }
     /** the person's own choice: kept as theirs («شكلك المعتاد» no longer puts an older one back) */
-    void setSettingsStyle(String v) { if (java.util.Arrays.asList(SETTINGS_STYLES).contains(v)) sp.edit().putString("settingsStyle", v).remove("settingsStyleBefore").apply(); }
+    void setSettingsStyle(String v) { if (java.util.Arrays.asList(SETTINGS_STYLES).contains(v)) { sp.edit().putString("settingsStyle", v).remove("settingsStyleBefore").apply(); SettingsCopy.guessed(ctx, null); } }
     static String settingsStyleLabel(String v) { int i = java.util.Arrays.asList(SETTINGS_STYLES).indexOf(v); return SETTINGS_STYLE_NAMES[Math.max(0, i)]; }
     /** «لوحة المظهر على الرئيسية»: the row that opens LookPanelActivity, and the panel itself (saver.sh lookpanel) */
     boolean uiPanel() { return sp.getBoolean("uiPanel", false); }

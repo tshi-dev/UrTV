@@ -32,6 +32,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `who-said` | من قالها؟ | نعم | نعم | لا | teams in turns (`TeamTurns`): the words and four names on the TV, OK marks and a second OK confirms; or one person alone | the words and four names on each phone, each alone or two to four teams; or one phone alone | — |
 | `maths` | سباق الحساب | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the sum belongs to one side, with four answers | 1 to 8 phones, each has a number pad; one phone alone plays for its own best | — |
 | `logic` | ألغاز المنطق | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the puzzle belongs to one side | 1 to 8 phones, four answers on each; one phone alone plays for its own best | — |
+| `penalty` | ركلات الترجيح | نعم | نعم | نعم | two people, or two teams: the shooter presses ◀, OK or ▶ (parts 1, 2, 3) with the hand over the remote, then the keeper; the TV shows the same thing for all three keys | 2 phones are two people, 3 to 12 are two teams by turns: the shooter's and the keeper's phone have the goal, the others look at the TV | What somebody chose never leaves the TV before both are ready (`tests/PenaltyRoomTest.java`). Hidden until the release file opens it (`GameRegistry.HELD`). |
 
 ## Three people (the owner, 23 Dec 2026)
 
@@ -44,6 +45,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | «خمّن الكلمة» | 1 | together on one board |
 | «سباق الحساب»، «ألغاز المنطق»، «اقرأ الإيموجي»، «كمّل الآية»، «أقرب رقم» | 1 | three people in turns on the remote, or three phones |
 | «بدون كلام»، «على جبيني» | 2 | «كلكم سوا»: one acts (or guesses), the others guess (or describe) against the clock, in turns; the TV keeps their best result |
+| «ركلات الترجيح» | 2 | two against one: each of the two shoots and keeps in turns |
 | «واحد يكذب» | 3 | all three tell, and all three vote |
 | «الذيب بيننا» | 3 | three phones, one wolf; the first night takes nobody |
 | «ارسم وخمّن» | 3 | three phones: one draws, two guess |
@@ -51,7 +53,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 
 The engine games (ids `e:…`, turned on by the release file) are played with phones only. They have no remote way, so their room has no «نلعب بالريموت».
 
-The count: 18 of the 21 games can be played with one remote, and all 21 with phones. Each of the 9 secret games keeps the secret on the player's own phone. The 6 secret games that also have a remote way pass the secret round behind «غطّوا عيونكم» or a cover. The other 3 secret games (`author`, `night`, `draw`) stay phones only.
+The count: 19 of the 22 games can be played with one remote, and all 22 with phones. Each of the 10 secret games keeps the secret on the player's own phone. The 7 secret games that also have a remote way pass the secret round behind «غطّوا عيونكم» or a cover. The other 3 secret games (`author`, `night`, `draw`) stay phones only.
 
 ## «نلعب بالريموت» in the room
 

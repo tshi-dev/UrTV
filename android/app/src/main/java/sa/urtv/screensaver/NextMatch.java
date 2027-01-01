@@ -55,6 +55,13 @@ final class NextMatch {
         return best;
     }
 
+    /** R-1768: a real answer (also «none»: events is null); a cut or foreign one says nothing about the matches */
+    static boolean answers(String json) {
+        try { return new JSONObject(json).has("events"); } catch (Exception e) { return false; }
+    }
+    /** a team's answer was broken: the kept match stays when nothing earlier came from the others, and the next open asks again */
+    static boolean keep(boolean broken, Ev best, long kept, long now) { return broken && (best == null || kept > now && kept < best.at); }
+
     /** The cached line if it is fresh and still ahead, else null; and a refresh in the background when it is not fresh.
      *  `onNew` runs on the worker thread when a new answer was stored. */
     static String cached(Context c, Prefs prefs, Runnable onNew) {
@@ -113,11 +120,16 @@ final class NextMatch {
             try {
                 long now = System.currentTimeMillis();
                 Ev best = null;
+                boolean broken = false;
                 for (String id : key.split(",")) {
-                    Ev e = pick(get(app, URL + id), now);
+                    String j = get(app, URL + id);
+                    broken |= !answers(j);
+                    Ev e = pick(j, now);
                     if (e != null && (best == null || e.at < best.at)) best = e;
                 }
-                android.content.SharedPreferences.Editor ed = app.getSharedPreferences("nextmatch", Context.MODE_PRIVATE).edit()
+                android.content.SharedPreferences sp = app.getSharedPreferences("nextmatch", Context.MODE_PRIVATE);
+                if (keep(broken, best, key.equals(sp.getString("key", "")) ? sp.getLong("start", 0) : 0, now)) return;
+                android.content.SharedPreferences.Editor ed = sp.edit()
                     .putString("key", key).putLong("got", now);
                 if (best == null) ed.putLong("start", 0);
                 else ed.putString("home", best.home).putString("away", best.away).putString("homeId", best.homeId)

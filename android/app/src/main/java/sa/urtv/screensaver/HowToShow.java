@@ -115,7 +115,7 @@ final class HowToShow {
     private static String[] w(Words w, String... v) { String[] o = new String[v.length]; for (int i = 0; i < v.length; i++) o[i] = w.in(v[i]); return o; }
 
     /** the games that have it (the engine's games: `engine`) */
-    static final String[] IDS = {"quiz", "letter-hive", "emoji", "logic", "maths", "closest", "quran-verse", "who-said", "reciter", "author", "draw", "forehead", "charades", "liar", "night", "missing-word", "khanat", "word5", "odd-one", "domino", "link"};
+    static final String[] IDS = {"quiz", "letter-hive", "emoji", "logic", "maths", "closest", "quran-verse", "who-said", "reciter", "author", "draw", "forehead", "charades", "liar", "night", "missing-word", "khanat", "word5", "odd-one", "domino", "link", "penalty"};
     static boolean has(String id) { return id.startsWith(HowToScript.ENGINE) || id.equals(HowToScript.DESCRIBE) || Arrays.asList(IDS).contains(id); }
 
     /** three steps of beats, or null for a game that has none */
@@ -138,6 +138,7 @@ final class HowToShow {
             case "odd-one": return odd(w);
             case "domino": return domino(en, w);
             case "link": return link(en, w);
+            case "penalty": return penalty(en, w);
             default: return null;
         }
     }
@@ -335,6 +336,28 @@ final class HowToShow {
         String sara = w.in("سارة"), mine = w.in("دورك يا %s").replace("%s", sara), his = w.in("دور %s").replace("%s", w.in("فهد")), press = w.in("اضغط حجر مضوّي"), yours = w.in("أحجارك قدامك");
         return new Beat[][] {{b(3200, stones(en, w, 8, 0), hand(en, mine, press, 8, true, false))}, {b(1300, stones(en, w, 8, 0), hand(en, mine, press, 8, true, false)), b(800, stones(en, w, 8, 0), hand(en, mine, press, 8, true, true)), b(2400, stones(en, w, 9, 1), hand(en, his, yours, 9, false, false))},
             {b(1200, stones(en, w, 12, 0), hand(en, mine, press, 12, true, true)), b(1500, stones(en, w, 13, -1), says(GREEN, w.in("كسبت الجولة"), null)), b(2600, rank(sara, "8", w.in("فهد"), "0"), says(GREEN, w.in("كسبت الجولة"), w.in("نقاطك: %s").replace("%s", "8")))}};
+    }
+
+    /** where part `i` of the goal stands, counted from the left in both languages: an Arabic picture is turned round as a whole, the goal never is */
+    private static int spot(boolean en, int i) { return en ? i : 2 - i; }
+    /** one goal on the small TV: the ball and the keeper in their parts, -1 neither yet */
+    private static Pic net(Words w, boolean en, int ball, int keeper, String line) {
+        Pic p = new Pic(DARK).t(20, 8, 440, 62, 42, WHITE, line).r(66, 74, 348, 124, 6, WHITE).r(72, 80, 336, 118, 2, DARK[1]);
+        for (int i = 0; i < 3; i++) { boolean on = i == ball; p.r(72 + spot(en, i) * 114, 204, 108, 44, 12, on ? CARD : SOFT).t(72 + spot(en, i) * 114, 204, 108, 40, 28, on ? WORD : WHITE, num(en, i + 1)); }
+        int kept = spot(en, keeper), shot = spot(en, ball);
+        for (int i = -1; i < 2 && keeper >= 0; i++) if (i != 0) p.r(116 + kept * 114 + i * 26, 118, 20, 44, 9, GOLD); if (keeper >= 0) p.c(126 + kept * 114, 130, 20, GOLD).r(108 + kept * 114, 150, 36, 48, 8, HIVE_BLUE);
+        if (ball >= 0) p.c(126 + shot * 114, ball == keeper ? 166 : 130, 15, CARD); return p;
+    }
+    /** the phone's three places */
+    private static Pic parts(Words w, boolean en, String q, int picked, int finger) {
+        Pic p = new Pic(DARK).w(14, 20, 284, 120, 44, WHITE, q); for (int i = 0; i < 3; i++) { float x = 14 + spot(en, i) * 97; boolean on = i == picked; p.r(x, 160, 90, 250, 20, on ? CARD : SOFT).t(x, 230, 90, 100, 60, on ? WORD : WHITE, num(en, i + 1)).f(i == finger, x + 45, 330); }
+        return p.r(14, 436, 284, 96, 26, GOLD).t(24, 436, 264, 90, 44, WORD, w.in("جاهز")).f(finger == 3, 156, 490);
+    }
+    private static String num(boolean en, int n) { return en ? "" + n : "" + (char) ('\u0660' + n); }
+    private static Beat[][] penalty(boolean en, Words w) {
+        String q = w.in("وين تروح الكرة؟"), all = w.in("اختاروا من جوالاتكم"); Pic open = net(w, en, -1, -1, all);
+        return new Beat[][] {{b(3000, open, parts(w, en, q, -1, -1))}, {b(900, open, parts(w, en, q, -1, 2)), b(900, open, parts(w, en, q, 2, 3)), b(1500, open, says(DARK, w.in("جاهز"), w.in("شوفوا التلفزيون")))},
+            {b(2300, net(w, en, 2, 2, w.in("صدّة!")), says(DARK, w.in("صدّة!"), null)), b(2300, net(w, en, 2, 0, w.in("هدف!")), says(GREEN, w.in("هدف!"), null))}};
     }
 
     // ---- the hidden word: one board for show (LinkActivity.howtoPose lays the same one)

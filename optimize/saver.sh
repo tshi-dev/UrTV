@@ -97,6 +97,7 @@
 #   optimize/saver.sh kickoffover on              …over another app too (off = the default; needs the add-on «إضافات تلفزيونك» (optimize/install.sh addon) with its «الظهور فوق التطبيقات»: optimize/dock.sh overlay on)
 #   optimize/saver.sh taskspill off                home screen: the «المهام» button: on (default) or off. Off removes only the button: the tasks stay, in the «المهام» card and on the phone
 #   optimize/saver.sh backtwice off                home screen: «رجوع مرتين يفتح شاشة التوقف», Back twice within a second starts the screensaver: on or off (default)
+#   optimize/saver.sh homepass on                 «حركة فتح شاشة التوقف»: opened from the home's button, the photo stays and the clock grows into its place: on or off (default)
 #   optimize/saver.sh verse 3                      the verse-or-hadith card (card verse): day (default: a verse one day, a hadith the next), 3 or 10 (a new one every 3 or 10 minutes)
 #   optimize/saver.sh versekind verse              what that card shows: both (default: a verse, then a hadith), verse (verses only) or hadith (hadith only)
 #   optimize/saver.sh genres Drama,Comedy          episodes card: Drama Comedy Action Crime Thriller Mystery
@@ -403,6 +404,7 @@ case "${1:-}" in
   nightdim) set1 nightdim "${2:?usage: optimize/saver.sh nightdim on|off}" ;;
   taskspill) set1 taskspill "${2:?usage: optimize/saver.sh taskspill on|off}" ;;
   backtwice) set1 backtwice "${2:?usage: optimize/saver.sh backtwice on|off}" ;;
+  homepass) set1 homepass "${2:?usage: optimize/saver.sh homepass on|off}" ;;
   fbhide)   set1 fbhide "${2:?usage: optimize/saver.sh fbhide on|off}" ;;
   kickoff)  set1 kickoff "${2:?usage: optimize/saver.sh kickoff on|off|silent|whistle}" ;;
   kickoffgoal) set1 kickoffgoal "${2:?usage: optimize/saver.sh kickoffgoal on|off}" ;;

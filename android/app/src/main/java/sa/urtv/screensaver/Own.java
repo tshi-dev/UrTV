@@ -196,6 +196,9 @@ final class Own {
     /** 4.3: see JpegMeta.cameraData */
     static boolean cameraData(byte[] jpeg) { return JpegMeta.cameraData(jpeg); }
 
+    /** R-1450: still the photos of this revision; waits for a delete that is moving them (never on the main thread) */
+    static synchronized boolean still(Context c, String rev) { return rev.equals(String.valueOf(new Prefs(c).ownRev())); }
+
     /** Removes photo n (from 1); the ones after it move up. */
     static synchronized boolean delete(Context c, int n) {
         int all = count(c);

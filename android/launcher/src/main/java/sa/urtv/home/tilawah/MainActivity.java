@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
     private static final int TAB_RECITERS = 0, TAB_STATIONS = 1, TAB_ADHAN = 2;
 
     private static final int KIND_RESUME = 0, KIND_RECITER = 1, KIND_STATION = 2,
-            KIND_PRAYER = 3, KIND_ADHAN_TOGGLE = 4, KIND_VOICE = 5, KIND_VOLUME = 6, KIND_EXACT = 7, KIND_FAJR_VOICE = 8, KIND_SHORT = 9, KIND_STOPKEY = 10, KIND_SAVER_ONLY = 11, KIND_NOTICE = 12, KIND_TAKBIR = 13, KIND_SAVER_AT = 14, KIND_LINK = 15, KIND_AUDIO = 16, KIND_DUAS = 17, KIND_PRAYER_SOUND = 18, KIND_QUIET = 19, KIND_IQAMA = 20, KIND_ASLEEP = 21, KIND_PHONE = 22, KIND_LATER = 23, KIND_HEAR = 24;
+            KIND_PRAYER = 3, KIND_ADHAN_TOGGLE = 4, KIND_VOICE = 5, KIND_VOLUME = 6, KIND_EXACT = 7, KIND_FAJR_VOICE = 8, KIND_SHORT = 9, KIND_STOPKEY = 10, KIND_SAVER_ONLY = 11, KIND_NOTICE = 12, KIND_TAKBIR = 13, KIND_SAVER_AT = 14, KIND_LINK = 15, KIND_AUDIO = 16, KIND_DUAS = 17, KIND_PRAYER_SOUND = 18, KIND_QUIET = 19, KIND_IQAMA = 20, KIND_ASLEEP = 21, KIND_PHONE = 22, KIND_LATER = 23, KIND_HEAR = 24, KIND_MAGHRIB = 25;
 
     private Catalog cat;
     private Prefs prefs;
@@ -179,6 +179,8 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(this, LaterActivity.class));
             } else if (row.kind == KIND_IQAMA) {   // 4.4 «الإقامة»: its sound and its notice
                 startActivity(new Intent(this, IqamaActivity.class));
+            } else if (row.kind == KIND_MAGHRIB) {   // 4.5 «قبل المغرب»
+                startActivity(new Intent(this, MaghribActivity.class));
             } else if (row.kind == KIND_PRAYER_SOUND) {
                 startActivity(new Intent(this, PrayerSoundActivity.class));
             } else if (row.kind == KIND_DUAS) {
@@ -695,6 +697,7 @@ public class MainActivity extends Activity {
                 rows.add(new Row(false, KIND_QUIET, sa.urtv.home.S.t("ساعات الهدوء"), QuietActivity.summary(prefs), -1));
                 if (sa.urtv.home.AsleepNow.family(MainActivity.this)) rows.add(new Row(false, KIND_ASLEEP, sa.urtv.home.S.t("الأذان والبيت نايم"), sa.urtv.home.AsleepNow.adhanWord(MainActivity.this), -1));   // 4.4: heard as always unless they choose
                 rows.add(new Row(false, KIND_IQAMA, sa.urtv.home.S.t("الإقامة"), IqamaActivity.summary(MainActivity.this, prefs), -1));   // 4.4: a sound and a notice at the iqama
+                rows.add(new Row(false, KIND_MAGHRIB, sa.urtv.home.S.t("قبل المغرب"), MaghribSettings.summary(MainActivity.this), -1));   // 4.5: the last ten minutes and the minute itself, off until chosen
                 rows.add(Row.header(sa.urtv.home.S.t("خيارات")));
                 rows.add(new Row(false, KIND_SHORT, getString(R.string.adhan_short),
                         getString(prefs.adhanShort() ? R.string.adhan_short_on : R.string.adhan_short_off), -1));

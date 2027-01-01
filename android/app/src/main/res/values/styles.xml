@@ -24,4 +24,8 @@
         <item name="android:colorControlNormal">#3A3E46</item>
         <item name="android:listChoiceBackgroundIndicator">@drawable/glass_choice_light</item>
     </style>
+    <!-- R-1450: no window before the first frame: the home stands there until the photo it was showing is drawn again (values-v31: Android 12 shows a black one all the same) -->
+    <style name="FromHome" parent="android:Theme.Black.NoTitleBar.Fullscreen">
+        <item name="android:windowDisablePreview">true</item>
+    </style>
 </resources>

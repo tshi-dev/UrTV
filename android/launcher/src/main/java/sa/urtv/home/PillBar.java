@@ -138,8 +138,7 @@ final class PillBar extends LinearLayout {
 
     /** the look «كنبة» (its glass), with the one button that stays and the date in the middle, which gives way to the open row; null: the bar as it was */
     void couch(CouchGlass glass, View button, View date, int screenH) {
-        if (this.date != null) this.date.setAlpha(1f);
-        this.date = date;
+        gives(date);
         couch = glass == null ? null : glass.pane(this, CouchPlan.ROUND, 0);
         nowGlass = glass == null ? null : glass.pane(this, CouchPlan.ROUND, 0);   // of its own: a pane remembers the place it was measured for
         only = button;
@@ -153,13 +152,21 @@ final class PillBar extends LinearLayout {
     /** «الملعب»: what stands on the row's other half gives way to the open row */
     void beside(View v) {
         if (date == v) return;
-        if (date != null) date.setAlpha(1f);
-        date = v;
+        gives(v);
         aside();
     }
 
+    /** the words that give way to the open row, or none. New ones are measured after the row is (a look chosen with the row open): asked again once they have their place (R-1923) */
+    private void gives(View v) {
+        if (date != null) { date.setAlpha(1f); if (date != v) date.removeOnLayoutChangeListener(dateLaid); }
+        if (v != null && date != v) v.addOnLayoutChangeListener(dateLaid);
+        date = v;
+    }
+
+    private final OnLayoutChangeListener dateLaid = (v, l, t, r, b, ol, ot, or, ob) -> { if (l != ol || r != or || t != ot || b != ob) aside(); };
+
     /** …and is gone: another look's words may stand there already */
-    void leave(View v) { if (date == v) { date.setAlpha(1f); date = null; } }
+    void leave(View v) { if (date == v) gives(null); }
 
     /** the row shows only the buttons that stay */
     boolean closed() { return open == 0f; }

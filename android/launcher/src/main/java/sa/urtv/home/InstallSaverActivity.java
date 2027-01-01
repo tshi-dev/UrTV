@@ -89,6 +89,15 @@ public class InstallSaverActivity extends Activity {
         button.setOnClickListener(v -> start());
         GlassPaint.card(button, look, Theme.RADIUS_BUTTON_DP);   // the panel, the solid focus fill and its ink while focused
         side.addView(button, Wide.under(this, 0));
+        TextView later = text(S.t("مو الحين"), 17, look.text, "Thmanyah-Medium");   // R-1855: the way out, as on the add-on's page
+        later.setGravity(Gravity.CENTER);
+        later.setPadding(dp(16), dp(8), dp(16), dp(8));
+        later.setMinHeight(dp(Compact.BUTTON_DP));
+        later.setFocusable(true);
+        later.setClickable(true);
+        later.setOnClickListener(v -> finish());
+        GlassPaint.card(later, look, Theme.RADIUS_BUTTON_DP);
+        side.addView(later, Wide.under(this, 8));
         LinearLayout other = Wide.panel(this, look);
         other.addView(text(S.t("أو من تطبيق Downloader: اكتب الكود"), 17, look.sub, "Thmanyah-Regular"));
         other.addView(text(SaverInstallRule.DOWNLOADER_CODE, 22, look.text, "Thmanyah-Medium"));   // Latin digits, as Downloader asks them

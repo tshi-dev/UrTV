@@ -85,6 +85,15 @@ public class MusicReceiver extends BroadcastReceiver {
                 setResultData("saved\niqama=" + iqamaText(prefs));
                 return;
             }
+            case "sa.urtv.home.MAGHRIB": {   // 4.5 optimize/music.sh adhan maghrib on|off | count|hush|back on|off
+                boolean[] v = {MaghribSettings.on(context), MaghribSettings.count(context), MaghribSettings.hush(context), MaghribSettings.back(context)};
+                String[] names = {"on", "count", "hush", "back"};
+                for (int i = 0; i < 4; i++) if (intent.hasExtra(names[i])) v[i] = intent.getBooleanExtra(names[i], v[i]);
+                if (!MaghribRule.fits(v[0], v[1], v[2], v[3])) { setResultData("error: on needs count or hush, back needs hush"); return; }
+                Object r = MaghribSettings.order(context, v, false);
+                setResultData(r instanceof String ? "error: " + ("city".equals(r) ? "no city is chosen" : "clock".equals(r) ? "the TV's clock is wrong" : "not saved") : "saved\nmaghrib=" + maghribText(context));
+                return;
+            }
             case "sa.urtv.home.PRAYER_VOLUME": {   // 4.4 optimize/music.sh adhan prayer-volume <name> <general|tv|0-100>
                 int p = intent.getIntExtra("prayer", -1);
                 String choice = intent.getStringExtra("choice");
@@ -274,6 +283,10 @@ public class MusicReceiver extends BroadcastReceiver {
     }
 
     /** 4.4 «الإقامة»: sound:<none|chime|aN>;volume:<n>;notice:<0|1> */
+    static String maghribText(Context c) {
+        return "on:" + (MaghribSettings.on(c) ? 1 : 0) + ";count:" + (MaghribSettings.count(c) ? 1 : 0) + ";hush:" + (MaghribSettings.hush(c) ? 1 : 0) + ";back:" + (MaghribSettings.back(c) ? 1 : 0);
+    }
+
     static String iqamaText(Prefs prefs) {
         return "sound:" + (prefs.iqamaSound().isEmpty() ? "none" : prefs.iqamaSound()) + ";volume:" + prefs.iqamaVolume() + ";notice:" + (prefs.iqamaNotice() ? 1 : 0);
     }
@@ -364,6 +377,7 @@ public class MusicReceiver extends BroadcastReceiver {
                 + "|adhan_volume=" + prefs.adhanVolume()
                 + "|adhan_volume_tv=" + (prefs.adhanVolumeTv() ? 1 : 0)   // 4.4 «مثل صوت التلفزيون»
                 + "|prayer_volume=" + prayerVolumes(prefs)
+                + "|maghrib=" + maghribText(context)   // 4.5 «قبل المغرب»
                 + "|iqama=" + iqamaText(prefs)   // 4.4 «الإقامة»
                 + "|audio_ids=" + audioIds(context)   // 4.4: the numbers of «صوتياتي» (no names), for adhan iqama aN
                 + "|adhan_exact=" + (AdhanScheduler.exactAllowed(context) ? 1 : 0)

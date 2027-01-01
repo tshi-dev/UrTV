@@ -18,7 +18,7 @@ try: import yaml
 except ImportError:
     if os.environ.get("CI"): print("FAIL PyYAML is needed in CI"); sys.exit(1)
     print("SKIP: PyYAML is not installed"); sys.exit(0)
-beta, league = (yaml.safe_load((W / f).read_text(encoding="utf-8")) for f in ("promote-beta.yml", "league-fixtures.yml"))
+beta, apk, league = (yaml.safe_load((W / f).read_text(encoding="utf-8")) for f in ("promote-beta.yml", "android.yml", "league-fixtures.yml"))
 run = lambda doc, job, name: next(s["run"] for s in doc["jobs"][job]["steps"] if name in s.get("name", ""))
 SHA, OTHER = "a1b2c3d4e5" * 4, "0f" * 20
 APKS = ["urtv-screensaver.apk", "urtv-home.apk", "urtv-extras.apk", "urtv-rescue.apk"]
@@ -108,5 +108,9 @@ if shutil.which("bash"):
                   code == 0 and (L / "gone.json").exists() == kept and (L / "spl.json").read_text() == "new" and (L / "tournaments.json").read_text() == "cups", (code, said))
 fix = league["jobs"]["fixtures"]["steps"]
 check("R-1864: the push is told how the run ended", any(s.get("id") == "ask" and "league_fixtures.py" in s.get("run", "") for s in fix) and any(s.get("env", {}).get("ASKED") == "${{ steps.ask.outcome }}" for s in fix))
+c = apk.get("concurrency") or {}
+check("R-1863: one build of a branch at a time, none cut, another branch not held up", c.get("cancel-in-progress") is False and "github.ref_name" in c.get("group", ""), c)
+paths = apk.get("on", apk.get(True))["push"]["paths"]
+check("R-1863: new English words and new notes make a build too", {"i18n/**", "CHANGELOG.md"} <= set(paths), paths)
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

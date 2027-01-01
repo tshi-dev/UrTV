@@ -51,7 +51,7 @@ final class AdhanBar {
 
     /** What the bar says now, or null: it is off, nothing is near, or the times are out of reach. */
     static String text(Context c, ConfigSnapshot snap) {
-        if (!snap.adhanBarOn) return null;
+        if (!snap.adhanBarOn) return maghrib(c, snap);
         sa.urtv.home.tilawah.PrayerScreen.mask(c);   // loaded before the adhan's own check below (4.4 beta 4)
         if (NowPlaying.duaName() != null) return null;   // 4.4: a dua plays: its card says it
         try {
@@ -62,9 +62,19 @@ final class AdhanBar {
                 return AdhanBarText.playing(NowPlaying.adhanPrayer(), friday, NowPlaying.adhanStopKey(c));
             }
             DayParts d = DayParts.now(c, snap.placeFragment(), snap.placeTicket());
-            return AdhanBarText.text(System.currentTimeMillis(), new long[]{d.fajr, d.dhuhr, d.asr, d.maghrib, d.isha}, d.friday, snap.latin(), snap.adhanLead(), sa.urtv.home.tilawah.PrayerScreen.mask(c));
+            String t = AdhanBarText.text(System.currentTimeMillis(), new long[]{d.fajr, d.dhuhr, d.asr, d.maghrib, d.isha}, d.friday, snap.latin(), snap.adhanLead(), sa.urtv.home.tilawah.PrayerScreen.mask(c));
+            return t != null ? t : maghrib(c, snap);
         } catch (RuntimeException e) {
             return null;
         }
+    }
+
+    /** 4.5 «قبل المغرب»: its line stands where the one before every adhan is off: Maghrib only, its last ten minutes only */
+    private static String maghrib(Context c, ConfigSnapshot snap) {
+        if (!sa.urtv.home.tilawah.MaghribSettings.counts(c) || snap.partOff("prayer") || !snap.cityChosen || IftarPlan.clockOff(snap.fragment) || NowPlaying.duaName() != null || NowPlaying.adhanLive()) return null;
+        try {
+            long at = DayParts.now(c, snap.placeFragment(), snap.placeTicket()).maghrib;
+            return AdhanBarText.before(System.currentTimeMillis(), at, 3, snap.latin());
+        } catch (RuntimeException e) { return null; }
     }
 }

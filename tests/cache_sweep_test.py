@@ -47,7 +47,7 @@ check("the row is in «حول» and asks first with the size, then clears and sa
       and "new Thread(() -> {" in fn and fn.index('homeCache("cache_size")') < fn.index('.setPositiveButton("امسح"') < fn.index('homeCache("clear_cache")')
       and 'setNegativeButton("إلغاء", null)' in fn and '"تم مسح " + megabytes(freed)' in fn)
 check("this app's caches: its cache folder and the hosted photos; never Own (the person's photos) or PackStore (the packs)",
-      'return new java.io.File[] {getCacheDir(), new java.io.File(getFilesDir(), "photos")};' in st
+      'return new java.io.File[] {c.getCacheDir(), new java.io.File(c.getFilesDir(), "photos")};' in st
       and 'new File(c.getFilesDir(), "own")' in (APP / "Own.java").read_text(encoding="utf-8") and 'new File(c.getFilesDir(), "packs")' in (APP / "PackStore.java").read_text(encoding="utf-8"))
 np = (HOME / "tilawah/NowPlayingProvider.java").read_text(encoding="utf-8")
 check("the home's side: its cache folder only, size or sweep, for the same key only", '"cache_size".equals(method) || "clear_cache".equals(method)' in np
