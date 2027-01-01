@@ -826,6 +826,7 @@ python3 tests/outside_room_test.py   # «جوالات من برا البيت ب�
 python3 tests/home_round_test.py
 node tests/play_page.test.mjs   # urtv.tv/play in real browsers against a real party room through the relay (60 ms); SKIP without the website's folder
 node tests/relay_link.test.mjs   # 4.5 the games by phone from any network (docs/LINK.md): the encrypted link against a pretend relay
+python3 tests/link_door_test.py   # 4.5 the door at home for a linked phone (R-1932, R-1933): who may ask to be linked, when and how often; what is announced, only while it is switched on
 node tests/linked.test.mjs   # a phone joined by the site: the real LinkedPhones on a JVM, the relay and the phone's script
 node tests/support_test.mjs   # 4.5 the supporter card (docs/SUPPORT.md): off until the site is online, and only a signed yes for this TV counts
 python3 tests/tv745_test.py   # 4.4 the faults seen on the real TV with build 745 (R-1160 to R-1173)

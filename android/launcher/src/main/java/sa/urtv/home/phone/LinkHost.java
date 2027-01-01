@@ -12,6 +12,8 @@ public final class LinkHost {
     private static final String SITE = "https://urtv.tv";
     private final Application app;
     private final Guard.Rate rate = new Guard.Rate(25, 1000);
+    /** 4.5 (CONTRACT-45 A5): asking to be linked: 5 a second from one address, 10 from all of them */
+    private final Guard.Rate pair = new Guard.Rate(5, 1000), pairs = new Guard.Rate(10, 1000);
     private final Function<byte[], byte[]> answer;
     private PhoneServer server;
     private byte[] bound;
@@ -40,6 +42,8 @@ public final class LinkHost {
             return "http://" + Guard.text(ip) + ":" + port;
         } catch (java.io.IOException | RuntimeException ignored) { return null; }
     }
+    /** the door's port now, 0 while there is none */
+    public synchronized int port() { return closed || server == null ? 0 : server.port(); }
     private PhoneServer.Response handle(PhoneServer.Request r, InetAddress local, int port) {
         PhoneServer.Response no = new PhoneServer.Response(403, null, new byte[0]);
         if (!"POST".equals(r.method) || !"/linked".equals(r.path) || !SITE.equals(r.header("origin"))
@@ -55,7 +59,9 @@ public final class LinkHost {
             }
             if (!home) return no;
             byte[] b = Base64.getDecoder().decode(r.body);
-            if (b.length == 0 || b[0] != 0) return no;
+            if (b.length == 0 || b[0] != 0 && b[0] != 2) return no;   // 0: an order, 2: asks to be linked (LinkedPhones: only while the code is in front). 1, an order that waits, never comes this way
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (b[0] == 2 && (!pair.allow(r.client, now) || !pairs.allow("", now))) return no;
             byte[] reply = answer.apply(b);
             if (reply == null) return no;
             PhoneServer.Response ok = new PhoneServer.Response(200, "text/plain", Base64.getEncoder().encode(reply));

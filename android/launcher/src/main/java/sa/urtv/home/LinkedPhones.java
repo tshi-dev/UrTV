@@ -20,6 +20,8 @@ final class LinkedPhones {
         boolean stop(String id);
         boolean save(Collection<Phone> phones);
         String lan();
+        /** the code of a new phone is in front of the person: on the screen, nothing over it, and the screen on */
+        default boolean shown() { return true; }
         /** «قبل المغرب» (CONTRACT-45 B): null asks, else on, count, hush, back. The whole state, or the one word of a no */
         default Object maghrib(boolean[] ask) { return "bad"; }
         default String name(String suffix) { return suffix; }
@@ -61,7 +63,7 @@ final class LinkedPhones {
     }
     synchronized void cancel() { candidate = null; offer = null; }
     synchronized boolean offering() {
-        if (tv.elapsed() >= until) cancel();
+        if (offer != null && (tv.elapsed() >= until || !tv.shown())) cancel();
         return offer != null;
     }
     synchronized String code() { return offering() && candidate != null ? candidate.keys.code : null; }
@@ -103,6 +105,7 @@ final class LinkedPhones {
     synchronized byte[] answer(byte[] d, boolean home) {
         if (closed || d.length < 46 || d.length > 4096 || d[0] < 0 || d[0] > 2) return null;
         try {
+            if (home && d[0] == 1) return null;   // an order that waits comes by the site only
             byte[] id = Arrays.copyOfRange(d, 1, 17);
             String who = LinkCrypto.hex(id);
             Phone p = phones.get(who);

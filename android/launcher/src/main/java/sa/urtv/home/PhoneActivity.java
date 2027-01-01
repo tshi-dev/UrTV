@@ -49,6 +49,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     private boolean backup;
     private boolean managing, switching, online;
     private String offerUrl, shownCode, selected;
+    /** 4.5: the code of a linked phone stands here and nothing is over it (LinkedControl.shown) */
+    static volatile boolean codeInFront;
     private boolean asking;      // the PIN keypad (for «محفظتي», or for allowing a phone) is on the screen
     /** 4.5 from «وضع الضيوف»: the QR and the address open the page where its Wi-Fi is typed (/g), which pairs the same way */
     static final String EXTRA_GUESTS = "guests";
@@ -262,10 +264,18 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     }
 
     private void cancelLink() {
+        codeInFront = false;
         LinkedControl link = LinkedControl.get();
         if (link != null && offerUrl != null) link.phones.cancel();
         offerUrl = shownCode = null;
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
+
+    /** 4.5: another window came over the code (an assistant, a question of the TV's): it is covered, and ends */
+    @Override public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        LinkedControl link = has ? null : LinkedControl.get();
+        if (link != null && offerUrl != null) { codeInFront = false; link.phones.cancel(); }   // the page draws itself again within the second (update())
     }
 
     @Override public void onBackPressed() {
@@ -344,7 +354,9 @@ public class PhoneActivity extends Activity implements PrivateScreen {
             });
             if (link != null) {
                 if (online) linkButton(buttons, S.t("ربط جوال جديد"), () -> {
+                    codeInFront = true;
                     offerUrl = link.phones.begin();
+                    codeInFront = offerUrl != null;
                     if (offerUrl == null) toast(S.t("ما اشتغل، جرّب مرة ثانية"));
                     render();
                 });
