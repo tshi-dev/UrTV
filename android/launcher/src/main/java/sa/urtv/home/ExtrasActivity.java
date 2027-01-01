@@ -164,6 +164,7 @@ public class ExtrasActivity extends Activity {
     private void refresh() {
         if (working) return;
         if (!Extras.installed(this)) { button.setText(S.t("ثبّت الإضافة")); if (forOverlay) tell(S.t("التنبيه فوق تطبيق آخر يحتاج إضافات تلفزيونك، وهي غير مثبّتة")); return; }
+        if (ExtrasTrust.foreign(this)) { button.setText(S.t("افتح إعدادات التلفزيون")); tell(S.t("الإضافة اللي على التلفزيون مو من UrTV: احذفها من إعدادات التلفزيون، ثم ثبّتها من هنا")); return; }   // F210
         if (forOverlay) {   // the notice needs the add-on's «الظهور فوق التطبيقات», not its accessibility service
             if (canDraw) {
                 Say.make(this, S.t("التنبيه فوق تطبيق آخر جاهز"), android.widget.Toast.LENGTH_LONG).show();
@@ -192,6 +193,7 @@ public class ExtrasActivity extends Activity {
         if (working) return;
         if (!Extras.installed(this)) { install(); return; }
         if (Parental.needsPin(this, ParentalPolicy.targets(ParentalPolicy.SLEEP_ACCESSIBILITY, null))) { say(S.t("إعدادات التلفزيون مقفولة بالرقم السري: افتحها من مركز التحكم واختر إضافات تلفزيونك")); return; }
+        if (ExtrasTrust.foreign(this)) { try { startActivity(new Intent(Settings.ACTION_SETTINGS)); } catch (RuntimeException ignored) { } return; }
         if (forOverlay) { allowOverlay(); return; }
         try {
             sentToSettings = true;

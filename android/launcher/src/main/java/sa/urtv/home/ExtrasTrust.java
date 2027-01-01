@@ -29,6 +29,12 @@ public final class ExtrasTrust {
         }
     }
 
+    /** an app with the add-on's name is on the TV and somebody else signed it (also when it is turned off): it is never offered to the person nor woken */
+    public static boolean foreign(Context c) {
+        String theirs = SignDigest.of(c, ExtrasWords.PACKAGE), own = SignDigest.of(c, c.getPackageName());
+        return theirs != null && own != null && !theirs.equals(own);
+    }
+
     /** one call into the add-on's provider, only when its owner is trusted; null when it is not installed, not trusted, or does not answer */
     public static Bundle call(Context c, String method, String arg, Bundle extras) {
         try {

@@ -36,7 +36,7 @@ final class HomeLook {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private ImageView cover;
     private Bitmap shot;
-    private Runnable queued;
+    private Runnable queued, queuedPlain;   // the same change, behind its cover and without one
 
     HomeLook(Activity activity) { this.activity = activity; }
 
@@ -48,7 +48,7 @@ final class HomeLook {
      * {@code ready} says the new state has drawn. On a screen that is not shown, call {@code apply} directly instead.
      */
     void change(final Runnable apply, final Runnable undo, final Ready ready) {
-        if (busy()) { queued = () -> change(apply, undo, ready); return; }
+        if (busy()) { queued = () -> change(apply, undo, ready); queuedPlain = () -> run(apply, undo); return; }
         final ViewGroup root = (ViewGroup) activity.getWindow().getDecorView();
         Bitmap b = snapshot(root);
         if (b == null) { run(apply, undo); return; }   // no picture (no memory for it): the change in place, as before 4.5
@@ -111,7 +111,7 @@ final class HomeLook {
         if (shot != null) { shot.recycle(); shot = null; }
         cover = null;
         Runnable q = queued;
-        queued = null;
+        queued = queuedPlain = null;
         if (q != null) q.run();
     }
 
@@ -132,6 +132,11 @@ final class HomeLook {
 
     /** the screen was left (onStop) with a cover up: no fade nobody sees, the change is complete */
     void finishNow() {
-        if (cover != null) { cover.animate().cancel(); done(cover); }
+        if (cover == null) return;
+        Runnable last = queuedPlain;
+        queued = queuedPlain = null;   // a change that waited: at once too, never a new cover on a screen that is gone
+        cover.animate().cancel();
+        done(cover);
+        if (last != null) last.run();
     }
 }

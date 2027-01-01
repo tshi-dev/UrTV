@@ -241,9 +241,6 @@ final class SetupRunner {
         return fullPlan();
     }
 
-    /** the add-on was turned on here and the TV did not run it: it stands in the list, so only this says that the step is still open (SetupHook.watchOpen) */
-    static final String UNBOUND = "watch-unbound.txt";
-
     /** R-1934: said before the add-on is set up on a TV that takes Home back at its start */
     static final String HOLDS = "هذا التلفزيون يرجّع شاشته الأصلية لما يشتغل: نشغّل إضافات تلفزيونك عشان يبقى تلفزيونك.";
 
@@ -258,7 +255,6 @@ final class SetupRunner {
             c.out.line(HOLDS);
             SetupEngine.Result add = install(c).addon();
             SetupEngine.Result on = add.status == SetupEngine.Status.DONE ? c.engine.enableWatch() : add;
-            c.store.put(UNBOUND, on.status == SetupEngine.Status.DONE ? "" : "1\n");
             if (on.status == SetupEngine.Status.DONE) c.host.homeWanted(true);
             else c.out.line(on.message);
         } catch (IOException | RuntimeException e) {   // the home step is done: nothing here may undo it

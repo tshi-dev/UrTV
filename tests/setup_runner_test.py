@@ -261,7 +261,12 @@ check("R35g, R35h: it cannot be downloaded, or never binds: the home step stays 
 check("R35h, R35f: an add-on that did not bind leaves the step open (the end page offers it again); one that runs does not", got.get("R35hu") == "R35hu open=1" and got.get("R35fu") == "R35fu open=", (got.get("R35hu"), got.get("R35fu")))
 check("R35j: an add-on of somebody else on the TV, and ours cannot be downloaded: it is never turned on", got.get("R35j") == "R35j home:DONE bound=false role=sa.urtv.home stockOff=false said=true told=[] after=true", got.get("R35j"))
 hook = (Path(__file__).resolve().parents[1] / "android/launcher/src/main/java/sa/urtv/home/setup/SetupHook.java").read_text(encoding="utf-8")
-check("the end page reads it", "get(SetupRunner.UNBOUND)" in hook.split("static boolean watchOpen(")[1][:600])
+check("the end page reads it", "get(SetupEngine.UNBOUND)" in hook.split("static boolean watchOpen(")[1][:600])
+home = Path(__file__).resolve().parents[1] / "android/launcher/src/main/java/sa/urtv/home"
+ex = (home / "ExtrasActivity.java").read_text(encoding="utf-8")
+check("F210: an add-on signed by somebody else is not offered on its own page either, nor woken by the heal", ex.count("if (ExtrasTrust.foreign(this))") == 2 and "&& !ExtrasTrust.foreign(c); }" in (home / "A11yHeal.java").read_text(encoding="utf-8"))
+en = (home / "setup/SetupEngine.java").read_text(encoding="utf-8").split("Result enableWatch()")[1]
+check("F212: the open step is written before the list, so a connection lost in between leaves it open", 0 < en.index('store.put(UNBOUND, "1') < en.index("settings put secure enabled_accessibility_services") < en.index('store.put(UNBOUND, "")'))
 check("R35i: any other TV: no add-on, no word of it", got.get("R35i") == "R35i home:DONE bound=false role=sa.urtv.home stockOff=false said=false told=[] after=true", got.get("R35i"))
 check("R35: after the remote's trial and after the plain switch alike", runner.count("return held(c, ") == 2)
 sys.exit(1 if failed else 0)

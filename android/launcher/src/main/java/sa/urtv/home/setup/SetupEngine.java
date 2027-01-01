@@ -927,6 +927,8 @@ final class SetupEngine {
     // ---- 4.4: the Home key, checked the person's way; the add-on's Home watch where the stock home keeps the key ------------------
 
     static final String EXTRAS_A11Y = "extras-a11y.txt";
+    /** the add-on stands in the TV's list and was never seen running: the end page goes on offering it (SetupHook.watchOpen). Written before the list, gone once it is bound */
+    static final String UNBOUND = "watch-unbound.txt";
     /** 4.4 (step 88 T3): the add-on may start and be bound at boot on TCL, written to disk now (write-settings); quiet elsewhere. R-1937: all three ops, as for our two apps */
     static final String EXTRAS_APPOPS = SetupPrep.allowStart(sa.urtv.home.ExtrasWords.PACKAGE);
     /** stock, stockPkg, holder while the Home watch is being set up (the switch is armed, the role is ours, the stock home still wins the key) */
@@ -1140,10 +1142,11 @@ final class SetupEngine {
         // then written to disk at once: AppOps flushes only about 30 minutes later, so a restart before that lost them (3 of 3 boots with this)
         // R-1937: and before the service is turned on: a TCL of Android 11 refused the first bind, and Android does not ask again by itself
         sh.run(EXTRAS_APPOPS);
+        store.put(UNBOUND, "1\n");
         sh.run("settings put secure enabled_accessibility_services '" + now + "'");
         sh.run("settings put secure accessibility_enabled 1");
         for (int i = 0; i < 3; i++) {
-            if (boundWithin(BIND_MS)) return done("إضافات تلفزيونك شغّالة.");
+            if (boundWithin(BIND_MS)) { store.put(UNBOUND, ""); return done("إضافات تلفزيونك شغّالة."); }
             if (i == 2) break;
             String rest = WatchList.without(now, svc);
             if (rest.isEmpty()) sh.run("settings delete secure enabled_accessibility_services");
@@ -1172,6 +1175,7 @@ final class SetupEngine {
         if (rest.isEmpty() && sw.matches("[0-9]+")) sh.run("settings put secure accessibility_enabled " + sw);
         else if (rest.isEmpty() && "null".equals(sw)) sh.run("settings delete secure accessibility_enabled");
         store.put(EXTRAS_A11Y, "");
+        store.put(UNBOUND, "");
     }
 
     /** Step 4 of the switch: Home really opens ours (two rounds), then the safety switch is disarmed; else everything is put back. */

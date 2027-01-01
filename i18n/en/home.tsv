@@ -1859,3 +1859,5 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 اسمه %s، وعنوانه في شبكة بيتك:	Its name is %s. Its network address:
 %s مو متصل بشبكة البيت، فما له عنوان.	%s is not on the home network, so it has no address.
 تبي تلغي سماح جوال؟ في خيارات المطوّر اختر إلغاء تراخيص تصحيح USB، وينلغي السماح للكل.	To take a permission back, choose Revoke USB debugging authorizations in Developer options. It removes them all.
+افتح إعدادات التلفزيون	Open the TV’s settings
+الإضافة اللي على التلفزيون مو من UrTV: احذفها من إعدادات التلفزيون، ثم ثبّتها من هنا	The add-on on this TV is not from UrTV: remove it in the TV’s settings, then install it from here

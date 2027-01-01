@@ -825,7 +825,7 @@ public class SetupRunnerRun {
             String stx = states(rx); StringBuilder saidx = new StringBuilder(); for (SetupRunner.Line l : rx.linesSince(0)) saidx.append(l.text).append('\n');
             String one = "R35" + kx + " " + stx.substring(stx.indexOf("home:"), stx.indexOf(",", stx.indexOf("home:"))) + " bound=" + tv35.extrasBound() + " role=" + tv35.roleHolder + " stockOff=" + tv35.off.contains(tv35.stockPkg)
                 + " said=" + saidx.toString().contains(SetupRunner.HOLDS) + " told=" + hx.wanted + " after=" + stx.contains("after:DONE");
-            line("R35" + kx + "u open=" + String.valueOf(m35x.get(SetupRunner.UNBOUND)).trim());
+            line("R35" + kx + "u open=" + String.valueOf(m35x.get(SetupEngine.UNBOUND)).trim());
             if ("f".equals(kx)) { SetupRunner u = new SetupRunner(); go(u, hx, SetupRunner.Kind.UNDO, new SetupRunner.Options()); one += " undo=" + states(u) + "/" + tv35.settings.getOrDefault("secure/enabled_accessibility_services", "none"); }
             line(one);
         }
