@@ -124,6 +124,7 @@ public class ExtrasA11yService extends AccessibilityService {
         early = false;
         toldOurs = guess = android.os.SystemClock.elapsedRealtime() < TV_START_MS && !stockPackages.contains(GOOGLE_TV_HOME);   // R-1038
         toldTake = toldFilter = false;
+        boundAgain();   // R-1945
         askTrust(0);   // 4.4: until our home's word came, the key filter, the watch and the catch are off
         awake = screenOn();
         firmwareKeys = KeyButton.firmwareKeys();
@@ -374,7 +375,7 @@ public class ExtrasA11yService extends AccessibilityService {
     private boolean starting, early;
     /** R-1945: ours was to be brought over the TV's home, and that home is still in front as far as we were told (HomeWatch.missed) */
     private static boolean missed, installed;   // kept when Android binds us anew; installed: our home was replaced since
-    private static long missedAt;
+    private static long missedAt, missedWall, unboundAt;
 
     /** the screen is on (a screensaver counts): our home is never brought to the front of a TV that sleeps, some wake up for it */
     private boolean screenOn() {
@@ -429,6 +430,7 @@ public class ExtrasA11yService extends AccessibilityService {
         if (imeChanged != null) { try { getContentResolver().unregisterContentObserver(imeChanged); } catch (RuntimeException ignored) { } imeChanged = null; }
         if (changes != null) { try { unregisterReceiver(changes); } catch (RuntimeException ignored) { } changes = null; }
         if (pointers != null) { try { ((android.hardware.input.InputManager) getSystemService(Context.INPUT_SERVICE)).unregisterInputDeviceListener(pointers); } catch (RuntimeException ignored) { } pointers = null; }
+        unboundAt = android.os.SystemClock.elapsedRealtime();   // R-1945
         if (replaced != null) { try { unregisterReceiver(replaced); } catch (RuntimeException ignored) { } replaced = null; }
         return super.onUnbind(i);
     }
@@ -478,6 +480,18 @@ public class ExtrasA11yService extends AccessibilityService {
      */
     private final Runnable afterInstall = this::comeAgain;
 
+    /** unbound longer than this, and a page the person opened meanwhile may be the one in front: then nothing is made good */
+    private static final long GAP_MS = 20_000;
+
+    /** bound anew: an install that ended while nobody listened is read from Android's own record of our home */
+    private void boundAgain() {
+        if (!missed) return;
+        if (unboundAt > 0 && android.os.SystemClock.elapsedRealtime() - unboundAt > GAP_MS) { missed = false; return; }
+        try { if (getPackageManager().getPackageInfo(HOME_PKG, 0).lastUpdateTime > missedWall) installed = true; } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException ignored) { }   // not there yet: its install tells us
+        main.removeCallbacks(afterInstall);
+        main.postDelayed(afterInstall, REARM_MS);
+    }
+
     private boolean mayComeAgain() {
         return running == this && missed && installed && android.os.SystemClock.elapsedRealtime() - missedAt < MISSED_MS && !watch.leftAlone(System.currentTimeMillis())
             && mayTake() && watchOn(this) && (wanted(this) || oursChosen()) && screenOn();
@@ -493,8 +507,7 @@ public class ExtrasA11yService extends AccessibilityService {
             } catch (RuntimeException ignored) { }
             final String seen = top;
             main.post(() -> {
-                String front = seen != null ? seen : lastPkg;
-                if (mayComeAgain() && front != null && stockPackages.contains(front) && bringOurs(27)) lookLater();
+                if (mayComeAgain() && seen != null && stockPackages.contains(seen) && bringOurs(27)) lookLater();   // not readable: nothing is brought, the next look may know
             });
         });
     }
@@ -594,7 +607,7 @@ public class ExtrasA11yService extends AccessibilityService {
             if (trust.ranOut(android.os.SystemClock.elapsedRealtime())) starting = true;   // R-628: it came after a long sleep, before the screen's own word
             early = HomeWatch.early(wasEarly, starting && !bring && !watch.leftAlone(now), homeScreen, same, cls);   // R-1941
             missed = watch.missed(wasMissed, bring, homeScreen, same, cls, now);   // R-1945
-            if (bring) { missedAt = android.os.SystemClock.elapsedRealtime(); installed = false; }
+            if (bring) { missedAt = android.os.SystemClock.elapsedRealtime(); missedWall = now; installed = false; }
             if (!homeScreen && on && (chosen || wantedNow) && !watch.paused(now) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {
                 broughtAgain = true;   // R-616: the stock home's own notice, put over ours right after our bring (Android TV Home's first-days dialogs): nobody asked for it; once
                 if (bringOurs(22)) return;
