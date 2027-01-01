@@ -287,7 +287,7 @@ public class SetupActivity extends Activity {
         if (opening) return;
         opening = true;
         final String page = devOn() ? android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS : android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS;
-        SetupGate.tvSettings(this, new Runnable() { @Override public void run() {
+        SetupGate.guard(this, new Runnable() { @Override public void run() {
             opening = false;
             for (String a : new String[] {page, android.provider.Settings.ACTION_SETTINGS})
                 try { startActivity(new android.content.Intent(a)); return; } catch (RuntimeException e) { }   // none here, or not ours to open: the next

@@ -238,7 +238,7 @@ public final class SetupHook {
     /** R-1445: Google TV's own home on Android 12 or later, on, and the add-on that holds Home there is not: a start of the TV may take Home back. Asks Android */
     static boolean watchOpen(Context c) {
         try {
-            return android.os.Build.VERSION.SDK_INT >= 31 && c.getPackageManager().getApplicationInfo(SetupEngine.LAUNCHERX, 0).enabled && !extrasBound(c) && !sa.urtv.home.A11yHeal.listed(c);
+            return android.os.Build.VERSION.SDK_INT >= 31 && c.getPackageManager().getApplicationInfo(SetupEngine.LAUNCHERX, 0).enabled && !extrasBound(c) && (!sa.urtv.home.A11yHeal.listed(c) || "1".equals(trim(new FileStore(c).get(SetupRunner.UNBOUND))));
         } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) { return false; }
     }
 

@@ -183,6 +183,8 @@ final class SetupInstall {
     SetupEngine.Result addon() throws IOException {
         String pkg = sa.urtv.home.ExtrasWords.PACKAGE;
         boolean installed = tv.installed(pkg);
+        // Codex, 4.4.1: what is turned on by us must be ours, also when it is as new as our file or that file does not come
+        if (installed && InstallRules.fresh(pkg, pkg, apks.selfSigners(), apks.installedSigners(pkg)) != null) return failed("نسخة إضافات تلفزيونك التي على التلفزيون ليست منّا، فما ثبّتنا فوقها ولا أزلناها.");
         String from = apks.base();
         Apk apk = apks.download(from + "urtv-extras.apk");
         if (apk == null && !from.equals(UpdateRules.BASE)) apk = apks.download(UpdateRules.BASE + "urtv-extras.apk");

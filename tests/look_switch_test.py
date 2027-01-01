@@ -130,7 +130,8 @@ check("R-1936 the cards' page is told what the look itself is (its own order, th
 check("R-1936 OK tells the home at once, also with «uiSmooth» off", panel.count("kept();") == 2 and "if (prefs.uiSmooth()) return;" in body(panel, "    private void kept() {"))
 check("R-1936 beside the panel the scenes and the cards go on, and stop when the home is left", "private boolean beside() { return shown && asideGround != null; }" in main
       and "if (resumed || beside()) homeCard.refresh();" in main and "if (resumed || beside()) ownStart();" in main and "if (resumed || beside()) sceneHome.start();" in main
-      and "if (sceneHome != null) sceneHome.stop();" in body(main, "    protected void onStop() {"))
+      and "if (sceneHome != null) sceneHome.stop();" in body(main, "    protected void onStop() {")
+      and "if (homeCard != null) homeCard.left();" in body(main, "    protected void onStop() {") and "if (resumed || shown) homeCard.refresh();" in main)
 check("R-1936 the glass is the photo's again when a scene leaves it, and the app's name finds its place when the panel closes",
       "else photoGlassAgain();" in main and "GlassSource.update(this, b, key); readGlassBackdrop();" in body(main, "    private void photoGlassAgain() {") and "if (!open) placeName();" in main)
 

@@ -36,9 +36,9 @@ opn = act.split("private void openUsb() {")[1].split("\n    }\n")[0]
 gate = read("android/launcher/src/main/java/sa/urtv/home/SetupGate.java")
 check("R-1938: «ابدأ» with USB debugging off starts nothing the first time: a line says what is missing and the focus goes to the button that opens it; «تراجع» and the wait for the Wi-Fi are never held",
       'if (!undoIt && !mode.equals("wifi") && !usbOn() && !usbAsked) {' in go and go.index("!agreed") < go.index("!usbAsked") < go.index("SetupGate.guard(") and "opener.requestFocus();" in go and "return;" in go.split("!usbAsked")[1])
-check("R-1938: the button opens the very page: «حول», and «خيارات المطوّر» once they are open; else the TV's settings; behind the lock of the TV's settings",
-      opn.index("devOn() ? android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS : android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS") < opn.index("SetupGate.tvSettings(") < opn.index("startActivity(") and "android.provider.Settings.ACTION_SETTINGS}" in opn
-      and "ParentalPolicy.targets(ParentalPolicy.PILL_TV_SETTINGS" in gate and opn.count("opening = false;") == 2)
+check("R-1938: the button opens the very page: «حول», and «خيارات المطوّر» once they are open; else the TV's settings; behind the family PIN whenever one is set (kids mode too)",
+      opn.index("devOn() ? android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS : android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS") < opn.index("SetupGate.guard(") < opn.index("startActivity(") and "android.provider.Settings.ACTION_SETTINGS}" in opn
+      and "if (Parental.pin(a).isSet()) Parental.confirm(" in gate and opn.count("opening = false;") == 2)
 way = read("android/launcher/src/main/java/sa/urtv/home/setup/DevWay.java")
 check("each word of the ways is in the table (S.n)", all('S.n("' + w + '")' in act for w in set(re.findall(r'"([^"]*[\u0600-\u06ff][^"]*)"', way))))
 check("each line is marked (S.n) and shown through S.tv", "append(S.tv(line))" in act and all('S.n("' + l + '")' in act for l in setup))

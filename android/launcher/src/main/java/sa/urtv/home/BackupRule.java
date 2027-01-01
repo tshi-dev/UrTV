@@ -389,6 +389,10 @@ public final class BackupRule {
                 unset.addAll(java.util.Arrays.asList(LOOK_NOTES));
                 if (!says(file, "preset")) unset.addAll(java.util.Arrays.asList(LOOK_ON));
             }
+            if (SAVER.equals(sec.getKey()) && !says(file, "partsByLook") && (says(file, "partsOff") || says(file, "preset"))) {   // R-1935: a file of before 4.4.1: the parts it brings are the person's, not this TV's look's
+                unset = unset == null ? new LinkedHashSet<String>() : new LinkedHashSet<>(unset);
+                unset.add("partsByLook");
+            }
             if (SAVER.equals(sec.getKey()) && says(file, "homeLayout") && !says(file, "roomClock")) {
                 unset = unset == null ? new LinkedHashSet<String>() : new LinkedHashSet<>(unset);
                 unset.addAll(java.util.Arrays.asList(ROOM));

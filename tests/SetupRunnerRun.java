@@ -28,6 +28,7 @@ public class SetupRunnerRun {
         public void homeWanted(boolean w) { wanted.add(w); }
         boolean googleStart;        // R-1934: Android 12+ with Google TV's own home on: it takes Home back at the next start unless the add-on is on
         public boolean watchOpen() { return googleStart && !tv.extrasBound(); }
+        boolean foreign;            // the add-on on the TV is signed by somebody else
         boolean noExtras;           // the add-on cannot be downloaded
         int drops;
         int lateBy, lateAt;         // R-1037: TV Bro's install says nothing for a minute (the line is lost) and is there this many sleeps later
@@ -117,7 +118,7 @@ public class SetupRunnerRun {
                 }
                 public java.util.Set<String> selfSigners() { return new java.util.HashSet<>(java.util.Collections.singleton(selfSig)); }
                 public long installedCode(String pkg) { return tv.installed.contains(pkg) ? 100 : -1; }
-                public java.util.Set<String> installedSigners(String pkg) { return selfSigners(); }
+                public java.util.Set<String> installedSigners(String pkg) { return foreign ? new java.util.HashSet<>(java.util.Collections.singleton("ef".repeat(32))) : selfSigners(); }
             };
         }
         public String appVersion() { return "4.0 (build 151)"; }
@@ -816,14 +817,15 @@ public class SetupRunnerRun {
         go(r35d, h35, SetupRunner.Kind.UNDO, new SetupRunner.Options());
         line("R35d " + states(r35d) + " listed=" + t35.settings.getOrDefault("secure/enabled_accessibility_services", "none") + " switch=" + t35.settings.getOrDefault("secure/accessibility_enabled", "none"));
         // 35f. R-1934 (a Skyworth): Home opens ours today, but this TV takes it back at its next start: the setup itself turns the add-on on. 35g: it cannot be downloaded, 35h: it never binds: the home step stays done. 35i: another TV: nothing of it
-        for (String kx : new String[] {"f", "g", "h", "i"}) {
+        for (String kx : new String[] {"f", "g", "h", "i", "j"}) {
             SetupEngineRun.FakeTv tv35 = SetupEngineRun.tv(); SetupEngineRun.Mem m35x = new SetupEngineRun.Mem(); Host hx = new Host(tv35, m35x);
-            hx.googleStart = !"i".equals(kx); hx.noExtras = "g".equals(kx); if ("h".equals(kx)) tv35.refuseBinds = 99;
+            hx.googleStart = !"i".equals(kx); hx.noExtras = "g".equals(kx) || "j".equals(kx); if ("j".equals(kx)) { hx.foreign = true; tv35.installed.add("sa.urtv.extras"); } if ("h".equals(kx)) tv35.refuseBinds = 99;
             SetupRunner rx = new SetupRunner();
             go(rx, hx, SetupRunner.Kind.FULL, new SetupRunner.Options());
             String stx = states(rx); StringBuilder saidx = new StringBuilder(); for (SetupRunner.Line l : rx.linesSince(0)) saidx.append(l.text).append('\n');
             String one = "R35" + kx + " " + stx.substring(stx.indexOf("home:"), stx.indexOf(",", stx.indexOf("home:"))) + " bound=" + tv35.extrasBound() + " role=" + tv35.roleHolder + " stockOff=" + tv35.off.contains(tv35.stockPkg)
                 + " said=" + saidx.toString().contains(SetupRunner.HOLDS) + " told=" + hx.wanted + " after=" + stx.contains("after:DONE");
+            line("R35" + kx + "u open=" + String.valueOf(m35x.get(SetupRunner.UNBOUND)).trim());
             if ("f".equals(kx)) { SetupRunner u = new SetupRunner(); go(u, hx, SetupRunner.Kind.UNDO, new SetupRunner.Options()); one += " undo=" + states(u) + "/" + tv35.settings.getOrDefault("secure/enabled_accessibility_services", "none"); }
             line(one);
         }

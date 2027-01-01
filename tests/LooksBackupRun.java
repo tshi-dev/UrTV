@@ -2,7 +2,7 @@ package sa.urtv.home;
 import java.util.*;
 /** For tests/looks_keep_test.py (R-1115): the home's own backup rule between two TVs' settings, as BackupActivity runs it. older: a file made before it knew a look's notes. */
 public final class LooksBackupRun {
-  static final String NOTES = "presetBefore|presetApplied|presetMine_[^\" ]*|settingsStyleBefore|homePanelNever";
+  static final String NOTES = "presetBefore|presetApplied|presetMine_[^\" ]*|settingsStyleBefore|homePanelNever|partsByLook";
   /** then, now: SettingsCopyRule's text of the TV the file is made on and of the one it comes back to; what the screensaver is sent */
   public static String copy(String then, String now, boolean older) {
     Map<String, Map<String, ?>> from = new LinkedHashMap<>(), here = new LinkedHashMap<>();

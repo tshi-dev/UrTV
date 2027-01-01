@@ -685,6 +685,12 @@ final class Prefs {
     void setPartOff(String id, boolean off) { sp.edit().putString("partsOff", Parts.with(partsOff(), id, off)).putString("partsByLook", Parts.with(partsByLook(), id, false)).apply(); }
     void setPartsOff(String list) { sp.edit().putString("partsOff", Parts.clean(list)).remove("partsByLook").apply(); }
     /** R-1935: the parts the look that is on turned on for itself (Parts.forLook); they are off again when it is left, unless the person set them since */
+    /** the whole list from «أجزاء UrTV»: a part the person left as it was still goes with its look */
+    void setPartsByHand(String list) {
+        String off = Parts.clean(list), by = partsByLook();
+        for (String[] p : Parts.ALL) if (Parts.off(off, p[0]) != partOff(p[0])) by = Parts.with(by, p[0], false);
+        sp.edit().putString("partsOff", off).putString("partsByLook", by).apply();
+    }
     private String partsByLook() { return sp.getString("partsByLook", ""); }
     /**
      * R-1935: a look is never shown without what it is made of. The start «رَحب» turns the cards and the matches off; «الملعب» or «إسلامي» chosen after it came

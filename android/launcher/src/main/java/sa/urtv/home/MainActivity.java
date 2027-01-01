@@ -450,7 +450,7 @@ public class MainActivity extends Activity {
     private void showPreview(final ConfigSnapshot saved) {
         final String pkg = focusedPkg();
         final ConfigSnapshot before = lastCfg;
-        Runnable apply = () -> { updateClock(saved); homeCard.refresh(); applyClean(); if (pkg != null) { focusPkgAfter = pkg; applyPendingFocus(); } };
+        Runnable apply = () -> { updateClock(saved); if (resumed || shown) homeCard.refresh(); applyClean(); if (pkg != null) { focusPkgAfter = pkg; applyPendingFocus(); } };
         if (!shown || homeLook == null) { apply.run(); return; }
         homeLook.change(apply, () -> { lookPreview = null; homeCard.preview(null, null); GlassStyle.previewGlass(null); if (before != null) updateClock(before); }, () -> appsSettled() && (homeCard == null || homeCard.settled()));
     }
@@ -535,6 +535,7 @@ public class MainActivity extends Activity {
         if (backLayer != null) backLayer.left();
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
         if (couch != null) couch.stop();   // R-1936: started beside the panel, after onPause
+        if (homeCard != null) homeCard.left();
         if (tv != null) tv.stop();
         if (sceneHome != null) sceneHome.stop();
         away = true;

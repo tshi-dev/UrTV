@@ -674,6 +674,9 @@ final class HomeCard {
         if (web != null) idle.post(night);   // NightRebuild: asked now, then every half hour while away
     }
 
+    /** the home is gone from the screen: a page that was begun again beside the look panel, after onPause, rests too */
+    void left() { if (resumed) pause(); }
+
     /** what the cards say now, kept for the small pictures of the home (HomeMini): asked once as the home goes behind, never on a timer */
     private void keepWords() {
         if (web == null || loading || football) return;

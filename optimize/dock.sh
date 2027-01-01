@@ -187,6 +187,8 @@ case "${1:-}:$#" in
       mkdir -p "${URTV_RUN_DIR:-optimize/run}"
       printf 'accessibility_enabled=%s\n' "$(sed -n 2p <<< "$cur")" > "${URTV_RUN_DIR:-optimize/run}/accessibility-before.txt"
     fi
+    # R-1937: TCL's boot manager is told first that the add-on may start and be bound (all its ops, written to disk at once): it refused the first bind otherwise
+    "$PY" -I optimize/tv.py "appops set sa.urtv.extras AUTO_START allow 2> /dev/null; appops set sa.urtv.extras APP_AUTO_START allow 2> /dev/null; cmd appops set sa.urtv.extras AUTO_START allow 2> /dev/null; cmd appops set sa.urtv.extras APP_AUTO_START allow 2> /dev/null; cmd appops set sa.urtv.extras ASSOC_START allow 2> /dev/null; appops set sa.urtv.extras ASSOC_START allow 2> /dev/null; appops write-settings 2> /dev/null" > /dev/null 2>&1 || true
     # the list goes to the TV's shell in single quotes (a service like pkg/.Svc$Inner must not have its $Inner expanded)
     case "$now" in
       *"$svc"*)
@@ -212,9 +214,7 @@ case "${1:-}:$#" in
     case "$after" in *"$svc"*) ;; *) echo "!! enabled_accessibility_services: this TV did not take $what (it says ${after:-nothing})" ;; esac
     # 4.4: in the list is not running. A TCL's TclAppBoot refused the first bind («forbid bind service sa.urtv.extras/…»), and a force-stopped add-on is not bound
     # again by itself: Android's own answer (Bound services) is read, and while ours is not in it the list goes off and on again (a change Android listens to),
-    # twice at most. A TV that does not say what is bound is left as it is (nothing guessed). TCL's boot manager is also told the add-on may start and be
-    # bound at boot (AUTO_START, ASSOC_START), written to disk at once (appops write-settings: AppOps flushes 30 min later, a restart before lost it; 4.4 T3).
-    "$PY" -I optimize/tv.py "appops set sa.urtv.extras AUTO_START allow 2> /dev/null; appops set sa.urtv.extras APP_AUTO_START allow 2> /dev/null; cmd appops set sa.urtv.extras AUTO_START allow 2> /dev/null; cmd appops set sa.urtv.extras APP_AUTO_START allow 2> /dev/null; cmd appops set sa.urtv.extras ASSOC_START allow 2> /dev/null; appops set sa.urtv.extras ASSOC_START allow 2> /dev/null; appops write-settings 2> /dev/null" > /dev/null 2>&1 || true
+    # twice at most. A TV that does not say what is bound is left as it is (nothing guessed).
     bound=unknown
     for try in 1 2 3; do
       sleep 2

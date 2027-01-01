@@ -72,6 +72,13 @@ public final class LooksKeepRun {
     for (int i = 0; i < kv.length; i += 2) sp.m.put((String) kv[i], kv[i + 1]);
     return new Prefs(c);
   }
+  /** R-1935: a file of 4.4 with the cards on, restored while a look had turned them on here: they are the person's now */
+  static void p0(SaverCardsRun.SP sp, Context c) {
+    Prefs p = fill(sp, c, "partsOff", "duas"); p.preset(); String then = text(sp);
+    p = fill(sp, c); p.applyStart("couch"); p.chooseLook("sport", false);
+    SettingsCopy.applyBackup(c, sa.urtv.home.LooksBackupRun.copy(then, text(sp), true));
+    p = new Prefs(c); p.chooseLook("calm", false); is("restored parts stay with any look", p.partsOff(), "duas");
+  }
   /** R-1115: a backup comes back to a TV with a look on, or brings one: the restored home is what «تلفزيونك» gives back, whatever look is chosen in between */
   static void restored(SaverCardsRun.SP sp, Context c) {
     Object[] home = {"homePanel", "prayers,verse", "panel", "tasks", "greeting", false, "clockSize", "small", "appearance", "light"};
@@ -93,6 +100,7 @@ public final class LooksKeepRun {
       if (older == 0) is(at + " and back", home(p), want);
       else is(at + " and back: the usual home, never the look's own", p.homeLayout() + " " + p.homeBg() + " " + p.homeClock() + " " + Prefs.appsWay(p.appsStyle()), "classic photos plain tiles");
     }
+    p0(sp, c);
     Prefs p = fill(sp, c, home); String then = text(sp); p.setPreset("couch");
     is("the look's notes are not counted as changes", sa.urtv.home.LooksBackupRun.lines(then, text(sp)).contains("الشكل والشاشة الرئيسية"), true);
     done("a backup made with a look on, restored on a clean TV: «تلفزيونك» is the person's home, not the look's");
@@ -136,6 +144,9 @@ public final class LooksKeepRun {
     p = fill(sp, c, "partsOff", "prayer,markets", "preset", "tv");
     p.chooseLook("family", false); is("family brings the prayers, never the markets", p.partsOff(), "markets");
     String[] seen = p.lookOf("sport"); is("the preview of sport says the same", seen[8] + "|" + seen[7], "prayer,markets|0");
+    p.chooseLook("couch", false); p.setPartsOff("matches,cards"); p.chooseLook("sport", false); p.setPartsByHand("duas"); is("the parts' page, one other part off", p.partsOff(), "duas");
+    p.chooseLook("couch", false); is("the look's own parts still go with it", p.partsOff(), "matches,cards,duas");
+    p.setPartsOff(""); p.chooseLook("tv", false);
     p.applyStart("sport"); is("a start sets its own parts", p.partsOff(), "markets,games,duas");
     p.chooseLook("tv", false); is("and they stay", p.partsOff(), "markets,games,duas");
     done("parts: a look is never shown without what it is made of, and leaves them as they were");

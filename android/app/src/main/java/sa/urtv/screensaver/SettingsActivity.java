@@ -5333,7 +5333,7 @@ public class SettingsActivity extends Activity {
         new Dlg(this).multi(() -> {
                 List<String> v = new ArrayList<>();
                 for (int i = 0; i < all.length; i++) if (!on[i]) v.add(all[i][0]);
-                prefs.setPartsOff(Prefs.join(v, ","));
+                prefs.setPartsByHand(Prefs.join(v, ","));
                 prefs.lookChanged();   // the home and the screensaver read it at once
                 render();
             })

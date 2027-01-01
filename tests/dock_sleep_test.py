@@ -17,12 +17,15 @@ with open(fake, "w") as f:
 os.chmod(fake, 0o755)
 
 failed = 0
+RAW = []
 def run(*args, gets="null", gets2="null", dump="", noextras="", dump_after=""):
     open(log, "w").close()
     if os.path.exists(log + ".d"): os.remove(log + ".d")
     r = subprocess.run(["bash", dock, *args], capture_output=True, text=True, env={**os.environ, "PY": fake, "SENT": log, "GETS": gets, "GETS2": gets2, "DUMP": dump, "NOEXTRAS": noextras, "DUMP_AFTER": dump_after, "URTV_RUN_DIR": os.path.join(tmp, "run")})
     sent = open(log, encoding="utf-8").read().strip().split("\n")
     if sent and sent[0] == "pm list packages sa.urtv.extras": sent = sent[1:]   # 4.3.3: first, is «إضافات تلفزيونك» installed
+    RAW[:] = sent
+    sent = [x for x in sent if not x.startswith("appops set sa.urtv.extras ")]   # TCL's ops: their place is checked on its own (R-1937)
     return r.returncode, r.stdout + r.stderr, sent
 
 def check(name, ok, detail=""):
@@ -52,6 +55,8 @@ for cmd in ("extras-setup", "sleep-setup", "type-setup"):
           rc == 0 and sent[:4] == ["settings get secure enabled_accessibility_services; settings get secure accessibility_enabled",
                                "settings put secure enabled_accessibility_services '" + SVC + "'", "settings put secure accessibility_enabled 1",
                                "settings get secure enabled_accessibility_services"] and "«إضافات تلفزيونك» is on" in out, (out, sent))
+ops, put = [next((i for i, x in enumerate(RAW) if x.startswith(w)), -1) for w in ("appops set sa.urtv.extras ", "settings put secure enabled_accessibility_services")]
+check("R-1937: TCL's ops for the add-on, all three, before its service is turned on", 0 <= ops < put and all(o + " allow" in RAW[ops] for o in (" AUTO_START", "APP_AUTO_START", "ASSOC_START")) and "appops write-settings" in RAW[ops], RAW)
 rc, out, sent = run("extras-setup", gets="")
 check("extras-setup: an empty answer (the TV did not say) is NOT «no service on»: stops with a !! line, nothing is put",
       rc == 1 and "!! enabled_accessibility_services: the TV did not say" in out and not any("settings put" in x for x in sent), (out, sent))
@@ -90,7 +95,7 @@ check("type-setup: the TV did not say what is bound: the list is left as it is (
 # 4.4 (the tester's TCL: TclAppBoot refused the first bind; a force-stopped add-on stays unbound): the bind is checked after the list is written
 rc, out, sent = run("extras-setup", gets=LIST, dump="  Bound services:{}", dump_after=BOUND)
 check("extras-setup: listed but not bound and bound after the list went off and on: Android's answer is read again, it says it runs, rc 0, TCL's AUTO_START and ASSOC_START allowed and written (4.4 T3)",
-      rc == 0 and "Android runs it (Bound services)." in out and any("appops set sa.urtv.extras AUTO_START allow" in c and "ASSOC_START allow" in c and "appops write-settings" in c for c in sent) and sent.count("dumpsys accessibility") >= 2, (out, sent))
+      rc == 0 and "Android runs it (Bound services)." in out and any("appops set sa.urtv.extras AUTO_START allow" in c and "ASSOC_START allow" in c and "appops write-settings" in c for c in RAW) and sent.count("dumpsys accessibility") >= 2, (out, sent))
 rc, out, sent = run("extras-setup", gets=LIST, dump="  Bound services:{}")
 puts = [x for x in sent if x.startswith("settings put secure enabled_accessibility_services '" + KM + "'")]
 check("extras-setup: Android keeps refusing: the list off and on twice more, then a !! line with the person's one fix (off and on in the TV's accessibility settings), rc 1",
