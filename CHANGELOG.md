@@ -2,6 +2,14 @@
 
 Newest first. `next` is where changes land first; a release is what was tested there.
 
+## 4.4.1
+
+- **شكل إسلامي والملعب يطلعون كاملين:** كل شكل تختاره تجي معه بطاقاته وصورته، حتى لو بديت برَحب. (The Islamic and football looks come whole, with their own cards and photo, also on a TV that started with Rahb.)
+- **سكاي ورث وما يشبهه:** إذا رجعت الشاشة الأصلية بعد الإطفاء، الإعداد يثبّت إضافات تلفزيونك من نفسه ويبقى تلفزيونك. (Skyworth and other Google TVs where the TV's own home came back after turning off: the setup now adds UrTV Extras by itself.)
+- **TCL بأندرويد 11:** سمحنا لإضافات تلفزيونك تشتغل قبل ما نجرّب زر الرئيسية. (TCL with Android 11: UrTV Extras is allowed to start before the Home button is tried.)
+- **تصحيح USB أسهل:** زر يفتح لك الصفحة نفسها، وابدأ يقول لك وش باقي. (USB debugging is easier: one button opens the very page, and Start tells you what is missing.)
+- **الألعاب:** من القارئ ما يغيّر التلاوة في نص السؤال، وأقرب رقم يسمّي الاثنين إذا تعادلوا. (Games: Who is the reciter no longer changes the clip in the middle of a question, and Closest number names both in a tie.)
+
 ## 4.4
 
 - **كيف تحدّث من 4.3:** الإعدادات ← تحديث تلفزيوني ← تحديث تلفزيوني، ثم تحقق من التحديث، ثم حدّث (الزر ممكن يكتب رقم نسختك، هذا هو). أو افتح تطبيق Downloader واكتب urtv.tv/apk. أندرويد يسألك عن كل تطبيق: وافق كل مرة وانتظر لين ترجع الشاشة. وإذا تحدّث واحد بس: اضغط كمّل في شاشتك، وإذا ما نفع اكتب 9378345 في Downloader. ومن 4.4 تلفزيونك يقول لك بنفسه إذا نزل جديد. (To update from 4.3: Settings → Update Your TV → Update Your TV, then Check for updates, then update; the button may show the number you have, it is the right one. Or open Downloader and type urtv.tv/apk. Android asks about each app: agree every time and wait until your home comes back. If only one was updated, press Continue on your home; if that fails, type 9378345 in Downloader. From 4.4 on, the TV tells you by itself when something new is out.)
